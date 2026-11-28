@@ -30,16 +30,21 @@ const CARDS = [
 ];
 const ROW = [5.32, C.pill];
 
-// ---------- RepGrade: hvorfor (bare sanne påstander om RepGrade) ----------
-// [fra, til, skjermbilde eller spesial, overskrift (*grønn*), undertekst]
+// ---------- RepGrade: hvorfor (bare sanne påstander om RepGrade), med samme merkelapp som konkurrentene ----------
+// Kamera: hver scene starter fra en skarp vinkel (kanten med USB-C, siden, toppen, baksiden eller tett over skjermen)
+// og sveiper raskt over til skjermen. [fra, til, skjermbilde, merkelapp, startvinkel]
+const POSE_REST = { x: 0, y: 0, z: 0, rx: 6, ry: -10, rz: 0, s: 0.86 };
 const FEATS = [
-  [10.38, 11.03, 'free', '*100%* free.', 'No paywall. No trial. No catch.'],
-  [11.03, 11.66, 'level', 'A strength level for *every* lift.', 'From Newbie to the very top.'],
-  [11.66, 12.28, 'challenge-bench', 'Challenge your *friends*.', 'First to 80 kg wins.'],
-  [12.28, 12.91, 'feed-markus-fire', 'See every *set* they log.', 'Kudos included 🔥'],
-  [12.91, 13.56, 'tab-top', 'Climb the *leaderboards*.', 'Global, or just your level.'],
-  [13.56, 14.35, 'import', 'Switching? *Bring it all.*', 'Import from Hevy, Strong & Lyfto.'],
-  [14.35, 15.07, 'home', 'Works *offline.*', 'Private by default. Bodyweight never shared.'],
+  [10.38, 11.03, 'home', '“Free by design”', { rx: 84, ry: 0, rz: 0, s: 1.25, y: 260 }],
+  [11.03, 11.66, 'level', '“A level for every lift”', { rx: 6, ry: -84, rz: -8, s: 1.2, x: -260 }],
+  [11.66, 12.28, 'challenge-bench', '“Challenge your friends”', { rx: 30, ry: 6, rz: 0, s: 2.4, y: 650 }],
+  [12.28, 12.91, 'feed-markus-fire', '“See every set”', { rx: -82, ry: 8, rz: 0, s: 1.25, y: -240 }],
+  [12.91, 13.56, 'tab-top', '“Global leaderboards”', { rx: 80, ry: 0, rz: 90, s: 1.2, y: 200 }],
+  [13.56, 14.35, 'home', '“Imports from Hevy, Strong & Lyfto”', { rx: 10, ry: 180, rz: -6, s: 0.95 }],
+  [14.35, 15.07, 'social-top', '“Works offline”', { rx: 4, ry: 84, rz: 8, s: 1.2, x: 260 }],
+];
+const REST = [
+  { rx: 8, ry: -12 }, { rx: 4, ry: 12 }, { rx: 10, ry: -6 }, { rx: -6, ry: 10 }, { rx: 6, ry: -14 }, { rx: 8, ry: 8 }, { rx: 5, ry: -10 },
 ];
 
 // ---------- Elementer ----------
@@ -59,14 +64,34 @@ const clouds = [...document.querySelectorAll('.cloud')];
   }
   $('burst').innerHTML = `${s}<circle r="70" fill="#7dd89e"/>`;
 }
-const PHONES = {};
-for (const name of ['home', 'level', 'challenge-bench', 'feed-markus-fire', 'tab-top', 'social-top']) {
-  const ph = document.createElement('div');
-  ph.className = 'phone';
-  ph.innerHTML = `<div class="scr"><img src="shots/${name}.png"><i class="sweep"></i></div>`;
-  $('phones').appendChild(ph);
-  PHONES[name] = ph;
+// 3D-telefonen: sidene settes på plass rundt midten (dybde 70 px)
+{
+  const f = (sel, tr) => (document.querySelector(sel).style.transform = tr);
+  f('.f-front', 'translateZ(35px)');
+  f('.f-back', 'rotateY(180deg) translateZ(35px)');
+  f('.f-top', 'rotateX(90deg) translateZ(592.5px)');
+  f('.f-bottom', 'rotateX(-90deg) translateZ(592.5px)');
+  f('.f-left', 'rotateY(-90deg) translateZ(280px)');
+  f('.f-right', 'rotateY(90deg) translateZ(280px)');
 }
+const SCREENS = {};
+for (const name of ['home', 'level', 'challenge-bench', 'feed-markus-fire', 'tab-top', 'social-top']) {
+  const img = document.createElement('img');
+  img.src = `shots/${name}.png`;
+  $('p3scr').insertBefore(img, $('glare'));
+  SCREENS[name] = img;
+}
+function p3(o, shot, q, blur = 0) {
+  const el = $('p3');
+  el.style.opacity = o;
+  el.style.transform = `translate3d(${q.x ?? 0}px, ${q.y ?? 0}px, ${q.z ?? 0}px) rotateX(${q.rx ?? 0}deg) rotateY(${q.ry ?? 0}deg) rotateZ(${q.rz ?? 0}deg) scale(${q.s ?? 1})`;
+  el.style.filter = blur > 0.3 ? `blur(${blur}px)` : 'none';
+  for (const n in SCREENS) SCREENS[n].style.opacity = n === shot ? 1 : 0;
+  // Glansen flytter seg med vinkelen
+  $('glare').style.transform = `translateX(${((q.ry ?? 0) + (q.rx ?? 0)) * 6}px)`;
+}
+const mix = (a, b, e) => { const r = {}; for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) r[k] = lerp(a[k] ?? POSE_REST[k] ?? 0, b[k] ?? POSE_REST[k] ?? 0, e); return r; };
+
 const CHIPS = ['Hevy', 'Strong', 'Lyfto'].map((n) => {
   const el = document.createElement('div');
   el.className = 'chip';
@@ -74,38 +99,17 @@ const CHIPS = ['Hevy', 'Strong', 'Lyfto'].map((n) => {
   $('chips').appendChild(el);
   return el;
 });
-function phone(name, o, { x = 260, y = 640, s = 1, r = 0, ry = 0, scroll = 0, sweep = -1, blur = 0 } = {}) {
-  const el = PHONES[name];
-  el.style.opacity = o;
-  el.style.transform = `perspective(2400px) translate(${x}px, ${y}px) rotate(${r}deg) rotateY(${ry}deg) scale(${s})`;
-  el.style.filter = blur > 0.3 ? `blur(${blur}px)` : 'none';
-  el.querySelector('img').style.transform = `translateY(${-scroll}px)`;
-  el.querySelector('.sweep').style.left = `${lerp(-300, 760, clamp(sweep))}px`;
-}
 const show = (id, o) => ($(id).style.opacity = o);
 const setText = (el, html) => { if (el.innerHTML !== html) el.innerHTML = html; };
 const letters = (s) => [...s].map((c) => `<span>${c === ' ' ? '&nbsp;' : c}</span>`).join('');
-// Grønne ord: alt mellom * og *
-function headWithAccent(s) {
-  let on = false;
-  return s.split(' ').map((w) => {
-    const starts = w.startsWith('*');
-    if (starts) on = true;
-    const cls = on ? 'g' : '';
-    if (w.replace(/[.!?]$/, '').endsWith('*')) on = false;
-    return `<span class="w"><span class="${cls}">${w.replace(/\*/g, '')}</span></span>`;
-  }).join(' ');
-}
-
 function flashAt(t, cuts, strength = 0.85, dur = 0.1) {
   return cuts.reduce((o, a) => (t >= a && t < a + dur ? Math.max(o, strength * (1 - p(t, a, a + dur))) : o), 0);
 }
 
 window.renderAt = function renderAt(t) {
-  for (const id of ['card', 'dark', 'hero', 'feat', 'end']) show(id, 0);
-  for (const n in PHONES) PHONES[n].style.opacity = 0;
-  $('head').style.opacity = 0;
-  $('sub').style.opacity = 0;
+  for (const id of ['card', 'dark', 'hero', 'feat', 'end', 'studio']) show(id, 0);
+  $('p3').style.opacity = 0;
+  $('label').style.opacity = 0;
   $('flash').style.opacity = 0;
   $('vignette').style.opacity = 1;
   let shake = 0;
@@ -134,6 +138,8 @@ window.renderAt = function renderAt(t) {
       });
       const base = style === 'z' ? 2.6 : 1;
       name.style.transform = `scale(${base * lerp(1, style === 'z' ? 1.18 : 1.1, k)}) translateX(${style === 'z' ? lerp(60, -60, k) : 0}px)`;
+      label.className = style === 'i' ? 'abs inv' : 'abs';
+      label.style.top = '1290px';
       label.style.opacity = lab ? out(p(t, a + 0.12, a + 0.3)) : 0;
       label.style.transform = `translateX(-50%) translateY(${(1 - out5(p(t, a + 0.12, a + 0.3))) * 40}px)`;
       setText(label, lab);
@@ -150,6 +156,8 @@ window.renderAt = function renderAt(t) {
         ch.style.opacity = v;
         ch.style.transform = `translateY(${(1 - v) * 80}px)`;
       });
+      label.className = 'abs';
+      label.style.top = '1290px';
       label.style.opacity = out(p(t, B[9], B[9] + 0.2));
       label.style.transform = 'translateX(-50%)';
       setText(label, '“Everyone’s go-to”');
@@ -194,19 +202,22 @@ window.renderAt = function renderAt(t) {
     if (t >= C.me1) shake = 14 * (1 - p(t, ra, ra + 0.25));
     $('flash').style.opacity = flashAt(t, [C.talk, C.but], 0.18) + flashAt(t, [C.me1, C.me2], 0.7);
   }
-  // ===== RepGrade stiger fram =====
+  // ===== RepGrade: telefonen sett fra kanten (som et produktbilde), så REPGRADE =====
   else if (t < FEATS[0][0]) {
-    show('hero', 1);
-    clouds.forEach((c, i) => {
-      const y = 200 + rnd(i + 5) * 1500 - (t - C.hero) * 400 * (0.5 + rnd(i));
-      const x = ((rnd(i + 9) * 1600 + t * (30 + rnd(i) * 50)) % 1700) - 500;
-      c.style.transform = `translate(${x}px, ${y}px)`;
-    });
     if (t < C.word) {
-      const v = out5(p(t, C.hero, C.word));
-      phone('home', 1, { y: lerp(1700, 380, v), r: lerp(12, 2, v), s: lerp(0.85, 1, v), ry: lerp(-25, 0, v), sweep: p(t, C.hero + 0.2, C.word) });
+      show('studio', 1);
+      // Starter rett på bunnkanten (USB-C og høyttalere), roterer fort opp til skjermen
+      const e = out5(p(t, C.hero + 0.18, C.word - 0.02));
+      const q = mix({ rx: 74, ry: 0, rz: 0, s: 1.35, y: 120 }, { rx: 8, ry: -14, s: 0.86 }, e);
+      q.s *= lerp(1, 1.05, p(t, C.hero, C.hero + 0.18));
+      p3(1, 'home', q, t > C.hero + 0.18 ? (1 - out(p(t, C.hero + 0.18, C.hero + 0.4))) * 6 : 0);
     } else {
-      // REPGRADE: bokstavene spres fra midten
+      show('hero', 1);
+      clouds.forEach((c, i) => {
+        const y = 200 + rnd(i + 5) * 1500 - (t - C.hero) * 400 * (0.5 + rnd(i));
+        const x = ((rnd(i + 9) * 1600 + t * (30 + rnd(i) * 50)) % 1700) - 500;
+        c.style.transform = `translate(${x}px, ${y}px)`;
+      });
       const w = $('word');
       setText(w, letters('REPGRADE'));
       w.style.opacity = 1;
@@ -217,67 +228,51 @@ window.renderAt = function renderAt(t) {
         ch.style.filter = `blur(${(1 - v) * 10}px)`;
       });
       w.style.letterSpacing = `${lerp(0.02, 0.1, p(t, C.word, FEATS[0][0]))}em`;
-      // Telefonen svever ut bak ordet
-      const g = io(p(t, C.word, C.word + 0.3));
-      phone('home', 1 - g, { y: lerp(380, 300, g), s: lerp(1, 0.9, g), blur: g * 12 });
+      $('p3').style.opacity = 0;
     }
     $('flash').style.opacity = flashAt(t, [C.hero, C.word], 0.85);
   }
-  // ===== Hvorfor RepGrade: én grunn per slag =====
+  // ===== Hvorfor RepGrade: én grunn per slag, kameraet sveiper inn fra en ny vinkel hver gang =====
   else if (t < C.end) {
-    show('feat', 1);
-    $('rays').style.transform = `rotate(${t * 6}deg)`;
-    const f = FEATS.find(([a, b]) => t >= a && t < b);
-    const [a, b, shot, head, sub] = f;
-    const k = p(t, a, b);
-    // Overskrift ord for ord
-    setText($('head'), headWithAccent(head));
-    $('head').style.opacity = 1;
-    [...$('head').querySelectorAll('.w > span')].forEach((s, i) => {
-      const v = out5(p(t, a + 0.03 + i * 0.045, a + 0.03 + i * 0.045 + 0.24));
-      s.style.transform = `translateY(${(1 - v) * 110}%)`;
-    });
-    $('head').style.transform = `scale(${lerp(1.04, 1, out(p(t, a, a + 0.3)))})`;
-    setText($('sub'), sub);
-    $('sub').style.opacity = out(p(t, a + 0.18, a + 0.36));
-    $('sub').style.transform = `translateY(${(1 - out5(p(t, a + 0.18, a + 0.36))) * 30}px)`;
-    // Inn fra siden med sveip (annenhver vei), og en lysstripe over skjermen
-    const dir = FEATS.indexOf(f) % 2 ? -1 : 1;
-    const inn = out5(p(t, a, a + 0.28));
-    const whip = (1 - inn) * dir;
-    $('big0').style.opacity = 0;
-    $('hub').style.opacity = 0;
+    show('studio', 1);
+    const i = FEATS.findIndex(([a, b]) => t >= a && t < b);
+    const [a, b, shot, lab, from] = FEATS[i];
+    // Holder den skarpe vinkelen et øyeblikk (og skyver litt inn), så sveiper den over til skjermen
+    const e = out5(p(t, a + 0.1, a + 0.45));
+    const rest = { ...POSE_REST, ...REST[i] };
+    const k = p(t, a + 0.45, b);
+    const q = mix(from, rest, e);
+    q.s *= lerp(1, 1.06, p(t, a, a + 0.1)) * (e > 0 ? 1 : 1);
+    q.ry += lerp(0, i % 2 ? 6 : -6, k);
+    q.s *= lerp(1, 1.04, k);
+    const speed = t > a + 0.1 ? 1 - out(p(t, a + 0.1, a + 0.32)) : 0;
+    p3(1, shot, q, speed * 7);
+    $('floor').style.opacity = lerp(0.3, 1, e);
+    // Merkelappen, som hos konkurrentene (hvit på mørk bakgrunn)
+    const label = $('label');
+    label.className = 'abs inv';
+    setText(label, lab);
+    label.style.top = '1500px';
+    label.style.opacity = out(p(t, a + 0.12, a + 0.28));
+    label.style.transform = `translateX(-50%) translateY(${(1 - out5(p(t, a + 0.12, a + 0.3))) * 40}px)`;
+    // Import: navnene flyr inn i skjermen
     CHIPS.forEach((c) => (c.style.opacity = 0));
-    if (shot === 'free') {
-      const v = back(p(t, a + 0.05, a + 0.35));
-      $('big0').style.opacity = clamp(v * 2);
-      $('big0').style.transform = `scale(${lerp(2.2, 1, clamp(v, 0, 1.15))}) rotate(${(1 - clamp(v)) * -6}deg)`;
-      shake = 10 * (1 - p(t, a + 0.15, a + 0.4)) * (t > a + 0.15 ? 1 : 0);
-    } else if (shot === 'import') {
-      // Navnene flyr inn i RepGrade-logoen
-      const hub = back(p(t, a + 0.05, a + 0.3));
-      $('hub').style.opacity = clamp(hub * 2);
-      $('hub').style.transform = `scale(${clamp(hub, 0, 1.2) * (1 + 0.12 * (t > a + 0.62 ? 1 - p(t, a + 0.62, a + 0.75) : 0))})`;
-      CHIPS.forEach((c, i) => {
-        const start = [[-80, 760], [560, 640], [120, 1700]][i];
-        const fly = io(p(t, a + 0.15 + i * 0.07, a + 0.6 + i * 0.05));
+    if (lab.includes('Imports')) {
+      show('feat', 1);
+      $('feat').style.background = 'transparent';
+      $('rays').style.opacity = 0;
+      $('big0').style.opacity = 0;
+      $('hub').style.opacity = 0;
+      CHIPS.forEach((c, j) => {
+        const start = [[-120, 380], [620, 300], [700, 1300]][j];
+        const fly = io(p(t, a + 0.2 + j * 0.08, a + 0.62 + j * 0.05));
         const x = lerp(start[0], 540 - c.offsetWidth / 2, fly);
-        const y = lerp(start[1], 1245, fly);
-        c.style.opacity = (1 - p(t, a + 0.58 + i * 0.05, a + 0.66 + i * 0.05)) * out(p(t, a + 0.1, a + 0.25));
-        c.style.transform = `translate(${x}px, ${y}px) scale(${lerp(1, 0.3, fly)}) rotate(${(i - 1) * 8 * (1 - fly)}deg)`;
+        const y = lerp(start[1], 820, fly);
+        c.style.opacity = (1 - p(t, a + 0.58 + j * 0.05, a + 0.66 + j * 0.05)) * out(p(t, a + 0.15, a + 0.3));
+        c.style.transform = `translate(${x}px, ${y}px) scale(${lerp(1, 0.25, fly)}) rotate(${(j - 1) * 10 * (1 - fly)}deg)`;
       });
-    } else {
-      const drift = lerp(0, -40, k);
-      const scroll = shot === 'level' ? lerp(0, 220, io(k)) : shot === 'tab-top' ? lerp(0, 160, io(k)) : 0;
-      phone(shot, 1, { x: 260 + whip * 900, y: 640 + drift, s: lerp(1.02, 0.98, k), r: whip * 8, ry: whip * -30, scroll, sweep: p(t, a + 0.15, a + 0.55), blur: Math.abs(whip) * 16 });
-      // Forrige telefon sveiper ut
-      const prev = FEATS[FEATS.indexOf(f) - 1];
-      if (prev && PHONES[prev[2]] && t < a + 0.2) {
-        const o = out5(p(t, a, a + 0.2));
-        phone(prev[2], 1 - o, { x: 260 - dir * o * 900, y: 600, r: -dir * o * 8, ry: dir * o * 30, blur: o * 16 });
-      }
     }
-    $('flash').style.opacity = flashAt(t, [a], 0.35, 0.08);
+    $('flash').style.opacity = flashAt(t, [a], 0.3, 0.07);
   }
   // ===== Slutt: RepGrade – Free by design =====
   {
