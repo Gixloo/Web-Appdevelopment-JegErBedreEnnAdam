@@ -181,15 +181,17 @@ Den publiserbare nøkkelen er laget for å ligge i nettleseren. Row Level Securi
 
 **Før det kommer ekte brukere:** godta databehandleravtalen (DPA) i Supabase, og slå på e-postbekreftelse med egen e-posttjeneste.
 
-## Eget domene (valgfritt)
+## Eget domene: repgrade.app
 
-GitHub-adressen kan ikke endres (bortsett fra ved å gi repoet nytt navn). Slik bruker du et eget domene, f.eks. `repgrade.no` (ca. 100–200 kr i året):
+Appen ligger på **https://repgrade.app/app/** (landingssiden på https://repgrade.app/). Domenet er kjøpt hos Namecheap.
 
-1. Kjøp domenet hos en registrar (f.eks. Domeneshop for .no).
-2. GitHub → repoet → **Settings → Secrets and variables → Actions → Variables → New repository variable**: `SITE_DOMAIN` = `repgrade.no`. Workflowen bygger da med landingssiden på `/`, appen på `/app/` og en `CNAME`-fil.
-3. Hos registraren: fire `A`-poster for `@` til `185.199.108.153`, `185.199.109.153`, `185.199.110.153` og `185.199.111.153`, og en `CNAME`-post for `www` til `adamsommernes-pixel.github.io`.
-4. GitHub → **Settings → Pages → Custom domain**: skriv inn domenet, vent på grønn hake og kryss av **Enforce HTTPS**.
-5. Kjør workflowen på nytt, og oppdater **Site URL** i Supabase til den nye adressen.
+1. GitHub → repoet → **Settings → Secrets and variables → Actions → Variables**: `SITE_DOMAIN` = `repgrade.app`. Workflowen bygger da med landingssiden på `/`, appen på `/app/` og en `CNAME`-fil.
+2. Namecheap → **Domain List → Manage → Advanced DNS**: slett parkeringspostene, og legg inn fire `A Record` for Host `@` til `185.199.108.153`, `185.199.109.153`, `185.199.110.153` og `185.199.111.153`, og en `CNAME Record` for Host `www` til `adamsommernes-pixel.github.io.`
+3. GitHub → **Settings → Pages → Custom domain**: `repgrade.app`, vent på grønn hake, kryss av **Enforce HTTPS** (`.app` virker bare med HTTPS).
+4. Kjør workflowen på nytt (Actions → «RepGrade → GitHub Pages» → Run workflow).
+5. Supabase → **Authentication → URL Configuration**: **Site URL** = `https://repgrade.app/app/`, og legg til `https://repgrade.app/app/**` under **Redirect URLs** (behold den gamle til alle har flyttet).
+
+Den gamle adressen (`adamsommernes-pixel.github.io/Web-Appdevelopment/`) sender videre til domenet. Installerte apper som fortsatt åpner den gamle adressen fra nettleserens lager, viser «RepGrade har flyttet» med lenke og backup (data på enheten hører til adressen). På den nye adressen vises «Vi er live på repgrade.app» én gang.
 
 ## Struktur
 
