@@ -1,0 +1,67 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8" />
+<title>RepGrade versus – ad stage</title>
+<style>
+  @font-face { font-family: 'Space Grotesk'; font-weight: 700; src: url(fonts/sg-700.woff2) format('woff2'); }
+  @font-face { font-family: 'Inter'; font-weight: 100 900; src: url(fonts/inter.woff2) format('woff2'); }
+  :root { --accent: #34c56a; --accent-strong: #7dd89e; --ink: #f2f5f3; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1080px; height: 1920px; overflow: hidden; background: #07090a; }
+  #stage { position: relative; width: 1080px; height: 1920px; overflow: hidden; font-family: 'Inter', sans-serif; }
+  .abs { position: absolute; }
+  .layer { inset: 0; opacity: 0; }
+  /* Konkurrentene: hvite kort, navnet i vår egen skrift (ingen logoer) */
+  #white { background: radial-gradient(90% 60% at 50% 45%, #ffffff 0%, #eef1f4 100%); }
+  #name { left: 0; right: 0; top: 760px; text-align: center; font: 700 190px/1 'Space Grotesk'; letter-spacing: -0.045em; color: #0b0c0d; }
+  #row { left: -200px; right: -200px; top: 820px; display: flex; justify-content: center; gap: 90px; font: 700 120px/1 'Space Grotesk'; letter-spacing: -0.04em; color: #0b0c0d; white-space: nowrap; }
+  #label { left: 50%; top: 1280px; transform: translateX(-50%); background: #0b0c0d; color: #fff; font: 600 56px 'Inter'; padding: 18px 36px; white-space: nowrap; }
+  #flash { inset: 0; background: #fff; opacity: 0; }
+  /* «Talk-talk … Me» */
+  #dark { background: radial-gradient(80% 50% at 50% 45%, #15191b 0%, #07090a 100%); }
+  #pill { left: 120px; right: 120px; top: 760px; height: 200px; border-radius: 100px; background: #1b2023; border: 2px solid #2a3135; display: flex; align-items: center; gap: 40px; padding: 0 64px;
+    font: 600 84px 'Inter'; color: #e8ecee; overflow: hidden; }
+  #pill .dot { width: 70px; height: 70px; border-radius: 50%; background: conic-gradient(#e8ecee 0 25%, #9aa3a8 0 50%, #e8ecee 0 75%, #9aa3a8 0); flex: none; }
+  #words { left: 60px; right: 60px; top: 1300px; text-align: center; font: 700 96px 'Space Grotesk'; letter-spacing: -0.02em; color: #fff; text-shadow: 0 8px 40px rgba(0,0,0,.7); }
+  #burst { left: 240px; top: 560px; width: 600px; height: 600px; opacity: 0; }
+  #me { left: 390px; top: 710px; width: 300px; height: 300px; border-radius: 66px; opacity: 0; box-shadow: 0 0 140px rgba(52,197,106,.6); }
+  /* Helten: filmatisk grønn himmel og ekte skjermbilder */
+  #hero { background: linear-gradient(#cfe9da 0%, #8fc9a7 38%, #2f6b4a 72%, #0b1a12 100%); }
+  .cloud { position: absolute; border-radius: 50%; background: rgba(255,255,255,.55); filter: blur(60px); }
+  #word { left: 0; right: 0; top: 860px; text-align: center; font: 700 150px 'Space Grotesk'; letter-spacing: 0.06em; color: #0c1a12; opacity: 0; }
+  .phone { position: absolute; width: 560px; height: 1185px; border-radius: 74px; background: #141617; padding: 12px; box-shadow: 0 0 0 2px #2b2f31, 0 60px 160px rgba(0,0,0,.55), 0 0 120px rgba(52,197,106,.25); opacity: 0; }
+  .phone .scr { width: 536px; height: 1161px; border-radius: 62px; overflow: hidden; position: relative; background: #0b0b0c; }
+  .phone img { position: absolute; left: 0; top: 0; width: 536px; }
+  #grain { inset: 0; opacity: .07; background-image: repeating-radial-gradient(circle at 17% 32%, #fff 0 1px, transparent 1px 3px); mix-blend-mode: overlay; pointer-events: none; }
+  #vignette { inset: 0; background: radial-gradient(70% 60% at 50% 50%, transparent 55%, rgba(0,0,0,.55)); pointer-events: none; }
+  #end { inset: 0; opacity: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 34px; background: radial-gradient(80% 50% at 50% 50%, #10261a 0%, #050807 100%); }
+  #end img { width: 230px; height: 230px; border-radius: 52px; box-shadow: 0 30px 120px rgba(52,197,106,.45); }
+  #end .name { font: 700 120px 'Space Grotesk'; letter-spacing: -0.04em; color: #fff; }
+  #end .sub { font: 600 46px 'Inter'; color: var(--accent-strong); }
+  #end .url { font: 600 40px 'Inter'; color: #a9b4ae; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="white" class="abs layer"><div id="name" class="abs"></div><div id="row" class="abs"><span>Hevy</span><span>Strong</span><span>Lyfto</span></div><div id="label" class="abs"></div></div>
+  <div id="dark" class="abs layer">
+    <div id="pill" class="abs"><span class="dot"></span><span id="pillText"></span></div>
+    <svg id="burst" class="abs" viewBox="-300 -300 600 600"></svg>
+    <img id="me" class="abs" src="logo.svg" alt="" />
+    <div id="words" class="abs"></div>
+  </div>
+  <div id="hero" class="abs layer">
+    <div id="clouds"></div>
+    <div id="word" class="abs">REPGRADE</div>
+    <div id="phones"></div>
+  </div>
+  <div id="end" class="abs"><img src="logo.svg" alt="" /><div class="name">RepGrade</div><div class="sub">Free. No paywall.</div><div class="url">repgrade.app</div></div>
+  <div id="flash" class="abs"></div>
+  <div id="vignette" class="abs"></div>
+  <div id="grain" class="abs"></div>
+</div>
+<script src="shots.js"></script>
+<script src="stage.js"></script>
+</body>
+</html>
