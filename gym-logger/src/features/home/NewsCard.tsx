@@ -10,11 +10,13 @@ import { setSocialMode, useSocialMode } from '../../lib/socialMode';
 import { socialAvailable } from '../../social';
 import { t } from '../../i18n';
 
-// «Sosialt er her»: øverst på Hjem for dem som kan bruke Sosialt (konto på nett) men fortsatt har
-// treningskonto. Bilde fra reklamefilmen med ▶ (filmen åpnes med lyd), og «Prøv Sosialt». Kan lukkes.
-// Bytt NEWS_ID ved en ny nyhet, så vises kortet igjen for alle.
-const NEWS_ID = 'socials-released-1.3';
+// «Sosialt er her»: øverst på Hjem for alle kontoer, både trenings- og sosial konto (lokale kontoer
+// uten nett ser filmen, men ikke «Prøv Sosialt»). Bilde fra reklamefilmen med ▶ (filmen åpnes med lyd), og «Prøv Sosialt» / «Åpne Sosialt».
+// Kan først lukkes (×) etter at filmen er åpnet. Bytt NEWS_ID ved en ny nyhet, så vises kortet igjen for alle.
+// 1.4: ny id, så kortet vises igjen også for dem som lukket det i 1.3 (nesten ingen så filmen da).
+const NEWS_ID = 'socials-video-1.4';
 const KEY = `news-dismissed:${NEWS_ID}`;
+const WATCHED = `news-watched:${NEWS_ID}`;
 
 /** Filmen i et ark, med «Prøv Sosialt» under (brukes fra Hjem og fra kontotype-valget). */
 export function SocialsVideoSheet({ open, onClose, onTry }: { open: boolean; onClose: () => void; onTry?: () => void }) {
@@ -39,11 +41,16 @@ export function NewsCard() {
   const user = useUser();
   const social = useSocialMode();
   const navigate = useNavigate();
-  const dismissed = useLiveQuery(async () => !!(await db.kv.get(KEY)), [], true);
+  const seen = useLiveQuery(async () => ({ dismissed: !!(await db.kv.get(KEY)), watched: !!(await db.kv.get(WATCHED)) }), [], { dismissed: true, watched: false });
   const [video, setVideo] = useState(false);
-  if (dismissed || social || !socialAvailable(user)) return null;
+  if (seen.dismissed) return null;
+  const canUse = socialAvailable(user);
   const close = () => void db.kv.put({ key: KEY, value: new Date().toISOString() });
-  const tryIt = () => void setSocialMode(user.id, true).then(() => navigate('/social'));
+  const watch = () => {
+    setVideo(true);
+    void db.kv.put({ key: WATCHED, value: new Date().toISOString() });
+  };
+  const tryIt = () => void (social ? Promise.resolve() : setSocialMode(user.id, true)).then(() => navigate('/social'));
   const base = import.meta.env.BASE_URL;
 
   return (
@@ -52,7 +59,7 @@ export function NewsCard() {
         <div className="flex gap-3.5 p-3.5">
           <button
             type="button"
-            onClick={() => setVideo(true)}
+            onClick={watch}
             aria-label={t('Se filmen om Sosialt', 'Watch the Socials video')}
             className="relative w-24 shrink-0 overflow-hidden rounded-lg border border-line bg-raised"
             style={{ aspectRatio: '9 / 16' }}
@@ -77,21 +84,21 @@ export function NewsCard() {
                 'Follow friends, see their full workouts, climb the leaderboards, challenge each other and win badges. Your bodyweight is never shared.',
               )}
             </p>
-            <div className="mt-3 flex flex-wrap gap-2">
-              <Button className="min-h-10 px-4 text-sm" onClick={tryIt}>
-                {t('Prøv Sosialt', 'Try Socials')}
+            <div className="mt-3 flex flex-wrap items-center gap-2">
+              <Button icon="play" className="min-h-10 px-4 text-sm" onClick={watch}>
+                {t('Se filmen', 'Watch video')}
               </Button>
-              <Button variant="secondary" icon="play" className="min-h-10 px-3.5 text-sm" onClick={() => setVideo(true)}>
-                {t('Se filmen', 'Watch the video')}
-              </Button>
+              {/* «Skjul» først etter at filmen er åpnet. */}
+              {seen.watched && (
+                <button type="button" onClick={close} className="min-h-9 rounded-lg px-2.5 text-xs font-medium text-faint active:bg-raised">
+                  {t('Skjul', 'Dismiss')}
+                </button>
+              )}
             </div>
           </div>
         </div>
-        <button type="button" aria-label={t('Skjul nyheten', 'Hide the news')} onClick={close} className="absolute top-1.5 right-1.5 grid size-9 place-items-center rounded-full text-faint">
-          <Icon name="x" size={16} />
-        </button>
       </section>
-      <SocialsVideoSheet open={video} onClose={() => setVideo(false)} onTry={tryIt} />
+      <SocialsVideoSheet open={video} onClose={() => setVideo(false)} onTry={social || !canUse ? undefined : tryIt} />
     </>
   );
 }

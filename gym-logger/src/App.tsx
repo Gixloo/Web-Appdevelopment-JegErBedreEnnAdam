@@ -41,12 +41,14 @@ import { SocialPage } from './features/social/SocialPage';
 import { bindSocialUser, socialAvailable } from './social';
 import { resetMySocial } from './social/store';
 import { resetGraph } from './social/graph';
+import { resetSuggestions } from './social/suggestions';
 import { rememberInvite, takeInvite } from './social/invite';
 import { PersonPage } from './features/social/PersonPage';
 import { ChallengePage } from './features/social/ChallengePage';
 import { InboxPage } from './features/social/InboxPage';
 import { InboxPoller, resetInbox } from './social/inbox';
 import { AccountTypePrompt } from './features/social/AccountTypePrompt';
+import { SuggestionsNotice } from './features/social/SuggestionsNotice';
 import { StrengthSync } from './social/StrengthSync';
 import { ActivitySync } from './social/ActivitySync';
 import { useSocialMode } from './lib/socialMode';
@@ -135,6 +137,7 @@ function SignedIn({ user }: { user: AuthUser }) {
     resetMySocial();
     resetGraph();
     resetInbox();
+    resetSuggestions();
   }, [user]);
   const socialMode = useSocialMode();
   // Invitasjonslenke åpnet før innlogging: åpne profilen nå.
@@ -165,6 +168,7 @@ function SignedIn({ user }: { user: AuthUser }) {
           <StrengthSync />
           <ActivitySync />
           <InboxPoller />
+          <SuggestionsNotice />
         </>
       )}
       <PushPrompt />
