@@ -822,7 +822,7 @@ try {
       await page.getByRole('combobox').selectOption({ label: 'Knebøy' });
       await btn('Målvekt pluss').click();
       assert.equal(await page.getByLabel('Navn', { exact: true }).inputValue(), 'Først til 102,5 kg knebøy', 'navn foreslås med målvekt');
-      await page.getByText('Den som først når 102,5 kg i beregnet 1RM i Knebøy, vinner.').waitFor();
+      await page.getByText('Den som først løfter 102,5 kg i Knebøy (minst 1 rep), vinner.').waitFor();
       await btn('Størst fremgang', { exact: true }).click();
       assert.equal(await page.getByLabel('Navn', { exact: true }).inputValue(), 'Knebøy – 1 uke', 'navn foreslås');
       // Flest økter, 2 uker

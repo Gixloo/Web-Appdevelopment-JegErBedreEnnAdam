@@ -2,6 +2,11 @@
   "version": "1.4.0",
   "items": [
     {
+      "icon": "trophy",
+      "nb": "Utfordringer bruker nå vekten du faktisk løftet – ikke beregnet 1RM. «Først til 80 kg» betyr 80 kg på stanga",
+      "en": "Challenges now use the weight you actually lifted – not an estimated 1RM. “First to 80 kg” means 80 kg on the bar"
+    },
+    {
       "icon": "users",
       "nb": "«Oppdag folk» i feeden: forslag til folk å følge, med felles venner først",
       "en": "“Discover people” in the feed: suggestions of people to follow, with mutual friends first"

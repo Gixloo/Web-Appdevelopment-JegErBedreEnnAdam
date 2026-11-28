@@ -66,7 +66,7 @@ select test.ok(test.n('select 1 from public.social_profiles') = 0, 'treningskont
 -- ===== Aktivitet =====
 select pg_temp.as_user(:'A');
 insert into public.activities (user_id, id, name, started_at, ended_at, data)
-values (:'A', 'w-a1', 'Bein', now() - interval '2 hours', now() - interval '1 hour', '{"volume_kg": 5000, "lifts": {"ex-kneboy": 120}}');
+values (:'A', 'w-a1', 'Bein', now() - interval '2 hours', now() - interval '1 hour', '{"volume_kg": 5000, "lifts": {"ex-kneboy": 140}, "exercises": [{"exercise_id": "ex-kneboy", "kind": "weight", "sets": [{"weight": 150, "reps": 1, "set_type": "warmup"}, {"weight": 120, "reps": 5, "set_type": "normal"}]}]}');
 select test.fails(format($q$insert into public.activities (user_id, id, started_at, ended_at, data) values (%L, 'w-x', now(), now(), '{}')$q$, :'B'), 'kan ikke publisere for en annen', 'row-level security');
 select pg_temp.as_user(:'X');
 select test.fails(format($q$insert into public.activities (user_id, id, started_at, ended_at, data) values (%L, 'w-x', now(), now(), '{}')$q$, :'X'), 'kan ikke publisere uten sosial profil', 'row-level security');
@@ -224,9 +224,9 @@ select public.accept_follower(:'A');
 select pg_temp.as_user(:'A');
 select public.create_challenge('volume', 'Volum', now() - interval '1 day', now() + interval '7 days', array[:'D']::uuid[]) as cid2 \gset
 select test.ok(test.n(format('select 1 from public.challenge_members where challenge_id = %L', :'cid2')) = 2, 'gjensidige følgere kan utfordres');
--- Løftutfordring: økning i beregnet 1RM fra før start (100) til beste i perioden (120) = 20
+-- Løftutfordring: økning i tyngste løft fra før start (100) til beste i perioden (120) = 20 (ikke beregnet 1RM 110 → 140)
 insert into public.activities (user_id, id, started_at, ended_at, data)
-values (:'A', 'w-a0', now() - interval '10 days', now() - interval '10 days' + interval '1 hour', '{"volume_kg": 4000, "lifts": {"ex-kneboy": 100}}');
+values (:'A', 'w-a0', now() - interval '10 days', now() - interval '10 days' + interval '1 hour', '{"volume_kg": 4000, "lifts": {"ex-kneboy": 110}, "exercises": [{"exercise_id": "ex-kneboy", "kind": "weight", "sets": [{"weight": 100, "reps": 3, "set_type": "normal"}]}]}');
 select public.create_challenge('lift', 'Knebøy', now() - interval '1 day', now() + interval '7 days', array[:'D']::uuid[], 'ex-kneboy') as cid3 \gset
 select pg_temp.as_user(:'D');
 select public.respond_challenge(:'cid3', true);
@@ -245,6 +245,12 @@ select pg_temp.as_user(:'A');
 select test.ok((select reached_at from public.challenge_standings(:'cid5') where user_id = :'A') is not null
                and (select rank from public.challenge_standings(:'cid5') where user_id = :'A') = 1, 'mål: A nådde 110 kg og leder');
 select test.ok((select reached_at from public.challenge_standings(:'cid5') where user_id = :'D') is null, 'mål: D har ikke nådd det');
+-- Faktisk løft, ikke beregnet 1RM: A løftet 120 (beregnet 140, oppvarming 150 teller ikke) → har ikke nådd 130
+select public.create_challenge('goal', '130 kg', now() - interval '1 day', now() + interval '7 days', array[:'D']::uuid[], 'ex-kneboy', 130) as cid6 \gset
+select test.ok((select reached_at is null and value = 120 from public.challenge_standings(:'cid6') where user_id = :'A'), 'mål: tyngste faktiske løft (120), ikke beregnet 1RM eller oppvarming');
+select test.ok(public.heaviest('{"exercises": [{"exercise_id": "ex-pull-ups", "kind": "bodyweight", "sets": [{"weight": 20, "reps": 5}]}]}', 'ex-pull-ups') is null
+               and public.heaviest('{"exercises": [{"exercise_id": "ex-x", "kind": "weight", "sets": [{"weight": 200, "reps": 0}, {"weight": 90, "reps": 1}]}]}', 'ex-x') = 90
+               and public.heaviest('{}', 'ex-x') is null, 'tyngste løft: ikke kroppsvekt, minst 1 rep');
 select test.fails($q$select public.create_challenge('goal', 'Uten mål', now(), now() + interval '7 days', array[auth.uid()]::uuid[], 'ex-kneboy')$q$, 'målutfordring krever målvekt', 'challenges_goal_target');
 select test.fails($q$select public.create_challenge('goal', 'Uten løft', now(), now() + interval '7 days', array[auth.uid()]::uuid[], null, 100)$q$, 'målutfordring krever løft', 'challenges_lift_exercise');
 select test.fails($q$select public.create_challenge('workouts', 'For lang', now(), now() + interval '400 days', array[auth.uid()]::uuid[])$q$, 'utfordringer varer høyst ett år', 'challenges_period');
