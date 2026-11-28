@@ -1,0 +1,122 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8" />
+<title>RepGrade TikTok – ad stage</title>
+<style>
+  @font-face { font-family: 'Space Grotesk'; font-weight: 700; src: url(fonts/sg-700.woff2) format('woff2'); }
+  @font-face { font-family: 'Space Grotesk'; font-weight: 500; src: url(fonts/sg-500.woff2) format('woff2'); }
+  @font-face { font-family: 'Inter'; font-weight: 100 900; src: url(fonts/inter.woff2) format('woff2'); }
+  :root { --accent: #34c56a; --accent-strong: #7dd89e; --bg: #07090a; --ink: #f2f5f3; --red: #ef5f5f; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--bg); }
+  #stage { position: relative; width: 1080px; height: 1920px; overflow: hidden; font-family: 'Inter', system-ui, sans-serif; color: var(--ink); }
+  .abs { position: absolute; }
+  #bg { inset: 0; background: radial-gradient(120% 70% at 50% 0%, #10201a 0%, #07090a 62%); }
+  .glow { width: 900px; height: 900px; border-radius: 50%; filter: blur(130px); background: var(--accent); opacity: .2; }
+  #grid { inset: -200px; opacity: .07; background-image: linear-gradient(#fff 1px, transparent 1px), linear-gradient(90deg, #fff 1px, transparent 1px); background-size: 72px 72px; }
+  #streaks { inset: 0; overflow: hidden; }
+  .streak { position: absolute; width: 4px; height: 260px; border-radius: 4px; background: linear-gradient(transparent, rgba(52,197,106,.55), transparent); }
+
+  /* Telefonen (litt mindre og høyere enn i 1.3-filmen, så TikTok-tekstene nederst ikke dekker den) */
+  .phone { width: 668px; height: 1413px; left: 206px; top: 440px; border-radius: 86px; background: #1a1c1d; padding: 14px;
+    box-shadow: 0 0 0 2px #2e3133, 0 60px 140px rgba(0,0,0,.75), 0 0 140px rgba(52,197,106,.16); transform-origin: 50% 50%; }
+  .screen { position: relative; width: 640px; height: 1385px; border-radius: 72px; overflow: hidden; background: #0b0b0c; }
+  .screen img.layer { position: absolute; left: 0; top: 0; width: 640px; opacity: 0; transform-origin: 0 0; }
+  .island { position: absolute; left: 50%; top: 12px; width: 190px; height: 50px; margin-left: -95px; border-radius: 30px; background: #000; z-index: 9; }
+  .ripple { position: absolute; width: 120px; height: 120px; margin: -60px 0 0 -60px; border-radius: 50%; background: rgba(255,255,255,.35); border: 4px solid rgba(255,255,255,.75); opacity: 0; z-index: 8; }
+  #scan { left: 0; right: 0; height: 220px; z-index: 7; opacity: 0; background: linear-gradient(transparent, rgba(52,197,106,.35) 70%, rgba(125,216,158,.95) 98%, transparent); }
+  #hl { left: 18px; right: 18px; z-index: 7; border-radius: 18px; border: 5px solid var(--accent); box-shadow: 0 0 40px rgba(52,197,106,.8), inset 0 0 30px rgba(52,197,106,.35); opacity: 0; }
+
+  /* Tekst i TikTok-stil: ord for ord, ordet som sies lyser grønt */
+  #caps { left: 70px; right: 70px; top: 180px; height: 240px; display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: 0 26px; z-index: 30;
+    font: 700 82px/1.08 'Space Grotesk'; letter-spacing: -0.02em; text-align: center; }
+  #caps span { display: inline-block; color: #fff; text-shadow: 0 6px 0 rgba(0,0,0,.55), 0 0 40px rgba(0,0,0,.6); -webkit-text-stroke: 3px rgba(0,0,0,.35); paint-order: stroke fill; }
+  #caps span.on { color: var(--accent-strong); }
+  #caps span.key { color: var(--accent); }
+  #topfade { left: 0; right: 0; top: 0; height: 470px; background: linear-gradient(rgba(7,9,10,.92) 55%, rgba(7,9,10,0)); z-index: 20; pointer-events: none; }
+
+  /* Åpningen: løfter som brytes, og prislappen */
+  .promise { left: 150px; right: 150px; height: 128px; border-radius: 34px; background: rgba(28,31,33,.92); border: 2px solid #33383b; display: flex; align-items: center; gap: 26px; padding: 0 34px;
+    font: 600 46px 'Inter'; color: var(--ink); opacity: 0; box-shadow: 0 30px 80px rgba(0,0,0,.6); z-index: 12; }
+  .promise b { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: var(--accent); color: #07240f; font: 800 40px 'Inter'; }
+  #price { left: 170px; width: 740px; top: 1080px; height: 330px; border-radius: 48px; background: #2a1012; border: 6px solid var(--red); z-index: 14; opacity: 0;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; box-shadow: 0 40px 120px rgba(239,95,95,.35); }
+  #price .lock { font-size: 64px; }
+  #price .amt { font: 700 150px/1 'Space Grotesk'; color: #fff; letter-spacing: -0.04em; }
+  #price .amt small { font-size: 60px; color: #f3b0b0; }
+  #price .lbl { font: 600 36px 'Inter'; color: #f3b0b0; margin-top: 8px; }
+  #slash { left: 120px; width: 840px; top: 1235px; height: 22px; border-radius: 12px; background: var(--accent); z-index: 15; transform-origin: 0 50%; opacity: 0; box-shadow: 0 0 40px rgba(52,197,106,.8); }
+
+  #logoPop { left: 340px; top: 860px; width: 400px; height: 400px; z-index: 16; opacity: 0; display: flex; flex-direction: column; align-items: center; gap: 18px; }
+  #logoPop img { width: 300px; height: 300px; border-radius: 66px; box-shadow: 0 30px 120px rgba(52,197,106,.55); }
+  #logoPop div { font: 700 74px 'Space Grotesk'; letter-spacing: -0.03em; }
+
+  #stamp { left: 140px; top: 820px; width: 800px; height: 300px; border-radius: 44px; border: 10px solid var(--accent); color: var(--accent);
+    display: grid; place-items: center; font: 700 170px 'Space Grotesk'; letter-spacing: -0.04em; background: rgba(7,9,10,.85); opacity: 0; transform: rotate(-7deg); z-index: 16; }
+  .pill { height: 104px; border-radius: 60px; padding: 0 40px; display: flex; align-items: center; gap: 18px; font: 700 44px 'Inter'; background: #0f2418; color: var(--accent-strong);
+    border: 3px solid rgba(52,197,106,.55); box-shadow: 0 24px 70px rgba(0,0,0,.6); opacity: 0; z-index: 17; white-space: nowrap; }
+  #zero { left: 190px; width: 700px; top: 1180px; height: 260px; border-radius: 48px; background: #0f2418; border: 6px solid var(--accent); z-index: 16; opacity: 0;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; box-shadow: 0 40px 120px rgba(52,197,106,.4); }
+  #zero .amt { font: 700 150px/1 'Space Grotesk'; color: #fff; letter-spacing: -0.04em; }
+  #zero .amt small { font-size: 56px; color: var(--accent-strong); }
+
+  .avatar { width: 150px; height: 150px; border-radius: 50%; display: grid; place-items: center; font: 700 64px 'Inter'; color: #fff; z-index: 18; opacity: 0;
+    box-shadow: 0 0 0 6px #07090a, 0 20px 60px rgba(0,0,0,.6); }
+  .sticker { padding: 22px 34px; border-radius: 30px; font: 700 46px 'Inter'; background: #fff; color: #07090a; z-index: 19; opacity: 0; box-shadow: 0 24px 70px rgba(0,0,0,.6); white-space: nowrap; }
+  .mini { width: 330px; height: 714px; border-radius: 46px; padding: 8px; background: #1a1c1d; box-shadow: 0 0 0 2px #2e3133, 0 30px 80px rgba(0,0,0,.7); opacity: 0; z-index: 10; }
+  .mini img { width: 314px; border-radius: 39px; display: block; }
+  .mini .label { position: absolute; left: -40px; right: -40px; bottom: -74px; text-align: center; font: 700 38px 'Space Grotesk'; color: var(--ink); }
+  .bit { position: absolute; width: 18px; height: 30px; border-radius: 4px; }
+  .em { position: absolute; font-size: 96px; }
+  #confetti, #emoji { inset: 0; pointer-events: none; z-index: 25; }
+
+  #end { inset: 0; opacity: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 40px; z-index: 40; }
+  #end img { width: 280px; height: 280px; border-radius: 62px; box-shadow: 0 30px 120px rgba(52,197,106,.45); }
+  #end .name { font: 700 130px 'Space Grotesk'; letter-spacing: -0.04em; }
+  #end .words { display: flex; gap: 34px; font: 700 84px 'Space Grotesk'; color: var(--accent); }
+  #end .words span { opacity: 0; display: inline-block; }
+  #end .free { margin-top: 10px; font: 600 40px 'Inter'; color: #a9b4ae; opacity: 0; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="bg" class="abs"></div>
+  <div id="grid" class="abs"></div>
+  <div id="glowA" class="abs glow"></div>
+  <div id="glowB" class="abs glow"></div>
+  <div id="streaks" class="abs"></div>
+  <div id="minis"></div>
+  <div id="phone" class="abs phone">
+    <div class="screen" id="screen">
+      <div class="island"></div>
+      <div id="scan" class="abs"></div>
+      <div id="hl" class="abs"></div>
+      <div id="ripple" class="ripple"></div>
+    </div>
+  </div>
+  <div id="promises"></div>
+  <div id="price" class="abs"><div class="lock">🔒</div><div class="amt">$19.99<small>/mo</small></div><div class="lbl">Unlock Premium to continue</div></div>
+  <div id="slash" class="abs"></div>
+  <div id="logoPop" class="abs"><img src="logo.svg" alt="" /><div>RepGrade</div></div>
+  <div id="stamp" class="abs">FREE</div>
+  <div id="zero" class="abs"><div class="amt">$0<small>/mo</small></div></div>
+  <div id="pills"></div>
+  <div id="avatars"></div>
+  <div id="stickers"></div>
+  <div id="confetti" class="abs"></div>
+  <div id="emoji" class="abs"></div>
+  <div id="topfade" class="abs"></div>
+  <div id="caps" class="abs"></div>
+  <div id="end" class="abs">
+    <img src="logo.svg" alt="" />
+    <div class="name">RepGrade</div>
+    <div class="words"><span>Log.</span><span>Eat.</span><span>Gain.</span></div>
+    <div class="free">100% free · Link in bio</div>
+  </div>
+</div>
+<script src="shots.js"></script>
+<script src="words.js"></script>
+<script src="stage.js"></script>
+</body>
+</html>
