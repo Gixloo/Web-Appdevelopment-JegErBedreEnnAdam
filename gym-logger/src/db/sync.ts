@@ -110,6 +110,12 @@ export async function pushWith(client: Upserter, userId: string): Promise<number
 
 const push = (userId: string) => pushWith(supabase as unknown as Upserter, userId);
 
+/**
+ * Beskjeder til gamle app-versjoner, lagt inn som rader i skyen (f.eks. rutinen «⚠️ Moved to repgrade.app»
+ * som vises i appen på den gamle github.io-adressen, som ikke kan oppdateres). Denne versjonen viser dem aldri.
+ */
+export const isServerNotice = (t: string, id: unknown) => t === 'routines' && typeof id === 'string' && id.startsWith('notice-');
+
 async function pull(userId: string) {
   const consent = await consentFor(userId);
   for (const t of SYNCED_TABLES) {
@@ -131,6 +137,10 @@ async function pull(userId: string) {
       await db.transaction('rw', table(t), db.kv, async () => {
         for (const raw of data) {
           const remote = normalizeRemote(raw as Row & Record<string, unknown>);
+          if (isServerNotice(t, remote.id)) {
+            await table(t).delete(remote.id);
+            continue;
+          }
           const local = await table(t).get(remote.id);
           if (remoteWins(local, remote)) {
             const merged = t === 'profiles' ? keepLocalSensitive(remote, local, consent) : remote;
