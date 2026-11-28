@@ -29,22 +29,38 @@ const CARDS = [
   [4.69, 5.32, 'Lyfto', '', 'i'],
 ];
 const ROW = [5.32, C.pill];
+const CLABELS = [[0.15, 1.53, '“The social one”'], [1.66, 2.81, '“The classic”'], [3.85, 5.32, '“Clean & simple”'], [5.45, C.pill, '“Everyone’s go-to”']];
+// Merkelapp som glir opp og blir stående til den byttes
+function labelAt(t, list, cls, top) {
+  const label = $('label');
+  const l = list.find(([a, b]) => t >= a && t < b);
+  if (!l) { label.style.opacity = 0; return; }
+  const [a, b, txt] = l;
+  label.className = cls;
+  label.style.top = `${top}px`;
+  setText(label, txt);
+  const v = out5(p(t, a, a + 0.3));
+  label.style.opacity = v * (1 - p(t, b - 0.08, b));
+  label.style.transform = `translateX(-50%) translateY(${(1 - v) * 36}px)`;
+}
 
-// ---------- RepGrade: hvorfor (bare sanne påstander om RepGrade), med samme merkelapp som konkurrentene ----------
-// Kamera: hver scene starter fra en skarp vinkel (kanten med USB-C, siden, toppen, baksiden eller tett over skjermen)
-// og sveiper raskt over til skjermen. [fra, til, skjermbilde, merkelapp, startvinkel]
+// ---------- RepGrade: én sveip, så klipp på slagene; hver tekst står i ca. to slag så den rekker å leses ----------
 const POSE_REST = { x: 0, y: 0, z: 0, rx: 6, ry: -10, rz: 0, s: 0.86 };
-const FEATS = [
-  [10.38, 11.03, 'home', '“Free by design”', { rx: 84, ry: 0, rz: 0, s: 1.25, y: 260 }],
-  [11.03, 11.66, 'level', '“A level for every lift”', { rx: 6, ry: -84, rz: -8, s: 1.2, x: -260 }],
-  [11.66, 12.28, 'challenge-bench', '“Challenge your friends”', { rx: 30, ry: 6, rz: 0, s: 2.4, y: 650 }],
-  [12.28, 12.91, 'feed-markus-fire', '“See every set”', { rx: -82, ry: 8, rz: 0, s: 1.25, y: -240 }],
-  [12.91, 13.56, 'tab-top', '“Global leaderboards”', { rx: 80, ry: 0, rz: 90, s: 1.2, y: 200 }],
-  [13.56, 14.35, 'home', '“Imports from Hevy, Strong & Lyfto”', { rx: 10, ry: 180, rz: -6, s: 0.95 }],
-  [14.35, 15.07, 'social-top', '“Works offline”', { rx: 4, ry: 84, rz: 8, s: 1.2, x: 260 }],
+const SLIDE_END = 10.38;
+// [fra, skjermbilde, vinkel, rulling (fra, til) i skjermpiksler]
+const CUTS = [
+  [10.38, 'home', { rx: 6, ry: -10 }],
+  [11.03, 'level', { rx: 4, ry: 10 }],
+  [11.66, 'level-full', { rx: 8, ry: -8 }, [300, 430]],
+  [12.28, 'challenge-bench', { rx: 5, ry: 9 }],
+  [12.91, 'feed-markus-fire', { rx: 7, ry: -9 }],
+  [13.56, 'home', { rx: 5, ry: 8 }],
 ];
-const REST = [
-  { rx: 8, ry: -12 }, { rx: 4, ry: 12 }, { rx: 10, ry: -6 }, { rx: -6, ry: 10 }, { rx: 6, ry: -14 }, { rx: 8, ry: 8 }, { rx: 5, ry: -10 },
+const HLABELS = [
+  [9.6, 11.03, '“Free by design”'],
+  [11.03, 12.28, '“A level for every lift”'],
+  [12.28, 13.56, '“Challenge your friends”'],
+  [13.56, 15.07, '“Imports from Hevy, Strong & Lyfto”'],
 ];
 
 // ---------- Elementer ----------
@@ -75,18 +91,21 @@ const clouds = [...document.querySelectorAll('.cloud')];
   f('.f-right', 'rotateY(90deg) translateZ(280px)');
 }
 const SCREENS = {};
-for (const name of ['home', 'level', 'challenge-bench', 'feed-markus-fire', 'tab-top', 'social-top']) {
+for (const name of ['home', 'level', 'level-full', 'challenge-bench', 'feed-markus-fire', 'tab-top', 'social-top']) {
   const img = document.createElement('img');
   img.src = `shots/${name}.png`;
   $('p3scr').insertBefore(img, $('glare'));
   SCREENS[name] = img;
 }
-function p3(o, shot, q, blur = 0) {
+function p3(o, shot, q, blur = 0, scroll = 0) {
   const el = $('p3');
   el.style.opacity = o;
   el.style.transform = `translate3d(${q.x ?? 0}px, ${q.y ?? 0}px, ${q.z ?? 0}px) rotateX(${q.rx ?? 0}deg) rotateY(${q.ry ?? 0}deg) rotateZ(${q.rz ?? 0}deg) scale(${q.s ?? 1})`;
   el.style.filter = blur > 0.3 ? `blur(${blur}px)` : 'none';
-  for (const n in SCREENS) SCREENS[n].style.opacity = n === shot ? 1 : 0;
+  for (const n in SCREENS) {
+    SCREENS[n].style.opacity = n === shot ? 1 : 0;
+    SCREENS[n].style.transform = n === shot ? `translateY(${-scroll}px)` : 'none';
+  }
   // Glansen flytter seg med vinkelen
   $('glare').style.transform = `translateX(${((q.ry ?? 0) + (q.rx ?? 0)) * 6}px)`;
 }
@@ -138,11 +157,8 @@ window.renderAt = function renderAt(t) {
       });
       const base = style === 'z' ? 2.6 : 1;
       name.style.transform = `scale(${base * lerp(1, style === 'z' ? 1.18 : 1.1, k)}) translateX(${style === 'z' ? lerp(60, -60, k) : 0}px)`;
-      label.className = style === 'i' ? 'abs inv' : 'abs';
-      label.style.top = '1290px';
-      label.style.opacity = lab ? out(p(t, a + 0.12, a + 0.3)) : 0;
-      label.style.transform = `translateX(-50%) translateY(${(1 - out5(p(t, a + 0.12, a + 0.3))) * 40}px)`;
-      setText(label, lab);
+      void lab;
+      labelAt(t, CLABELS, style === 'i' ? 'abs inv' : 'abs', 1290);
       $('flash').style.opacity = a > 0 ? (1 - p(t, a, a + 0.09)) * (style === 'i' ? 0.25 : 0.8) : 0;
     } else {
       $('card').className = 'abs layer';
@@ -156,11 +172,7 @@ window.renderAt = function renderAt(t) {
         ch.style.opacity = v;
         ch.style.transform = `translateY(${(1 - v) * 80}px)`;
       });
-      label.className = 'abs';
-      label.style.top = '1290px';
-      label.style.opacity = out(p(t, B[9], B[9] + 0.2));
-      label.style.transform = 'translateX(-50%)';
-      setText(label, '“Everyone’s go-to”');
+      labelAt(t, CLABELS, 'abs', 1290);
       $('flash').style.opacity = (1 - p(t, ROW[0], ROW[0] + 0.09)) * 0.8;
     }
   }
@@ -202,62 +214,33 @@ window.renderAt = function renderAt(t) {
     if (t >= C.me1) shake = 14 * (1 - p(t, ra, ra + 0.25));
     $('flash').style.opacity = flashAt(t, [C.talk, C.but], 0.18) + flashAt(t, [C.me1, C.me2], 0.7);
   }
-  // ===== RepGrade: telefonen sett fra kanten (som et produktbilde), så REPGRADE =====
-  else if (t < FEATS[0][0]) {
-    if (t < C.word) {
-      show('studio', 1);
-      // Starter rett på bunnkanten (USB-C og høyttalere), roterer fort opp til skjermen
-      const e = out5(p(t, C.hero + 0.18, C.word - 0.02));
-      const q = mix({ rx: 74, ry: 0, rz: 0, s: 1.35, y: 120 }, { rx: 8, ry: -14, s: 0.86 }, e);
-      q.s *= lerp(1, 1.05, p(t, C.hero, C.hero + 0.18));
-      p3(1, 'home', q, t > C.hero + 0.18 ? (1 - out(p(t, C.hero + 0.18, C.hero + 0.4))) * 6 : 0);
-    } else {
-      show('hero', 1);
-      clouds.forEach((c, i) => {
-        const y = 200 + rnd(i + 5) * 1500 - (t - C.hero) * 400 * (0.5 + rnd(i));
-        const x = ((rnd(i + 9) * 1600 + t * (30 + rnd(i) * 50)) % 1700) - 500;
-        c.style.transform = `translate(${x}px, ${y}px)`;
-      });
-      const w = $('word');
-      setText(w, letters('REPGRADE'));
-      w.style.opacity = 1;
-      [...w.children].forEach((ch, i) => {
-        const v = out5(p(t, C.word + Math.abs(i - 3.5) * 0.025, C.word + Math.abs(i - 3.5) * 0.025 + 0.25));
-        ch.style.opacity = v;
-        ch.style.transform = `translateX(${(i - 3.5) * (1 - v) * -40}px) scale(${lerp(1.6, 1, v)})`;
-        ch.style.filter = `blur(${(1 - v) * 10}px)`;
-      });
-      w.style.letterSpacing = `${lerp(0.02, 0.1, p(t, C.word, FEATS[0][0]))}em`;
-      $('p3').style.opacity = 0;
-    }
-    $('flash').style.opacity = flashAt(t, [C.hero, C.word], 0.85);
-  }
-  // ===== Hvorfor RepGrade: én grunn per slag, kameraet sveiper inn fra en ny vinkel hver gang =====
+  // ===== RepGrade: én sveip fra bunnkanten (USB-C) over til skjermen, så vanlige klipp av appen =====
   else if (t < C.end) {
     show('studio', 1);
-    const i = FEATS.findIndex(([a, b]) => t >= a && t < b);
-    const [a, b, shot, lab, from] = FEATS[i];
-    // Holder den skarpe vinkelen et øyeblikk (og skyver litt inn), så sveiper den over til skjermen
-    const e = out5(p(t, a + 0.1, a + 0.45));
-    const rest = { ...POSE_REST, ...REST[i] };
-    const k = p(t, a + 0.45, b);
-    const q = mix(from, rest, e);
-    q.s *= lerp(1, 1.06, p(t, a, a + 0.1)) * (e > 0 ? 1 : 1);
-    q.ry += lerp(0, i % 2 ? 6 : -6, k);
-    q.s *= lerp(1, 1.04, k);
-    const speed = t > a + 0.1 ? 1 - out(p(t, a + 0.1, a + 0.32)) : 0;
-    p3(1, shot, q, speed * 7);
-    $('floor').style.opacity = lerp(0.3, 1, e);
-    // Merkelappen, som hos konkurrentene (hvit på mørk bakgrunn)
-    const label = $('label');
-    label.className = 'abs inv';
-    setText(label, lab);
-    label.style.top = '1500px';
-    label.style.opacity = out(p(t, a + 0.12, a + 0.28));
-    label.style.transform = `translateX(-50%) translateY(${(1 - out5(p(t, a + 0.12, a + 0.3))) * 40}px)`;
+    let shot = 'home';
+    let q;
+    let scroll = 0;
+    if (t < SLIDE_END) {
+      const e = io(p(t, C.hero, SLIDE_END));
+      q = mix({ rx: 76, ry: 0, rz: 0, s: 1.3, y: 140 }, { rx: 6, ry: -10, s: 0.86 }, e);
+    } else {
+      const ci = CUTS.findIndex(([a], j) => t >= a && (j === CUTS.length - 1 || t < CUTS[j + 1][0]));
+      const [a, name, pose, sc] = CUTS[ci];
+      const b = ci < CUTS.length - 1 ? CUTS[ci + 1][0] : C.end;
+      const k = p(t, a, b);
+      shot = name;
+      q = { ...POSE_REST, ...pose };
+      q.s *= lerp(1, 1.05, k);
+      q.ry += lerp(0, ci % 2 ? 4 : -4, k);
+      scroll = sc ? lerp(sc[0], sc[1], io(k)) : 0;
+      $('flash').style.opacity = flashAt(t, [a], 0.22, 0.06);
+    }
+    p3(1, shot, q, 0, scroll);
+    labelAt(t, HLABELS, 'abs inv', 1500);
     // Import: navnene flyr inn i skjermen
     CHIPS.forEach((c) => (c.style.opacity = 0));
-    if (lab.includes('Imports')) {
+    const imp = HLABELS[3];
+    if (t >= imp[0]) {
       show('feat', 1);
       $('feat').style.background = 'transparent';
       $('rays').style.opacity = 0;
@@ -265,14 +248,13 @@ window.renderAt = function renderAt(t) {
       $('hub').style.opacity = 0;
       CHIPS.forEach((c, j) => {
         const start = [[-120, 380], [620, 300], [700, 1300]][j];
-        const fly = io(p(t, a + 0.2 + j * 0.08, a + 0.62 + j * 0.05));
+        const fly = io(p(t, imp[0] + 0.25 + j * 0.12, imp[0] + 0.85 + j * 0.1));
         const x = lerp(start[0], 540 - c.offsetWidth / 2, fly);
         const y = lerp(start[1], 820, fly);
-        c.style.opacity = (1 - p(t, a + 0.58 + j * 0.05, a + 0.66 + j * 0.05)) * out(p(t, a + 0.15, a + 0.3));
+        c.style.opacity = (1 - p(t, imp[0] + 0.8 + j * 0.1, imp[0] + 0.9 + j * 0.1)) * out(p(t, imp[0] + 0.2, imp[0] + 0.35));
         c.style.transform = `translate(${x}px, ${y}px) scale(${lerp(1, 0.25, fly)}) rotate(${(j - 1) * 10 * (1 - fly)}deg)`;
       });
     }
-    $('flash').style.opacity = flashAt(t, [a], 0.3, 0.07);
   }
   // ===== Slutt: RepGrade – Free by design =====
   {
