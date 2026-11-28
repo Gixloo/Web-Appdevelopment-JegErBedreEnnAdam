@@ -99,3 +99,12 @@ describe('synken reparerer id-er som tilhører andre', () => {
     expect(await db.workouts.get('w1')).toBeTruthy();
   });
 });
+
+describe('beskjeder til gamle app-versjoner', () => {
+  it('rutiner med id «notice-…» hentes aldri inn i denne versjonen', async () => {
+    const { isServerNotice } = await import('./sync');
+    expect(isServerNotice('routines', 'notice-moved-abc')).toBe(true);
+    expect(isServerNotice('routines', 'r-123')).toBe(false);
+    expect(isServerNotice('workouts', 'notice-moved-abc')).toBe(false);
+  });
+});
