@@ -23,6 +23,7 @@ import { dateShort, duration, isLongAgo, num, toDisplay } from '../../lib/format
 import { PR_LABEL } from '../../lib/calc';
 import { InstallHint } from '../profile/InstallHint';
 import { BackupReminder } from './BackupReminder';
+import { DomainBanner } from './DomainBanner';
 import { NewsCard } from './NewsCard';
 import { ProgramsBanner } from './ProgramsBanner';
 import { ImportBanner } from './ImportBanner';
@@ -115,6 +116,7 @@ export function Home() {
       </header>
 
       <main className="flex flex-col gap-4 px-4 pt-5 pb-44">
+        <DomainBanner />
         <NewsCard />
         <InstallHint />
         <ProgramsBanner days={target} />

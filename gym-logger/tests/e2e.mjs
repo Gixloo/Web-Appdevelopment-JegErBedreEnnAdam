@@ -1108,6 +1108,26 @@ try {
   // Lokal konto uten nett: filmen vises også her; «Prøv Sosialt» finnes ikke i arket (Sosialt krever konto på nett)
   await page.getByRole('heading', { name: 'Sosialt er her' }).waitFor();
   assert.equal(await btn('Prøv Sosialt').count(), 0, 'ingen «Prøv Sosialt» for lokal konto');
+  // Nytt domene: «Vi er live på repgrade.app» én gang; gammel github.io-adresse: «Vi har flyttet» med backup (lokal konto)
+  await page.evaluate(() => localStorage.setItem('repgrade-test-host', 'repgrade.app'));
+  await page.reload();
+  await page.getByRole('heading', { name: 'Vi er live på repgrade.app 🎉' }).waitFor();
+  await shot('hjem-nytt-domene');
+  await page.locator('section[aria-labelledby="domain-live"]').getByRole('button', { name: 'Lukk' }).click();
+  await page.getByRole('heading', { name: 'Vi er live på repgrade.app 🎉' }).waitFor({ state: 'detached' });
+  await page.reload();
+  await page.getByRole('heading', { name: 'Dine rutiner' }).waitFor();
+  assert.equal(await page.getByRole('heading', { name: 'Vi er live på repgrade.app 🎉' }).count(), 0, 'live-banneret vises bare til det lukkes');
+  await page.evaluate(() => localStorage.setItem('repgrade-test-host', 'adamsommernes-pixel.github.io'));
+  await page.reload();
+  const moved = page.locator('section[aria-labelledby="domain-moved"]');
+  await moved.getByRole('heading', { name: 'RepGrade har flyttet til repgrade.app' }).waitFor();
+  assert.equal(await moved.getByRole('link', { name: 'Åpne repgrade.app' }).getAttribute('href'), 'https://repgrade.app/app/', 'lenker til ny adresse');
+  await moved.getByRole('button', { name: 'Last ned backup' }).waitFor();
+  await shot('hjem-flyttet');
+  await page.evaluate(() => localStorage.removeItem('repgrade-test-host'));
+  await page.reload();
+  await page.getByRole('heading', { name: 'Dine rutiner' }).waitFor();
   await shot('hjem-rutiner');
   await page.getByRole('navigation').getByRole('link', { name: 'Profil' }).click();
   await page.getByText('Medlem siden').waitFor();
