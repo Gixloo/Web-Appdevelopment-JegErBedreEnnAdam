@@ -491,7 +491,13 @@ export function createFakeSocial(uid: () => string | null, storage: FakeStorage 
       const c = s.challenges.find((x) => x.id === cid)!;
       const joined = s.members.filter((m) => m.challenge_id === cid && m.status === 'joined').map((m) => m.user_id);
       const inside = (owner: string) => s.activities.filter((a) => a.user_id === owner && a.started_at >= c.starts_at && a.started_at < c.ends_at);
-      const lift = (a: Activity) => (c.exercise_id ? a.data.lifts?.[c.exercise_id] : undefined);
+      // Tyngste vekt faktisk løftet (som heaviest() i 014): minst 1 rep, ikke oppvarming, ikke kroppsvekt.
+      const lift = (a: Activity): number | undefined => {
+        const ws = (a.data.exercises ?? [])
+          .filter((e) => e.exercise_id === c.exercise_id && (e.kind ?? 'weight') === 'weight')
+          .flatMap((e) => e.sets.filter((s) => s.reps >= 1 && s.set_type !== 'warmup' && s.weight > 0).map((s) => s.weight));
+        return ws.length ? Math.max(...ws) : undefined;
+      };
       const reached = (owner: string): string | null => {
         if (c.kind !== 'goal') return null;
         const hit = inside(owner).filter((a) => (lift(a) ?? 0) >= (c.target ?? Infinity)).map((a) => a.started_at).sort();

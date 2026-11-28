@@ -36,13 +36,13 @@ export function kindText(k: ChallengeKind, target?: number | null, exerciseId?: 
       return t(`Flest uker med minst ${target ?? 3} økter.`, `Most weeks with at least ${target ?? 3} workouts.`);
     case 'goal':
       return t(
-        `Den som først når ${target ? `${num(target, 1)} kg` : 'målvekten'} i beregnet 1RM i ${exerciseId ? liftName(exerciseId) : 'løftet'}, vinner.`,
-        `The first to reach ${target ? `${num(target, 1)} kg` : 'the target'} estimated 1RM in ${exerciseId ? liftName(exerciseId) : 'the lift'} wins.`,
+        `Den som først løfter ${target ? `${num(target, 1)} kg` : 'målvekten'} i ${exerciseId ? liftName(exerciseId) : 'løftet'} (minst 1 rep), vinner.`,
+        `The first to lift ${target ? `${num(target, 1)} kg` : 'the target'} in ${exerciseId ? liftName(exerciseId) : 'the lift'} (at least 1 rep) wins.`,
       );
     default:
       return t(
-        `Størst økning i beregnet 1RM i ${exerciseId ? liftName(exerciseId) : 'løftet'}, fra før start til beste i perioden.`,
-        `Biggest increase in estimated 1RM in ${exerciseId ? liftName(exerciseId) : 'the lift'}, from before the start to the best in the period.`,
+        `Størst økning i tyngste løft i ${exerciseId ? liftName(exerciseId) : 'løftet'}, fra før start til beste i perioden.`,
+        `Biggest increase in heaviest lift in ${exerciseId ? liftName(exerciseId) : 'the lift'}, from before the start to the best in the period.`,
       );
   }
 }

@@ -5,16 +5,18 @@ import type { ActivityData, Visibility } from './types';
 
 // Samme scenarioer som supabase/tests/1_social.sql, så den falske varianten oppfører seg som databasen.
 
-const data = (volume_kg: number, lifts: Record<string, number> = {}): ActivityData => ({
+// `top`: tyngste vekt løftet per øvelse (1 rep). Beregnet 1RM (lifts) settes høyere, så testene viser at utfordringene bruker faktisk løft.
+const data = (volume_kg: number, top: Record<string, number> = {}): ActivityData => ({
   version: 1,
   duration_s: 3600,
   sets: 10,
   reps: 50,
   volume_kg,
-  exercises: [],
+  exercises: Object.entries(top).map(([exercise_id, weight]) => ({ exercise_id, name: exercise_id, kind: 'weight' as const, muscle_group: 'Bein',
+    sets: [{ weight: weight + 30, reps: 1, set_type: 'warmup' as const }, { weight, reps: 1, set_type: 'normal' as const }] })),
   records: [],
   muscles: {},
-  lifts,
+  lifts: Object.fromEntries(Object.entries(top).map(([k, v]) => [k, v + 15])),
   tier: null,
 });
 const ago = (h: number) => new Date(Date.now() - h * 3_600_000).toISOString();

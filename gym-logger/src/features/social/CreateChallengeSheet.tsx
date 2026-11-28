@@ -89,7 +89,7 @@ export function CreateChallengeSheet({ open, onClose, onCreated }: { open: boole
 
         {kind === 'goal' && (
           <div>
-            <div className="mb-2 text-sm text-muted">{t('Målvekt (beregnet 1RM)', 'Target (estimated 1RM)')}</div>
+            <div className="mb-2 text-sm text-muted">{t('Målvekt (faktisk løftet, minst 1 rep)', 'Target (actually lifted, at least 1 rep)')}</div>
             <NumberStepper
               label={t('Målvekt', 'Target weight')}
               value={toDisplay(goalKg, unit)}
