@@ -155,6 +155,8 @@ Teknologi: React 19, TypeScript, Vite, Tailwind CSS 4, Dexie (IndexedDB), Rechar
 4. Sjekk nettstedet lokalt med `npm run build:site && npm run site:check` (landingsside, lenker, manifest, ikoner og offline).
 5. Nye skjermbilder til manifestet og landingssiden: `npm run build && npm run screenshots` (lager en demokonto og skriver `public/screenshots/*-nb.webp` / `*-en.webp`).
 
+**Sjekker før publisering (CI):** `.github/workflows/gym-logger-ci.yml` kjører typesjekk (`tsc -b`), enhetstester, bygg og databasetester (`scripts/test-db.sh` mot Postgres på runneren) på hver pull request og push til andre grener. Publiseringen på standardgrenen kjører de samme sjekkene først og stopper om noe feiler. Hele brukerflyten (`npm run e2e`) kjøres hver natt og for hånd (`gym-logger-e2e.yml`). Dependabot foreslår oppdateringer av npm-pakker og Actions hver uke.
+
 PWA-detaljer: manifest med ikoner, snarvei «Start økt» og skjermbilder (rikere installasjonsdialog på Android), knappen «Installer appen» der nettleseren støtter det, og «Ny versjon klar – Oppdater» i stedet for automatisk omlasting midt i en økt. claude.ai-lenken kan ikke installeres eller brukes offline; bruk GitHub Pages-adressen til det.
 
 Slik installeres den på telefonen:
@@ -178,6 +180,8 @@ Når appen bygges med Supabase-nøkler, lagres alle kontoer og all trening på n
 Lokalt utviklingsoppsett: legg de samme to verdiene i `.env.local` (se `.env.example`).
 
 Den publiserbare nøkkelen er laget for å ligge i nettleseren. Row Level Security sørger for at hver bruker bare ser og endrer egne rader (testet mot Postgres 16). Synken skriver alt lokalt først; når det er nett, sendes endringene og nye hentes. Ved konflikt vinner siste endring. Feil i oppsettet (f.eks. at setup.sql ikke er kjørt) vises med en forståelig melding under Profil → Synk nå.
+
+**Konflikter (siste endring vinner):** hver rad har `updated_at` (satt av enheten) og `server_updated_at` (satt av serveren, brukes bare til «hent alt siden sist»). Når en rad hentes, erstatter den den lokale hvis den lokale ikke har usendte endringer, eller hvis den hentede er nyere (`src/db/merge.ts`). Telefoner med klokka langt fram kunne vunnet for alltid; derfor kappes `updated_at` til nå + 5 minutter både når appen sender og på serveren (`018_clamp_updated_at.sql`, med serverens klokke). Klokker som går bak taper bare mot nyere endringer. Slettede rader er «gravsteiner» (`deleted = 1`) og ryddes ikke automatisk: en opprydding må vente til alle enheter har hentet slettingen, så den er ikke laget ennå.
 
 **Før det kommer ekte brukere:** godta databehandleravtalen (DPA) i Supabase, og slå på e-postbekreftelse med egen e-posttjeneste.
 

@@ -2,13 +2,13 @@
 //   npm run e2e
 // Starter `vite preview` og går gjennom hele appen med to kontoer. Skjermbilder i tests/screens/.
 import { createRequire } from 'node:module';
-import { spawn, execSync } from 'node:child_process';
+import { spawn } from 'node:child_process';
 import { mkdir, rm } from 'node:fs/promises';
 import assert from 'node:assert/strict';
 
 const require = createRequire(import.meta.url);
 let pw;
-try { pw = require('playwright'); } catch { pw = require(execSync('npm root -g').toString().trim() + '/playwright'); }
+pw = require('playwright'); // devDependency (CI installerer nettleseren med «npx playwright install --with-deps chromium»)
 const { chromium, devices } = pw;
 
 const PORT = 4179;
