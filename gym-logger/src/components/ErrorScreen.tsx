@@ -13,15 +13,15 @@ export function ErrorScreen({ title, message, hint }: { title: string; message: 
         display: 'grid',
         placeItems: 'center',
         padding: 24,
-        background: '#07090a',
-        color: '#f2f5f3',
+        background: '#0a0a0a',
+        color: '#f2f2f3',
         fontFamily: 'system-ui, sans-serif',
       }}
     >
       <div style={{ maxWidth: 420 }}>
         <h1 style={{ fontSize: 24, margin: '0 0 8px' }}>{title}</h1>
-        <p style={{ color: '#9aa59f', margin: '0 0 12px', lineHeight: 1.5 }}>{message}</p>
-        {hint && <p style={{ color: '#9aa59f', margin: '0 0 16px', lineHeight: 1.5, fontSize: 14 }}>{hint}</p>}
+        <p style={{ color: '#a1a1a6', margin: '0 0 12px', lineHeight: 1.5 }}>{message}</p>
+        {hint && <p style={{ color: '#a1a1a6', margin: '0 0 16px', lineHeight: 1.5, fontSize: 14 }}>{hint}</p>}
         <button
           type="button"
           onClick={async () => {

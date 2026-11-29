@@ -61,8 +61,14 @@ export function Avatar({ name, color, size = 48 }: { name: string; color: string
   const p = accentPalette(color);
   return (
     <div
-      className="font-num grid shrink-0 place-items-center rounded-full font-bold"
-      style={{ width: size, height: size, background: p.accent, color: p.on, fontSize: size * 0.38 }}
+      // Blekk med en ring i brukerens farge. Ink with a ring in the user's colour.
+      className="font-num grid shrink-0 place-items-center rounded-full bg-raised font-bold text-ink"
+      style={{
+        width: size,
+        height: size,
+        boxShadow: `inset 0 0 0 ${Math.max(2, Math.round(size / 24))}px ${p.accent}`,
+        fontSize: size * 0.38,
+      }}
       aria-hidden="true"
     >
       {initials(name)}

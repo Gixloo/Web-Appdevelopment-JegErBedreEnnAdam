@@ -200,7 +200,7 @@ export function Home() {
             </ProgressRing>
             <div className="flex flex-1 flex-col gap-3">
               <div>
-                <div className="flex items-center gap-1.5 text-warn">
+                <div className="flex items-center gap-1.5 text-muted">
                   <Icon name="flame" size={18} />
                   <span className="font-num text-2xl font-bold text-ink">{stats?.streak ?? 0}</span>
                 </div>

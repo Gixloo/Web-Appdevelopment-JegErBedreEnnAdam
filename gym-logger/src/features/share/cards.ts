@@ -2,7 +2,7 @@ import { createElement, type ReactElement } from 'react';
 import { createRoot } from 'react-dom/client';
 import { flushSync } from 'react-dom';
 import { STATIC_BODY_RATIO, StaticBody } from '../../components/BodyMap';
-import { TierEmblem, tierAccent } from '../../components/TierBadge';
+import { TierEmblem } from '../../components/TierBadge';
 import { currentAccent } from '../../lib/theme';
 import type { MuscleGroup } from '../../db/types';
 import { num } from '../../lib/format';
@@ -67,13 +67,14 @@ export const CARD_SIZE: Record<CardFormat, { w: number; h: number }> = {
   post: { w: 1080, h: 1350 },
 };
 
+// Samme «papir» som appen: svart, nøytrale gråtoner, brukerens farge bare på rekorder og stanga.
 const C = {
-  bg: '#07090a',
-  ink: '#f2f5f3',
-  muted: '#9aa59f',
-  faint: '#5f6964',
-  raised: '#111513',
-  line: '#232a26',
+  bg: '#0a0a0a',
+  ink: '#f2f2f3',
+  muted: '#a1a1a6',
+  faint: '#6c6c72',
+  raised: '#161617',
+  line: '#2b2b2e',
 };
 const PAD = 84;
 
@@ -195,33 +196,26 @@ function loadFonts() {
 // ---------- Felles ramme ----------
 
 function background(ctx: Ctx, w: number, h: number) {
+  // Svart papir uten fargeskjær. Flat black paper, no colour tint.
   ctx.fillStyle = C.bg;
   ctx.fillRect(0, 0, w, h);
-  // Bare et svakt skjær av brukerens farge øverst.
-  const g = ctx.createLinearGradient(0, 0, 0, h * 0.45);
-  g.addColorStop(0, A.soft);
-  g.addColorStop(1, C.bg);
-  ctx.fillStyle = g;
-  ctx.fillRect(0, 0, w, h);
-}
-
-let logo: HTMLImageElement | null = null;
-async function loadLogo() {
-  if (logo) return;
-  try {
-    const img = new Image();
-    img.src = `${import.meta.env.BASE_URL}favicon.svg`;
-    await img.decode();
-    logo = img;
-  } catch {
-    logo = null;
-  }
 }
 
 function header(ctx: Ctx, w: number, date: string): number {
   const y = PAD + 34;
-  // Logoen (samme som app-ikonet) og navnet.
-  if (logo) ctx.drawImage(logo, PAD, y - 38, 48, 48);
+  // Stanga i blekk, som i appen. Ink barbell, as in the app.
+  ctx.fillStyle = C.ink;
+  const lx = PAD;
+  const ly = y - 12;
+  const k = 48 / 432;
+  for (const [rx, ry, rw, rh] of [
+    [96, 176, 56, 160],
+    [360, 176, 56, 160],
+    [56, 216, 40, 80],
+    [416, 216, 40, 80],
+    [152, 234, 208, 44],
+  ])
+    ctx.fillRect(lx + (rx - 40) * k, ly + (ry - 256) * k, rw * k, rh * k);
   font(ctx, 700, 32);
   draw(ctx, 'RepGrade', PAD + 64, y, C.ink);
   font(ctx, 500, 28, SANS);
@@ -237,13 +231,13 @@ function footer(ctx: Ctx, w: number, h: number, data: ShareData, emblem: HTMLIma
     font(ctx, 500, 26, SANS);
     draw(ctx, t('Styrkenivå', 'Strength level'), PAD + size + 24, y - 58, C.faint);
     font(ctx, 700, 44);
-    draw(ctx, data.tier.name, PAD + size + 24, y - 12, tierAccent(data.tier.index, A.strong));
+    draw(ctx, data.tier.name, PAD + size + 24, y - 12, C.ink);
   } else {
     font(ctx, 500, 26, SANS);
     draw(ctx, t('Logget med RepGrade', 'Logged with RepGrade'), PAD, y - 12, C.faint);
   }
   font(ctx, 600, 26, SANS);
-  draw(ctx, 'repgrade', w - PAD, y - 12, A.accent, 'right');
+  draw(ctx, 'repgrade.app', w - PAD, y - 12, C.muted, 'right');
   return 120;
 }
 
@@ -321,7 +315,7 @@ function stats(ctx: Ctx, w: number, h: number, data: ShareData, top: number, bot
     rows.push([
       t('Volum mot forrige', 'Volume vs last time'),
       `${data.volumeDiff >= 0 ? '▲' : '▼'} ${num(Math.abs(data.volumeDiff), 0)} %`,
-      data.volumeDiff >= 0 ? A.strong : C.muted,
+      data.volumeDiff >= 0 ? C.ink : C.muted,
     ]);
 
   const blockH = titleHeight(ctx, w, data.name, tSize, 2) + 56 + tileH + 50 + rows.length * rowH;
@@ -341,7 +335,7 @@ function stats(ctx: Ctx, w: number, h: number, data: ShareData, top: number, bot
     ctx.fillRect(PAD, y, w - PAD * 2, 2);
   }
   if (data.tier) {
-    const accent = tierAccent(data.tier.index, A.strong);
+    const accent = C.ink;
     y += story ? 60 : 36;
     font(ctx, 500, 30, SANS);
     draw(ctx, `${num(data.tier.score, 1)} ${t('poeng', 'points')}`, PAD, y + 4, C.muted);
@@ -598,9 +592,8 @@ export async function renderCard(
   canvas.height = h;
   const ctx = canvas.getContext('2d')!;
   A = currentAccent();
-  await loadLogo();
   const emblem = data.tier
-    ? await svgImage(createElement(TierEmblem, { index: data.tier.index, size: 200, palette: { accent: A.accent, on: A.on } }))
+    ? await svgImage(createElement(TierEmblem, { index: data.tier.index, size: 200, palette: { accent: C.ink, on: C.bg } }))
     : null;
   const body =
     level === 3 ? await svgImage(createElement(StaticBody, { levelOf: (g: MuscleGroup) => data.muscles[g] ?? 0, accent: A.accent })) : null;

@@ -82,7 +82,7 @@ export function ExerciseGuide({ exercise, autoStartDemo = false }: { exercise: E
       <ExerciseDemo exercise={exercise} autoStart={autoStartDemo} />
       <PerHandNote exercise={exercise} />
       <Block icon="book" title={t('Slik gjør du', 'How to')} tone="text-accent" items={guide.steps} ordered />
-      <Block icon="sparkle" title={t('Tips', 'Tips')} tone="text-sky-300" items={guide.tips} />
+      <Block icon="sparkle" title={t('Tips', 'Tips')} tone="text-muted" items={guide.tips} />
       <Block icon="x" title={t('Vanlige feil', 'Common mistakes')} tone="text-warn" items={guide.mistakes} />
     </div>
   );

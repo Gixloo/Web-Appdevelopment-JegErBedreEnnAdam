@@ -304,10 +304,17 @@ export function ExerciseDetail() {
                   <div className="h-56" role="img" aria-label={`${t('Graf', 'Chart')}: ${metric.label} ${t('over tid', 'over time')}`}>
                     <ResponsiveContainer width="100%" height="100%">
                       <LineChart data={chart} margin={{ top: 8, right: 12, left: -8, bottom: 0 }}>
-                        <CartesianGrid stroke="#232a26" vertical={false} />
-                        <XAxis dataKey="date" stroke="#66706a" tick={{ fontSize: 11 }} tickLine={false} axisLine={false} minTickGap={16} />
+                        <CartesianGrid stroke="var(--color-line)" vertical={false} />
+                        <XAxis
+                          dataKey="date"
+                          stroke="var(--color-faint)"
+                          tick={{ fontSize: 11 }}
+                          tickLine={false}
+                          axisLine={false}
+                          minTickGap={16}
+                        />
                         <YAxis
-                          stroke="#66706a"
+                          stroke="var(--color-faint)"
                           tick={{ fontSize: 11 }}
                           tickLine={false}
                           axisLine={false}
@@ -315,8 +322,13 @@ export function ExerciseDetail() {
                           domain={['auto', 'auto']}
                         />
                         <Tooltip
-                          contentStyle={{ background: '#161b18', border: '1px solid #232a26', borderRadius: 12, color: '#f2f5f3' }}
-                          labelStyle={{ color: '#9ba59f' }}
+                          contentStyle={{
+                            background: 'var(--color-raised)',
+                            border: '1px solid var(--color-line)',
+                            borderRadius: 12,
+                            color: 'var(--color-ink)',
+                          }}
+                          labelStyle={{ color: 'var(--color-muted)' }}
                           formatter={(v) => [metric.suffix === 'weight' ? `${num(Number(v))} ${unit}` : fmt(Number(v)), metric.label]}
                         />
                         <Line
@@ -325,7 +337,7 @@ export function ExerciseDetail() {
                           stroke="var(--color-ink)"
                           strokeWidth={2.5}
                           dot={{ r: 3, fill: 'var(--color-ink)', strokeWidth: 0 }}
-                          activeDot={{ r: 5, fill: '#7dffaa' }}
+                          activeDot={{ r: 5, fill: 'var(--color-ink)' }}
                         />
                       </LineChart>
                     </ResponsiveContainer>
