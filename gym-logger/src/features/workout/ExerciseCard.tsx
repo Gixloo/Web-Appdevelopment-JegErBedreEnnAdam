@@ -152,7 +152,7 @@ export function ExerciseCard({
             <span className="truncate">{exerciseName(exercise)}</span>
             <RankedBadge exerciseId={we.exercise_id} />
           </h2>
-          <p className="font-num text-xs text-faint">
+          <p className="tabular text-xs text-faint">
             {doneCount}/{sorted.length} sets
             {we.target_reps ? ` · ${t('mål', 'goal')} ${workSetCount} × ${we.target_reps}` : ''}
             {!isWeight ? ` · ${KIND_LABEL[kind]}` : ''} · {t('hvile', 'rest')} {duration(we.rest_seconds * 1000)}

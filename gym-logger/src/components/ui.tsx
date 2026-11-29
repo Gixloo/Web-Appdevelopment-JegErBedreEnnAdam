@@ -84,10 +84,10 @@ export function Page({
           {brand ? (
             <div className="min-w-0 flex-1">
               <Logo size={11} className="text-[10px] leading-none text-faint" />
-              <h1 className="truncate text-lg font-bold">{title}</h1>
+              <h1 className="truncate text-xl font-bold">{title}</h1>
             </div>
           ) : (
-            <h1 className="min-w-0 flex-1 truncate text-lg font-bold">{title}</h1>
+            <h1 className="min-w-0 flex-1 truncate py-1 text-[1.75rem] leading-tight font-bold tracking-tight">{title}</h1>
           )}
           {actions}
         </div>
@@ -304,7 +304,8 @@ export function PRBadge({ label }: { label?: string }) {
 }
 
 export function SectionTitle({ children }: { children: ReactNode }) {
-  return <h2 className="mt-6 mb-2 text-sm font-semibold text-ink">{children}</h2>;
+  // Seksjonsoverskrift som i en trykt logg: små versaler med luft. Section heading: small caps-style label.
+  return <h2 className="mt-7 mb-2 text-xs font-semibold tracking-[0.08em] text-muted uppercase">{children}</h2>;
 }
 
 /** Liten nøkkeltall-boks. */

@@ -435,7 +435,7 @@ try {
   await page.getByRole('heading', { name: 'Styrkenivå' }).waitFor();
   await page.getByText('Olympia', { exact: true }).waitFor();
   await page.getByText(/Tren (press|trekk).*-løft/).waitFor();
-  const levelHeads = await page.locator('main h2').allInnerTexts();
+  const levelHeads = await page.locator('main h2').allTextContents(); // tekstinnholdet, ikke visningen (overskriftene vises med versaler)
   assert.ok(
     levelHeads.indexOf('Dine løft') >= 0 && levelHeads.indexOf('Dine løft') < levelHeads.indexOf('Kategorier'),
     `løftene står over kategoriene (${levelHeads.join(' | ')})`,

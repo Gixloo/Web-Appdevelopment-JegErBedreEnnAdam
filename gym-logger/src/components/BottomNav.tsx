@@ -75,7 +75,7 @@ export function BottomNav() {
             >
               <Icon name={active ? 'play' : 'plus'} size={24} strokeWidth={2.6} />
             </span>
-            <span className="font-num text-[11px] font-semibold text-accent">
+            <span className="tabular text-[11px] font-semibold text-accent">
               {active
                 ? isLongAgo(active.started_at, now)
                   ? t('Økt', 'Workout')
