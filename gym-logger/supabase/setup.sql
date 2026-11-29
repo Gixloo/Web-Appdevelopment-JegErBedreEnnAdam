@@ -1334,7 +1334,7 @@ revoke all on function public.standings_of(uuid) from public, anon, authenticate
 -- Nå: primærnøkkelen er (user_id, id), og appen sender med «on conflict (user_id, id)».
 -- Fase 1 (denne fila): id er FORTSATT unik i hele tabellen (indeksen «<tabell>_id_key»), så eldre app-versjoner
 -- som sender «on conflict (id)» virker som før. Kollisjoner repareres fortsatt av synken.
--- Fase 2 (supabase/pending/018_drop_global_id_keys.sql): fjerner den globale id-indeksen når alle har oppdatert.
+-- Fase 2 (supabase/pending/drop_global_id_keys.sql): fjerner den globale id-indeksen når alle har oppdatert.
 -- Trygt å kjøre flere ganger.
 
 do $$

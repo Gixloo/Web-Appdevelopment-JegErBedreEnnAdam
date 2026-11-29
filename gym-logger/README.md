@@ -217,7 +217,7 @@ Alt sosialt ligger i `supabase/migrations/012_social.sql` (tabeller, sikkerhetsr
 
 **Forslag (1.4):** `013_suggestions.sql` legger til «Folk du kanskje kjenner» (`suggestions()`, felles venner først), lar private kontoer på 16+ finnes i navnesøk (bare navn, @brukernavn og farge), kolonnen `social_profiles.suggestable` («Vis meg i forslag») og `follow_counts()`. Kjør den på samme måte før 1.4 publiseres. Uten den viser appen bare ingen forslag; resten virker.
 
-**Id-er per bruker (017, to faser):** primærnøkkelen i de synkede tabellene er `(user_id, id)`, og appen sender med `on conflict (user_id, id)`. I fase 1 (`017_user_scoped_keys.sql`) er `id` fortsatt unik i hele tabellen (indeksen `<tabell>_id_key`), så eldre app-versjoner virker, og synken reparerer kollisjoner som før (rekey/ownId). Fase 2 (`supabase/pending/018_drop_global_id_keys.sql`) kjøres når alle har oppdatert: da kan to brukere ha samme id. Flytt fila til `migrations/` når den er kjørt.
+**Id-er per bruker (017, to faser):** primærnøkkelen i de synkede tabellene er `(user_id, id)`, og appen sender med `on conflict (user_id, id)`. I fase 1 (`017_user_scoped_keys.sql`) er `id` fortsatt unik i hele tabellen (indeksen `<tabell>_id_key`), så eldre app-versjoner virker, og synken reparerer kollisjoner som før (rekey/ownId). Fase 2 (`supabase/pending/drop_global_id_keys.sql`) kjøres når alle har oppdatert: da kan to brukere ha samme id. Flytt fila til `migrations/` når den er kjørt.
 
 **Faktisk løft i utfordringer (1.4):** `014_heaviest.sql` gjør at «Først til målet» og «Størst fremgang» regnes fra den tyngste vekten som faktisk ble løftet (minst 1 rep, ikke oppvarming, ikke kroppsvekt), hentet fra settene i de delte øktene. Kjør den sammen med 013.
 

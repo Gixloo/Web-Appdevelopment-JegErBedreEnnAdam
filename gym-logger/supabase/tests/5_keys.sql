@@ -28,7 +28,7 @@ select test.fails(format($q$select pg_temp.w(%L, 'B sin')$q$, :'B'), 'fase 1: sa
 
 -- ===== Fase 2 =====
 reset role;
-\ir ../pending/018_drop_global_id_keys.sql
+\ir ../pending/drop_global_id_keys.sql
 set role authenticated;
 select pg_temp.as_user(:'B');
 select pg_temp.w(:'B', 'B sin');
