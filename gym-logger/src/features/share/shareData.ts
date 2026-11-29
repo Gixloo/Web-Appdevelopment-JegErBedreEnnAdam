@@ -7,6 +7,7 @@ import { formatSetShort, kindOf } from '../../lib/kinds';
 import { exerciseName } from '../../lib/exerciseName';
 import { guideFor } from '../../db/library';
 import type { StrengthProfile } from '../../lib/strength';
+import { spineData, type SpinePlate } from '../progress/spine';
 
 // Alt et delekort trenger, ferdig formatert i gjeldende språk og enhet.
 
@@ -31,6 +32,10 @@ export interface ShareData {
   /** 0–4 per muskelgruppe i denne økta (hovedmuskel 1, sekundær 0,5 per set). */
   muscles: Partial<Record<MuscleGroup, number>>;
   tier: { index: number; name: string; score: number; progress: number } | null;
+  /** «Stanga»: de siste øktene fram til og med denne, som skiver (kort 5). */
+  spine: SpinePlate[];
+  /** Denne øktas id, så kortet kan fremheve skiva. */
+  workoutId: string;
 }
 
 /** Nivå 0–4 for en muskelgruppe ut fra arbeidssett i én økt. */
@@ -89,6 +94,13 @@ export async function buildShareData(
   const vol = volume(sets);
   const prevVol = earlier ? volume((await setsForWorkout(earlier.id)).filter((s) => s.completed_at)) : 0;
 
+  // Stanga: økter fram til og med denne. Rekord-økter fra prMap (sett-id → økt-id).
+  const allSets = await db.sets.toArray();
+  const setWorkout = new Map(allSets.map((s) => [s.id, s.workout_id]));
+  const prWorkouts = new Set([...prMap.keys()].map((id) => setWorkout.get(id)).filter((x): x is string => !!x));
+  const upTo = (await db.workouts.toArray()).filter((w) => w.started_at <= workout.started_at);
+  const spine = spineData(upTo, allSets, prWorkouts);
+
   const ms = workout.ended_at ? new Date(workout.ended_at).getTime() - new Date(workout.started_at).getTime() : 0;
   return {
     name: workout.name,
@@ -107,5 +119,7 @@ export async function buildShareData(
       strength && strength.lifts.length
         ? { index: strength.tier.index, name: strength.tier.name, score: strength.score, progress: strength.progress }
         : null,
+    spine,
+    workoutId,
   };
 }

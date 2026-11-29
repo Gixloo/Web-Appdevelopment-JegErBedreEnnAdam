@@ -11,7 +11,7 @@ import type { ShareData } from './shareData';
 
 // Delekort tegnet med Canvas 2D: fire nivåer fra enkle tall til hele økta, i story- og postformat.
 
-export type CardLevel = 1 | 2 | 3 | 4;
+export type CardLevel = 1 | 2 | 3 | 4 | 5;
 export type CardFormat = 'story' | 'post';
 
 export const CARD_LEVELS: { level: CardLevel; readonly name: string; readonly text: string }[] = [
@@ -49,6 +49,15 @@ export const CARD_LEVELS: { level: CardLevel; readonly name: string; readonly te
     },
     get text() {
       return t('Hver øvelse med alle sets', 'Every exercise with all sets');
+    },
+  },
+  {
+    level: 5,
+    get name() {
+      return t('Stanga', 'The bar');
+    },
+    get text() {
+      return t('De siste øktene som vektskiver', 'Your recent workouts as weight plates');
     },
   },
 ];
@@ -514,6 +523,52 @@ function full(ctx: Ctx, w: number, h: number, data: ShareData, top: number, bott
   draw(ctx, `${data.sets} sets · ${data.reps} reps · ${data.volume} ${data.unit}`, w - PAD, bottom - 10, C.ink, 'right');
 }
 
+/**
+ * Kort 5, «Stanga»: de siste øktene som skiver på stenger (størrelse = volum, ring = rekord),
+ * med denne økta fylt i brukerens farge. Card 5: recent workouts as plates on bars.
+ */
+function spineCard(ctx: Ctx, w: number, h: number, data: ShareData, top: number, bottom: number) {
+  const story = h > 1500;
+  let y = title(ctx, w, top, data.name, story ? 96 : 80, 2) + 24;
+  font(ctx, 500, story ? 40 : 34, SANS);
+  const n = data.spine.length;
+  draw(ctx, t(`Mine siste ${n} økter`, `My last ${n} workouts`), PAD, y + 20, C.muted);
+  y += story ? 90 : 70;
+  // Færre økter gir større skiver: 4–8 per stang, stengene midtstilt i plassen som er igjen.
+  const perRow = Math.min(8, Math.max(4, Math.ceil(Math.sqrt(n * 1.6))));
+  const rows = Math.max(1, Math.ceil(n / perRow));
+  const cell = (w - PAD * 2) / perRow;
+  const rowH = Math.min(cell * 1.3, (bottom - y - 70) / rows);
+  const maxD = Math.min(cell - 12, rowH - 24);
+  y += Math.max(0, (bottom - 70 - y - rows * rowH) / 2);
+  data.spine.forEach((p, i) => {
+    const r = Math.floor(i / perRow);
+    const cx = PAD + cell * (i % perRow) + cell / 2;
+    const cy = y + r * rowH + rowH / 2;
+    if (i % perRow === 0) {
+      // Stanga for denne raden
+      ctx.fillStyle = C.line;
+      ctx.fillRect(PAD - 20, cy - 3, w - PAD * 2 + 40, 6);
+    }
+    const d = maxD * p.size;
+    const current = p.id === data.workoutId;
+    ctx.beginPath();
+    ctx.arc(cx, cy, d / 2, 0, Math.PI * 2);
+    ctx.fillStyle = current ? A.accent : C.raised;
+    ctx.fill();
+    ctx.lineWidth = 6;
+    ctx.strokeStyle = p.pr ? A.strong : C.line;
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(cx, cy, d * 0.12, 0, Math.PI * 2);
+    ctx.fillStyle = C.bg;
+    ctx.fill();
+  });
+  font(ctx, 500, story ? 32 : 28, SANS);
+  draw(ctx, t('Størrelse = volum · ring = rekord', 'Size = volume · ring = record'), PAD, bottom - 10, C.faint);
+  draw(ctx, `${data.volume} ${data.unit}`, w - PAD, bottom - 10, C.ink, 'right');
+}
+
 /** Tegner ett kort og returnerer canvasen. */
 export async function renderCard(
   data: ShareData,
@@ -541,7 +596,8 @@ export async function renderCard(
   if (level === 1) basic(ctx, w, h, data, top, bottom);
   else if (level === 2) stats(ctx, w, h, data, top, bottom);
   else if (level === 3) highlights(ctx, w, h, data, top, bottom, body!);
-  else full(ctx, w, h, data, top, bottom);
+  else if (level === 4) full(ctx, w, h, data, top, bottom);
+  else spineCard(ctx, w, h, data, top, bottom);
   return canvas;
 }
 

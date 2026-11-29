@@ -233,6 +233,16 @@ try {
   await page.locator('main').waitFor();
   await dismiss();
   await shot('history');
+
+  // Delekort 5, «Stanga»: lagres som bildet kortet faktisk lager
+  await page.locator('main button').first().click();
+  await btn('Del økta').click();
+  const sheet = page.getByRole('dialog', { name: 'Del økta' });
+  await sheet.getByRole('tab', { name: /Stanga/ }).click();
+  await page.waitForTimeout(900);
+  const src = await sheet.getByRole('img', { name: /Delekort: Stanga/ }).getAttribute('src');
+  await writeFile(join(CURRENT, 'share-spine.png'), Buffer.from(src.split(',')[1], 'base64'));
+  shots.push('share-spine');
   await ctx.close();
 
   // ---------- Sammenlign med baseline ----------
