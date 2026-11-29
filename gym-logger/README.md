@@ -219,6 +219,8 @@ Alt sosialt ligger i `supabase/migrations/012_social.sql` (tabeller, sikkerhetsr
 
 **Ledertavler som ikke kan jukses (015):** `015_strength_integrity.sql` gjør at serveren aldri tar nivå og poeng fra telefonen. `score` og `tier_index` regnes ut på serveren fra poengene per løft; et løft teller bare om det finnes i en delt økt de siste 30 dagene, kan ikke gi mer enn det tyngste delte settet tillater (for en person på 45 kg, de rauseste standardene), og kan stige høyst 10 poeng per døgn. «Fremgang» bruker serverens egen poenghistorikk (`score_history`). Kroppsvekten forlater fortsatt aldri telefonen. Formelen og løftlista i SQL holdes lik appen av `src/lib/strengthSql.test.ts` og `supabase/tests/fixtures/score-from-ratio.json`. Den falske varianten (`src/social/fake.ts`, brukt i e2e) stoler fortsatt på telefonen.
 
+**Ledertavler for mange brukere (019):** `019_board_aggregates.sql` lar *Flest økter* og *Fremgang* lese små månedstabeller (`activity_months`, `score_months`) som triggere holder oppdatert, i stedet for å telle økter og slå opp poeng for hver profil. Månedene er UTC; appen ber om lokal midnatt den 1., og tavla retter for timene imellom. Andre tidspunkter regnes som før. Bygger på 015. Ytelsestest med 10 000 brukere og 400 000 økter: `BENCH=1 npm run test:db` (økter 436 → 45 ms, fremgang 101 → 36 ms lokalt).
+
 **Faktisk løft i utfordringer (1.4):** `014_heaviest.sql` gjør at «Først til målet» og «Størst fremgang» regnes fra den tyngste vekten som faktisk ble løftet (minst 1 rep, ikke oppvarming, ikke kroppsvekt), hentet fra settene i de delte øktene. Kjør den sammen med 013.
 
 **Rapporter** lagres i tabellen `reports` og kan bare leses i Supabase-dashbordet (Table Editor → `reports`, eller SQL Editor):

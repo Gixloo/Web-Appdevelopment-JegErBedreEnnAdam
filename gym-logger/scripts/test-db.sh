@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Tester databaseoppsettet (migrasjonene og sikkerhetsreglene) mot en midlertidig lokal Postgres.
 #   bash scripts/test-db.sh
+#   BENCH=1 bash scripts/test-db.sh   (ytelsestest for ledertavlene, ~10 000 brukere)
 # Krever Postgres 15+ installert (initdb/pg_ctl). Ingenting sendes til Supabase.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -28,6 +29,10 @@ for f in supabase/migrations/*.sql; do
 done
 # Kjør migrasjonene to ganger: de skal tåle det (setup.sql kjøres ofte på nytt).
 for f in "${FILES[@]}" "${FILES[@]:1}"; do run env PGOPTIONS="-c client_min_messages=warning" "${PSQL[@]}" -f "$f" >/dev/null; done
+if [ "${BENCH:-}" = 1 ]; then
+  run "${PSQL[@]}" -f supabase/bench/boards.sql
+  exit 0
+fi
 FAILED=0
 for t in supabase/tests/[1-9]*.sql; do
   echo "▶ $t"
