@@ -1,8 +1,9 @@
+import { reportError } from '../lib/errorReport';
 import { useEffect, useSyncExternalStore } from 'react';
 import { liveQuery } from 'dexie';
 import { db } from './dexie';
 import { SYNCED_TABLES, type Row, type SyncedTable } from './types';
-import { normalizeRemote, remoteWins } from './merge';
+import { clampFuture, normalizeRemote, remoteWins } from './merge';
 import { rekey } from './rekey';
 import { ownId } from './ownIds';
 import { supabase } from '../lib/supabase';
@@ -49,8 +50,16 @@ export interface Upserter {
   from(table: string): { upsert(rows: unknown[], opts: { onConflict: string }): PromiseLike<{ error: { message: string; code?: string } | null }> };
 }
 
-/** Nektet fordi id-en allerede tilhører en annen bruker (sikkerhetsregelen «own rows»). */
-const isForeignId = (e: { message: string }) => /row-level security/i.test(e.message);
+/**
+ * Nektet fordi id-en allerede tilhører en annen bruker. Før 017: sikkerhetsregelen «own rows» (row-level security).
+ * Fase 1 av 017: nøkkelen er (user_id, id), men id er fortsatt unik for eldre apper (indeksen «<tabell>_id_key»).
+ * Etter fase 2 kan to brukere ha samme id, og dette skjer ikke lenger.
+ */
+export const isForeignId = (e: { message: string; code?: string }) =>
+  /row-level security/i.test(e.message) || (e.code === '23505' && /unique constraint "\w+_id_key"/i.test(e.message));
+
+/** Hver bruker har sine egne id-er: nøkkelen i skyen er (user_id, id) fra 017. */
+export const CONFLICT_KEY = 'user_id,id';
 
 /**
  * Sender lokale endringer. Innebygde øvelser sendes aldri (samme id for alle). Nekter databasen en rad fordi
@@ -69,13 +78,13 @@ export async function pushWith(client: Upserter, userId: string): Promise<number
       const rows = await table(t).where('dirty').equals(1).toArray();
       const payloadOf = ({ dirty: _dirty, ...r }: Row & Record<string, unknown>) => {
         const p = cloudPayload(t, fitIntegers(t, r as Record<string, unknown>), consent);
-        return p === null ? null : { ...p, user_id: userId };
+        return p === null ? null : { ...p, updated_at: clampFuture(String(p.updated_at)), user_id: userId };
       };
       for (let i = 0; i < rows.length; i += PAGE) {
         const chunk = rows.slice(i, i + PAGE);
         const payload = chunk.map(payloadOf).filter((r) => r !== null);
         let sent = chunk;
-        const { error } = await client.from(t).upsert(payload, { onConflict: 'id' });
+        const { error } = await client.from(t).upsert(payload, { onConflict: CONFLICT_KEY });
         if (error) {
           if (!isForeignId(error) || t === 'profiles') throw new Error(`${t}: ${error.message}`);
           // Finn radene som tilhører andre, én og én, og gi dem egne id-er.
@@ -86,7 +95,7 @@ export async function pushWith(client: Upserter, userId: string): Promise<number
               sent.push(r);
               continue;
             }
-            const res = await client.from(t).upsert([p], { onConflict: 'id' });
+            const res = await client.from(t).upsert([p], { onConflict: CONFLICT_KEY });
             if (!res.error) sent.push(r);
             else if (isForeignId(res.error) && (await rekey(t, r.id, ownId(r.id, userId)))) fixed++;
             else throw new Error(`${t}: ${res.error.message}`);
@@ -228,6 +237,7 @@ export function syncNow(): Promise<void> {
       await pull(user.id);
       setStatus({ state: 'idle', lastSync: new Date().toISOString(), pending: await countPending() });
     } catch (e) {
+      reportError(e, 'sync');
       setStatus({ state: navigator.onLine ? 'error' : 'offline', error: friendlySyncError(e instanceof Error ? e.message : String(e)) });
     } finally {
       running = null;

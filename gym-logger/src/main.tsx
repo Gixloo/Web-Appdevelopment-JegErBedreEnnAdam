@@ -9,10 +9,15 @@ import { WhatsNewHost, fetchWhatsNew, showWhatsNew } from './components/whatsNew
 import { listenForInstall } from './lib/pwa';
 import { flushPendingSaves } from './lib/autosave';
 import { watchResume } from './lib/resume';
+import { reportError } from './lib/errorReport';
 import { t } from './i18n';
 import './index.css';
 
 watchResume();
+
+// Krasj og uventede feil registreres (uten personopplysninger, se src/lib/errorReport.ts).
+window.addEventListener('error', (e) => reportError(e.error ?? e.message, 'error'));
+window.addEventListener('unhandledrejection', (e) => reportError(e.reason, 'promise'));
 
 // Service worker (offline) bare i den vanlige PWA-versjonen.
 if (!__ARTIFACT__) {
