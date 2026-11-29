@@ -1,0 +1,121 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8" />
+<title>RepGrade versus – ad stage</title>
+<style>
+  @font-face { font-family: 'Space Grotesk'; font-weight: 700; src: url(fonts/sg-700.woff2) format('woff2'); }
+  @font-face { font-family: 'Inter'; font-weight: 100 900; src: url(fonts/inter.woff2) format('woff2'); }
+  :root { --accent: #34c56a; --accent-strong: #7dd89e; --ink: #f2f5f3; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1080px; height: 1920px; overflow: hidden; background: #07090a; }
+  #stage { position: relative; width: 1080px; height: 1920px; overflow: hidden; font-family: 'Inter', sans-serif; }
+  .abs { position: absolute; }
+  .layer { inset: 0; opacity: 0; }
+  .g { color: var(--accent); }
+
+  /* Konkurrentene: navnet i vår egen skrift (ingen logoer) */
+  #card { background: radial-gradient(90% 60% at 50% 45%, #ffffff 0%, #eceff2 100%); }
+  #card.inv { background: radial-gradient(90% 60% at 50% 45%, #1a1d1f 0%, #07090a 100%); }
+  #name { left: -300px; right: -300px; top: 760px; text-align: center; font: 700 200px/1 'Space Grotesk'; letter-spacing: -0.045em; color: #0b0c0d; white-space: nowrap; }
+  #card.inv #name { color: #fff; }
+  #name span { display: inline-block; }
+  #row { left: -400px; right: -400px; top: 830px; display: flex; justify-content: center; gap: 90px; font: 700 124px/1 'Space Grotesk'; letter-spacing: -0.04em; color: #0b0c0d; white-space: nowrap; }
+  #label { left: 50%; top: 1290px; z-index: 30; opacity: 0; background: #0b0c0d; color: #fff; font: 600 58px 'Inter'; padding: 18px 38px; white-space: nowrap; }
+  #label.inv { background: #fff; color: #0b0c0d; }
+  #flash { inset: 0; background: #fff; opacity: 0; }
+
+  /* «Talk-talk … Me» */
+  #dark { background: radial-gradient(80% 50% at 50% 45%, #15191b 0%, #07090a 100%); }
+  #pill { left: 120px; right: 120px; top: 760px; height: 200px; border-radius: 100px; background: #1b2023; border: 2px solid #2a3135; display: flex; align-items: center; gap: 40px; padding: 0 64px;
+    font: 600 84px 'Inter'; color: #e8ecee; overflow: hidden; }
+  #pill .dot { width: 70px; height: 70px; border-radius: 50%; background: conic-gradient(#e8ecee 0 25%, #9aa3a8 0 50%, #e8ecee 0 75%, #9aa3a8 0); flex: none; }
+  #caret { width: 6px; height: 90px; background: #e8ecee; }
+  #words { left: 40px; right: 40px; top: 1290px; text-align: center; font: 700 110px 'Space Grotesk'; letter-spacing: -0.02em; color: #fff; text-shadow: 0 8px 40px rgba(0,0,0,.7); white-space: nowrap; }
+  #burst { left: 190px; top: 510px; width: 700px; height: 700px; opacity: 0; }
+  #me { left: 390px; top: 710px; width: 300px; height: 300px; border-radius: 66px; opacity: 0; box-shadow: 0 0 140px rgba(52,197,106,.6); }
+  #ring { left: 540px; top: 860px; width: 10px; height: 10px; border-radius: 50%; border: 8px solid var(--accent); opacity: 0; }
+
+  /* RepGrade */
+  #hero { background: linear-gradient(#cfe9da 0%, #8fc9a7 38%, #2f6b4a 72%, #0b1a12 100%); }
+  .cloud { position: absolute; border-radius: 50%; background: rgba(255,255,255,.55); filter: blur(60px); }
+  #feat { background: radial-gradient(90% 60% at 50% 30%, #12301f 0%, #07100b 70%); }
+  #rays { left: -540px; top: -400px; width: 2160px; height: 2160px; opacity: .22; background: repeating-conic-gradient(from 0deg at 50% 50%, rgba(52,197,106,.0) 0deg 9deg, rgba(52,197,106,.55) 9deg 10deg); }
+  #word { left: 0; right: 0; top: 860px; text-align: center; font: 700 150px 'Space Grotesk'; letter-spacing: 0.06em; color: #0c1a12; opacity: 0; white-space: nowrap; }
+  #word span { display: inline-block; }
+  #head { left: 60px; right: 60px; top: 210px; text-align: center; font: 700 112px/1.0 'Space Grotesk'; letter-spacing: -0.035em; color: #fff; z-index: 5; }
+  #head .w { display: inline-block; overflow: hidden; vertical-align: top; padding: 0.02em 0.12em 0.2em; margin: 0 -0.06em -0.14em; }
+  #head .w > span { display: inline-block; }
+  #sub { left: 80px; right: 80px; top: 470px; text-align: center; font: 600 46px 'Inter'; color: #b9c9bf; z-index: 5; }
+  .phone { position: absolute; width: 560px; height: 1185px; border-radius: 74px; background: #141617; padding: 12px; box-shadow: 0 0 0 2px #2b2f31, 0 60px 160px rgba(0,0,0,.55), 0 0 120px rgba(52,197,106,.25); opacity: 0; transform-origin: 50% 50%; }
+  .phone .scr { width: 536px; height: 1161px; border-radius: 62px; overflow: hidden; position: relative; background: #0b0b0c; }
+  .phone img { position: absolute; left: 0; top: 0; width: 536px; }
+  .phone .sweep { position: absolute; top: -200px; bottom: -200px; width: 180px; left: -300px; background: linear-gradient(90deg, transparent, rgba(255,255,255,.28), transparent); transform: skewX(-18deg); }
+  .chip { position: absolute; height: 150px; padding: 0 54px; border-radius: 80px; background: #fff; color: #0b0c0d; display: flex; align-items: center; font: 700 76px 'Space Grotesk'; letter-spacing: -0.03em; opacity: 0; white-space: nowrap; }
+  #hub { left: 400px; top: 1180px; width: 280px; height: 280px; border-radius: 62px; opacity: 0; box-shadow: 0 0 140px rgba(52,197,106,.55); }
+  #big0 { left: 0; right: 0; top: 760px; text-align: center; font: 700 330px/1 'Space Grotesk'; letter-spacing: -0.06em; color: #fff; opacity: 0; }
+  #big0 small { font-size: 120px; color: var(--accent); letter-spacing: -0.03em; }
+
+
+  /* 3D-telefon: front, bakside og fire kanter (bunnen med USB-C og høyttalerhull) */
+  #studio { background: radial-gradient(70% 45% at 50% 42%, #26302b 0%, #121614 55%, #070908 100%); }
+  #floor { left: 140px; right: 140px; top: 1430px; height: 140px; border-radius: 50%; background: radial-gradient(closest-side, rgba(0,0,0,.65), transparent); filter: blur(10px); }
+  #rig { left: 0; top: 0; width: 1080px; height: 1920px; perspective: 1700px; perspective-origin: 50% 45%; }
+  #p3 { position: absolute; left: 260px; top: 300px; width: 560px; height: 1185px; transform-style: preserve-3d; opacity: 0; }
+  .face { position: absolute; backface-visibility: hidden; }
+  .f-front { left: 0; top: 0; width: 560px; height: 1185px; border-radius: 64px; background: #0c0d0e; padding: 14px; box-shadow: inset 0 0 0 3px #3b4144; }
+  .f-front .scr { position: relative; width: 532px; height: 1157px; border-radius: 52px; overflow: hidden; background: #000; }
+  .f-front img { position: absolute; left: 0; top: 0; width: 532px; opacity: 0; }
+  .f-front .island { position: absolute; left: 50%; top: 16px; width: 150px; height: 42px; margin-left: -75px; border-radius: 22px; background: #000; z-index: 3; }
+  .f-front .glare { position: absolute; inset: 0; background: linear-gradient(115deg, transparent 30%, rgba(255,255,255,.16) 45%, transparent 60%); z-index: 4; }
+  .f-back { left: 0; top: 0; width: 560px; height: 1185px; border-radius: 64px; background: linear-gradient(160deg, #3a403d, #1b1f1d); }
+  .edge { background: linear-gradient(180deg, #8d9692 0%, #5d6662 35%, #3a413e 65%, #6f7874 100%); }
+  .f-top, .f-bottom { left: 0; top: 557.5px; width: 560px; height: 70px; border-radius: 35px; }
+  .f-left, .f-right { left: 245px; top: 0; width: 70px; height: 1185px; border-radius: 35px; background: linear-gradient(90deg, #8d9692 0%, #5d6662 35%, #3a413e 65%, #6f7874 100%); }
+  .f-bottom { display: flex; align-items: center; justify-content: center; gap: 14px; }
+  .f-bottom i { width: 13px; height: 13px; border-radius: 50%; background: #0d0f0e; box-shadow: inset 0 2px 3px rgba(0,0,0,.9); }
+  .f-bottom .port { width: 96px; height: 30px; border-radius: 15px; background: #111413; box-shadow: inset 0 0 0 4px #2a302d, inset 0 3px 6px #000; margin: 0 20px; }
+  .f-bottom .screw { width: 10px; height: 10px; background: #9aa39f; }
+  #grain { inset: 0; opacity: .07; background-image: repeating-radial-gradient(circle at 17% 32%, #fff 0 1px, transparent 1px 3px); mix-blend-mode: overlay; pointer-events: none; }
+  #vignette { inset: 0; background: radial-gradient(70% 60% at 50% 50%, transparent 55%, rgba(0,0,0,.55)); pointer-events: none; }
+  #end { inset: 0; opacity: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 30px; background: radial-gradient(80% 50% at 50% 50%, #12301f 0%, #050807 100%); }
+  #end img { width: 230px; height: 230px; border-radius: 52px; box-shadow: 0 30px 120px rgba(52,197,106,.45); }
+  #end .name { font: 700 124px 'Space Grotesk'; letter-spacing: -0.04em; color: #fff; }
+  #end .tag { font: 700 68px 'Space Grotesk'; letter-spacing: -0.02em; color: var(--accent); }
+  #end .url { margin-top: 10px; padding: 14px 34px; border-radius: 50px; border: 2px solid rgba(52,197,106,.5); font: 600 42px 'Inter'; color: #dfe9e3; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="card" class="abs layer"><div id="name" class="abs"></div><div id="row" class="abs"><span>Hevy</span><span>Strong</span><span>Lyfto</span></div></div>
+  <div id="dark" class="abs layer">
+    <div id="pill" class="abs"><span class="dot"></span><span id="pillText"></span><span id="caret"></span></div>
+    <svg id="burst" class="abs" viewBox="-300 -300 600 600"></svg>
+    <div id="ring" class="abs"></div>
+    <img id="me" class="abs" src="logo.svg" alt="" />
+    <div id="words" class="abs"></div>
+  </div>
+  <div id="hero" class="abs layer"><div id="clouds"></div><div id="word" class="abs"></div></div>
+  <div id="feat" class="abs layer"><div id="rays" class="abs"></div><div id="big0" class="abs">0<small> kr / $0</small></div><div id="chips"></div><img id="hub" class="abs" src="logo.svg" alt="" /></div>
+  <div id="phones"></div>
+  <div id="studio" class="abs layer"><div id="floor" class="abs"></div></div>
+  <div id="rig" class="abs"><div id="p3">
+    <div class="face f-back"></div>
+    <div class="face f-top edge"></div>
+    <div class="face f-bottom edge"><i></i><i></i><i></i><i></i><i></i><i class="screw"></i><span class="port"></span><i class="screw"></i><i></i><i></i><i></i></div>
+    <div class="face f-left"></div>
+    <div class="face f-right"></div>
+    <div class="face f-front"><div class="scr" id="p3scr"><span class="island"></span><span class="glare" id="glare"></span></div></div>
+  </div></div>
+  <div id="head" class="abs"></div>
+  <div id="sub" class="abs"></div>
+  <div id="label" class="abs"></div>
+  <div id="end" class="abs"><img src="logo.svg" alt="" /><div class="name">RepGrade</div><div class="tag">Free by design.</div><div class="url">repgrade.app</div></div>
+  <div id="flash" class="abs"></div>
+  <div id="vignette" class="abs"></div>
+  <div id="grain" class="abs"></div>
+</div>
+<script src="shots.js"></script>
+<script src="stage.js"></script>
+</body>
+</html>

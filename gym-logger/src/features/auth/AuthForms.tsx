@@ -67,22 +67,53 @@ export function SignUp() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState(false);
+  // «Feil e-post?»: tilbake til skjemaet med alt utfylt og e-postfeltet valgt
+  const [fixEmail, setFixEmail] = useState(false);
   const { busy, error, onSubmit } = useSubmit(async () => {
     if ((await signUp(name, email, password)) === 'confirm-email') setConfirm(true);
   });
+  useEffect(() => {
+    if (!fixEmail || confirm) return;
+    const el = document.getElementById('signup-email') as HTMLInputElement | null;
+    el?.focus();
+    el?.select();
+  }, [fixEmail, confirm]);
 
   if (confirm) {
     return (
-      <Shell title={t('Sjekk e-posten', 'Check your email')} subtitle={t(`Vi har sendt en lenke til ${email}. Trykk på den for å bekrefte kontoen, og logg så inn.`, `We sent a link to ${email}. Tap it to confirm your account, then log in.`)}>
-        <Link to="/login" className="font-semibold text-accent">
-          {t('Gå til innlogging', 'Go to login')}
-        </Link>
+      <Shell title={t('Sjekk e-posten', 'Check your email')} subtitle={t('Trykk på lenken i e-posten for å bekrefte kontoen, og logg så inn.', 'Tap the link in the email to confirm your account, then log in.')}>
+        <div className="rounded-xl border border-line bg-surface p-4" data-sent-to>
+          <div className="text-sm text-muted">{t('Sendt til', 'Sent to')}</div>
+          <div className="mt-0.5 flex items-center gap-2 text-lg font-semibold break-all">
+            <Icon name="check" size={18} className="shrink-0 text-accent" />
+            {email.trim()}
+          </div>
+          <p className="mt-2 text-xs text-faint">{t('Finner du den ikke? Sjekk søppelpost eller kampanjer.', "Can't find it? Check your spam or promotions folder.")}</p>
+        </div>
+        <div className="mt-4 flex flex-col gap-2">
+          <Link to="/login" className="flex min-h-12 items-center justify-center rounded-xl bg-accent font-semibold text-on-accent">
+            {t('Gå til innlogging', 'Go to login')}
+          </Link>
+          <button
+            type="button"
+            className="min-h-12 rounded-xl border border-line font-semibold text-ink active:bg-raised"
+            onClick={() => {
+              setConfirm(false);
+              setFixEmail(true);
+            }}
+          >
+            {t('Feil e-post?', 'Wrong email?')}
+          </button>
+        </div>
       </Shell>
     );
   }
 
   return (
-    <Shell title={t('Lag konto', 'Create account')} subtitle={t('Det tar under ett minutt.', 'It takes less than a minute.')}>
+    <Shell
+      title={t('Lag konto', 'Create account')}
+      subtitle={fixEmail ? t('Rett e-postadressen og trykk «Lag konto» igjen.', 'Fix your email address and tap “Create account” again.') : t('Det tar under ett minutt.', 'It takes less than a minute.')}
+    >
       <form className="flex flex-col gap-4" onSubmit={onSubmit} noValidate>
         <label className="flex flex-col gap-1.5">
           <span className="text-sm text-muted">{t('Navn', 'Name')}</span>

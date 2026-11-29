@@ -5,7 +5,7 @@ import { getLang, t } from '../../i18n';
 // Personvernerklæring. Hold innholdet i sync med README og landingssiden.
 // Bør gjennomgås av noen med juridisk kompetanse før lansering.
 
-export const PRIVACY_UPDATED = '2026-11-28';
+export const PRIVACY_UPDATED = '2026-11-29';
 const CONTROLLER = 'Adam Sommernes';
 const CONTACT = 'adamsommernes@icloud.com';
 
@@ -104,6 +104,7 @@ const NB: Section[] = [
       <ul>
         <li><b>På enheten:</b> i nettleserens lagring (IndexedDB) for denne appen.</li>
         <li><b>I skyen (bare sky-konto):</b> hos Supabase, i et datasenter i EU (Frankfurt). Supabase er databehandler for oss og behandler data bare etter våre instrukser.</li>
+        <li><b>E-post</b> (bekreftelse av konto og tilbakestilling av passord) sendes via Resend, fra et datasenter i EU (Irland). Resend får bare e-postadressen din og selve e-posten, er databehandler for oss og bruker ikke dataene til noe annet.</li>
         <li><b>Nettsiden</b> leveres av GitHub Pages, som kan registrere IP-adresse i tekniske logger. Vi har ikke tilgang til disse loggene.</li>
         <li>Delekort lages på telefonen og deles bare når du selv trykker «Del».</li>
       </ul>
@@ -147,7 +148,7 @@ const NB: Section[] = [
   },
   {
     h: 'Endringer',
-    body: <p>Ved vesentlige endringer oppdaterer vi denne siden og datoen under. Sist oppdatert: 28. november 2026.</p>,
+    body: <p>Ved vesentlige endringer oppdaterer vi denne siden og datoen under. Sist oppdatert: 29. november 2026.</p>,
   },
 ];
 
@@ -235,6 +236,7 @@ const EN: Section[] = [
       <ul>
         <li><b>On the device:</b> in the browser storage (IndexedDB) for this app.</li>
         <li><b>In the cloud (cloud accounts only):</b> with Supabase, in a data centre in the EU (Frankfurt). Supabase is our data processor and only processes data on our instructions.</li>
+        <li><b>Email</b> (account confirmation and password reset) is sent through Resend, from a data centre in the EU (Ireland). Resend only receives your email address and the email itself, is our data processor and does not use the data for anything else.</li>
         <li><b>The website</b> is served by GitHub Pages, which may record IP addresses in technical logs. We have no access to those logs.</li>
         <li>Share cards are made on your phone and only shared when you tap “Share”.</li>
       </ul>
@@ -273,7 +275,7 @@ const EN: Section[] = [
   },
   {
     h: 'Changes',
-    body: <p>If we make significant changes, we update this page and the date below. Last updated: 28 November 2026.</p>,
+    body: <p>If we make significant changes, we update this page and the date below. Last updated: 29 November 2026.</p>,
   },
 ];
 
