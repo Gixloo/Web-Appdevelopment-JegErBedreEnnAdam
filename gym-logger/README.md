@@ -155,6 +155,8 @@ Teknologi: React 19, TypeScript, Vite, Tailwind CSS 4, Dexie (IndexedDB), Rechar
 4. Sjekk nettstedet lokalt med `npm run build:site && npm run site:check` (landingsside, lenker, manifest, ikoner og offline).
 5. Nye skjermbilder til manifestet og landingssiden: `npm run build && npm run screenshots` (lager en demokonto og skriver `public/screenshots/*-nb.webp` / `*-en.webp`).
 
+**Sjekker før publisering (CI):** `.github/workflows/gym-logger-ci.yml` kjører typesjekk (`tsc -b`), enhetstester, bygg og databasetester (`scripts/test-db.sh` mot Postgres på runneren) på hver pull request og push til andre grener. Publiseringen på standardgrenen kjører de samme sjekkene først og stopper om noe feiler. Hele brukerflyten (`npm run e2e`) kjøres hver natt og for hånd (`gym-logger-e2e.yml`). Dependabot foreslår oppdateringer av npm-pakker og Actions hver uke.
+
 PWA-detaljer: manifest med ikoner, snarvei «Start økt» og skjermbilder (rikere installasjonsdialog på Android), knappen «Installer appen» der nettleseren støtter det, og «Ny versjon klar – Oppdater» i stedet for automatisk omlasting midt i en økt. claude.ai-lenken kan ikke installeres eller brukes offline; bruk GitHub Pages-adressen til det.
 
 Slik installeres den på telefonen:
