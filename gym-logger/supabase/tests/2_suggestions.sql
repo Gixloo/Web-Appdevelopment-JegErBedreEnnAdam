@@ -21,7 +21,8 @@ begin;
 insert into auth.users (id) select unnest(array[:'M', :'F', :'G', :'S', :'T', :'O', :'N', :'U', :'Q', :'BL', :'W']::uuid[]);
 insert into public.profiles (id, user_id, updated_at, social)
 select u::text, u, now(), 1 from unnest(array[:'M', :'F', :'G', :'S', :'T', :'O', :'N', :'U', :'Q', :'BL', :'W']::uuid[]) u;
--- Profilene lages som eier (RLS testes i 1_social.sql).
+-- Profilene lages som eier (RLS testes i 1_social.sql), med ferdig godkjente styrketall (uten triggere; 015 testes i 3_strength.sql).
+set session_replication_role = replica;
 insert into public.social_profiles (user_id, handle, display_name, visibility, is_16_plus, tier_index, suggestable) values
   (:'M', 'meg', 'Meg', 1, true, 3, true),
   (:'F', 'frida', 'Frida', 3, true, 4, true),
@@ -34,6 +35,7 @@ insert into public.social_profiles (user_id, handle, display_name, visibility, i
   (:'Q', 'quinn', 'Quinn', 1, true, 2, true),
   (:'BL', 'blokk', 'Blokk', 3, true, 2, true),
   (:'W', 'walter', 'Walter', 3, true, 2, true);
+set session_replication_role = origin;
 update public.profiles set social = 0 where user_id = :'W';
 insert into public.follows (follower, followee, status) values
   (:'M', :'F', 'accepted'), (:'M', :'G', 'accepted'),

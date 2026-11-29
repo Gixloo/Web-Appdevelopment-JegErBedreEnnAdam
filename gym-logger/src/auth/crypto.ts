@@ -1,6 +1,9 @@
 // Passord lagres aldri i klartekst: PBKDF2-SHA256 med tilfeldig salt via WebCrypto.
 
-const ITERATIONS = 210_000;
+/** Antall runder for nye passord (OWASP 2023: 600 000 for PBKDF2-SHA256). Lagres per konto, så det kan økes senere. */
+export const ITERATIONS = 600_000;
+/** Kontoer laget før antallet ble lagret per konto brukte dette. Accounts without a stored count used this. */
+export const LEGACY_ITERATIONS = 210_000;
 
 const toB64 = (buf: ArrayBuffer | Uint8Array) => {
   const bytes = buf instanceof Uint8Array ? buf : new Uint8Array(buf);

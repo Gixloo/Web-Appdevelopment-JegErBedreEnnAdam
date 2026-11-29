@@ -64,7 +64,7 @@ const SCORES = [10, 30, 50, 70, 85, 98];
 
 type AnchorId = 'bench' | 'squat' | 'deadlift' | 'ohp' | 'row' | 'pullup' | 'dip' | 'curl';
 
-const STANDARDS: Record<AnchorId, { male: Anchors; female: Anchors; category: Category }> = {
+export const STANDARDS: Record<AnchorId, { male: Anchors; female: Anchors; category: Category }> = {
   bench: { male: [0.5, 0.75, 1.0, 1.5, 1.9, 2.4], female: [0.3, 0.5, 0.8, 1.15, 1.5, 1.85], category: 'push' },
   ohp: { male: [0.35, 0.5, 0.7, 0.95, 1.2, 1.5], female: [0.2, 0.35, 0.5, 0.7, 0.95, 1.2], category: 'push' },
   dip: { male: [1.0, 1.2, 1.45, 1.8, 2.1, 2.5], female: [0.9, 1.05, 1.2, 1.5, 1.8, 2.1], category: 'push' },

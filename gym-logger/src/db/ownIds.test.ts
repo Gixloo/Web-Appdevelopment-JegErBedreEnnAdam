@@ -52,16 +52,27 @@ describe('id-er merket med kontoen', () => {
 });
 
 /** Liten «sky»: hver id eies av én bruker; andres id-er nektes som i Supabase (row-level security). */
-function fakeCloud(owner: Map<string, string>, me: string): Upserter & { saved: Map<string, Record<string, unknown>> } {
+function fakeCloud(
+  owner: Map<string, string>,
+  me: string,
+  style: 'rls' | 'unique' = 'rls',
+): Upserter & { saved: Map<string, Record<string, unknown>>; keys: string[] } {
   const saved = new Map<string, Record<string, unknown>>();
+  const keys: string[] = [];
   return {
     saved,
+    keys,
     from: (table: string) => ({
-      upsert: async (rows: unknown[]) => {
+      upsert: async (rows: unknown[], opts: { onConflict: string }) => {
+        keys.push(opts.onConflict);
         for (const r of rows as Record<string, unknown>[]) {
           const key = `${table}:${r.id}`;
-          if (owner.has(key) && owner.get(key) !== me)
-            return { error: { message: `new row violates row-level security policy for table "${table}"`, code: '42501' } };
+          if (owner.has(key) && owner.get(key) !== me) {
+            // Før 017: row-level security. Fase 1 av 017: den globale id-indeksen.
+            return style === 'rls'
+              ? { error: { message: `new row violates row-level security policy for table "${table}"`, code: '42501' } }
+              : { error: { message: `duplicate key value violates unique constraint "${table}_id_key"`, code: '23505' } };
+          }
         }
         for (const r of rows as Record<string, unknown>[]) {
           owner.set(`${table}:${r.id}`, me);
@@ -133,6 +144,23 @@ describe('synken reparerer id-er som tilhører andre', () => {
     // Ingenting igjen å sende
     expect(await db.sets.where('dirty').equals(1).count()).toBe(0);
     expect(await pushWith(cloud, ME)).toBe(0);
+  });
+
+  it('fase 1 av 017: samme reparasjon når databasen svarer med den globale id-indeksen, og nøkkelen er (user_id, id)', async () => {
+    await db.workouts.put({ ...base, id: 'hevy-w-2', routine_id: null, name: 'Legs', started_at: stamp, ended_at: stamp, notes: '' });
+    const owner = new Map([['workouts:hevy-w-2', OTHER]]);
+    const cloud = fakeCloud(owner, ME, 'unique');
+    expect(await pushWith(cloud, ME)).toBe(1);
+    expect(owner.get(`workouts:${ownId('hevy-w-2', ME)}`)).toBe(ME);
+    expect(new Set(cloud.keys)).toEqual(new Set(['user_id,id']));
+  });
+
+  it('andre unike brudd regnes ikke som fremmed id', async () => {
+    const { isForeignId } = await import('./sync');
+    expect(isForeignId({ message: 'duplicate key value violates unique constraint "social_profiles_handle_key"', code: '23505' })).toBe(
+      false,
+    );
+    expect(isForeignId({ message: 'duplicate key value violates unique constraint "sets_id_key"', code: '23505' })).toBe(true);
   });
 
   it('andre feil (f.eks. manglende tilgang) repareres ikke, men vises', async () => {

@@ -181,6 +181,8 @@ Lokalt utviklingsoppsett: legg de samme to verdiene i `.env.local` (se `.env.exa
 
 Den publiserbare nøkkelen er laget for å ligge i nettleseren. Row Level Security sørger for at hver bruker bare ser og endrer egne rader (testet mot Postgres 16). Synken skriver alt lokalt først; når det er nett, sendes endringene og nye hentes. Ved konflikt vinner siste endring. Feil i oppsettet (f.eks. at setup.sql ikke er kjørt) vises med en forståelig melding under Profil → Synk nå.
 
+**Konflikter (siste endring vinner):** hver rad har `updated_at` (satt av enheten) og `server_updated_at` (satt av serveren, brukes bare til «hent alt siden sist»). Når en rad hentes, erstatter den den lokale hvis den lokale ikke har usendte endringer, eller hvis den hentede er nyere (`src/db/merge.ts`). Telefoner med klokka langt fram kunne vunnet for alltid; derfor kappes `updated_at` til nå + 5 minutter både når appen sender og på serveren (`018_clamp_updated_at.sql`, med serverens klokke). Klokker som går bak taper bare mot nyere endringer. Slettede rader er «gravsteiner» (`deleted = 1`) og ryddes ikke automatisk: en opprydding må vente til alle enheter har hentet slettingen, så den er ikke laget ennå.
+
 **Før det kommer ekte brukere:** godta databehandleravtalen (DPA) i Supabase, og slå på e-postbekreftelse med egen e-posttjeneste.
 
 ## Eget domene: repgrade.app
@@ -219,6 +221,12 @@ Alt sosialt ligger i `supabase/migrations/012_social.sql` (tabeller, sikkerhetsr
 
 **Forslag (1.4):** `013_suggestions.sql` legger til «Folk du kanskje kjenner» (`suggestions()`, felles venner først), lar private kontoer på 16+ finnes i navnesøk (bare navn, @brukernavn og farge), kolonnen `social_profiles.suggestable` («Vis meg i forslag») og `follow_counts()`. Kjør den på samme måte før 1.4 publiseres. Uten den viser appen bare ingen forslag; resten virker.
 
+**Ledertavler som ikke kan jukses (015):** `015_strength_integrity.sql` gjør at serveren aldri tar nivå og poeng fra telefonen. `score` og `tier_index` regnes ut på serveren fra poengene per løft; et løft teller bare om det finnes i en delt økt de siste 30 dagene, kan ikke gi mer enn det tyngste delte settet tillater (for en person på 45 kg, de rauseste standardene), og kan stige høyst 10 poeng per døgn. «Fremgang» bruker serverens egen poenghistorikk (`score_history`). Kroppsvekten forlater fortsatt aldri telefonen. Formelen og løftlista i SQL holdes lik appen av `src/lib/strengthSql.test.ts` og `supabase/tests/fixtures/score-from-ratio.json`. Den falske varianten (`src/social/fake.ts`, brukt i e2e) stoler fortsatt på telefonen.
+
+**Ledertavler for mange brukere (019):** `019_board_aggregates.sql` lar *Flest økter* og *Fremgang* lese små månedstabeller (`activity_months`, `score_months`) som triggere holder oppdatert, i stedet for å telle økter og slå opp poeng for hver profil. Månedene er UTC; appen ber om lokal midnatt den 1., og tavla retter for timene imellom. Andre tidspunkter regnes som før. Bygger på 015. Ytelsestest med 10 000 brukere og 400 000 økter: `BENCH=1 npm run test:db` (økter 436 → 45 ms, fremgang 101 → 36 ms lokalt).
+
+**Id-er per bruker (017, to faser):** primærnøkkelen i de synkede tabellene er `(user_id, id)`, og appen sender med `on conflict (user_id, id)`. I fase 1 (`017_user_scoped_keys.sql`) er `id` fortsatt unik i hele tabellen (indeksen `<tabell>_id_key`), så eldre app-versjoner virker, og synken reparerer kollisjoner som før (rekey/ownId). Fase 2 (`supabase/pending/drop_global_id_keys.sql`) kjøres når alle har oppdatert: da kan to brukere ha samme id. Flytt fila til `migrations/` når den er kjørt.
+
 **Faktisk løft i utfordringer (1.4):** `014_heaviest.sql` gjør at «Først til målet» og «Størst fremgang» regnes fra den tyngste vekten som faktisk ble løftet (minst 1 rep, ikke oppvarming, ikke kroppsvekt), hentet fra settene i de delte øktene. Kjør den sammen med 013.
 
 **Rapporter** lagres i tabellen `reports` og kan bare leses i Supabase-dashbordet (Table Editor → `reports`, eller SQL Editor):
@@ -255,6 +263,19 @@ Ikke sjekket ennå (gjør dette selv før lansering, det tar noen minutter):
 - Personvernerklæringen ligger i appen under `/privacy` (`src/features/legal/PrivacyPage.tsx`), på norsk og engelsk, og lenkes fra velkomstsiden, registreringen, Profil og landingssiden. Behandlingsansvarlig: Adam Sommernes.
 - Kroppsvekt, høyde, fødselsår og kjønn behandles som mulige helseopplysninger (art. 9). Med sky-konto sendes de bare til Supabase etter uttrykkelig samtykke (avkrysning i oppstarten og under Rediger profil). Uten samtykke hoppes kroppsvekt-loggen over i synken og feltene sendes tomme (`src/db/consent.ts`). Trekkes samtykket, slettes kroppsvekt-loggen i skyen.
 - Ingen analyse, reklame eller sporingscookies.
+- Feilrapporter (016): krasj, uventede feil og synkfeil sendes til `client_errors` uten bruker-id, e-post, navn, brukernavn eller treningsdata (`src/lib/errorReport.ts` vasker meldingen og gjør ruten generell). Slettes etter 90 dager. Beskrevet i personvernerklæringen.
+
+## Moderering (rapporter)
+
+Når noen rapporterer en bruker eller en økt, lagres rapporten i `public.reports` (brukere kan bare legge inn, ikke lese), og en trigger kaller Edge-funksjonen `report-alert`, som sender deg en e-post via Resend.
+
+**Oppsett (én gang):**
+1. Supabase → **Edge Functions → Secrets**: `RESEND_API_KEY` (en Resend-nøkkel med «Sending access»), `REPORT_ALERT_TO` (e-posten din) og `REPORT_ALERT_SECRET` (en lang tilfeldig streng).
+2. Deploy funksjonen: `supabase functions deploy report-alert --no-verify-jwt` (eller lim inn `supabase/functions/report-alert/index.ts` som ny funksjon «report-alert» i dashbordet, med «Verify JWT» av).
+3. SQL Editor: `select vault.create_secret('https://<prosjekt>.supabase.co/functions/v1/report-alert', 'report_alert_url'); select vault.create_secret('<samme REPORT_ALERT_SECRET>', 'report_alert_secret');`
+4. Test: legg inn en rapport i appen; e-posten kommer innen et minutt. Feiler varselet, lagres rapporten likevel (se Edge Functions → Logs).
+
+**Behandling:** åpne `supabase/admin/moderation.sql` i SQL Editor. Se åpne rapporter, se økta som ble rapportert, fjern en økt eller hele den sosiale profilen ved behov, og marker rapporten som `resolved` eller `dismissed` med et notat. Gjentatt misbruk: slett kontoen under Authentication → Users. Samme fil viser de vanligste feilene fra appen (`client_errors`).
 - **Før lansering:** få erklæringen gjennomgått av noen med juridisk kompetanse, og inngå databehandleravtale (DPA) med Supabase (de har en standard DPA i dashbordet).
 
 ## Versjonsnummer
@@ -278,7 +299,7 @@ Oppsett (én gang, ca. 10 minutter):
 1. **Lag nøkler** på din egen maskin: `npx web-push generate-vapid-keys`. Du får en offentlig og en privat nøkkel.
 2. **GitHub:** Settings → Secrets and variables → Actions → **Variables** → ny variabel `VITE_VAPID_PUBLIC_KEY` = den offentlige nøkkelen (den er ikke hemmelig).
 3. **Supabase → Edge Functions → Secrets:** legg inn `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` (f.eks. `mailto:deg@eksempel.no`) og `CRON_SECRET` (en lang tilfeldig tekst du finner på).
-4. **Deploy funksjonen** (navnet kan bli noe annet enn `rest-alarms` i editoren; bruk da det navnet i adressen i steg 5) (Supabase CLI): `supabase functions deploy rest-alarms --no-verify-jwt --project-ref <prosjekt-id>`. Eller lim inn `supabase/functions/rest-alarms/index.ts` i Supabase → Edge Functions → «Deploy a new function», kall den `rest-alarms` og slå av «Verify JWT».
+4. **Deploy funksjonen** (navnet kan bli noe annet enn `rest-alarms` i editoren; bruk da det navnet i adressen i steg 5) (Supabase CLI): `supabase functions deploy rest-alarms --no-verify-jwt --project-ref <prosjekt-id>`. Eller i Supabase → Edge Functions → «Deploy a new function»: kall den `rest-alarms`, lim inn `supabase/functions/rest-alarms/index.ts`, legg til en fil til som heter `handler.ts` med innholdet fra `supabase/functions/rest-alarms/handler.ts`, og slå av «Verify JWT». Mangler en hemmelighet, svarer funksjonen med 500 og navnet på det som mangler (se Logs). Mislykkede sendinger telles i svaret (`failed`) og logges uten innholdet i varselet.
 5. **Supabase → SQL Editor**, kjør (bytt ut verdiene):
    ```sql
    select vault.create_secret('https://<prosjekt-id>.supabase.co/functions/v1/rest-alarms', 'rest_alarm_url');
@@ -287,7 +308,7 @@ Oppsett (én gang, ca. 10 minutter):
 6. Kjør så `supabase/migrations/010_push.sql` i SQL Editor (lager tabellene og jobben som sjekker hvert 5. sekund).
 7. Publiser appen på nytt (merge til main), så bygget får den offentlige nøkkelen.
 
-**Oppdatering i 1.2 (én gang):** kjør `supabase/migrations/011_push_device.sql` i SQL Editor og lim inn den nye koden fra `supabase/functions/rest-alarms/index.ts` i funksjonen din (heter den noe annet, f.eks. `quick-worker`, bruk den). Da går varselet bare til telefonen som startet pausen. Appen virker også før dette (varselet går da til alle enhetene dine).
+**Oppdatering i 1.2 (én gang):** kjør `supabase/migrations/011_push_device.sql` i SQL Editor og lim inn den nye koden fra `supabase/functions/rest-alarms/` (`index.ts` og `handler.ts`) i funksjonen din (heter den noe annet, f.eks. `quick-worker`, bruk den). Da går varselet bare til telefonen som startet pausen. Appen virker også før dette (varselet går da til alle enhetene dine).
 
 Sjekk: slå på varselet i Profil, start en økt, fullfør et set og lås telefonen. Når pausen er over, kommer «Pausen er over – Benkpress – neste set». Funksjonens logg i Supabase viser `{"alarms":1,"sent":1}`.
 
