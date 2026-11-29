@@ -150,7 +150,7 @@ Teknologi: React 19, TypeScript, Vite, Tailwind CSS 4, Dexie (IndexedDB), Rechar
 1. I GitHub: **Settings → Pages → Source: GitHub Actions**.
 2. Workflowen `.github/workflows/gym-logger-pages.yml` bygger og publiserer når `gym-logger/` endres på repoets standardgren. Den kan også startes manuelt under **Actions**.
 3. Nettstedet bygges med `npm run build:site` (til `dist-site/`):
-   - **Landingsside** på `https://<brukernavn>.github.io/<repo>/` (`landing/index.html`, ren HTML, norsk/engelsk).
+   - **Landingsside** på norsk i roten (`/`) og på engelsk under `/en/`, begge laget fra malen `landing/index.html` (ren HTML; hver tekst har en `<span data-nb>` og en `<span data-en>`) av `scripts/landing.mjs`. Hver side har egen tittel, beskrivelse, JSON-LD og hreflang-lenker, og begge står i `sitemap.xml`. Språkvelgeren er lenker; besøkende med en nettleser på det andre språket får et lite hint, ingen omdirigering.
    - **Appen** på `https://<brukernavn>.github.io/<repo>/app/` (installerbar PWA, virker offline).
 4. Sjekk nettstedet lokalt med `npm run build:site && npm run site:check` (landingsside, lenker, manifest, ikoner og offline).
 5. Nye skjermbilder til manifestet og landingssiden: `npm run build && npm run screenshots` (lager en demokonto og skriver `public/screenshots/*-nb.webp` / `*-en.webp`).
