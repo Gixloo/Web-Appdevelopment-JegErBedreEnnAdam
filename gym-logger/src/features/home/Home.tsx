@@ -11,7 +11,7 @@ import { shareApp } from '../../lib/shareApp';
 import { RangePicker, useRange } from '../../components/RangePicker';
 import { inRange, rangeBounds, rangeLabel, yearsWithData } from '../../lib/range';
 import { guideFor } from '../../db/library';
-import { Avatar, ProgressRing, WeekStrip } from '../../components/widgets';
+import { Avatar, WeekStrip } from '../../components/widgets';
 import { Icon } from '../../components/Icon';
 import { useExerciseMap } from '../workout/ExercisePicker';
 import { openStartSheet } from '../workout/StartSheet';
@@ -102,12 +102,13 @@ export function Home() {
         <div className="flex items-center gap-3 pt-5">
           <div className="min-w-0 flex-1">
             <Logo size={16} anchor className="mb-1 text-xs text-faint" />
-            <p className="text-sm text-muted first-letter:uppercase">
+            {/* Dagens side: datoen er tittelen, hilsenen står under. Today's page: the date is the title. */}
+            <h1 className="truncate text-[1.75rem] leading-tight font-bold tracking-tight first-letter:uppercase">
               {new Date().toLocaleDateString(locale(), { weekday: 'long', day: 'numeric', month: 'long' })}
-            </p>
-            <h1 className="truncate text-2xl font-bold tracking-tight">
-              {greeting()}, {first}
             </h1>
+            <p className="text-sm text-muted">
+              {greeting()}, {first}
+            </p>
             {strength && <LevelBadge strength={strength.profile} />}
             {strength && <LevelNudge profile={strength.profile} />}
           </div>
@@ -168,13 +169,13 @@ export function Home() {
           <button
             type="button"
             onClick={() => navigate('/workout')}
-            className="flex items-center gap-3 rounded-xl bg-accent p-4 text-left text-on-accent"
+            className="flex items-center gap-3 border-y border-line py-4 text-left"
           >
-            <span className="grid size-11 place-items-center rounded-xl bg-black/15">
+            <span className="grid size-11 place-items-center rounded-full border-2 border-mark text-mark">
               <Icon name="play" />
             </span>
             <span className="flex-1">
-              <span className="block text-sm font-medium opacity-75">{t('Økt pågår', 'Workout in progress')}</span>
+              <span className="block text-sm text-muted">{t('Økt pågår', 'Workout in progress')}</span>
               <span className="block text-lg font-bold">{active.name}</span>
             </span>
             <span className="font-num text-2xl font-bold">
@@ -183,60 +184,33 @@ export function Home() {
           </button>
         )}
 
-        <Card className="p-5">
-          <div className="flex items-center gap-5">
-            <ProgressRing
-              value={stats?.count ?? 0}
-              max={target}
-              label={t(`${stats?.count ?? 0} av ${target} økter denne uka`, `${stats?.count ?? 0} of ${target} workouts this week`)}
-            >
-              <div>
-                <div className="font-num text-4xl leading-none font-bold">
-                  {stats?.count ?? 0}
-                  <span className="text-xl text-faint">/{target}</span>
-                </div>
-                <div className="mt-1 text-xs text-muted">{t('denne uka', 'this week')}</div>
-              </div>
-            </ProgressRing>
-            <div className="flex flex-1 flex-col gap-3">
-              <div>
-                <div className="flex items-center gap-1.5 text-muted">
-                  <Icon name="flame" size={18} />
-                  <span className="font-num text-2xl font-bold text-ink">{stats?.streak ?? 0}</span>
-                </div>
-                <div className="text-xs text-muted">
-                  {stats?.streak === 1 ? t('uke på rad', 'week in a row') : t('uker på rad', 'weeks in a row')}
-                </div>
-              </div>
-              <div>
-                <div className="font-num text-2xl font-bold">{num(toDisplay(stats?.volume ?? 0, unit), 0)}</div>
-                <div className="text-xs text-muted">
-                  {unit} {t('løftet denne uka', 'lifted this week')}
-                </div>
-              </div>
-            </div>
-          </div>
-          <div className="mt-5">
-            <WeekStrip trained={stats?.days ?? Array(7).fill(false)} today={stats?.today ?? 0} />
-          </div>
-          {stats && stats.count >= target && (
-            <p className="mt-4 rounded-xl bg-accent-soft/40 px-3 py-2 text-center text-sm font-medium text-accent-strong">
-              {t('Ukemålet er nådd.', 'Weekly goal reached.')}
-            </p>
-          )}
-        </Card>
-
         {!active && data?.next && (
-          <Card className="p-5">
-            <div className="text-sm font-semibold text-muted">{t('Neste økt', 'Next workout')}</div>
-            <h2 className="mt-1 text-xl font-bold">{data.next.name}</h2>
-            <p className="mt-1 line-clamp-2 text-sm text-muted">
-              {data.nextItems.map((i) => exerciseName(exMap.get(i.exercise_id))).join(' · ')}
-            </p>
+          // Neste økt: hovedsaken på siden, med øvelsene som linjer i loggen. The main thing on the page.
+          <section className="border-t border-line pt-4" aria-labelledby="next-workout">
+            <div className="text-xs font-semibold tracking-[0.08em] text-muted uppercase">{t('Neste økt', 'Next workout')}</div>
+            <h2 id="next-workout" className="mt-1 text-2xl font-bold">
+              {data.next.name}
+            </h2>
+            <ol className="mt-2 divide-y divide-rule">
+              {data.nextItems.slice(0, 6).map((i) => (
+                <li key={i.id} className="flex items-baseline justify-between gap-3 py-1.5 text-sm">
+                  <span className="truncate">{exerciseName(exMap.get(i.exercise_id))}</span>
+                  <span className="font-num shrink-0 text-pencil">
+                    {i.target_sets} × {i.target_reps}
+                    {kindOf(i.exercise_id) === 'time' ? ' s' : kindOf(i.exercise_id) === 'cardio' ? ' min' : ''}
+                  </span>
+                </li>
+              ))}
+              {data.nextItems.length > 6 && (
+                <li className="py-1.5 text-sm text-pencil">
+                  {t(`+ ${data.nextItems.length - 6} til`, `+ ${data.nextItems.length - 6} more`)}
+                </li>
+              )}
+            </ol>
             <Button
               full
               icon="play"
-              className="mt-4"
+              className="mt-4 min-h-14 text-lg"
               disabled={!data.nextItems.length}
               onClick={async () => {
                 await startWorkout({ routineId: data.next!.id });
@@ -245,8 +219,46 @@ export function Home() {
             >
               {t('Start', 'Start')} {data.next.name}
             </Button>
-          </Card>
+          </section>
         )}
+
+        {/* Uka som én linje: tre tall og sju dager. The week as one ruled line: three figures and seven days. */}
+        <section className="border-t border-line pt-3" aria-labelledby="week-title">
+          <h2 id="week-title" className="text-xs font-semibold tracking-[0.08em] text-muted uppercase">
+            {t('Denne uka', 'This week')}
+          </h2>
+          <div className="mt-2 grid grid-cols-3 divide-x divide-line">
+            <div
+              className="pr-2"
+              role="img"
+              aria-label={t(`${stats?.count ?? 0} av ${target} økter denne uka`, `${stats?.count ?? 0} of ${target} workouts this week`)}
+            >
+              <div className="font-num text-2xl">
+                {stats?.count ?? 0}
+                <span className="text-base text-pencil">/{target}</span>
+              </div>
+              <div className="text-xs text-muted">{t('økter', 'workouts')}</div>
+            </div>
+            <div className="px-3">
+              <div className="font-num text-2xl">{stats?.streak ?? 0}</div>
+              <div className="text-xs text-muted">
+                {stats?.streak === 1 ? t('uke på rad', 'week in a row') : t('uker på rad', 'weeks in a row')}
+              </div>
+            </div>
+            <div className="pl-3">
+              <div className="font-num text-2xl">{num(toDisplay(stats?.volume ?? 0, unit), 0)}</div>
+              <div className="text-xs text-muted">
+                {unit} {t('løftet', 'lifted')}
+              </div>
+            </div>
+          </div>
+          <div className="mt-3">
+            <WeekStrip trained={stats?.days ?? Array(7).fill(false)} today={stats?.today ?? 0} />
+          </div>
+          {stats && stats.count >= target && (
+            <p className="mt-2 text-sm text-mark-strong">{t('Ukemålet er nådd.', 'Weekly goal reached.')}</p>
+          )}
+        </section>
 
         {!active && !data?.next && (
           <Button full icon="plus" className="min-h-14 text-lg" onClick={openStartSheet}>
