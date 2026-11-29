@@ -1,3 +1,4 @@
+import { reportError } from '../lib/errorReport';
 import { Component, type ReactNode } from 'react';
 
 // Vises i stedet for en mørk, tom skjerm når noe går galt ved oppstart.
@@ -35,6 +36,9 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, { error: E
   state = { error: null as Error | null };
   static getDerivedStateFromError(error: Error) {
     return { error };
+  }
+  componentDidCatch(error: Error) {
+    reportError(error, 'render');
   }
   render() {
     if (this.state.error) {

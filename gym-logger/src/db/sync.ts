@@ -1,3 +1,4 @@
+import { reportError } from '../lib/errorReport';
 import { useEffect, useSyncExternalStore } from 'react';
 import { liveQuery } from 'dexie';
 import { db } from './dexie';
@@ -228,6 +229,7 @@ export function syncNow(): Promise<void> {
       await pull(user.id);
       setStatus({ state: 'idle', lastSync: new Date().toISOString(), pending: await countPending() });
     } catch (e) {
+      reportError(e, 'sync');
       setStatus({ state: navigator.onLine ? 'error' : 'offline', error: friendlySyncError(e instanceof Error ? e.message : String(e)) });
     } finally {
       running = null;
