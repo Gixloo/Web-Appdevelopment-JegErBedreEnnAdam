@@ -19,6 +19,11 @@ export interface AuthBackend {
   resetPassword?(email: string): Promise<void>;
   /** Send bekreftelses-e-posten på nytt (lenken var utløpt/brukt, eller e-posten kom aldri). */
   resendConfirmation?(email: string): Promise<void>;
+  /**
+   * Lenken i bekreftelses-e-posten åpner appen med ?token_hash=…&type=email, og appen bekrefter selv
+   * (så e-postfiltre som åpner lenken for å skanne den, ikke bruker den opp). Logger inn ved suksess.
+   */
+  completeEmailLink?(href: string): Promise<'ok' | 'failed' | null>;
   /** Varsler ved endringer som skjer utenfor appen (f.eks. utløpt sesjon). */
   subscribe?(cb: () => void): () => void;
 }

@@ -54,3 +54,26 @@ describe('confirmation link outcome', () => {
     expect(resent).toMatchObject({ type: 'signup', email: 'sam@x.com' });
   });
 });
+
+describe('confirmation link handled by the app', () => {
+  it('reads token_hash and type from the link', async () => {
+    const { emailLinkParams } = await import('./cloud');
+    expect(emailLinkParams('https://repgrade.app/app/?token_hash=abc123&type=email')).toEqual({ token_hash: 'abc123', type: 'email' });
+    expect(emailLinkParams('https://repgrade.app/app/?token_hash=abc123')).toEqual({ token_hash: 'abc123', type: 'email' });
+    expect(emailLinkParams('https://repgrade.app/app/?token_hash=abc&type=evil')).toBeNull();
+    expect(emailLinkParams('https://repgrade.app/app/#/login')).toBeNull();
+  });
+
+  it('confirms with verifyOtp and reports success or failure', async () => {
+    const { createCloudBackend } = await import('./cloud');
+    let asked: unknown = null;
+    const backend = (ok: boolean) =>
+      createCloudBackend({
+        auth: { verifyOtp: async (p: unknown) => ((asked = p), ok ? { data: { session: { access_token: 'x' } }, error: null } : { data: { session: null }, error: { message: 'Token has expired or is invalid' } }) },
+      } as never);
+    expect(await backend(true).completeEmailLink!('https://repgrade.app/app/?token_hash=abc&type=email')).toBe('ok');
+    expect(asked).toEqual({ token_hash: 'abc', type: 'email' });
+    expect(await backend(false).completeEmailLink!('https://repgrade.app/app/?token_hash=abc&type=email')).toBe('failed');
+    expect(await backend(true).completeEmailLink!('https://repgrade.app/app/#/')).toBeNull();
+  });
+});

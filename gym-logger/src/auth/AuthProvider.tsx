@@ -4,6 +4,8 @@ import type { AuthBackend, AuthUser } from './types';
 import { createLocalBackend } from './local';
 import { createCloudBackend } from './cloud';
 import { supabase } from '../lib/supabase';
+import { showToast } from '../components/toast';
+import { t } from '../i18n';
 
 interface AuthState {
   user: AuthUser | null;
@@ -18,14 +20,34 @@ interface AuthState {
 
 const Ctx = createContext<AuthState | null>(null);
 
+// Utfallet av bekreftelseslenken (?token_hash=…), til innloggingssiden. «consumed» når den er vist.
+export const emailLink: { outcome: 'ok' | 'failed' | null; consumed: boolean } = { outcome: null, consumed: false };
+
 // Sky-konto når appen er bygget med Supabase-nøkler, ellers konto lagret på enheten.
 const backend: AuthBackend = supabase ? createCloudBackend(supabase) : createLocalBackend();
+
+// Kom vi fra lenken i bekreftelses-e-posten? Bekreft (og logg inn) med en gang appen starter. Alt som
+// spør om innloggingen venter på dette, ellers rekker «ikke logget inn» å vises før svaret kommer.
+const linkReady: Promise<void> =
+  backend.completeEmailLink && typeof location !== 'undefined'
+    ? backend
+        .completeEmailLink(location.href)
+        .catch(() => 'failed' as const)
+        .then((outcome) => {
+          if (!outcome) return;
+          emailLink.outcome = outcome;
+          // Fjern nøkkelen fra adressen (den kan bare brukes én gang uansett).
+          history.replaceState(history.state, '', `${location.pathname}${outcome === 'failed' ? '#/login' : '#/'}`);
+          if (outcome === 'ok') showToast(t('E-posten er bekreftet. Velkommen! 💪', 'Email confirmed. Welcome! 💪'));
+        })
+    : Promise.resolve();
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(null);
   const [status, setStatus] = useState<AuthState['status']>('loading');
 
   const refresh = useCallback(async () => {
+    await linkReady;
     const u = await backend.current().catch(() => null);
     setUser((prev) => (prev?.id === u?.id && prev?.name === u?.name ? prev : u));
     setStatus(u ? 'signed-in' : 'signed-out');

@@ -17,6 +17,15 @@ export function confirmLanding(href: string): 'ok' | 'failed' | null {
   return u.searchParams.get('confirmed') === '1' ? 'ok' : null;
 }
 
+/** token_hash og type fra lenken i e-posten (malen i supabase/email/confirm-signup.html). */
+export function emailLinkParams(href: string): { token_hash: string; type: 'email' | 'signup' | 'recovery' | 'email_change' | 'invite' | 'magiclink' } | null {
+  const u = new URL(href);
+  const token_hash = u.searchParams.get('token_hash');
+  const type = u.searchParams.get('type') ?? 'email';
+  if (!token_hash || !['email', 'signup', 'recovery', 'email_change', 'invite', 'magiclink'].includes(type)) return null;
+  return { token_hash, type: type as 'email' };
+}
+
 /** Appens adresse uten #-del, med ?confirmed=1 (Supabase legger egne verdier etter #). */
 export function confirmRedirect(href = typeof location === 'undefined' ? '' : location.href): string {
   const u = new URL(href || 'http://localhost/');
@@ -83,6 +92,13 @@ export function createCloudBackend(sb: SupabaseClient): AuthBackend {
       if (error?.message.toLowerCase().includes('email not confirmed')) throw new NotConfirmedError(message(error));
       if (error || !data.user) throw new AuthError(message(error));
       return toUser(data.user);
+    },
+
+    async completeEmailLink(href) {
+      const link = emailLinkParams(href);
+      if (!link) return null;
+      const { data, error } = await sb.auth.verifyOtp(link);
+      return error || !data.session ? 'failed' : 'ok';
     },
 
     async resendConfirmation(email) {

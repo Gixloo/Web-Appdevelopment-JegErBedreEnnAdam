@@ -1,7 +1,7 @@
 import { Logo } from '../../components/Logo';
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { useAuth } from '../../auth/AuthProvider';
+import { emailLink, useAuth } from '../../auth/AuthProvider';
 import { AuthError, EmailTakenError, NotConfirmedError } from '../../auth/types';
 import { confirmLanding } from '../../auth/cloud';
 import { Button, IconButton, inputClass } from '../../components/ui';
@@ -195,7 +195,13 @@ export function Login() {
   const [password, setPassword] = useState('');
   const [reset, setReset] = useState<'idle' | 'sent'>('idle');
   // Les markøren én gang og fjern den (og Supabase sine nøkler/feil) fra adressen, så den ikke henger igjen.
-  const [landing] = useState(() => (isConfirmedLanding() ? LANDING : null));
+  const [landing] = useState(() => {
+    if (emailLink.outcome === 'failed' && !emailLink.consumed) {
+      emailLink.consumed = true;
+      return 'failed' as const;
+    }
+    return isConfirmedLanding() ? LANDING : null;
+  });
   useEffect(() => {
     if (landing) history.replaceState(history.state, '', `${location.pathname}#/login`);
   }, [landing]);
