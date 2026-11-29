@@ -2,43 +2,31 @@
 // Kalles av databasejobben «rest-alarms» (se migrations/010_push.sql) hvert 5. sekund når noe er forfalt.
 // Hemmeligheter (supabase secrets set): VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, VAPID_SUBJECT, CRON_SECRET.
 // Deploy: supabase functions deploy rest-alarms --no-verify-jwt
+// Logikken ligger i handler.ts (testes i src/lib/restAlarms.test.ts).
 import { createClient } from 'npm:@supabase/supabase-js@2.49.4';
 import webpush from 'npm:web-push@3.6.7';
+import { handle, REQUIRED_SECRETS } from './handler.ts';
 
 const env = (k: string) => Deno.env.get(k) ?? '';
+// Klienten og VAPID settes opp først når alle hemmelighetene finnes (ellers svarer handle med en tydelig 500).
+let ready = false;
+let db: ReturnType<typeof createClient>;
+function setup() {
+  if (ready || REQUIRED_SECRETS.some((k) => !env(k))) return;
+  webpush.setVapidDetails(env('VAPID_SUBJECT') || 'mailto:noreply@repgrade.app', env('VAPID_PUBLIC_KEY'), env('VAPID_PRIVATE_KEY'));
+  db = createClient(env('SUPABASE_URL'), env('SUPABASE_SERVICE_ROLE_KEY'), { auth: { persistSession: false } });
+  ready = true;
+}
 
-webpush.setVapidDetails(env('VAPID_SUBJECT') || 'mailto:noreply@example.com', env('VAPID_PUBLIC_KEY'), env('VAPID_PRIVATE_KEY'));
-const db = createClient(env('SUPABASE_URL'), env('SUPABASE_SERVICE_ROLE_KEY'), { auth: { persistSession: false } });
-
-Deno.serve(async (req) => {
-  if (!env('CRON_SECRET') || req.headers.get('x-cron-secret') !== env('CRON_SECRET')) return new Response('forbidden', { status: 403 });
-
-  // Hent og slett forfalte alarmer i ett steg, så ingen sendes to ganger.
-  const { data: due, error } = await db.from('rest_alarms').delete().lte('send_at', new Date().toISOString()).select();
-  if (error) return new Response(error.message, { status: 500 });
-  if (!due?.length) return new Response('ingen');
-
-  const users = [...new Set(due.map((a) => a.user_id))];
-  const { data: subs } = await db.from('push_subscriptions').select('*').in('user_id', users);
-  let sent = 0;
-  await Promise.all(
-    (subs ?? []).map(async (s) => {
-      const alarm = due.find((a) => a.user_id === s.user_id)!;
-      // Bare enheten som startet pausen (eldre alarmer uten endepunkt går til alle brukerens enheter).
-      if (alarm.endpoint && alarm.endpoint !== s.endpoint) return;
-      try {
-        await webpush.sendNotification(
-          { endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } },
-          JSON.stringify({ title: alarm.title, body: alarm.body, tag: 'rest' }),
-          { TTL: 60, urgency: 'high' },
-        );
-        sent++;
-      } catch (e) {
-        // Abonnementet finnes ikke lenger (appen er fjernet eller varsler skrudd av): rydd bort.
-        const code = (e as { statusCode?: number }).statusCode;
-        if (code === 404 || code === 410) await db.from('push_subscriptions').delete().eq('endpoint', s.endpoint);
-      }
-    }),
-  );
-  return new Response(JSON.stringify({ alarms: due.length, sent }), { headers: { 'Content-Type': 'application/json' } });
+Deno.serve((req) => {
+  setup();
+  return handle(req, {
+    env,
+    takeDue: () => db.from('rest_alarms').delete().lte('send_at', new Date().toISOString()).select(),
+    subscriptions: (users) => db.from('push_subscriptions').select('*').in('user_id', users),
+    removeSubscription: (endpoint) => db.from('push_subscriptions').delete().eq('endpoint', endpoint),
+    send: (s, payload) =>
+      webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, payload, { TTL: 60, urgency: 'high' }),
+    log: (msg, detail) => console.error(msg, detail ?? ''),
+  });
 });
