@@ -454,8 +454,10 @@ try {
     // Hjem: «Sosialt er her» med filmen øverst, for kontoer som kan bruke Sosialt
     await nav().getByRole('link', { name: 'Hjem' }).click();
     await page.getByRole('heading', { name: 'Sosialt er her' }).waitFor();
-    const firstCard = await page.locator('main > *').first().getAttribute('aria-labelledby');
+    const firstCard = await page.locator('main > [data-home-notices] > *').first().locator('section').first().getAttribute('aria-labelledby');
     assert.equal(firstCard, 'socials-news', 'Sosialt-kortet ligger øverst på Hjem');
+    // Bare én beskjed om gangen
+    assert.equal(await page.locator('main > [data-home-notices] > *:visible').count(), 1, 'én beskjed om gangen på Hjem');
     await shot('hjem-sosialt');
     const news = page.locator('section[aria-labelledby="socials-news"]');
     assert.equal(await news.getByRole('button', { name: 'Skjul', exact: true }).count(), 0, 'kan ikke lukkes før filmen er åpnet');

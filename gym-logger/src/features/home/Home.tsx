@@ -116,12 +116,15 @@ export function Home() {
       </header>
 
       <main className="flex flex-col gap-4 px-4 pt-5 pb-44">
-        <DomainBanner />
-        <NewsCard />
-        <InstallHint />
-        <ProgramsBanner days={target} />
-        <ImportBanner />
-        <BackupReminder />
+        {/* Bare én beskjed om gangen (den viktigste først). Neste vises når den er lukket. */}
+        <div className="home-notices flex flex-col empty:hidden" data-home-notices>
+          <DomainBanner />
+          <NewsCard />
+          <BackupReminder />
+          <ImportBanner />
+          <ProgramsBanner days={target} />
+          <InstallHint />
+        </div>
 
         {active && isLongAgo(active.started_at, now) && !keepGoing && (
           <Card className="border-warn/40 p-3.5">
@@ -236,7 +239,6 @@ export function Home() {
           </section>
         )}
 
-        <QuickLink to="/bodyweight" icon="scale" title={t('Kroppsvekt', 'Bodyweight')} />
 
         {stats && stats.recentPRs.length > 0 && (
           <section>
@@ -263,15 +265,5 @@ export function Home() {
 
       </main>
     </div>
-  );
-}
-
-function QuickLink({ to, icon, title }: { to: string; icon: 'scale'; title: string }) {
-  return (
-    <Link to={to} className="card flex items-center gap-3 rounded-xl p-4 active:bg-raised">
-      <Icon name={icon} className="text-accent" />
-      <span className="flex-1 font-semibold">{title}</span>
-      <Icon name="chevron" size={18} className="text-faint" />
-    </Link>
   );
 }

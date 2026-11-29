@@ -84,7 +84,9 @@ export function ProfilePage() {
       <SectionTitle>{t('Treningen din', 'Your training')}</SectionTitle>
       <TrainingCard />
 
-      <InstallHint />
+      <div className="mt-4 empty:hidden">
+        <InstallHint />
+      </div>
 
       <SectionTitle>{t('Kontotype', 'Account type')}</SectionTitle>
       <AccountTypeCard />
