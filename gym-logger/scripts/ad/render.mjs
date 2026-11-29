@@ -1,7 +1,7 @@
 // Lager reklamefilmen: setter sammen scenen (stage.html) med skjermbildene, tar bilde for bilde og
 // koder video med voiceoveren.
 //   node scripts/ad/render.mjs <skjermbilde-mappe> <ut-mappe> [--preview]
-// Gir <ut-mappe>/socials-1080.mp4 (1080 × 1920), public/ad/socials.mp4 og .webm (720 × 1280, til appen) og public/ad/socials-poster.jpg.
+// Gir <ut-mappe>/socials-1080.mp4 (1080 × 1920), media/socials.mp4 og .webm (720 × 1280, lastes opp til GitHub-releasen, se README) og public/ad/socials-poster.jpg.
 import { createRequire } from 'node:module';
 import { execSync, spawnSync } from 'node:child_process';
 import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -55,8 +55,9 @@ const input = ['-framerate', String(FPS), '-i', `${frames}/%05d.jpg`, '-i', audi
 ff([...input, '-c:v', 'libx264', '-preset', 'slow', '-crf', '20', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '160k', '-shortest', '-movflags', '+faststart', `${outDir}/socials-1080.mp4`]);
 if (!preview) {
   mkdirSync('public/ad', { recursive: true });
-  ff([...input, '-vf', 'scale=720:1280:flags=lanczos', '-c:v', 'libx264', '-preset', 'slow', '-crf', '26', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '96k', '-shortest', '-movflags', '+faststart', 'public/ad/socials.mp4']);
-  ff([...input, '-vf', 'scale=720:1280:flags=lanczos', '-c:v', 'libvpx-vp9', '-b:v', '0', '-crf', '38', '-row-mt', '1', '-deadline', 'good', '-cpu-used', '2', '-c:a', 'libopus', '-b:a', '80k', '-shortest', 'public/ad/socials.webm']);
+  mkdirSync('media', { recursive: true });
+  ff([...input, '-vf', 'scale=720:1280:flags=lanczos', '-c:v', 'libx264', '-preset', 'slow', '-crf', '26', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '96k', '-shortest', '-movflags', '+faststart', 'media/socials.mp4']);
+  ff([...input, '-vf', 'scale=720:1280:flags=lanczos', '-c:v', 'libvpx-vp9', '-b:v', '0', '-crf', '38', '-row-mt', '1', '-deadline', 'good', '-cpu-used', '2', '-c:a', 'libopus', '-b:a', '80k', '-shortest', 'media/socials.webm']);
   ff(['-i', `${frames}/${String(Math.round(3.6 * FPS)).padStart(5, '0')}.jpg`, '-vf', 'scale=720:1280', '-q:v', '4', 'public/ad/socials-poster.jpg']);
 }
-console.log(`\n✓ ${outDir}/socials-1080.mp4${preview ? ' (forhåndsvisning)' : ', public/ad/socials.mp4 og socials-poster.jpg'}`);
+console.log(`\n✓ ${outDir}/socials-1080.mp4${preview ? ' (forhåndsvisning)' : ', media/socials.mp4 og .webm (last opp til releasen) og public/ad/socials-poster.jpg'}`);
