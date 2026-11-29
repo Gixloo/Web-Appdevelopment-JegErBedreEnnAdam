@@ -274,7 +274,7 @@ Oppsett (én gang, ca. 10 minutter):
 1. **Lag nøkler** på din egen maskin: `npx web-push generate-vapid-keys`. Du får en offentlig og en privat nøkkel.
 2. **GitHub:** Settings → Secrets and variables → Actions → **Variables** → ny variabel `VITE_VAPID_PUBLIC_KEY` = den offentlige nøkkelen (den er ikke hemmelig).
 3. **Supabase → Edge Functions → Secrets:** legg inn `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` (f.eks. `mailto:deg@eksempel.no`) og `CRON_SECRET` (en lang tilfeldig tekst du finner på).
-4. **Deploy funksjonen** (navnet kan bli noe annet enn `rest-alarms` i editoren; bruk da det navnet i adressen i steg 5) (Supabase CLI): `supabase functions deploy rest-alarms --no-verify-jwt --project-ref <prosjekt-id>`. Eller lim inn `supabase/functions/rest-alarms/index.ts` i Supabase → Edge Functions → «Deploy a new function», kall den `rest-alarms` og slå av «Verify JWT».
+4. **Deploy funksjonen** (navnet kan bli noe annet enn `rest-alarms` i editoren; bruk da det navnet i adressen i steg 5) (Supabase CLI): `supabase functions deploy rest-alarms --no-verify-jwt --project-ref <prosjekt-id>`. Eller i Supabase → Edge Functions → «Deploy a new function»: kall den `rest-alarms`, lim inn `supabase/functions/rest-alarms/index.ts`, legg til en fil til som heter `handler.ts` med innholdet fra `supabase/functions/rest-alarms/handler.ts`, og slå av «Verify JWT». Mangler en hemmelighet, svarer funksjonen med 500 og navnet på det som mangler (se Logs). Mislykkede sendinger telles i svaret (`failed`) og logges uten innholdet i varselet.
 5. **Supabase → SQL Editor**, kjør (bytt ut verdiene):
    ```sql
    select vault.create_secret('https://<prosjekt-id>.supabase.co/functions/v1/rest-alarms', 'rest_alarm_url');
@@ -283,7 +283,7 @@ Oppsett (én gang, ca. 10 minutter):
 6. Kjør så `supabase/migrations/010_push.sql` i SQL Editor (lager tabellene og jobben som sjekker hvert 5. sekund).
 7. Publiser appen på nytt (merge til main), så bygget får den offentlige nøkkelen.
 
-**Oppdatering i 1.2 (én gang):** kjør `supabase/migrations/011_push_device.sql` i SQL Editor og lim inn den nye koden fra `supabase/functions/rest-alarms/index.ts` i funksjonen din (heter den noe annet, f.eks. `quick-worker`, bruk den). Da går varselet bare til telefonen som startet pausen. Appen virker også før dette (varselet går da til alle enhetene dine).
+**Oppdatering i 1.2 (én gang):** kjør `supabase/migrations/011_push_device.sql` i SQL Editor og lim inn den nye koden fra `supabase/functions/rest-alarms/` (`index.ts` og `handler.ts`) i funksjonen din (heter den noe annet, f.eks. `quick-worker`, bruk den). Da går varselet bare til telefonen som startet pausen. Appen virker også før dette (varselet går da til alle enhetene dine).
 
 Sjekk: slå på varselet i Profil, start en økt, fullfør et set og lås telefonen. Når pausen er over, kommer «Pausen er over – Benkpress – neste set». Funksjonens logg i Supabase viser `{"alarms":1,"sent":1}`.
 
