@@ -26,3 +26,31 @@ describe('email already in use', () => {
     expect(await createCloudBackend(fake({ id: 'x', identities: [{}] })).signUp('Sam', 'sam@x.com', 'Strong-password-26')).toEqual({ needsConfirmation: true });
   });
 });
+
+describe('confirmation link outcome', () => {
+  it('reads success and failure from the address Supabase sends people back to', async () => {
+    const { confirmLanding } = await import('./cloud');
+    const base = 'https://repgrade.app/app/?confirmed=1';
+    expect(confirmLanding(`${base}#access_token=abc&type=signup`)).toBe('ok');
+    expect(confirmLanding(base)).toBe('ok');
+    expect(confirmLanding(`${base}#error=access_denied&error_code=otp_expired&error_description=Email+link+is+invalid+or+has+expired`)).toBe('failed');
+    expect(confirmLanding(`${base}&error=access_denied&error_code=otp_expired`)).toBe('failed');
+    expect(confirmLanding('https://repgrade.app/app/#/login')).toBeNull();
+  });
+
+  it('login with an unconfirmed email throws NotConfirmedError, and a new confirmation can be sent', async () => {
+    const { createCloudBackend } = await import('./cloud');
+    const { NotConfirmedError } = await import('./types');
+    let resent: unknown = null;
+    const sb = {
+      auth: {
+        signInWithPassword: async () => ({ data: { user: null, session: null }, error: { message: 'Email not confirmed' } }),
+        resend: async (args: unknown) => ((resent = args), { error: null }),
+      },
+    } as never;
+    const b = createCloudBackend(sb);
+    await expect(b.signIn('sam@x.com', 'Strong-password-26')).rejects.toBeInstanceOf(NotConfirmedError);
+    await b.resendConfirmation!(' sam@x.com ');
+    expect(resent).toMatchObject({ type: 'signup', email: 'sam@x.com' });
+  });
+});

@@ -1,8 +1,21 @@
 import type { SupabaseClient, User } from '@supabase/supabase-js';
-import { AuthError, MIN_PASSWORD, validateSignUp, type AuthBackend, type AuthUser, EmailTakenError } from './types';
+import { AuthError, MIN_PASSWORD, validateSignUp, type AuthBackend, type AuthUser, EmailTakenError, NotConfirmedError } from './types';
 import { userDbName } from '../db/dexie';
 import Dexie from 'dexie';
 import { t } from '../i18n';
+
+/**
+ * Hva skjedde da lenken i bekreftelses-e-posten ble åpnet? Supabase sender brukeren tilbake til
+ * ?confirmed=1, med enten nøkler (#access_token=…, ?code=…) eller en feil (#error=…&error_code=otp_expired)
+ * etter. Uten dette viste appen «bekreftet» også når lenken var utløpt eller allerede brukt.
+ */
+export function confirmLanding(href: string): 'ok' | 'failed' | null {
+  const u = new URL(href);
+  const hash = new URLSearchParams(u.hash.replace(/^#\/?/, ''));
+  const failed = !!(u.searchParams.get('error') || u.searchParams.get('error_code') || hash.get('error') || hash.get('error_code'));
+  if (failed) return 'failed';
+  return u.searchParams.get('confirmed') === '1' ? 'ok' : null;
+}
 
 /** Appens adresse uten #-del, med ?confirmed=1 (Supabase legger egne verdier etter #). */
 export function confirmRedirect(href = typeof location === 'undefined' ? '' : location.href): string {
@@ -26,6 +39,8 @@ function message(e: { message: string; code?: string } | null): string {
   if (m.includes('invalid login')) return t('Feil e-post eller passord.', 'Wrong email or password.');
   if (m.includes('already registered')) return t('Det finnes allerede en konto med denne e-posten. Logg inn i stedet.', 'There is already an account with this email. Log in instead.');
   if (m.includes('email not confirmed')) return t('Bekreft e-posten din først. Sjekk innboksen.', 'Confirm your email first. Check your inbox.');
+  if (m.includes('error sending') || m.includes('sending confirmation') || m.includes('smtp')) return t('Vi fikk ikke sendt e-posten akkurat nå. Prøv igjen om litt.', "We couldn't send the email right now. Try again in a moment.");
+  if (m.includes('rate limit') || m.includes('security purposes')) return t('Vent litt før du ber om en ny e-post.', 'Please wait a little before asking for another email.');
   if (m.includes('fetch') || m.includes('network')) return t('Fikk ikke kontakt med serveren. Sjekk nettet og prøv igjen.', "Couldn't reach the server. Check your connection and try again.");
   return e.message;
 }
@@ -65,8 +80,14 @@ export function createCloudBackend(sb: SupabaseClient): AuthBackend {
 
     async signIn(email, password) {
       const { data, error } = await sb.auth.signInWithPassword({ email: email.trim(), password });
+      if (error?.message.toLowerCase().includes('email not confirmed')) throw new NotConfirmedError(message(error));
       if (error || !data.user) throw new AuthError(message(error));
       return toUser(data.user);
+    },
+
+    async resendConfirmation(email) {
+      const { error } = await sb.auth.resend({ type: 'signup', email: email.trim(), options: { emailRedirectTo: confirmRedirect() } });
+      if (error) throw new AuthError(message(error));
     },
 
     async signOut() {
