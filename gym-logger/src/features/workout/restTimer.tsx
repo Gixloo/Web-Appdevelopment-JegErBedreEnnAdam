@@ -155,59 +155,49 @@ export function RestTimerBar() {
   if (!timer) return null;
   const done = remaining <= 0;
   const frac = done ? 1 : Math.min(1, 1 - remaining / (timer.total * 1000));
-  const R = 17;
-  const C = 2 * Math.PI * R;
 
   return (
-    <div className="mx-auto w-full max-w-xl px-3 pb-2" role="timer" aria-live="off">
-      <div className="relative overflow-hidden rounded-xl border border-accent/40 bg-surface shadow-lg shadow-black">
-        <div className="relative flex items-center gap-2 px-2.5 py-2">
-          <svg width="42" height="42" viewBox="0 0 42 42" className="shrink-0 -rotate-90" aria-hidden="true">
-            <circle style={{ stroke: 'var(--color-line)' }} cx="21" cy="21" r={R} fill="none" strokeWidth="4" />
-            <circle
-              cx="21"
-              cy="21"
-              r={R}
-              fill="none"
-
-              strokeWidth="4"
-              strokeLinecap="round"
-              strokeDasharray={C}
-              strokeDashoffset={C * (1 - frac)}
-              style={{ stroke: 'var(--color-accent)', transition: 'stroke-dashoffset 250ms linear' }}
-            />
-          </svg>
-          <span className={`font-num min-w-0 flex-1 text-xl leading-tight font-bold ${done ? 'text-accent-strong' : ''}`}>
+    // Del av dokken over menyen: flat stripe med en tynn fremdriftslinje øverst. Part of the dock above the menu.
+    <div className="border-t border-line bg-bg" role="timer" aria-live="off" data-dock="rest">
+      <div className="h-0.5 bg-line" aria-hidden="true">
+        <div className="h-full bg-accent" style={{ width: `${frac * 100}%`, transition: 'width 250ms linear' }} />
+      </div>
+      <div className="mx-auto flex w-full max-w-xl items-center gap-2 px-3.5 py-2">
+        <div className="min-w-0 flex-1">
+          <div className={`font-num text-2xl leading-tight ${done ? 'text-accent-strong' : ''}`}>
             {done ? t('Klar for neste set', 'Ready for the next set') : duration(remaining)}
-          </span>
-          {!done && (
-            <>
-              <button
-                type="button"
-                className="min-h-10 rounded-lg bg-raised px-3 text-sm font-semibold"
-                onClick={() => void adjustRest(-15)}
-              >
-                −15
-              </button>
-              <button
-                type="button"
-                className="min-h-10 rounded-lg bg-raised px-3 text-sm font-semibold"
-                onClick={() => void adjustRest(15)}
-              >
-                +15
-              </button>
-            </>
-          )}
-          <button type="button" className="min-h-10 rounded-lg px-3 text-sm font-semibold text-accent" onClick={() => void stopRest()}>
-            {done ? 'OK' : t('Hopp over', 'Skip')}
-          </button>
-        </div>
-        {next && (
-          <div className="relative -mt-1 truncate px-3 pb-2 text-sm text-muted">
-            <span className="text-faint">{t('Neste', 'Next')}: </span>
-            <span className="font-medium text-ink">{next}</span>
           </div>
+          {next && (
+            <div className="truncate text-sm text-pencil">
+              {t('Neste', 'Next')}: <span className="text-ink">{next}</span>
+            </div>
+          )}
+        </div>
+        {!done && (
+          <>
+            <button
+              type="button"
+              className="font-num min-h-11 rounded-lg border border-line px-3 text-sm"
+              onClick={() => void adjustRest(-15)}
+            >
+              −15
+            </button>
+            <button
+              type="button"
+              className="font-num min-h-11 rounded-lg border border-line px-3 text-sm"
+              onClick={() => void adjustRest(15)}
+            >
+              +15
+            </button>
+          </>
         )}
+        <button
+          type="button"
+          className="min-h-11 rounded-lg px-2 text-sm font-semibold underline underline-offset-4"
+          onClick={() => void stopRest()}
+        >
+          {done ? 'OK' : t('Hopp over', 'Skip')}
+        </button>
       </div>
     </div>
   );

@@ -59,8 +59,8 @@ export function NextSetBar() {
   };
 
   return (
-    <div className="mx-auto w-full max-w-xl px-3 pb-2" data-next-set>
-      <div className="flex items-center gap-3 rounded-xl border border-line bg-bg py-2 pr-2 pl-3.5">
+    <div className="border-t border-line bg-bg" data-dock="next" data-next-set>
+      <div className="mx-auto flex w-full max-w-xl items-center gap-3 py-2 pr-2 pl-3.5">
         <div className="min-w-0 flex-1">
           <div className="truncate text-sm text-pencil">
             {next.name} · {t('sett', 'set')} {next.index}/{next.total}

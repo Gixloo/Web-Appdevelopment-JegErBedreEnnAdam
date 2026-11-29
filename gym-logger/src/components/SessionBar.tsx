@@ -36,12 +36,12 @@ export function SessionBar() {
   const { workout, next } = info;
   const time = isLongAgo(workout.started_at, now) ? null : duration(now - new Date(workout.started_at).getTime());
   return (
-    <div className="mx-auto w-full max-w-xl px-3 pb-2">
+    <div className="border-t border-line bg-bg" data-dock="session">
       <button
         type="button"
         onClick={() => navigate('/workout')}
         aria-label={`${t('Til økta', 'Back to workout')}: ${workout.name}`}
-        className="flex w-full items-center gap-3 rounded-xl border border-line bg-bg px-3 py-2.5 text-left active:bg-raised"
+        className="mx-auto flex w-full max-w-xl items-center gap-3 px-3.5 py-2.5 text-left active:bg-raised"
         data-session-bar
       >
         <span className="relative grid size-2.5 shrink-0 place-items-center" aria-hidden="true">

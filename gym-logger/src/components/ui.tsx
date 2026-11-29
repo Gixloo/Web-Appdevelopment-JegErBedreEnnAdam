@@ -92,7 +92,7 @@ export function Page({
           {actions}
         </div>
       </header>
-      <main className="px-3.5 pt-3 pb-44">{children}</main>
+      <main className="px-3.5 pt-3 pb-[calc(var(--dock-h,9rem)+1.5rem)]">{children}</main>
     </div>
   );
 }
