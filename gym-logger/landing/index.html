@@ -1,27 +1,32 @@
 <!doctype html>
-<html lang="nb">
+<html lang="%LANG%">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>RepGrade – gratis treningsdagbok som måler styrken din</title>
-  <meta name="description" content="RepGrade er en gratis treningsdagbok for styrketrening. Logg sets, få et styrkenivå basert på ekte løft, og behold kontrollen over dine egne data. Ingen reklame, data lagret i EU." />
+  <title>%TITLE%</title>
+  <meta name="description" content="%DESCRIPTION%" />
   <meta name="theme-color" content="#0a0a0a" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230a0a0a'/%3E%3Cg fill='%23f5f5f5'%3E%3Crect x='96' y='176' width='56' height='160' rx='16'/%3E%3Crect x='360' y='176' width='56' height='160' rx='16'/%3E%3Crect x='56' y='216' width='40' height='80' rx='12'/%3E%3Crect x='416' y='216' width='40' height='80' rx='12'/%3E%3Crect x='152' y='234' width='208' height='44' rx='10'/%3E%3C/g%3E%3C/svg%3E" type="image/svg+xml" />
-  <link rel="apple-touch-icon" href="app/apple-touch-icon.png" />
-  <meta property="og:title" content="RepGrade – gratis treningsdagbok som måler styrken din" />
-  <meta property="og:description" content="Logg sets, se hvor sterk du er i ekte løft, og behold kontrollen over dataene dine. Gratis og uten reklame." />
+  <link rel="apple-touch-icon" href="%BASE%app/apple-touch-icon.png" />
+  <meta property="og:title" content="%TITLE%" />
+  <meta property="og:description" content="%OG_DESCRIPTION%" />
   <meta property="og:type" content="website" />
-  <link rel="canonical" href="%SITE_URL%" />
-  <meta property="og:url" content="%SITE_URL%" />
+  <meta property="og:locale" content="%OG_LOCALE%" />
+  <meta property="og:locale:alternate" content="%OG_LOCALE_ALT%" />
+  <link rel="canonical" href="%PAGE_URL%" />
+  <meta property="og:url" content="%PAGE_URL%" />
+  <link rel="alternate" hreflang="nb" href="%SITE_URL%" />
+  <link rel="alternate" hreflang="en" href="%SITE_URL%en/" />
+  <link rel="alternate" hreflang="x-default" href="%SITE_URL%" />
   <script type="application/ld+json">
-    {"@context":"https://schema.org","@type":"WebApplication","name":"RepGrade","url":"%SITE_URL%","applicationCategory":"HealthApplication","operatingSystem":"iOS, Android, Web","inLanguage":["nb","en"],"description":"Treningsdagbok for styrketrening: logg sets, se forrige økt, følg styrken over tid og se 3D-demoer av de store løftene.","offers":{"@type":"Offer","price":"0","priceCurrency":"NOK"}}
+    %JSONLD%
   </script>
-  <meta property="og:image" content="%SITE_URL%app/screenshots/home-nb.webp" />
-  <link rel="preload" href="fonts/space-grotesk-700.woff2" as="font" type="font/woff2" crossorigin />
+  <meta property="og:image" content="%SITE_URL%app/screenshots/home-%LANG%.webp" />
+  <link rel="preload" href="%BASE%fonts/space-grotesk-700.woff2" as="font" type="font/woff2" crossorigin />
   <style>
-    @font-face { font-family: "Space Grotesk"; font-weight: 700; font-display: swap; src: url(fonts/space-grotesk-700.woff2) format("woff2"); }
-    @font-face { font-family: "Space Grotesk"; font-weight: 500; font-display: swap; src: url(fonts/space-grotesk-500.woff2) format("woff2"); }
-    @font-face { font-family: "Inter"; font-weight: 100 900; font-display: swap; src: url(fonts/inter.woff2) format("woff2"); }
+    @font-face { font-family: "Space Grotesk"; font-weight: 700; font-display: swap; src: url(%BASE%fonts/space-grotesk-700.woff2) format("woff2"); }
+    @font-face { font-family: "Space Grotesk"; font-weight: 500; font-display: swap; src: url(%BASE%fonts/space-grotesk-500.woff2) format("woff2"); }
+    @font-face { font-family: "Inter"; font-weight: 100 900; font-display: swap; src: url(%BASE%fonts/inter.woff2) format("woff2"); }
     :root {
       color-scheme: dark;
       --bg: #0a0a0a; --ink: #f5f5f5; --muted: #a3a3a3; --faint: #737373; --line: #262626;
@@ -44,8 +49,12 @@
     nav a { color: var(--muted); text-decoration: none; }
     nav a:hover { color: var(--ink); }
     .lang { display: flex; gap: 6px; font-size: 14px; color: var(--faint); }
-    .lang button { all: unset; cursor: pointer; color: var(--faint); }
-    .lang button[aria-pressed="true"] { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
+    .lang a { color: var(--faint); text-decoration: none; }
+    .lang a:hover { color: var(--ink); }
+    .lang a[aria-current="page"] { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
+    .langhint { border-bottom: 1px solid var(--line); font-size: 14px; }
+    .langhint .wrap { padding-top: 10px; padding-bottom: 10px; }
+    .langhint a { color: var(--muted); }
     @media (max-width: 640px) { nav { display: none; } }
 
     h1, h2, h3 { font-family: var(--display); font-weight: 700; letter-spacing: -.02em; margin: 0; }
@@ -108,27 +117,26 @@
     footer .wrap { display: flex; flex-wrap: wrap; gap: 6px 18px; }
     footer a { color: var(--muted); }
 
-    [data-en] { display: none; }
-    html[lang="en"] [data-nb] { display: none; }
-    html[lang="en"] [data-en] { display: revert; }
   </style>
 </head>
 <body>
   <header>
     <div class="wrap">
-      <a class="wordmark" href="./"><span class="mark"><svg viewBox="0 0 512 512" aria-hidden="true" fill="currentColor"><rect x="96" y="176" width="56" height="160" rx="16"/><rect x="360" y="176" width="56" height="160" rx="16"/><rect x="56" y="216" width="40" height="80" rx="12"/><rect x="416" y="216" width="40" height="80" rx="12"/><rect x="152" y="234" width="208" height="44" rx="10"/></svg></span>RepGrade</a>
-      <nav aria-label="Hovedmeny">
+      <a class="wordmark" href="%HOME%"><span class="mark"><svg viewBox="0 0 512 512" aria-hidden="true" fill="currentColor"><rect x="96" y="176" width="56" height="160" rx="16"/><rect x="360" y="176" width="56" height="160" rx="16"/><rect x="56" y="216" width="40" height="80" rx="12"/><rect x="416" y="216" width="40" height="80" rx="12"/><rect x="152" y="234" width="208" height="44" rx="10"/></svg></span>RepGrade</a>
+      <nav aria-label="%NAV_LABEL%">
         <a href="#funksjoner"><span data-nb>Funksjoner</span><span data-en>Features</span></a>
         <a href="#installer"><span data-nb>Installer</span><span data-en>Install</span></a>
-        <a href="app/#/privacy"><span data-nb>Personvern</span><span data-en>Privacy</span></a>
+        <a href="%BASE%app/#/privacy"><span data-nb>Personvern</span><span data-en>Privacy</span></a>
       </nav>
-      <div class="lang" role="group" aria-label="Språk / Language">
-        <button type="button" data-set-lang="nb" aria-pressed="true">NO</button>
+      <nav class="lang" aria-label="Språk / Language">
+        <a href="%BASE%" hreflang="nb" lang="nb" data-set-lang="nb"%CURRENT_NB%>NO</a>
         <span aria-hidden="true">/</span>
-        <button type="button" data-set-lang="en" aria-pressed="false">EN</button>
-      </div>
+        <a href="%BASE%en/" hreflang="en" lang="en" data-set-lang="en"%CURRENT_EN%>EN</a>
+      </nav>
     </div>
   </header>
+  <!-- Vises bare når nettleserens språk (eller valget ditt) er et annet enn sidens. -->
+  <div class="langhint" data-lang-hint hidden><p class="wrap"><a href="%OTHER_URL%" hreflang="%OTHER_LANG%" lang="%OTHER_LANG%" data-set-lang="%OTHER_LANG%">%OTHER_HINT%</a></p></div>
 
   <main>
     <div class="wrap intro">
@@ -142,7 +150,7 @@
           <span data-en>A calm training log that records your sets and measures your strength in the big lifts against your bodyweight. Free, no ads, and your data stays yours.</span>
         </p>
         <div class="actions">
-          <a class="button" href="app/"><span data-nb>Åpne appen</span><span data-en>Open the app</span></a>
+          <a class="button" href="%BASE%app/"><span data-nb>Åpne appen</span><span data-en>Open the app</span></a>
           <a class="link" href="#installer"><span data-nb>Slik installerer du →</span><span data-en>How to install →</span></a>
         </div>
         <ul class="trust">
@@ -151,8 +159,8 @@
           <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg><span data-nb>Data lagret i EU</span><span data-en>Data stored in the EU</span></li>
         </ul>
       </div>
-      <img data-nb class="phone" src="app/screenshots/home-nb.webp" width="540" height="919" alt="Hjem-skjermen i RepGrade med ukemål og styrkenivå" />
-      <img data-en class="phone" src="app/screenshots/home-en.webp" width="540" height="919" alt="The RepGrade home screen with weekly goal and strength level" />
+      <img data-nb class="phone" src="%BASE%app/screenshots/home-nb.webp" width="540" height="919" alt="Hjem-skjermen i RepGrade med ukemål og styrkenivå" />
+      <img data-en class="phone" src="%BASE%app/screenshots/home-en.webp" width="540" height="919" alt="The RepGrade home screen with weekly goal and strength level" />
     </div>
 
     <section id="funksjoner">
@@ -187,8 +195,8 @@
               <li>Olympia</li>
             </ol>
           </div>
-          <img data-nb class="phone" src="app/screenshots/level-nb.webp" width="540" height="919" loading="lazy" alt="Siden for styrkenivå" />
-          <img data-en class="phone" src="app/screenshots/level-en.webp" width="540" height="919" loading="lazy" alt="The strength level page" />
+          <img data-nb class="phone" src="%BASE%app/screenshots/level-nb.webp" width="540" height="919" loading="lazy" alt="Siden for styrkenivå" />
+          <img data-en class="phone" src="%BASE%app/screenshots/level-en.webp" width="540" height="919" loading="lazy" alt="The strength level page" />
         </div>
 
 
@@ -200,8 +208,8 @@
               <span data-en>Weight and reps from last time are shown on every set, and the rest timer starts when you tick one off. Over 200 exercises come with a short explanation, and the big lifts can be viewed in 3D.</span>
             </p>
           </div>
-          <img data-nb class="phone" src="app/screenshots/workout-nb.webp" width="540" height="919" loading="lazy" alt="En økt i gang, med forrige økt ved hvert set" />
-          <img data-en class="phone" src="app/screenshots/workout-en.webp" width="540" height="919" loading="lazy" alt="A workout in progress, with last session next to each set" />
+          <img data-nb class="phone" src="%BASE%app/screenshots/workout-nb.webp" width="540" height="919" loading="lazy" alt="En økt i gang, med forrige økt ved hvert set" />
+          <img data-en class="phone" src="%BASE%app/screenshots/workout-en.webp" width="540" height="919" loading="lazy" alt="A workout in progress, with last session next to each set" />
         </div>
 
         <div class="feature">
@@ -212,8 +220,8 @@
               <span data-en>A front and back figure shows which muscles have worked this past week. After a workout you can turn it into an image, from simple numbers to the whole session, and share it wherever you like.</span>
             </p>
           </div>
-          <img data-nb class="phone" src="app/screenshots/share-nb.webp" width="540" height="960" loading="lazy" alt="Et delekort med musklene som ble trent" />
-          <img data-en class="phone" src="app/screenshots/share-en.webp" width="540" height="960" loading="lazy" alt="A share card showing the muscles trained" />
+          <img data-nb class="phone" src="%BASE%app/screenshots/share-nb.webp" width="540" height="960" loading="lazy" alt="Et delekort med musklene som ble trent" />
+          <img data-en class="phone" src="%BASE%app/screenshots/share-en.webp" width="540" height="960" loading="lazy" alt="A share card showing the muscles trained" />
         </div>
       </div>
     </section>
@@ -236,7 +244,7 @@
             <p><span data-nb>Lagret i EU, med en kopi på telefonen. Kroppsvekt bare med samtykke, og den deles aldri. Sosialt er valgfritt, og du bestemmer hvem som ser deg. Last ned eller slett alt når du vil.</span><span data-en>Stored in the EU, with a copy on your phone. Bodyweight only with consent, and it is never shared. Social is optional, and you decide who sees you. Download or delete everything whenever you like.</span></p>
           </div>
         </div>
-        <p class="note"><a class="link" href="app/#/privacy"><span data-nb>Hele personvernerklæringen →</span><span data-en>The full privacy policy →</span></a></p>
+        <p class="note"><a class="link" href="%BASE%app/#/privacy"><span data-nb>Hele personvernerklæringen →</span><span data-en>The full privacy policy →</span></a></p>
       </div>
     </section>
 
@@ -251,7 +259,7 @@
           <div>
             <h3>iPhone</h3>
             <ol>
-              <li><span data-nb>Åpne <a class="link" href="app/">appen</a> i <b>Safari</b>.</span><span data-en>Open <a class="link" href="app/">the app</a> in <b>Safari</b>.</span></li>
+              <li><span data-nb>Åpne <a class="link" href="%BASE%app/">appen</a> i <b>Safari</b>.</span><span data-en>Open <a class="link" href="%BASE%app/">the app</a> in <b>Safari</b>.</span></li>
               <li><span data-nb>Trykk på <b>Del</b>-knappen.</span><span data-en>Tap the <b>Share</b> button.</span></li>
               <li><span data-nb>Velg <b>Legg til på Hjem-skjerm</b>.</span><span data-en>Choose <b>Add to Home Screen</b>.</span></li>
             </ol>
@@ -259,7 +267,7 @@
           <div>
             <h3>Android</h3>
             <ol>
-              <li><span data-nb>Åpne <a class="link" href="app/">appen</a> i <b>Chrome</b>.</span><span data-en>Open <a class="link" href="app/">the app</a> in <b>Chrome</b>.</span></li>
+              <li><span data-nb>Åpne <a class="link" href="%BASE%app/">appen</a> i <b>Chrome</b>.</span><span data-en>Open <a class="link" href="%BASE%app/">the app</a> in <b>Chrome</b>.</span></li>
               <li><span data-nb>Trykk på <b>Installer appen</b>, eller åpne menyen og velg <b>Installer app</b>.</span><span data-en>Tap <b>Install the app</b>, or open the menu and choose <b>Install app</b>.</span></li>
             </ol>
           </div>
@@ -282,8 +290,8 @@
           <details>
             <summary><span data-nb>Hvor lagres dataene mine?</span><span data-en>Where is my data stored?</span></summary>
             <p>
-              <span data-nb>Kontoen og øktene lagres hos Supabase i EU (Frankfurt), og en kopi ligger på telefonen din. Kroppsvekt lagres bare på nett hvis du samtykker til det. <a class="link" href="app/#/privacy">Les personvernerklæringen</a>.</span>
-              <span data-en>Your account and workouts are stored with Supabase in the EU (Frankfurt), with a copy on your phone. Bodyweight is only stored online if you consent. <a class="link" href="app/#/privacy">Read the privacy policy</a>.</span>
+              <span data-nb>Kontoen og øktene lagres hos Supabase i EU (Frankfurt), og en kopi ligger på telefonen din. Kroppsvekt lagres bare på nett hvis du samtykker til det. <a class="link" href="%BASE%app/#/privacy">Les personvernerklæringen</a>.</span>
+              <span data-en>Your account and workouts are stored with Supabase in the EU (Frankfurt), with a copy on your phone. Bodyweight is only stored online if you consent. <a class="link" href="%BASE%app/#/privacy">Read the privacy policy</a>.</span>
             </p>
           </details>
           <details>
@@ -303,26 +311,24 @@
     <div class="wrap">
       <span>© 2026 RepGrade</span>
       <span data-nb>Laget i Norge av Adam Sommernes</span><span data-en>Made in Norway by Adam Sommernes</span>
-      <a href="app/#/privacy"><span data-nb>Personvern</span><span data-en>Privacy</span></a>
+      <a href="%BASE%app/#/privacy"><span data-nb>Personvern</span><span data-en>Privacy</span></a>
       <a href="mailto:adamsommernes@icloud.com"><span data-nb>Kontakt</span><span data-en>Contact</span></a>
     </div>
   </footer>
 
   <script>
     (function () {
-      var KEY = 'gym-lang'; // samme nøkkel som appen, så språket følger med inn
-      function set(lang) {
-        document.documentElement.lang = lang;
-        document.querySelectorAll('[data-set-lang]').forEach(function (b) {
-          b.setAttribute('aria-pressed', String(b.getAttribute('data-set-lang') === lang));
-        });
-        try { localStorage.setItem(KEY, lang); } catch (e) {}
-      }
+      var KEY = 'gym-lang'; // samme nøkkel som appen: valget her følger med inn i appen
+      var page = document.documentElement.lang;
       var saved = null;
       try { saved = localStorage.getItem(KEY); } catch (e) {}
-      set(saved || (/^(nb|no|nn)/i.test(navigator.language) ? 'nb' : 'en'));
-      document.querySelectorAll('[data-set-lang]').forEach(function (b) {
-        b.addEventListener('click', function () { set(b.getAttribute('data-set-lang')); });
+      var wanted = saved || (/^(nb|no|nn)/i.test(navigator.language) ? 'nb' : 'en');
+      // Ingen automatisk omdirigering (søkemotorer skal se begge sidene); bare et hint om den andre.
+      if (wanted !== page) document.querySelector('[data-lang-hint]').hidden = false;
+      document.querySelectorAll('[data-set-lang]').forEach(function (a) {
+        a.addEventListener('click', function () {
+          try { localStorage.setItem(KEY, a.getAttribute('data-set-lang')); } catch (e) {}
+        });
       });
     })();
   </script>

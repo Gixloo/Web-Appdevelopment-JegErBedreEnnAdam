@@ -131,25 +131,96 @@ export const LYFTO_MAP: Record<string, string> = {
 };
 
 const MUSCLE: Record<string, MuscleGroup> = {
-  chest: 'Bryst', back: 'Rygg', lats: 'Rygg', traps: 'Rygg', shoulders: 'Skuldre', delts: 'Skuldre', biceps: 'Biceps', triceps: 'Triceps',
-  forearms: 'Underarmer', quads: 'Bein', quadriceps: 'Bein', hamstrings: 'Bein', calves: 'Bein', legs: 'Bein', glutes: 'Rumpe', abs: 'Mage', core: 'Mage', cardio: 'Kondisjon',
+  chest: 'Bryst',
+  back: 'Rygg',
+  lats: 'Rygg',
+  traps: 'Rygg',
+  shoulders: 'Skuldre',
+  delts: 'Skuldre',
+  biceps: 'Biceps',
+  triceps: 'Triceps',
+  forearms: 'Underarmer',
+  quads: 'Bein',
+  quadriceps: 'Bein',
+  hamstrings: 'Bein',
+  calves: 'Bein',
+  legs: 'Bein',
+  glutes: 'Rumpe',
+  abs: 'Mage',
+  core: 'Mage',
+  cardio: 'Kondisjon',
 };
-const EQUIP: Record<string, Equipment> = { barbell: 'Stang', dumbbell: 'Manualer', machine: 'Maskin', cable: 'Kabel', bodyweight: 'Kroppsvekt', kettlebell: 'Kettlebell' };
+const EQUIP: Record<string, Equipment> = {
+  barbell: 'Stang',
+  dumbbell: 'Manualer',
+  machine: 'Maskin',
+  cable: 'Kabel',
+  bodyweight: 'Kroppsvekt',
+  kettlebell: 'Kettlebell',
+};
 
 /** Gjetter muskelgruppe og utstyr for en ukjent Lyfto-øvelse ut fra id-en. */
 export function guess(id: string): { group: MuscleGroup; equipment: Equipment } {
   const has = (...w: string[]) => w.some((x) => id.includes(x));
-  const group: MuscleGroup = has('wrist') ? 'Underarmer' : has('curl') ? 'Biceps' : has('pushdown', 'tricep', 'kickback') ? 'Triceps' : has('calf', 'squat', 'leg') ? 'Bein'
-    : has('delt', 'shoulder', 'raise', 'pull-apart') ? 'Skuldre' : has('row', 'pull') ? 'Rygg' : has('press', 'fly', 'chest') ? 'Bryst' : has('landmine', 'ab', 'crunch') ? 'Mage' : 'Annet';
-  const equipment: Equipment = has('cable') ? 'Kabel' : has('machine', 'smith') ? 'Maskin' : has('dumbbell') ? 'Manualer' : has('barbell', 'landmine') ? 'Stang' : has('band') ? 'Annet' : 'Annet';
+  const group: MuscleGroup = has('wrist')
+    ? 'Underarmer'
+    : has('curl')
+      ? 'Biceps'
+      : has('pushdown', 'tricep', 'kickback')
+        ? 'Triceps'
+        : has('calf', 'squat', 'leg')
+          ? 'Bein'
+          : has('delt', 'shoulder', 'raise', 'pull-apart')
+            ? 'Skuldre'
+            : has('row', 'pull')
+              ? 'Rygg'
+              : has('press', 'fly', 'chest')
+                ? 'Bryst'
+                : has('landmine', 'ab', 'crunch')
+                  ? 'Mage'
+                  : 'Annet';
+  const equipment: Equipment = has('cable')
+    ? 'Kabel'
+    : has('machine', 'smith')
+      ? 'Maskin'
+      : has('dumbbell')
+        ? 'Manualer'
+        : has('barbell', 'landmine')
+          ? 'Stang'
+          : has('band')
+            ? 'Annet'
+            : 'Annet';
   return { group, equipment };
 }
 export const prettify = (id: string) => id.replace(/[-_]+/g, ' ').replace(/^\w/, (c) => c.toUpperCase());
 
-interface LSet { weight?: number; reps?: number; completed?: boolean; isWarmup?: boolean; completedAt?: string }
-interface LExercise { id: string; exerciseId: string; sets?: LSet[]; restSeconds?: number; notes?: string }
-interface LWorkout { id: string; date: string; durationSeconds?: number; notes?: string; exercises?: LExercise[] }
-interface LCustom { id: string; name: string; primaryMuscles?: string[]; equipment?: string }
+interface LSet {
+  weight?: number;
+  reps?: number;
+  completed?: boolean;
+  isWarmup?: boolean;
+  completedAt?: string;
+}
+interface LExercise {
+  id: string;
+  exerciseId: string;
+  sets?: LSet[];
+  restSeconds?: number;
+  notes?: string;
+}
+interface LWorkout {
+  id: string;
+  date: string;
+  durationSeconds?: number;
+  notes?: string;
+  exercises?: LExercise[];
+}
+interface LCustom {
+  id: string;
+  name: string;
+  primaryMuscles?: string[];
+  equipment?: string;
+}
 export interface LyftoExport {
   schema: 'lyfto-export';
   exportedAt?: string;
@@ -208,7 +279,14 @@ export function lyftoToBackup(data: LyftoExport): Backup {
       any = true;
       const ex = exerciseFor(e.exerciseId);
       const weid = `lyfto-we-${e.id}`;
-      workoutExercises.push({ ...row(weid), workout_id: wid, exercise_id: ex.id, position: pos, rest_seconds: e.restSeconds ?? 120, notes: e.notes ?? '' } as Row);
+      workoutExercises.push({
+        ...row(weid),
+        workout_id: wid,
+        exercise_id: ex.id,
+        position: pos,
+        rest_seconds: e.restSeconds ?? 120,
+        notes: e.notes ?? '',
+      } as Row);
       groups.set(ex.group, (groups.get(ex.group) ?? 0) + done.length);
       done.forEach((s, i) => {
         if (s.completedAt && s.completedAt < firstSet) firstSet = s.completedAt;
@@ -231,7 +309,11 @@ export function lyftoToBackup(data: LyftoExport): Backup {
     const fromDuration = new Date(new Date(end).getTime() - (w.durationSeconds ?? 0) * 1000).toISOString();
     const started = firstSet < fromDuration ? firstSet : fromDuration;
     // Lyfto lagrer ikke navn på økter: bruk de to muskelgruppene med flest sets.
-    const top = [...groups.entries()].filter(([g]) => g !== 'Kondisjon').sort((a, b) => b[1] - a[1]).slice(0, 2).map(([g]) => MUSCLE_LABEL[g]);
+    const top = [...groups.entries()]
+      .filter(([g]) => g !== 'Kondisjon')
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 2)
+      .map(([g]) => MUSCLE_LABEL[g]);
     const name = top.length ? top.join(' + ') : MUSCLE_LABEL.Kondisjon;
     workouts.push({ ...row(wid), routine_id: null, name, started_at: started, ended_at: end, notes: w.notes ?? '' } as Row);
   }
@@ -242,11 +324,21 @@ export function lyftoToBackup(data: LyftoExport): Backup {
     const rid = `lyfto-r-${tpl.id}`;
     routines.push({ ...row(rid), name: tpl.name, notes: '', source: null, position: null } as Row);
     (tpl.exerciseIds ?? []).forEach((lid, i) =>
-      routineExercises.push({ ...row(`lyfto-re-${tpl.id}-${i}`), routine_id: rid, exercise_id: exerciseFor(lid).id, position: i, target_sets: 3, target_reps: 10, rest_seconds: 120 } as Row),
+      routineExercises.push({
+        ...row(`lyfto-re-${tpl.id}-${i}`),
+        routine_id: rid,
+        exercise_id: exerciseFor(lid).id,
+        position: i,
+        target_sets: 3,
+        target_reps: 10,
+        rest_seconds: 120,
+      } as Row),
     );
   }
 
-  const bodyweights = (data.bodyWeight ?? []).map((b) => ({ ...row(`lyfto-bw-${b.date.slice(0, 10)}`), date: b.date, weight_kg: Math.round(b.weight * kg * 10) / 10 }) as Row);
+  const bodyweights = (data.bodyWeight ?? []).map(
+    (b) => ({ ...row(`lyfto-bw-${b.date.slice(0, 10)}`), date: b.date, weight_kg: Math.round(b.weight * kg * 10) / 10 }) as Row,
+  );
 
   return {
     app: 'repgrade',

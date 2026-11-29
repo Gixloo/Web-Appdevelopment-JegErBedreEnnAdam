@@ -18,9 +18,7 @@ export interface StrengthContext {
 async function context(userId: string): Promise<StrengthContext> {
   const profile = await db.profiles.get(userId);
   const sex = profile && !profile.deleted ? (profile.sex ?? null) : null;
-  const latest = (await db.bodyweights.toArray())
-    .filter((b) => !b.deleted)
-    .sort((a, b) => (a.date < b.date ? 1 : -1))[0];
+  const latest = (await db.bodyweights.toArray()).filter((b) => !b.deleted).sort((a, b) => (a.date < b.date ? 1 : -1))[0];
   const known = latest?.weight_kg || profile?.bodyweight_kg || 0;
   return { bw: known || fallbackBodyweight(sex), bwKnown: known > 0, sex };
 }

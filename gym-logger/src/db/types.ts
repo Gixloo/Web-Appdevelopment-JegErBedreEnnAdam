@@ -41,41 +41,91 @@ export const EXERCISE_KINDS = ['weight', 'bodyweight', 'time', 'cardio'] as cons
 export type ExerciseKind = (typeof EXERCISE_KINDS)[number];
 // Etiketter er gettere, så de alltid gir teksten på gjeldende språk.
 export const KIND_LABEL: Record<ExerciseKind, string> = {
-  get weight() { return t('Vekt × reps', 'Weight × reps'); },
-  get bodyweight() { return t('Kroppsvekt', 'Bodyweight'); },
-  get time() { return t('Tid', 'Time'); },
-  get cardio() { return t('Kondisjon', 'Cardio'); },
+  get weight() {
+    return t('Vekt × reps', 'Weight × reps');
+  },
+  get bodyweight() {
+    return t('Kroppsvekt', 'Bodyweight');
+  },
+  get time() {
+    return t('Tid', 'Time');
+  },
+  get cardio() {
+    return t('Kondisjon', 'Cardio');
+  },
 };
 
 /** Visningsnavn for muskelgrupper. Verdiene i databasen er de norske id-ene. */
 export const MUSCLE_LABEL: Record<MuscleGroup, string> = {
-  get Bryst() { return t('Bryst', 'Chest'); },
-  get Rygg() { return t('Rygg', 'Back'); },
-  get Skuldre() { return t('Skuldre', 'Shoulders'); },
-  get Biceps() { return t('Biceps', 'Biceps'); },
-  get Triceps() { return t('Triceps', 'Triceps'); },
-  get Underarmer() { return t('Underarmer', 'Forearms'); },
-  get Bein() { return t('Bein', 'Legs'); },
-  get Rumpe() { return t('Rumpe', 'Glutes'); },
-  get Mage() { return t('Mage', 'Core'); },
-  get Kondisjon() { return t('Kondisjon', 'Cardio'); },
-  get Annet() { return t('Annet', 'Other'); },
+  get Bryst() {
+    return t('Bryst', 'Chest');
+  },
+  get Rygg() {
+    return t('Rygg', 'Back');
+  },
+  get Skuldre() {
+    return t('Skuldre', 'Shoulders');
+  },
+  get Biceps() {
+    return t('Biceps', 'Biceps');
+  },
+  get Triceps() {
+    return t('Triceps', 'Triceps');
+  },
+  get Underarmer() {
+    return t('Underarmer', 'Forearms');
+  },
+  get Bein() {
+    return t('Bein', 'Legs');
+  },
+  get Rumpe() {
+    return t('Rumpe', 'Glutes');
+  },
+  get Mage() {
+    return t('Mage', 'Core');
+  },
+  get Kondisjon() {
+    return t('Kondisjon', 'Cardio');
+  },
+  get Annet() {
+    return t('Annet', 'Other');
+  },
 };
 
 export const EQUIPMENT_LABEL: Record<Equipment, string> = {
-  get Stang() { return t('Stang', 'Barbell'); },
-  get Manualer() { return t('Manualer', 'Dumbbells'); },
-  get Maskin() { return t('Maskin', 'Machine'); },
-  get Kabel() { return t('Kabel', 'Cable'); },
-  get Kroppsvekt() { return t('Kroppsvekt', 'Bodyweight'); },
-  get Kettlebell() { return t('Kettlebell', 'Kettlebell'); },
-  get Annet() { return t('Annet', 'Other'); },
+  get Stang() {
+    return t('Stang', 'Barbell');
+  },
+  get Manualer() {
+    return t('Manualer', 'Dumbbells');
+  },
+  get Maskin() {
+    return t('Maskin', 'Machine');
+  },
+  get Kabel() {
+    return t('Kabel', 'Cable');
+  },
+  get Kroppsvekt() {
+    return t('Kroppsvekt', 'Bodyweight');
+  },
+  get Kettlebell() {
+    return t('Kettlebell', 'Kettlebell');
+  },
+  get Annet() {
+    return t('Annet', 'Other');
+  },
 };
 
 export const LEVEL_LABEL: Record<'Nybegynner' | 'Middels' | 'Avansert', string> = {
-  get Nybegynner() { return t('Nybegynner', 'Beginner'); },
-  get Middels() { return t('Middels', 'Intermediate'); },
-  get Avansert() { return t('Avansert', 'Advanced'); },
+  get Nybegynner() {
+    return t('Nybegynner', 'Beginner');
+  },
+  get Middels() {
+    return t('Middels', 'Intermediate');
+  },
+  get Avansert() {
+    return t('Avansert', 'Advanced');
+  },
 };
 
 export interface Exercise extends Row {
@@ -143,10 +193,18 @@ export interface WorkoutSet extends Row {
 export const SET_TYPES = ['normal', 'warmup', 'drop', 'failure'] as const;
 export type SetType = (typeof SET_TYPES)[number];
 export const SET_TYPE_LABEL: Record<SetType, string> = {
-  get normal() { return t('Vanlig', 'Normal'); },
-  get warmup() { return t('Oppvarming', 'Warm-up'); },
-  get drop() { return t('Drop-set', 'Drop set'); },
-  get failure() { return t('Til feil', 'To failure'); },
+  get normal() {
+    return t('Vanlig', 'Normal');
+  },
+  get warmup() {
+    return t('Oppvarming', 'Warm-up');
+  },
+  get drop() {
+    return t('Drop-set', 'Drop set');
+  },
+  get failure() {
+    return t('Til feil', 'To failure');
+  },
 };
 /** Kort merke i set-kolonnen. Vanlige sets viser nummeret i stedet. */
 // «W» for oppvarming (warm-up) som i de fleste treningsapper; «O» ligner for mye på 0.
@@ -155,27 +213,47 @@ export const SET_TYPE_SHORT: Record<SetType, string> = { normal: '', warmup: 'W'
 export const GOALS = ['strength', 'hypertrophy', 'general', 'endurance', 'own'] as const;
 export type Goal = (typeof GOALS)[number];
 export const GOAL_LABEL: Record<Goal, string> = {
-  get strength() { return t('Bli sterkere', 'Get stronger'); },
-  get hypertrophy() { return t('Bygge muskler', 'Build muscle'); },
-  get general() { return t('Generell form', 'General fitness'); },
-  get endurance() { return t('Utholdenhet', 'Endurance'); },
-  get own() { return t('Min egen vei', 'My own way'); },
+  get strength() {
+    return t('Bli sterkere', 'Get stronger');
+  },
+  get hypertrophy() {
+    return t('Bygge muskler', 'Build muscle');
+  },
+  get general() {
+    return t('Generell form', 'General fitness');
+  },
+  get endurance() {
+    return t('Utholdenhet', 'Endurance');
+  },
+  get own() {
+    return t('Min egen vei', 'My own way');
+  },
 };
 
 export const EXPERIENCE = ['beginner', 'intermediate', 'advanced'] as const;
 export type Experience = (typeof EXPERIENCE)[number];
 export const EXPERIENCE_LABEL: Record<Experience, string> = {
-  get beginner() { return t('Nybegynner', 'Beginner'); },
-  get intermediate() { return t('Litt erfaren', 'Some experience'); },
-  get advanced() { return t('Erfaren', 'Experienced'); },
+  get beginner() {
+    return t('Nybegynner', 'Beginner');
+  },
+  get intermediate() {
+    return t('Litt erfaren', 'Some experience');
+  },
+  get advanced() {
+    return t('Erfaren', 'Experienced');
+  },
 };
 
 /** Én rad per konto, med id = bruker-id. */
 export const SEXES = ['male', 'female'] as const;
 export type Sex = (typeof SEXES)[number];
 export const SEX_LABEL: Record<Sex, string> = {
-  get male() { return t('Mann', 'Male'); },
-  get female() { return t('Kvinne', 'Female'); },
+  get male() {
+    return t('Mann', 'Male');
+  },
+  get female() {
+    return t('Kvinne', 'Female');
+  },
 };
 
 export interface Profile extends Row {

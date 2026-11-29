@@ -7,7 +7,11 @@ import path from 'node:path';
 // Playwright hentes fra prosjektet eller den globale installasjonen.
 const require = createRequire(import.meta.url);
 let chromium;
-try { ({ chromium } = require('playwright')); } catch { ({ chromium } = require(require('node:child_process').execSync('npm root -g').toString().trim() + '/playwright')); }
+try {
+  ({ chromium } = require('playwright'));
+} catch {
+  ({ chromium } = require(require('node:child_process').execSync('npm root -g').toString().trim() + '/playwright'));
+}
 
 const dir = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'public');
 const svg = await readFile(path.join(dir, 'favicon.svg'), 'utf8');

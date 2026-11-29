@@ -22,7 +22,13 @@ export function ActivitySync() {
   useEffect(() => {
     const b = social();
     if (!b || !since || !strength || sig === undefined) return;
-    const ctx = { bw: strength.bw, sex: strength.sex, tier: strength.profile.lifts.some((l) => l.active) ? { index: strength.profile.tier.index, score: Math.round(strength.profile.score * 10) / 10 } : null };
+    const ctx = {
+      bw: strength.bw,
+      sex: strength.sex,
+      tier: strength.profile.lifts.some((l) => l.active)
+        ? { index: strength.profile.tier.index, score: Math.round(strength.profile.score * 10) / 10 }
+        : null,
+    };
     // Vent litt, så mange endringer på rad (f.eks. retting av flere sets) blir én sending.
     const id = setTimeout(() => void syncActivities(b, ctx, since).catch(() => {}), 1500);
     return () => clearTimeout(id);

@@ -9,10 +9,15 @@ import { WhatsNewHost, fetchWhatsNew, showWhatsNew } from './components/whatsNew
 import { listenForInstall } from './lib/pwa';
 import { flushPendingSaves } from './lib/autosave';
 import { watchResume } from './lib/resume';
+import { reportError } from './lib/errorReport';
 import { t } from './i18n';
 import './index.css';
 
 watchResume();
+
+// Krasj og uventede feil registreres (uten personopplysninger, se src/lib/errorReport.ts).
+window.addEventListener('error', (e) => reportError(e.error ?? e.message, 'error'));
+window.addEventListener('unhandledrejection', (e) => reportError(e.reason, 'promise'));
 
 // Service worker (offline) bare i den vanlige PWA-versjonen.
 if (!__ARTIFACT__) {
@@ -26,7 +31,11 @@ if (!__ARTIFACT__) {
         void updateSW(true);
       };
       const toast = () =>
-        showToast(t('En ny versjon av RepGrade er klar.', 'A new version of RepGrade is ready.'), { label: t('Oppdater', 'Update'), onClick: update }, 60_000);
+        showToast(
+          t('En ny versjon av RepGrade er klar.', 'A new version of RepGrade is ready.'),
+          { label: t('Oppdater', 'Update'), onClick: update },
+          60_000,
+        );
       // Vis hva som er nytt før oppdatering. Uten nyhetsfil (eller uten nett): bare varselet som før.
       void fetchWhatsNew().then((news) => (news ? showWhatsNew(news, update, toast, 'update', __APP_VERSION__) : toast()));
     },

@@ -26,7 +26,15 @@ export function askConfirm(
 ): Promise<boolean> {
   current?.resolve(false);
   return new Promise((resolve) => {
-    current = { message, confirmLabel: opts.confirmLabel ?? 'OK', cancelLabel: opts.cancelLabel, title: opts.title, danger: opts.danger ?? true, info: false, resolve };
+    current = {
+      message,
+      confirmLabel: opts.confirmLabel ?? 'OK',
+      cancelLabel: opts.cancelLabel,
+      title: opts.title,
+      danger: opts.danger ?? true,
+      info: false,
+      resolve,
+    };
     emit();
   });
 }
@@ -54,7 +62,11 @@ export function ConfirmHost() {
     () => current,
   );
   return (
-    <Sheet open={!!req} onClose={() => close(false)} title={req?.title ?? (req?.info ? t('Merk', 'Note') : t('Er du sikker?', 'Are you sure?'))}>
+    <Sheet
+      open={!!req}
+      onClose={() => close(false)}
+      title={req?.title ?? (req?.info ? t('Merk', 'Note') : t('Er du sikker?', 'Are you sure?'))}
+    >
       {req && (
         <>
           <p className="mb-5 text-muted">{req.message}</p>

@@ -40,7 +40,14 @@ export function InboxPage() {
           {t('Laster …', 'Loading …')}
         </p>
       ) : inbox.items.length === 0 ? (
-        <EmptyState icon="bell" title={t('Ingen varsler ennå', 'No notifications yet')} text={t('Her ser du forespørsler, nye følgere, kudos og utfordringer.', 'Requests, new followers, kudos and challenges show up here.')} />
+        <EmptyState
+          icon="bell"
+          title={t('Ingen varsler ennå', 'No notifications yet')}
+          text={t(
+            'Her ser du forespørsler, nye følgere, kudos og utfordringer.',
+            'Requests, new followers, kudos and challenges show up here.',
+          )}
+        />
       ) : (
         <Card>
           <ul aria-label={t('Varsler', 'Notifications')} className="divide-y divide-line">
@@ -50,7 +57,11 @@ export function InboxPage() {
               const isNew = fresh.current?.has(n.id);
               const pending = n.kind === 'follow_request' && !!n.actor && g.rel.requests.includes(n.actor);
               return (
-                <li key={n.id} data-notification={n.kind} className={`flex min-h-16 items-center gap-3 px-3 py-2 ${isNew ? 'bg-accent-soft/20' : ''}`}>
+                <li
+                  key={n.id}
+                  data-notification={n.kind}
+                  className={`flex min-h-16 items-center gap-3 px-3 py-2 ${isNew ? 'bg-accent-soft/20' : ''}`}
+                >
                   <button
                     type="button"
                     className="flex min-w-0 flex-1 items-center gap-3 text-left"
@@ -74,10 +85,18 @@ export function InboxPage() {
                   </button>
                   {pending && (
                     <span className="flex shrink-0 gap-1.5">
-                      <Button className="min-h-9 px-3 text-sm" onClick={() => void run(() => acceptFollower(n.actor!), t('Godtatt', 'Accepted'))}>
+                      <Button
+                        className="min-h-9 px-3 text-sm"
+                        onClick={() => void run(() => acceptFollower(n.actor!), t('Godtatt', 'Accepted'))}
+                      >
                         {t('Godta', 'Accept')}
                       </Button>
-                      <button type="button" aria-label={t(`Avslå ${actor?.display_name ?? ''}`, `Decline ${actor?.display_name ?? ''}`)} className="grid size-9 place-items-center rounded-lg text-muted active:bg-raised" onClick={() => void run(() => removeFollower(n.actor!), t('Avslått', 'Declined'))}>
+                      <button
+                        type="button"
+                        aria-label={t(`Avslå ${actor?.display_name ?? ''}`, `Decline ${actor?.display_name ?? ''}`)}
+                        className="grid size-9 place-items-center rounded-lg text-muted active:bg-raised"
+                        onClick={() => void run(() => removeFollower(n.actor!), t('Avslått', 'Declined'))}
+                      >
                         <Icon name="x" size={18} />
                       </button>
                     </span>

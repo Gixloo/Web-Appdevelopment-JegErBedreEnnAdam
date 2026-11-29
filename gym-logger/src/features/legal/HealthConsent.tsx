@@ -9,7 +9,12 @@ export function HealthConsent({ checked, onChange }: { checked: boolean; onChang
   return (
     <div className="mt-4 rounded-xl border border-line bg-raised p-3">
       <label className="flex cursor-pointer items-start gap-3">
-        <input type="checkbox" className="mt-1 size-5 shrink-0 accent-[var(--color-accent)]" checked={checked} onChange={(e) => onChange(e.target.checked)} />
+        <input
+          type="checkbox"
+          className="mt-1 size-5 shrink-0 accent-[var(--color-accent)]"
+          checked={checked}
+          onChange={(e) => onChange(e.target.checked)}
+        />
         <span className="text-sm">
           {t(
             'Jeg samtykker til at kroppsvekt, høyde, fødselsår og kjønn lagres i skyen for å beregne styrkenivået og synke mellom enheter.',
@@ -18,7 +23,10 @@ export function HealthConsent({ checked, onChange }: { checked: boolean; onChang
         </span>
       </label>
       <p className="mt-2 pl-8 text-xs text-faint">
-        {t('Uten samtykke blir disse bare på telefonen. Du kan trekke samtykket når som helst.', 'Without consent they stay on your phone only. You can withdraw consent at any time.')}{' '}
+        {t(
+          'Uten samtykke blir disse bare på telefonen. Du kan trekke samtykket når som helst.',
+          'Without consent they stay on your phone only. You can withdraw consent at any time.',
+        )}{' '}
         <button type="button" className="underline" onClick={() => setOpen(true)}>
           {t('Les personvernerklæringen', 'Read the privacy policy')}
         </button>

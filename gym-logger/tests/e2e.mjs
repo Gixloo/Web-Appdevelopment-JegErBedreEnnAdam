@@ -2,14 +2,15 @@
 //   npm run e2e
 // Starter `vite preview` og går gjennom hele appen med to kontoer. Skjermbilder i tests/screens/.
 import { createRequire } from 'node:module';
-import { spawn, execSync } from 'node:child_process';
+import { spawn } from 'node:child_process';
 import { mkdir, rm } from 'node:fs/promises';
 import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 
 // Reklamefilmen ligger i en GitHub-release (src/lib/media.ts). Testene svarer selv med en liten testfilm,
 // så de verken trenger nett eller releasen.
-const mediaFixture = (name) => readFileSync(new globalThis.URL(`./fixtures/ad-test.${name.endsWith('.webm') ? 'webm' : 'mp4'}`, import.meta.url));
+const mediaFixture = (name) =>
+  readFileSync(new globalThis.URL(`./fixtures/ad-test.${name.endsWith('.webm') ? 'webm' : 'mp4'}`, import.meta.url));
 async function serveMedia(context) {
   await context.route(/github\.com\/[^/]+\/[^/]+\/releases\/download\//, (route) => {
     const name = route.request().url();
@@ -17,10 +18,9 @@ async function serveMedia(context) {
   });
 }
 
-
 const require = createRequire(import.meta.url);
 let pw;
-try { pw = require('playwright'); } catch { pw = require(execSync('npm root -g').toString().trim() + '/playwright'); }
+pw = require('playwright'); // devDependency (CI installerer nettleseren med «npx playwright install --with-deps chromium»)
 const { chromium, devices } = pw;
 
 const PORT = 4179;
@@ -102,7 +102,10 @@ async function onboard({ goal, perWeek, sex, program }, shots = false) {
   if (sex) await btn(sex, { exact: true }).click();
   if (shots) await shot('oppstart-om-deg');
   await btn('Fortsett').click();
-  await page.getByRole('radio', { name: /Anbefalt/ }).first().waitFor();
+  await page
+    .getByRole('radio', { name: /Anbefalt/ })
+    .first()
+    .waitFor();
   if (program) await page.getByRole('radio', { name: new RegExp(`^${program} `) }).click();
   if (shots) await shot('oppstart-program');
   await page.getByText('Bytter du fra en annen app?').waitFor();
@@ -112,7 +115,10 @@ async function onboard({ goal, perWeek, sex, program }, shots = false) {
     await page.evaluate(() => window.scrollTo(0, 0));
   }
   await btn('Start å trene').click();
-  await page.getByText(/God (morgen|kveld|natt)|Hei,/).first().waitFor();
+  await page
+    .getByText(/God (morgen|kveld|natt)|Hei,/)
+    .first()
+    .waitFor();
 }
 
 async function logSet(i, weight, reps) {
@@ -146,7 +152,9 @@ try {
   await page.goto(URL + '?confirmed=1#access_token=x&type=signup');
   await page.getByText('E-posten er bekreftet. Logg inn for å starte.').waitFor();
   assert.equal(await page.evaluate(() => location.search), '', 'markøren fjernes fra adressen');
-  await page.evaluate(() => { location.hash = '#/'; });
+  await page.evaluate(() => {
+    location.hash = '#/';
+  });
   await btn('Lag konto').waitFor(); // velkomstsiden, ikke tilbake til innlogging
 
   // 1a. Personvernerklæringen kan leses før man lager konto
@@ -176,9 +184,14 @@ try {
   await page.getByText('Fullkropp A').first().waitFor();
   await shot('hjem-ny');
   // Del-knappen øverst: delemeny der den finnes, ellers kopieres lenken (vises som melding)
-  await page.evaluate(() => { Object.defineProperty(navigator, 'share', { value: undefined, configurable: true }); });
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, 'share', { value: undefined, configurable: true });
+  });
   await btn('Del RepGrade med en venn').click();
-  await page.getByText(/Lenken er kopiert|http/).first().waitFor();
+  await page
+    .getByText(/Lenken er kopiert|http/)
+    .first()
+    .waitFor();
   assert.equal(await page.getByText('Vil du importere data?').count(), 0, 'nye brukere fikk tilbudet i oppstarten, ikke banner');
 
   // 4. Første økt fra rutine, med platekalkulator
@@ -211,7 +224,9 @@ try {
   await dialog().getByRole('button', { name: 'Lukk' }).last().click();
   await dialog().waitFor({ state: 'detached' });
   // Trykk på øvelsesnavnet åpner øvelsessiden; tilbake går til økta som fortsatt pågår
-  await btn(/^Knebøy: rekorder, grafer og historikk/).first().click();
+  await btn(/^Knebøy: rekorder, grafer og historikk/)
+    .first()
+    .click();
   await page.getByRole('tab', { name: 'Oversikt' }).waitFor();
   await page.goBack();
   await page.getByRole('timer').waitFor();
@@ -229,8 +244,13 @@ try {
 
   // 4c. Ark oppå ark (velger → øvelsesinfo → rekorder) låser ikke scrollingen etterpå
   const locked = () => page.evaluate(() => document.body.style.overflow === 'hidden');
-  await btn(/Legg til øvelse/).first().click();
-  await page.getByRole('button', { name: /^Slik gjør du: / }).first().click();
+  await btn(/Legg til øvelse/)
+    .first()
+    .click();
+  await page
+    .getByRole('button', { name: /^Slik gjør du: / })
+    .first()
+    .click();
   assert.ok(await locked(), 'låst mens arkene er åpne');
   await btn('Rekorder og grafer').click();
   await page.waitForTimeout(400);
@@ -291,7 +311,10 @@ try {
   await btn('Angre', { exact: true }).click();
   await btn('Set 2, rediger').first().waitFor();
   // Dra settet til venstre for å slette (og angre)
-  const row = page.locator('[data-swipe-row]').filter({ has: btn('Set 2, rediger') }).first();
+  const row = page
+    .locator('[data-swipe-row]')
+    .filter({ has: btn('Set 2, rediger') })
+    .first();
   const rb = await row.boundingBox();
   await page.mouse.move(rb.x + rb.width * 0.3, rb.y + rb.height / 2);
   await page.mouse.down();
@@ -305,19 +328,25 @@ try {
   // 5e. Flervalg og søk uten æøå
   await btn('Legg til øvelse').click();
   await page.getByPlaceholder('Søk blant øvelser').fill('kneboy');
-  await page.getByRole('checkbox', { name: /^Knebøy/ }).first().waitFor();
+  await page
+    .getByRole('checkbox', { name: /^Knebøy/ })
+    .first()
+    .waitFor();
   await page.getByPlaceholder('Søk blant øvelser').fill('');
   await page.getByRole('checkbox', { name: /^Benkpress Bryst/ }).click();
   await page.getByPlaceholder('Søk blant øvelser').fill('tåhev');
   await page.getByRole('checkbox', { name: /^Standing calf raise/ }).waitFor();
-  await page.getByPlaceholder('Søk blant øvelser').fill('sidehev') // norsk søk finner det engelske navnet;
+  await page.getByPlaceholder('Søk blant øvelser').fill('sidehev'); // norsk søk finner det engelske navnet;
   await page.getByRole('checkbox', { name: /^Lateral raise Skuldre/ }).click();
   await shot('flervalg');
   await btn('Legg til (2)').click();
   await page.getByRole('heading', { name: 'Lateral raise' }).waitFor();
   await page.getByRole('heading', { name: 'Benkpress' }).waitFor();
   // 5e1. Manualøvelse: vekten per manual står tydelig, og «Del på to» retter opp om begge ble logget samlet
-  const lr = page.locator('.card').filter({ has: page.getByRole('heading', { name: 'Lateral raise' }) }).first();
+  const lr = page
+    .locator('.card')
+    .filter({ has: page.getByRole('heading', { name: 'Lateral raise' }) })
+    .first();
   await lr.getByText('kg/stk').waitFor();
   await lr.locator('[data-per-hand="hint"]').waitFor();
   await lr.getByLabel('Vekt set 1 (kg)').fill('60');
@@ -344,7 +373,12 @@ try {
   await btn('Endre rekkefølge').click();
   await page.waitForTimeout(500); // arket glir opp
   const items = () => dialog().locator('[data-reorder-item]').allInnerTexts();
-  const before = (await items()).map((x) => x.replace(/[≡\s]+$/g, '').replace(/^≡\s*/, '').trim());
+  const before = (await items()).map((x) =>
+    x
+      .replace(/[≡\s]+$/g, '')
+      .replace(/^≡\s*/, '')
+      .trim(),
+  );
   const handle = dialog().locator('[data-reorder-item] [role=button]').first();
   const hb = await handle.boundingBox();
   await page.mouse.move(hb.x + hb.width / 2, hb.y + hb.height / 2);
@@ -364,11 +398,16 @@ try {
   assert.equal(await page.locator('#finish-title').inputValue(), 'Fullkropp A');
   await page.locator('#finish-title').fill('Tunge bein');
   await btn('Lagre økt').click();
-  await dialog().getByText(/Du endret økta i forhold til rutinen «Fullkropp A»/).waitFor();
+  await dialog()
+    .getByText(/Du endret økta i forhold til rutinen «Fullkropp A»/)
+    .waitFor();
   await shot('lagre-i-rutinen');
   await btn('Bare denne gangen').click();
   await page.getByText('Økt fullført').waitFor();
-  await page.getByText(/ny rekord|nye rekorder/).first().waitFor();
+  await page
+    .getByText(/ny rekord|nye rekorder/)
+    .first()
+    .waitFor();
   await page.getByRole('heading', { name: 'Tunge bein' }).waitFor();
   await shot('oppsummering-pr');
   // …og kan endres fra oppsummeringen
@@ -381,7 +420,12 @@ try {
   await btn('Del økta').click();
   const share = page.getByRole('dialog', { name: 'Del økta' });
   await share.getByRole('img', { name: /Delekort/ }).waitFor();
-  for (const [i, name] of [[1, /Enkel/], [2, /Tall/], [3, /Høyde.?punkter/], [4, /Hele økta/]]) {
+  for (const [i, name] of [
+    [1, /Enkel/],
+    [2, /Tall/],
+    [3, /Høyde.?punkter/],
+    [4, /Hele økta/],
+  ]) {
     await share.getByRole('tab', { name }).click();
     await share.getByRole('tab', { name, selected: true }).waitFor();
     await page.waitForTimeout(500);
@@ -406,8 +450,14 @@ try {
   await page.getByText('Olympia', { exact: true }).waitFor();
   await page.getByText(/Tren (press|trekk).*-løft/).waitFor();
   const levelHeads = await page.locator('main h2').allInnerTexts();
-  assert.ok(levelHeads.indexOf('Dine løft') >= 0 && levelHeads.indexOf('Dine løft') < levelHeads.indexOf('Kategorier'), `løftene står over kategoriene (${levelHeads.join(' | ')})`);
-  await page.getByText(/Klarer du .* blir du/).first().waitFor();
+  assert.ok(
+    levelHeads.indexOf('Dine løft') >= 0 && levelHeads.indexOf('Dine løft') < levelHeads.indexOf('Kategorier'),
+    `løftene står over kategoriene (${levelHeads.join(' | ')})`,
+  );
+  await page
+    .getByText(/Klarer du .* blir du/)
+    .first()
+    .waitFor();
   await shot('styrkeniva');
   await btn('Tilbake').click();
   await page.getByText('Siste rekorder').waitFor();
@@ -417,26 +467,43 @@ try {
   await bodyMap.waitFor();
   assert.match(await bodyMap.getAttribute('aria-label'), /Ikke trent: .*bryst/);
   await btn('Bein', { exact: true }).click();
-  await page.getByRole('status').filter({ hasText: /Bein · .*sets siste 30 dager/ }).waitFor();
+  await page
+    .getByRole('status')
+    .filter({ hasText: /Bein · .*sets siste 30 dager/ })
+    .waitFor();
   await page.waitForTimeout(350);
-  await page.getByRole('region', { name: 'Trent kropp' })
+  await page
+    .getByRole('region', { name: 'Trent kropp' })
     .screenshot({ path: `tests/screens/${String(++n).padStart(2, '0')}-kroppskart.png` });
   // Tidsrom: 7 d, 12 mnd og år virker på kroppskartet
   await btn('7 d').click();
-  await page.getByRole('status').filter({ hasText: /siste 7 dager/ }).waitFor();
+  await page
+    .getByRole('status')
+    .filter({ hasText: /siste 7 dager/ })
+    .waitFor();
   await btn('12 mnd').click();
-  await page.getByRole('status').filter({ hasText: /siste 12 måneder/ }).waitFor();
+  await page
+    .getByRole('status')
+    .filter({ hasText: /siste 12 måneder/ })
+    .waitFor();
   await page.getByLabel('Velg år').selectOption(String(new Date().getFullYear()));
-  await page.getByRole('status').filter({ hasText: new RegExp(`Bein · .* i ${new Date().getFullYear()}`) }).waitFor();
+  await page
+    .getByRole('status')
+    .filter({ hasText: new RegExp(`Bein · .* i ${new Date().getFullYear()}`) })
+    .waitFor();
   await btn('30 d').click();
 
   // 6. Historikk og kalender
   await page.getByRole('navigation').getByRole('link', { name: 'Historikk' }).click();
-  await btn(/1 øvelse/).first().waitFor();
+  await btn(/1 øvelse/)
+    .first()
+    .waitFor();
   assert.equal(await btn(/1 øvelse/).count(), 2, 'to økter i historikken');
   // Søk i historikken: på øvelse (også engelsk/norsk navn) og uten treff
   await page.getByLabel('Søk i historikken').fill('kneboy');
-  await btn(/1 øvelse/).first().waitFor();
+  await btn(/1 øvelse/)
+    .first()
+    .waitFor();
   await page.getByLabel('Søk i historikken').fill('finnes-ikke-xyz');
   await page.getByText('Ingen økter passer søket.').waitFor();
   await page.getByLabel('Søk i historikken').fill('');
@@ -482,8 +549,31 @@ try {
     // En annen bruker (Zara, åpen konto) finnes allerede i den falske Sosialt-lagringen.
     const fakeStore = () => page.evaluate(() => JSON.parse(localStorage.getItem('repgrade-fake-social') ?? 'null'));
     const putFake = (store) => page.evaluate((s) => localStorage.setItem('repgrade-fake-social', JSON.stringify(s)), store);
-    const zara = { user_id: 'zara-id', handle: 'zara_test', display_name: 'Zara', color: '#4d9bf0', visibility: 3, is_16_plus: true, active: true, tier_index: 4, score: 45, lift_scores: {}, created_at: new Date().toISOString(), updated_at: new Date().toISOString() };
-    await putFake({ profiles: [zara], follows: [], blocks: [], reports: [], activities: [], reactions: [], challenges: [], members: [], notifications: [] });
+    const zara = {
+      user_id: 'zara-id',
+      handle: 'zara_test',
+      display_name: 'Zara',
+      color: '#4d9bf0',
+      visibility: 3,
+      is_16_plus: true,
+      active: true,
+      tier_index: 4,
+      score: 45,
+      lift_scores: {},
+      created_at: new Date().toISOString(),
+      updated_at: new Date().toISOString(),
+    };
+    await putFake({
+      profiles: [zara],
+      follows: [],
+      blocks: [],
+      reports: [],
+      activities: [],
+      reactions: [],
+      challenges: [],
+      members: [],
+      notifications: [],
+    });
     // Velg Sosial: appen går til Sosialt og ber deg lage en sosial profil
     await page.getByRole('radio', { name: /Sosial/ }).click();
     await page.getByRole('heading', { name: 'Lag sosial profil' }).waitFor();
@@ -515,17 +605,48 @@ try {
     await page.getByLabel(/^Nivå: /).waitFor({ timeout: 8000 });
     const published = (await fakeStore()).profiles.find((p) => p.handle === 'ola.lofter');
     assert.ok(published.tier_index !== null && published.score > 0 && published.lift_scores['ex-kneboy'] > 0, 'nivå og knebøy publisert');
-    assert.deepEqual(Object.keys(published).sort(), ['active', 'color', 'created_at', 'display_name', 'handle', 'is_16_plus', 'lift_scores', 'score', 'share_from', 'tier_index', 'updated_at', 'user_id', 'visibility'], 'bare disse feltene deles (ingen kroppsvekt)');
+    assert.deepEqual(
+      Object.keys(published).sort(),
+      [
+        'active',
+        'color',
+        'created_at',
+        'display_name',
+        'handle',
+        'is_16_plus',
+        'lift_scores',
+        'score',
+        'share_from',
+        'tier_index',
+        'updated_at',
+        'user_id',
+        'visibility',
+      ],
+      'bare disse feltene deles (ingen kroppsvekt)',
+    );
     await shot('sosialt');
     // Profil → Endre sosial profil: under 16 gir bare privat. Zara følger deg uten at du følger tilbake → «Behold følgerne?»
     const store = await fakeStore();
     const me = store.profiles.find((p) => p.handle === 'ola.lofter').user_id;
-    store.follows.push({ follower: 'zara-id', followee: me, status: 'accepted', created_at: new Date().toISOString(), accepted_at: new Date().toISOString() });
+    store.follows.push({
+      follower: 'zara-id',
+      followee: me,
+      status: 'accepted',
+      created_at: new Date().toISOString(),
+      accepted_at: new Date().toISOString(),
+    });
     await putFake(store);
     await nav().getByRole('link', { name: 'Profil' }).click();
     await btn('Endre sosial profil').click();
     await btn('Nei', { exact: true }).click();
-    assert.equal(await page.getByRole('dialog').getByRole('radio', { name: /^1\. Privat/ }).getAttribute('aria-checked'), 'true', 'under 16 blir privat');
+    assert.equal(
+      await page
+        .getByRole('dialog')
+        .getByRole('radio', { name: /^1\. Privat/ })
+        .getAttribute('aria-checked'),
+      'true',
+      'under 16 blir privat',
+    );
     assert.ok(await page.getByRole('radio', { name: /^3\. Åpen/ }).isDisabled(), 'åpen er låst under 16');
     await btn('Lagre', { exact: true }).click();
     await page.getByText('1 person følger deg som du ikke følger tilbake', { exact: false }).waitFor();
@@ -540,7 +661,16 @@ try {
     // ===== Steg 5: følge folk =====
     {
       const now = new Date().toISOString();
-      const fake = (id, handle, name, visibility) => ({ ...zara, user_id: id, handle, display_name: name, visibility, is_16_plus: true, tier_index: 2, score: 25 });
+      const fake = (id, handle, name, visibility) => ({
+        ...zara,
+        user_id: id,
+        handle,
+        display_name: name,
+        visibility,
+        is_16_plus: true,
+        tier_index: 2,
+        score: 25,
+      });
       const st = await fakeStore();
       st.profiles.push(fake('per-id', 'per_test', 'Per', 1), fake('liv-id', 'liv_test', 'Liv', 1));
       st.follows.push({ follower: 'per-id', followee: me, status: 'pending', created_at: now, accepted_at: null });
@@ -603,9 +733,37 @@ try {
       const ago = (h) => new Date(Date.now() - h * 3_600_000).toISOString();
       const st = await fakeStore();
       st.activities.push({
-        user_id: 'zara-id', id: 'z1', name: 'Zara push', started_at: ago(5), ended_at: ago(4), created_at: ago(4), updated_at: ago(4),
-        data: { version: 1, duration_s: 3600, sets: 3, reps: 24, volume_kg: 1440, records: [], muscles: { Bryst: 3 }, lifts: {}, tier: { index: 4, score: 45 },
-          exercises: [{ exercise_id: 'ex-benkpress', name: 'Benkpress', kind: 'weight', muscle_group: 'Bryst', sets: [{ weight: 50, reps: 10, set_type: 'warmup' }, { weight: 60, reps: 8, set_type: 'normal' }, { weight: 62.5, reps: 8, set_type: 'normal', pr: true }] }] },
+        user_id: 'zara-id',
+        id: 'z1',
+        name: 'Zara push',
+        started_at: ago(5),
+        ended_at: ago(4),
+        created_at: ago(4),
+        updated_at: ago(4),
+        data: {
+          version: 1,
+          duration_s: 3600,
+          sets: 3,
+          reps: 24,
+          volume_kg: 1440,
+          records: [],
+          muscles: { Bryst: 3 },
+          lifts: {},
+          tier: { index: 4, score: 45 },
+          exercises: [
+            {
+              exercise_id: 'ex-benkpress',
+              name: 'Benkpress',
+              kind: 'weight',
+              muscle_group: 'Bryst',
+              sets: [
+                { weight: 50, reps: 10, set_type: 'warmup' },
+                { weight: 60, reps: 8, set_type: 'normal' },
+                { weight: 62.5, reps: 8, set_type: 'normal', pr: true },
+              ],
+            },
+          ],
+        },
       });
       await putFake(st);
       // Logg en økt som sosial konto: den publiseres av seg selv
@@ -635,7 +793,13 @@ try {
       await z.getByText('Zara push').waitFor();
       await z.getByText('62,5 × 8').waitFor();
       await z.getByText('W', { exact: true }).waitFor();
-      assert.ok(await page.locator(`[data-activity="${act.id}"]`).boundingBox().then((b) => b.y) < (await z.boundingBox()).y, 'nyeste øverst');
+      assert.ok(
+        (await page
+          .locator(`[data-activity="${act.id}"]`)
+          .boundingBox()
+          .then((b) => b.y)) < (await z.boundingBox()).y,
+        'nyeste øverst',
+      );
       await shot('feed');
       // Kudos: trykk 🔥 på Zaras økt, trykk igjen fjerner
       await z.getByRole('button', { name: '🔥 0' }).click();
@@ -648,7 +812,10 @@ try {
       await who.getByLabel('🔥').waitFor();
       await page.getByRole('dialog').getByRole('button', { name: 'Lukk' }).last().click();
       await who.waitFor({ state: 'detached' });
-      assert.ok((await fakeStore()).notifications.some((n) => n.user_id === 'zara-id' && n.kind === 'reaction'), 'Zara får varsel');
+      assert.ok(
+        (await fakeStore()).notifications.some((n) => n.user_id === 'zara-id' && n.kind === 'reaction'),
+        'Zara får varsel',
+      );
       await z.getByRole('button', { name: '💪 0' }).click();
       await z.getByRole('button', { name: '💪 1', pressed: true }).waitFor();
       assert.equal((await fakeStore()).reactions[0].emoji, '💪', 'bytter reaksjon');
@@ -664,7 +831,9 @@ try {
       // Fra historikken: del igjen, så slett økta → borte fra feeden
       await nav().getByRole('link', { name: 'Fremgang' }).click();
       await page.getByRole('navigation', { name: 'Fremgang og historikk' }).getByRole('link', { name: 'Historikk' }).click();
-      await btn(/1 øvelse/).first().click();
+      await btn(/1 øvelse/)
+        .first()
+        .click();
       assert.equal(await page.getByRole('switch', { name: 'Del i feeden' }).isChecked(), false, 'viser at den ikke er delt');
       await page.getByRole('switch', { name: 'Del i feeden' }).check();
       for (let i = 0; i < 40 && (await mine()).length === 0; i++) await page.waitForTimeout(250);
@@ -679,7 +848,27 @@ try {
     {
       const st = await fakeStore();
       const old = new Date(Date.now() - 40 * 86_400_000).toISOString();
-      st.activities.push({ user_id: 'zara-id', id: 'z0', name: 'Gammel', started_at: old, ended_at: old, created_at: old, updated_at: old, data: { version: 1, duration_s: 60, sets: 1, reps: 1, volume_kg: 1, exercises: [], records: [], muscles: {}, lifts: {}, tier: { index: 4, score: 40 } } });
+      st.activities.push({
+        user_id: 'zara-id',
+        id: 'z0',
+        name: 'Gammel',
+        started_at: old,
+        ended_at: old,
+        created_at: old,
+        updated_at: old,
+        data: {
+          version: 1,
+          duration_s: 60,
+          sets: 1,
+          reps: 1,
+          volume_kg: 1,
+          exercises: [],
+          records: [],
+          muscles: {},
+          lifts: {},
+          tier: { index: 4, score: 40 },
+        },
+      });
       await putFake(st);
       // Ola er under 16 (valgt tidligere): tavlene er låst
       await nav().getByRole('link', { name: 'Sosialt' }).click();
@@ -689,7 +878,10 @@ try {
       await nav().getByRole('link', { name: 'Profil' }).click();
       await btn('Endre sosial profil').click();
       await btn('Ja', { exact: true }).click();
-      await page.getByRole('dialog').getByRole('radio', { name: /^2\. Ledertavler/ }).click();
+      await page
+        .getByRole('dialog')
+        .getByRole('radio', { name: /^2\. Ledertavler/ })
+        .click();
       await btn('Lagre', { exact: true }).click();
       await page.getByText('Sosial profil lagret').waitFor();
       await nav().getByRole('link', { name: 'Sosialt' }).click();
@@ -711,28 +903,66 @@ try {
       await btn('Mitt nivå').click();
       await page.getByText('Bare de på ditt nivå: Rookie.').waitFor();
       await page.getByRole('list', { name: 'Sterkest' }).getByText('(deg)').waitFor();
-      assert.equal(await page.getByRole('list', { name: 'Sterkest' }).getByText('Zara', { exact: true }).count(), 0, 'andre nivåer er ikke med');
+      assert.equal(
+        await page.getByRole('list', { name: 'Sterkest' }).getByText('Zara', { exact: true }).count(),
+        0,
+        'andre nivåer er ikke med',
+      );
       // Bare de du følger: Ola følger ikke Zara lenger (blokkert og opphevet tidligere)
       await btn('Følger', { exact: true }).click();
       await page.getByRole('list', { name: 'Sterkest' }).getByText('(deg)').waitFor();
-      assert.equal(await page.getByRole('list', { name: 'Sterkest' }).getByText('Zara', { exact: true }).count(), 0, 'bare deg og dem du følger');
+      assert.equal(
+        await page.getByRole('list', { name: 'Sterkest' }).getByText('Zara', { exact: true }).count(),
+        0,
+        'bare deg og dem du følger',
+      );
     }
 
     // ===== Steg 8: Folk du kanskje kjenner (forslag), søk, «Oppdag folk» i feeden og varselet om forslag =====
     {
       const ago = (h) => new Date(Date.now() - h * 3_600_000).toISOString();
       const st = await fakeStore();
-      for (let i = 1; i <= 6; i++) st.profiles.push({ ...zara, user_id: `open-${i}`, handle: `aapen_${i}`, display_name: `Åpen ${i}`, visibility: 3 });
+      for (let i = 1; i <= 6; i++)
+        st.profiles.push({ ...zara, user_id: `open-${i}`, handle: `aapen_${i}`, display_name: `Åpen ${i}`, visibility: 3 });
       // Mia: privat, 16+ (foreslås, uten nivå). Ung: under 16 (foreslås aldri).
-      st.profiles.push({ ...zara, user_id: 'mia-id', handle: 'mia_test', display_name: 'Mia', visibility: 1 }, { ...zara, user_id: 'ung-id', handle: 'ung_test', display_name: 'Ung', visibility: 1, is_16_plus: false });
+      st.profiles.push(
+        { ...zara, user_id: 'mia-id', handle: 'mia_test', display_name: 'Mia', visibility: 1 },
+        { ...zara, user_id: 'ung-id', handle: 'ung_test', display_name: 'Ung', visibility: 1, is_16_plus: false },
+      );
       // Du følger Per; Per følger Åpen 3 og Mia → felles venn
       const acc = (a, b) => ({ follower: a, followee: b, status: 'accepted', created_at: ago(30), accepted_at: ago(30) });
       st.follows = st.follows.filter((f) => !(f.follower === me && f.followee === 'per-id'));
       st.follows.push(acc(me, 'per-id'), acc('per-id', 'open-3'), acc('per-id', 'mia-id'));
       for (let i = 0; i < 5; i++) {
-        st.activities.push({ user_id: 'per-id', id: `p${i}`, name: `Per økt ${i + 1}`, started_at: ago(10 + i), ended_at: ago(9 + i), created_at: ago(9 + i), updated_at: ago(9 + i),
-          data: { version: 1, duration_s: 3600, sets: 1, reps: 8, volume_kg: 480, records: [], muscles: {}, lifts: {}, tier: null,
-            exercises: [{ exercise_id: 'ex-benkpress', name: 'Benkpress', kind: 'weight', muscle_group: 'Bryst', sets: [{ weight: 60, reps: 8, set_type: 'normal' }] }] } });
+        st.activities.push({
+          user_id: 'per-id',
+          id: `p${i}`,
+          name: `Per økt ${i + 1}`,
+          started_at: ago(10 + i),
+          ended_at: ago(9 + i),
+          created_at: ago(9 + i),
+          updated_at: ago(9 + i),
+          data: {
+            version: 1,
+            duration_s: 3600,
+            sets: 1,
+            reps: 8,
+            volume_kg: 480,
+            records: [],
+            muscles: {},
+            lifts: {},
+            tier: null,
+            exercises: [
+              {
+                exercise_id: 'ex-benkpress',
+                name: 'Benkpress',
+                kind: 'weight',
+                muscle_group: 'Bryst',
+                sets: [{ weight: 60, reps: 8, set_type: 'normal' }],
+              },
+            ],
+          },
+        });
       }
       await putFake(st);
       await page.reload();
@@ -768,16 +998,27 @@ try {
       await page.getByRole('tab', { name: 'Feed' }).click();
       const card = page.getByRole('region', { name: 'Oppdag folk' }).first();
       await card.waitFor();
-      const before = await card.evaluate((el) => [...document.querySelectorAll('[data-activity]')].filter((a) => a.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING).length);
+      const before = await card.evaluate(
+        (el) =>
+          [...document.querySelectorAll('[data-activity]')].filter((a) => a.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING)
+            .length,
+      );
       assert.equal(before, 4, 'kortet kommer etter 4 økter');
       const first = await card.locator('[data-person]').first().getAttribute('data-person');
-      await card.getByRole('button', { name: /^Skjul / }).first().click();
+      await card
+        .getByRole('button', { name: /^Skjul / })
+        .first()
+        .click();
       assert.notEqual(await card.locator('[data-person]').first().getAttribute('data-person'), first, 'skjult person er borte');
       await card.scrollIntoViewIfNeeded();
       await shot('feed-oppdag');
       // Varselet om forslag (vises én gang for private 16+; ny profil har allerede fått forklaringen)
       await page.evaluate(async (name) => {
-        const db = await new Promise((res, rej) => { const r = indexedDB.open(name); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+        const db = await new Promise((res, rej) => {
+          const r = indexedDB.open(name);
+          r.onsuccess = () => res(r.result);
+          r.onerror = () => rej(r.error);
+        });
         const tx = db.transaction('kv', 'readwrite');
         tx.objectStore('kv').delete('notice:suggestions-1.4');
         await new Promise((res) => (tx.oncomplete = res));
@@ -822,7 +1063,27 @@ try {
     {
       const iso = (msFromNow) => new Date(Date.now() + msFromNow).toISOString();
       const DAY = 86_400_000;
-      const act = (user, id, at) => ({ user_id: user, id, name: id, started_at: at, ended_at: at, created_at: at, updated_at: at, data: { version: 1, duration_s: 60, sets: 1, reps: 5, volume_kg: 500, exercises: [], records: [], muscles: {}, lifts: {}, tier: null } });
+      const act = (user, id, at) => ({
+        user_id: user,
+        id,
+        name: id,
+        started_at: at,
+        ended_at: at,
+        created_at: at,
+        updated_at: at,
+        data: {
+          version: 1,
+          duration_s: 60,
+          sets: 1,
+          reps: 5,
+          volume_kg: 500,
+          exercises: [],
+          records: [],
+          muscles: {},
+          lifts: {},
+          tier: null,
+        },
+      });
       await page.getByRole('tab', { name: 'Utfordringer' }).click();
       await page.getByText('Ingen utfordringer ennå').waitFor();
       await btn('Ny utfordring').click();
@@ -857,10 +1118,36 @@ try {
       st.members.find((m) => m.challenge_id === ch.id && m.user_id === 'open-1').status = 'joined';
       st.activities.push(act('open-1', 'o1', iso(60_000)));
       // Invitasjon til deg fra Åpen 1, og en ferdig utfordring som Åpen 1 vant
-      st.challenges.push({ id: 'inv-1', creator: 'open-1', kind: 'weekly', exercise_id: null, target: 2, title: 'Uka', starts_at: iso(-DAY), ends_at: iso(6 * DAY), created_at: iso(-DAY) });
-      st.members.push({ challenge_id: 'inv-1', user_id: 'open-1', status: 'joined', invited_at: iso(-DAY), joined_at: iso(-DAY) }, { challenge_id: 'inv-1', user_id: me, status: 'invited', invited_at: iso(-DAY), joined_at: null });
-      st.challenges.push({ id: 'done-1', creator: 'open-1', kind: 'workouts', exercise_id: null, target: null, title: 'Forrige uke', starts_at: iso(-10 * DAY), ends_at: iso(-DAY), created_at: iso(-10 * DAY) });
-      st.members.push({ challenge_id: 'done-1', user_id: 'open-1', status: 'joined', invited_at: iso(-10 * DAY), joined_at: iso(-10 * DAY) }, { challenge_id: 'done-1', user_id: me, status: 'joined', invited_at: iso(-10 * DAY), joined_at: iso(-10 * DAY) });
+      st.challenges.push({
+        id: 'inv-1',
+        creator: 'open-1',
+        kind: 'weekly',
+        exercise_id: null,
+        target: 2,
+        title: 'Uka',
+        starts_at: iso(-DAY),
+        ends_at: iso(6 * DAY),
+        created_at: iso(-DAY),
+      });
+      st.members.push(
+        { challenge_id: 'inv-1', user_id: 'open-1', status: 'joined', invited_at: iso(-DAY), joined_at: iso(-DAY) },
+        { challenge_id: 'inv-1', user_id: me, status: 'invited', invited_at: iso(-DAY), joined_at: null },
+      );
+      st.challenges.push({
+        id: 'done-1',
+        creator: 'open-1',
+        kind: 'workouts',
+        exercise_id: null,
+        target: null,
+        title: 'Forrige uke',
+        starts_at: iso(-10 * DAY),
+        ends_at: iso(-DAY),
+        created_at: iso(-10 * DAY),
+      });
+      st.members.push(
+        { challenge_id: 'done-1', user_id: 'open-1', status: 'joined', invited_at: iso(-10 * DAY), joined_at: iso(-10 * DAY) },
+        { challenge_id: 'done-1', user_id: me, status: 'joined', invited_at: iso(-10 * DAY), joined_at: iso(-10 * DAY) },
+      );
       st.activities.push(act('open-1', 'o0', iso(-5 * DAY)));
       await putFake(st);
       await page.reload();
@@ -896,9 +1183,30 @@ try {
       for (const n of st.notifications) n.read_at ??= iso(-1000);
       st.profiles.push({ ...zara, user_id: 'kim-id', handle: 'kim_test', display_name: 'Kim', visibility: 1 });
       st.follows.push({ follower: 'kim-id', followee: me, status: 'pending', created_at: iso(-60_000), accepted_at: null });
-      st.challenges.push({ id: 'duell-1', creator: 'open-1', kind: 'volume', exercise_id: null, target: null, title: 'Ny duell', starts_at: iso(-1000), ends_at: iso(7 * 86_400_000), created_at: iso(-1000) });
-      st.members.push({ challenge_id: 'duell-1', user_id: 'open-1', status: 'joined', invited_at: iso(-1000), joined_at: iso(-1000) }, { challenge_id: 'duell-1', user_id: me, status: 'invited', invited_at: iso(-1000), joined_at: null });
-      const note = (kind, actor, payload, ago) => ({ id: `n-${kind}`, user_id: me, kind, actor, payload, read_at: null, created_at: iso(-ago) });
+      st.challenges.push({
+        id: 'duell-1',
+        creator: 'open-1',
+        kind: 'volume',
+        exercise_id: null,
+        target: null,
+        title: 'Ny duell',
+        starts_at: iso(-1000),
+        ends_at: iso(7 * 86_400_000),
+        created_at: iso(-1000),
+      });
+      st.members.push(
+        { challenge_id: 'duell-1', user_id: 'open-1', status: 'joined', invited_at: iso(-1000), joined_at: iso(-1000) },
+        { challenge_id: 'duell-1', user_id: me, status: 'invited', invited_at: iso(-1000), joined_at: null },
+      );
+      const note = (kind, actor, payload, ago) => ({
+        id: `n-${kind}`,
+        user_id: me,
+        kind,
+        actor,
+        payload,
+        read_at: null,
+        created_at: iso(-ago),
+      });
       st.notifications.push(
         note('follow_request', 'kim-id', {}, 60_000),
         note('reaction', 'open-1', { activity_id: 'x', emoji: '🔥' }, 120_000),
@@ -908,7 +1216,9 @@ try {
       await page.reload();
       // Merke på Sosialt i bunnmenyen og på bjella
       await nav().getByLabel('3 nye varsler').waitFor();
-      await nav().getByRole('link', { name: /Sosialt/ }).click();
+      await nav()
+        .getByRole('link', { name: /Sosialt/ })
+        .click();
       await btn('Varsler, 3 nye').click();
       await page.getByRole('heading', { name: 'Varsler' }).waitFor();
       const list = page.getByRole('list', { name: 'Varsler' });
@@ -920,9 +1230,16 @@ try {
       await page.getByText('Godtatt', { exact: true }).waitFor();
       assert.equal((await fakeStore()).follows.find((f) => f.follower === 'kim-id').status, 'accepted', 'Kim er godtatt');
       // Åpnet = lest: merkene er borte
-      for (let i = 0; i < 20 && (await fakeStore()).notifications.some((n) => n.user_id === me && !n.read_at); i++) await page.waitForTimeout(100);
+      for (let i = 0; i < 20 && (await fakeStore()).notifications.some((n) => n.user_id === me && !n.read_at); i++)
+        await page.waitForTimeout(100);
       assert.ok(!(await fakeStore()).notifications.some((n) => n.user_id === me && !n.read_at), 'alt er lest');
-      assert.equal(await nav().getByLabel(/nye varsler/).count(), 0, 'ingen merke i bunnmenyen');
+      assert.equal(
+        await nav()
+          .getByLabel(/nye varsler/)
+          .count(),
+        0,
+        'ingen merke i bunnmenyen',
+      );
       // Trykk på invitasjonen: åpner utfordringen
       await list.getByText('Åpen 1 utfordret deg: «Ny duell»').click();
       await page.getByRole('heading', { name: 'Ny duell' }).waitFor();
@@ -935,7 +1252,17 @@ try {
 
       // Merker (deles ut av databasen): vises på egen profil og på andres
       const st2 = await fakeStore();
-      const badge = (user, id, extra) => ({ id, user_id: user, ref: id, title: null, board: null, tier_index: null, period: null, awarded_at: iso(-1000), ...extra });
+      const badge = (user, id, extra) => ({
+        id,
+        user_id: user,
+        ref: id,
+        title: null,
+        board: null,
+        tier_index: null,
+        period: null,
+        awarded_at: iso(-1000),
+        ...extra,
+      });
       st2.badges = [
         badge(me, 'b1', { kind: 'challenge', title: 'Uka' }),
         badge(me, 'b2', { kind: 'board', board: 'gain', tier_index: 1, period: '2026-10-01' }),
@@ -953,11 +1280,19 @@ try {
     await nav().getByRole('link', { name: 'Fremgang' }).click();
     const tabs = page.getByRole('navigation', { name: 'Fremgang og historikk' });
     await tabs.getByRole('link', { name: 'Historikk' }).click();
-    await btn(/1 øvelse/).first().waitFor();
-    assert.match(await nav().getByRole('link', { name: 'Fremgang' }).getAttribute('class'), /text-accent/, 'Fremgang er aktiv på Historikk');
+    await btn(/1 øvelse/)
+      .first()
+      .waitFor();
+    assert.match(
+      await nav().getByRole('link', { name: 'Fremgang' }).getAttribute('class'),
+      /text-accent/,
+      'Fremgang er aktiv på Historikk',
+    );
     await shot('historikk-under-fremgang');
     // Åpne en økt og gå tilbake: fortsatt under Fremgang
-    await btn(/1 øvelse/).first().click();
+    await btn(/1 øvelse/)
+      .first()
+      .click();
     await page.goBack();
     await tabs.getByRole('link', { name: 'Fremgang' }).click();
     await page.getByRole('heading', { name: 'Fremgang', exact: true }).waitFor();
@@ -974,7 +1309,9 @@ try {
     await page.getByRole('heading', { name: 'Fremgang', exact: true }).waitFor();
     assert.equal(await page.getByRole('navigation', { name: 'Fremgang og historikk' }).count(), 0, 'ingen faner på Fremgang');
     await nav().getByRole('link', { name: 'Historikk' }).click();
-    await btn(/1 øvelse/).first().waitFor();
+    await btn(/1 øvelse/)
+      .first()
+      .waitFor();
   }
 
   // 6b. Etter en oppdatering fra 1.0 (uten nyhetsskjerm): «Nytt i denne versjonen» vises én gang
@@ -992,7 +1329,14 @@ try {
   await page.getByText('Versjon 1.3.0').waitFor();
   await page.getByText('Versjon 1.4.0').waitFor();
   const adVideo = page.getByRole('dialog').locator('video');
-  await page.waitForFunction(() => { const v = document.querySelector('[role=dialog] video'); return v && v.readyState >= 2 && v.currentTime > 0.2; }, null, { timeout: 15000 });
+  await page.waitForFunction(
+    () => {
+      const v = document.querySelector('[role=dialog] video');
+      return v && v.readyState >= 2 && v.currentTime > 0.2;
+    },
+    null,
+    { timeout: 15000 },
+  );
   assert.equal(await adVideo.evaluate((v) => v.muted), true, 'starter uten lyd');
   await shot('nytt-etter-oppdatering');
   await page.getByRole('dialog').getByRole('button', { name: 'Trykk for lyd' }).click();
@@ -1075,8 +1419,12 @@ try {
   await page.getByRole('img', { name: '2 av 3 økter denne uka' }).waitFor();
 
   await page.getByRole('navigation').getByRole('link', { name: 'Historikk' }).click();
-  await btn(/1 øvelse/).nth(2).waitFor();
-  await btn(/1 øvelse/).last().click();
+  await btn(/1 øvelse/)
+    .nth(2)
+    .waitFor();
+  await btn(/1 øvelse/)
+    .last()
+    .click();
   await btn('Valg').click();
   await btn('Endre navn, dato og varighet').click();
   await page.locator('#edit-workout-name').fill('Bryst');
@@ -1093,7 +1441,9 @@ try {
 
   // 9-0. Treningen din: endre mål og dager direkte, og bytt program fra Profil
   await btn(/^Mål: Bli sterkere/).click();
-  await dialog().getByRole('button', { name: /Min egen vei/ }).click();
+  await dialog()
+    .getByRole('button', { name: /Min egen vei/ })
+    .click();
   await btn(/^Mål: Min egen vei/).waitFor();
   await btn(/^Økter per uke: 3/).click();
   await dialog().getByRole('button', { name: '5', exact: true }).click();
@@ -1105,12 +1455,20 @@ try {
   await page.getByRole('radio', { name: /^Push \/ Pull \/ Bein ×2.*Anbefalt/ }).waitFor();
   await shot('programmer');
   await btn('Bruk dette programmet').click();
-  await dialog().getByText(/Du har 2 startrutiner fra et tidligere program/).waitFor();
+  await dialog()
+    .getByText(/Du har 2 startrutiner fra et tidligere program/)
+    .waitFor();
   await btn('Erstatt startrutinene').click();
   await page.getByRole('heading', { name: 'Rutiner', exact: true }).waitFor();
   await page.getByRole('heading', { name: 'Push B', exact: true }).waitFor();
   // Rekkefølgen bestemmer hva som står for tur: flytt Pull øverst
-  const firstRoutine = () => page.getByRole('listitem').filter({ has: page.getByRole('heading', { level: 2 }) }).first().getByRole('heading', { level: 2 }).innerText();
+  const firstRoutine = () =>
+    page
+      .getByRole('listitem')
+      .filter({ has: page.getByRole('heading', { level: 2 }) })
+      .first()
+      .getByRole('heading', { level: 2 })
+      .innerText();
   assert.equal(await firstRoutine(), 'Push');
   await btn('Flytt opp: Pull', { exact: true }).click();
   await page.waitForTimeout(300);
@@ -1131,12 +1489,20 @@ try {
   await page.getByRole('heading', { name: 'Vi er live på repgrade.app 🎉' }).waitFor({ state: 'detached' });
   await page.reload();
   await page.getByRole('heading', { name: 'Dine rutiner' }).waitFor();
-  assert.equal(await page.getByRole('heading', { name: 'Vi er live på repgrade.app 🎉' }).count(), 0, 'live-banneret vises bare til det lukkes');
+  assert.equal(
+    await page.getByRole('heading', { name: 'Vi er live på repgrade.app 🎉' }).count(),
+    0,
+    'live-banneret vises bare til det lukkes',
+  );
   await page.evaluate(() => localStorage.setItem('repgrade-test-host', 'adamsommernes-pixel.github.io'));
   await page.reload();
   const moved = page.locator('section[aria-labelledby="domain-moved"]');
   await moved.getByRole('heading', { name: 'RepGrade har flyttet til repgrade.app' }).waitFor();
-  assert.equal(await moved.getByRole('link', { name: 'Åpne repgrade.app' }).getAttribute('href'), 'https://repgrade.app/app/', 'lenker til ny adresse');
+  assert.equal(
+    await moved.getByRole('link', { name: 'Åpne repgrade.app' }).getAttribute('href'),
+    'https://repgrade.app/app/',
+    'lenker til ny adresse',
+  );
   await moved.getByRole('button', { name: 'Last ned backup' }).waitFor();
   await shot('hjem-flyttet');
   await page.evaluate(() => localStorage.removeItem('repgrade-test-host'));
@@ -1339,17 +1705,25 @@ try {
   await ebtn('Save workout').click();
   await ep.getByText('Workout complete').waitFor();
   await ebtn('Share workout').click();
-  await ep.getByRole('dialog', { name: 'Share workout' }).getByRole('img', { name: /Share card/ }).waitFor();
+  await ep
+    .getByRole('dialog', { name: 'Share workout' })
+    .getByRole('img', { name: /Share card/ })
+    .waitFor();
   await ep.getByRole('dialog', { name: 'Share workout' }).getByRole('button', { name: 'Close' }).last().click();
   await ebtn('Done').click();
   await ep.getByRole('img', { name: /^Trained: .*legs/ }).waitFor();
   await ep.waitForTimeout(350);
-  await ep.getByRole('region', { name: 'Muscles trained' }).screenshot({ path: `tests/screens/${String(++n).padStart(2, '0')}-body-map-en.png` });
+  await ep
+    .getByRole('region', { name: 'Muscles trained' })
+    .screenshot({ path: `tests/screens/${String(++n).padStart(2, '0')}-body-map-en.png` });
   // Sosialt på engelsk: oppsett, alle fire faner, varsler og personvern
   await ep.evaluate(() => localStorage.setItem('repgrade-social-fake', '1'));
   await ep.reload();
   // Kontotype-valget dukker opp: Sam velger Sosial og kommer rett til oppsettet
-  await ep.getByRole('dialog', { name: 'Choose your account type' }).getByRole('button', { name: /^Social/ }).click();
+  await ep
+    .getByRole('dialog', { name: 'Choose your account type' })
+    .getByRole('button', { name: /^Social/ })
+    .click();
   await ep.getByRole('heading', { name: 'Create social profile' }).waitFor();
   await ep.getByRole('status').filter({ hasText: 'Available' }).waitFor();
   assert.equal(await ep.getByLabel('Username').inputValue(), 'sam', 'username suggested from the name');

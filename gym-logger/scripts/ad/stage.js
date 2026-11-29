@@ -10,14 +10,37 @@ const p = (t, a, b) => clamp((t - a) / (b - a));
 const lerp = (a, b, x) => a + (b - a) * x;
 const io = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
 const out = (x) => 1 - Math.pow(1 - x, 3);
-const back = (x) => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); };
+const back = (x) => {
+  const c1 = 1.70158,
+    c3 = c1 + 1;
+  return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2);
+};
 // Inn (a→a+d), ute (b→b+d): 0..1..0
 const window01 = (t, a, b, d = 0.35) => Math.min(p(t, a, a + d), 1 - p(t, b, b + d));
 // Deterministisk tilfeldig
-const rnd = (i) => { const x = Math.sin(i * 12.9898 + 78.233) * 43758.5453; return x - Math.floor(x); };
+const rnd = (i) => {
+  const x = Math.sin(i * 12.9898 + 78.233) * 43758.5453;
+  return x - Math.floor(x);
+};
 
-const SHOTS = ['home-training', 'home-social', 'social-top', 'feed-markus', 'feed-markus-fire', 'tab-people', 'tab-top', 'top-full', 'top-mylevel',
-  'tab-challenges', 'inbox', 'sheet-filled', 'challenge-won', 'level', 'share', 'social-badges'];
+const SHOTS = [
+  'home-training',
+  'home-social',
+  'social-top',
+  'feed-markus',
+  'feed-markus-fire',
+  'tab-people',
+  'tab-top',
+  'top-full',
+  'top-mylevel',
+  'tab-challenges',
+  'inbox',
+  'sheet-filled',
+  'challenge-won',
+  'level',
+  'share',
+  'social-badges',
+];
 const layers = {};
 const screen = $('screen');
 for (const name of SHOTS) {
@@ -28,7 +51,10 @@ for (const name of SHOTS) {
   layers[name] = img;
 }
 // Fast topp og bunnmeny over ledertavla som ruller (fra skjermbildet uten rulling)
-for (const [name, clip] of [['topNav', `inset(${SCREEN_H - 96 * K}px 0 0 0)`], ['topHead', `inset(0 0 ${SCREEN_H - 50 * K}px 0)`]]) {
+for (const [name, clip] of [
+  ['topNav', `inset(${SCREEN_H - 96 * K}px 0 0 0)`],
+  ['topHead', `inset(0 0 ${SCREEN_H - 50 * K}px 0)`],
+]) {
   const img = document.createElement('img');
   img.className = 'layer';
   img.src = 'shots/tab-top.png';
@@ -38,7 +64,12 @@ for (const [name, clip] of [['topNav', `inset(${SCREEN_H - 96 * K}px 0 0 0)`], [
 }
 
 // Fire små telefoner til «a whole lineup of new features»
-const MINIS = [['tab-people', 'People'], ['tab-top', 'Leaderboards'], ['tab-challenges', 'Challenges'], ['inbox', 'Notifications']];
+const MINIS = [
+  ['tab-people', 'People'],
+  ['tab-top', 'Leaderboards'],
+  ['tab-challenges', 'Challenges'],
+  ['inbox', 'Notifications'],
+];
 const minis = MINIS.map(([shot, label]) => {
   const el = document.createElement('div');
   el.className = 'abs mini';
@@ -50,11 +81,16 @@ const minis = MINIS.map(([shot, label]) => {
 // Globus av prikker (ledertavler for hele verden)
 {
   const svg = $('globe');
-  let html = '<defs><radialGradient id="g"><stop offset="0" stop-color="#34c56a" stop-opacity=".25"/><stop offset="1" stop-color="#34c56a" stop-opacity="0"/></radialGradient></defs><circle cx="450" cy="450" r="440" fill="url(#g)"/>';
+  let html =
+    '<defs><radialGradient id="g"><stop offset="0" stop-color="#34c56a" stop-opacity=".25"/><stop offset="1" stop-color="#34c56a" stop-opacity="0"/></radialGradient></defs><circle cx="450" cy="450" r="440" fill="url(#g)"/>';
   for (let i = 0; i < 520; i++) html += `<circle class="dot" r="4" fill="#34c56a"/>`;
   svg.innerHTML = html;
 }
-const dots = [...document.querySelectorAll('#globe .dot')].map((el, i) => ({ el, lat: Math.asin(2 * rnd(i + 1) - 1), lon: rnd(i + 999) * Math.PI * 2 }));
+const dots = [...document.querySelectorAll('#globe .dot')].map((el, i) => ({
+  el,
+  lat: Math.asin(2 * rnd(i + 1) - 1),
+  lon: rnd(i + 999) * Math.PI * 2,
+}));
 
 // Konfetti og emoji
 const confetti = Array.from({ length: 90 }, (_, i) => {
@@ -79,8 +115,12 @@ function caption(t, list) {
   const c = list.reduce((best, x) => (vis(x) > (best ? vis(best) : 0) ? x : best), null);
   const c1 = $('cap1');
   const c2 = $('cap2');
-  if (!c) { c1.style.opacity = 0; c2.style.opacity = 0; return; }
-  const [a, b, main, sub] = c;
+  if (!c) {
+    c1.style.opacity = 0;
+    c2.style.opacity = 0;
+    return;
+  }
+  const [a, , main, sub] = c;
   const v = vis(c);
   if (c1.innerHTML !== main) c1.innerHTML = main;
   if (c2.innerHTML !== (sub ?? '')) c2.innerHTML = sub ?? '';
@@ -118,7 +158,10 @@ function setLayer(name, opacity, { y = 0, x = 0, scale = 1, clip } = {}) {
 function ripple(t, at, pt) {
   const r = $('ripple');
   const v = p(t, at, at + 0.45);
-  if (t < at || v >= 1 || !pt) { r.style.opacity = 0; return; }
+  if (t < at || v >= 1 || !pt) {
+    r.style.opacity = 0;
+    return;
+  }
   r.style.left = `${pt.x * K}px`;
   r.style.top = `${pt.y * K}px`;
   r.style.opacity = 1 - v;
@@ -127,8 +170,10 @@ function ripple(t, at, pt) {
 
 window.renderAt = function renderAt(t) {
   // ---------- Bakgrunn ----------
-  $('glowA').style.transform = `translate(${lerp(-300, 200, (Math.sin(t * 0.25) + 1) / 2)}px, ${lerp(-200, 300, (Math.cos(t * 0.2) + 1) / 2)}px)`;
-  $('glowB').style.transform = `translate(${lerp(400, 600, (Math.cos(t * 0.3) + 1) / 2)}px, ${lerp(1100, 1400, (Math.sin(t * 0.22) + 1) / 2)}px)`;
+  $('glowA').style.transform =
+    `translate(${lerp(-300, 200, (Math.sin(t * 0.25) + 1) / 2)}px, ${lerp(-200, 300, (Math.cos(t * 0.2) + 1) / 2)}px)`;
+  $('glowB').style.transform =
+    `translate(${lerp(400, 600, (Math.cos(t * 0.3) + 1) / 2)}px, ${lerp(1100, 1400, (Math.sin(t * 0.22) + 1) / 2)}px)`;
   $('grid').style.transform = `translateY(${(t * 12) % 72}px)`;
 
   // Nullstill
@@ -164,7 +209,7 @@ window.renderAt = function renderAt(t) {
     const z = io(p(t, 7.0, 7.9)) * (1 - io(p(t, 8.6, 9.2)));
     ph = { ...ph, s: 1 + z * 0.32, ox: 30, oy: 40 };
     ripple(t, 9.4, shots.fire);
-    if (t >= 9.5) setLayer('feed-markus-fire', 1), setLayer('feed-markus', 0);
+    if (t >= 9.5) (setLayer('feed-markus-fire', 1), setLayer('feed-markus', 0));
   }
   // ---------- 4: Mange nye funksjoner (10,1–13,9) ----------
   else if (t < 13.95) {
@@ -245,7 +290,8 @@ window.renderAt = function renderAt(t) {
   phone.style.opacity = ph.o;
   phone.style.transformOrigin = `${ph.ox}% ${ph.oy}%`;
   phone.style.transform = `translate(${ph.x}px, ${ph.y + 40}px) rotate(${ph.r}deg) scale(${ph.s * 1.08})`;
-  if (!(t >= 1.55 && t < 2.1) && !(t >= 9.4 && t < 9.9) && !(t >= 15 && t < 15.5) && !(t >= 17.45 && t < 17.95) && !(t >= 26.1 && t < 26.6)) $('ripple').style.opacity = 0;
+  if (!(t >= 1.55 && t < 2.1) && !(t >= 9.4 && t < 9.9) && !(t >= 15 && t < 15.5) && !(t >= 17.45 && t < 17.95) && !(t >= 26.1 && t < 26.6))
+    $('ripple').style.opacity = 0;
 
   // ---------- Fire små telefoner ----------
   minis.forEach((el, i) => {
@@ -341,4 +387,6 @@ window.renderAt = function renderAt(t) {
   caption(t, CAPTIONS);
 };
 
-window.ready = Promise.all([...document.images].map((im) => (im.complete ? Promise.resolve() : new Promise((r) => (im.onload = im.onerror = r))))).then(() => document.fonts.ready);
+window.ready = Promise.all(
+  [...document.images].map((im) => (im.complete ? Promise.resolve() : new Promise((r) => (im.onload = im.onerror = r)))),
+).then(() => document.fonts.ready);

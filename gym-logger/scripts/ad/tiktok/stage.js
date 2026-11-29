@@ -11,14 +11,39 @@ const p = (t, a, b) => clamp((t - a) / (b - a));
 const lerp = (a, b, x) => a + (b - a) * x;
 const io = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
 const out = (x) => 1 - Math.pow(1 - x, 3);
-const back = (x) => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); };
+const back = (x) => {
+  const c1 = 1.70158,
+    c3 = c1 + 1;
+  return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2);
+};
 const win = (t, a, b, d = 0.3) => Math.min(p(t, a, a + d), 1 - p(t, b, b + d));
-const rnd = (i) => { const x = Math.sin(i * 12.9898 + 78.233) * 43758.5453; return x - Math.floor(x); };
-const W = (word, n = 1) => { let k = 0; for (const w of WORDS) if (w.w === word && ++k === n) return w.t; throw new Error(`ord mangler: ${word} #${n}`); };
+const rnd = (i) => {
+  const x = Math.sin(i * 12.9898 + 78.233) * 43758.5453;
+  return x - Math.floor(x);
+};
+const W = (word, n = 1) => {
+  let k = 0;
+  for (const w of WORDS) if (w.w === word && ++k === n) return w.t;
+  throw new Error(`ord mangler: ${word} #${n}`);
+};
 
 // ---------- Skjermbilder ----------
-const SHOTS = ['home', 'workout-empty', 'workout-1', 'workout-2', 'workout-3', 'level', 'level-full', 'social-top', 'feed-markus', 'person',
-  'tab-challenges', 'sheet-bench', 'challenge-bench', 'progress'];
+const SHOTS = [
+  'home',
+  'workout-empty',
+  'workout-1',
+  'workout-2',
+  'workout-3',
+  'level',
+  'level-full',
+  'social-top',
+  'feed-markus',
+  'person',
+  'tab-challenges',
+  'sheet-bench',
+  'challenge-bench',
+  'progress',
+];
 const layers = {};
 const screen = $('screen');
 const addLayer = (key, src, clip) => {
@@ -56,19 +81,80 @@ function ripples(t) {
 
 // ---------- Tider fra voiceoveren ----------
 const T = {
-  promise1: W('promise', 1), promise2: W('promise', 2), promise3: W('promise', 3), but: W('but'), twenty: W('twenty'),
-  meToo: W('me'), lifter: W('lifter'), repgrade1: W('repgrade', 1), meet: W('meet'), free1: W('free', 1), no: W('no'), free2: W('free', 2),
-  completely2: W('completely', 2), as: W('as'), algorithm: W('algorithm'), determines: W('determines', 1), result: W('result'), all: W('all', 2),
-  newbie: W('newbie'), olympia: W('olympia'), best: W('best'), muscle: W('muscle'), exercises: W('exercises'), we: W('we'), socials1: W('socials', 1),
-  friends1: W('friends', 1), others: W('others'), socials2: W('socials', 2), workouts: W('workouts'), levels: W('levels'), challenge1: W('challenge', 1),
-  always: W('always'), eighty: W('eighty'), first: W('first'), let2: W('let', 2), im: W("i'm"), developer: W('developer'), beside: W('beside'),
-  journey: W('journey'), join: W('join'), elevate: W('elevate'), repgradeEnd: W('repgrade', 4), log: W('log'), eat: W('eat'), gain: W('gain'),
+  promise1: W('promise', 1),
+  promise2: W('promise', 2),
+  promise3: W('promise', 3),
+  but: W('but'),
+  twenty: W('twenty'),
+  meToo: W('me'),
+  lifter: W('lifter'),
+  repgrade1: W('repgrade', 1),
+  meet: W('meet'),
+  free1: W('free', 1),
+  no: W('no'),
+  free2: W('free', 2),
+  completely2: W('completely', 2),
+  as: W('as'),
+  algorithm: W('algorithm'),
+  determines: W('determines', 1),
+  result: W('result'),
+  all: W('all', 2),
+  newbie: W('newbie'),
+  olympia: W('olympia'),
+  best: W('best'),
+  muscle: W('muscle'),
+  exercises: W('exercises'),
+  we: W('we'),
+  socials1: W('socials', 1),
+  friends1: W('friends', 1),
+  others: W('others'),
+  socials2: W('socials', 2),
+  workouts: W('workouts'),
+  levels: W('levels'),
+  challenge1: W('challenge', 1),
+  always: W('always'),
+  eighty: W('eighty'),
+  first: W('first'),
+  let2: W('let', 2),
+  im: W("i'm"),
+  developer: W('developer'),
+  beside: W('beside'),
+  journey: W('journey'),
+  join: W('join'),
+  elevate: W('elevate'),
+  repgradeEnd: W('repgrade', 4),
+  log: W('log'),
+  eat: W('eat'),
+  gain: W('gain'),
 };
 const END = T.repgradeEnd - 0.1;
 
 // ---------- Tekst: ord for ord ----------
-const SHOW = { twenty: '$20', i: 'I', "i'm": "I'm", repgrade: 'RepGrade', eighty: '80', kg: 'kg', olympia: 'Olympia', newbie: 'Newbie', socials: 'Socials' };
-const KEY = new Set(['repgrade', 'free', 'socials', 'olympia', 'newbie', 'eighty', 'kg', 'twenty', 'challenge', 'strength', 'level', 'levels']);
+const SHOW = {
+  twenty: '$20',
+  i: 'I',
+  "i'm": "I'm",
+  repgrade: 'RepGrade',
+  eighty: '80',
+  kg: 'kg',
+  olympia: 'Olympia',
+  newbie: 'Newbie',
+  socials: 'Socials',
+};
+const KEY = new Set([
+  'repgrade',
+  'free',
+  'socials',
+  'olympia',
+  'newbie',
+  'eighty',
+  'kg',
+  'twenty',
+  'challenge',
+  'strength',
+  'level',
+  'levels',
+]);
 const chunks = [];
 WORDS.forEach((w, i) => {
   const prev = WORDS[i - 1];
@@ -82,7 +168,10 @@ let shownChunk = -1;
 function captions(t) {
   const el = $('caps');
   const i = chunks.findIndex((c) => t >= c.t - 0.04 && t < c.end);
-  if (t >= END || i < 0) { el.style.opacity = 0; return; }
+  if (t >= END || i < 0) {
+    el.style.opacity = 0;
+    return;
+  }
   const c = chunks[i];
   if (shownChunk !== i) {
     el.innerHTML = c.words.map((w) => `<span>${SHOW[w.w] ?? w.w}</span>`).join('');
@@ -119,7 +208,13 @@ const PILLS = ['✕  No subscription', '✕  No paywall', '✕  No free trial tr
   $('pills').appendChild(el);
   return el;
 });
-const AVATARS = [['M', '#4d9bf0', 70, 760], ['S', '#ec6fa8', 860, 640], ['J', '#f08a3c', 880, 1120], ['Y', '#9b87f5', 60, 1230], ['L', '#ef5f5f', 470, 1560]].map(([l, c, x, y]) => {
+const AVATARS = [
+  ['M', '#4d9bf0', 70, 760],
+  ['S', '#ec6fa8', 860, 640],
+  ['J', '#f08a3c', 880, 1120],
+  ['Y', '#9b87f5', 60, 1230],
+  ['L', '#ef5f5f', 470, 1560],
+].map(([l, c, x, y]) => {
   const el = document.createElement('div');
   el.className = 'abs avatar';
   el.style.background = c;
@@ -143,7 +238,12 @@ const S_NEW = sticker('✨ NEW', 760, 520);
 const S_TOGO = sticker('0.7 kg to go 👀', 520, 980);
 const S_DEV = sticker('👋 Built by one person', 250, 540);
 const S_LINK = sticker('Free · Link in bio 👆', 300, 1240);
-const MINIS = [['home', 'Track'], ['level', 'Level'], ['person', 'Friends'], ['challenge-bench', 'Challenge']].map(([shot, label]) => {
+const MINIS = [
+  ['home', 'Track'],
+  ['level', 'Level'],
+  ['person', 'Friends'],
+  ['challenge-bench', 'Challenge'],
+].map(([shot, label]) => {
   const el = document.createElement('div');
   el.className = 'abs mini';
   el.innerHTML = `<img src="shots/${shot}.png"><div class="label">${label}</div>`;
@@ -164,7 +264,6 @@ const confetti = Array.from({ length: 90 }, (_, i) => {
   $('confetti').appendChild(el);
   return el;
 });
-const BURSTS = [];
 const emojis = Array.from({ length: 10 }, (_, i) => {
   const el = document.createElement('div');
   el.className = 'em';
@@ -191,8 +290,10 @@ tap(T.challenge1 + 0.3, shots.newChallenge);
 
 window.renderAt = function renderAt(t) {
   // Bakgrunn
-  $('glowA').style.transform = `translate(${lerp(-300, 200, (Math.sin(t * 0.25) + 1) / 2)}px, ${lerp(-200, 300, (Math.cos(t * 0.2) + 1) / 2)}px)`;
-  $('glowB').style.transform = `translate(${lerp(400, 600, (Math.cos(t * 0.3) + 1) / 2)}px, ${lerp(1100, 1400, (Math.sin(t * 0.22) + 1) / 2)}px)`;
+  $('glowA').style.transform =
+    `translate(${lerp(-300, 200, (Math.sin(t * 0.25) + 1) / 2)}px, ${lerp(-200, 300, (Math.cos(t * 0.2) + 1) / 2)}px)`;
+  $('glowB').style.transform =
+    `translate(${lerp(400, 600, (Math.cos(t * 0.3) + 1) / 2)}px, ${lerp(1100, 1400, (Math.sin(t * 0.22) + 1) / 2)}px)`;
   $('grid').style.transform = `translateY(${(t * 14) % 72}px)`;
   const speed = 1 + 5 * win(t, T.elevate - 0.2, END - 0.3, 0.4);
   STREAKS.forEach((el, i) => {
@@ -239,9 +340,10 @@ window.renderAt = function renderAt(t) {
     const c = io(p(t, T.as - 0.05, T.as + 0.3));
     setLayer('home', 1 - c, { x: -c * 300 });
     setLayer('workout-empty', c, { x: (1 - c) * 300 });
-    if (t > T.as + 0.5) setLayer('workout-1', 1), setLayer('workout-empty', 0);
-    if (t > T.as + 1.1) setLayer('workout-2', 1), setLayer('workout-1', 0);
-    if (t > T.determines + 0.2) setLayer('workout-3', io(p(t, T.determines + 0.2, T.determines + 0.4))), t > T.determines + 0.4 && setLayer('workout-2', 0);
+    if (t > T.as + 0.5) (setLayer('workout-1', 1), setLayer('workout-empty', 0));
+    if (t > T.as + 1.1) (setLayer('workout-2', 1), setLayer('workout-1', 0));
+    if (t > T.determines + 0.2)
+      (setLayer('workout-3', io(p(t, T.determines + 0.2, T.determines + 0.4))), t > T.determines + 0.4 && setLayer('workout-2', 0));
     // Skanning (algoritmen)
     const sc = p(t, T.algorithm - 0.05, T.algorithm + 0.9);
     if (sc > 0 && sc < 1) {
@@ -268,7 +370,9 @@ window.renderAt = function renderAt(t) {
     const climb = io(p(t, T.newbie, T.olympia + 0.15));
     if (t > T.newbie - 0.1) {
       const idx = lerp(rows.length - 1, 0, climb);
-      const lo = Math.floor(idx), hi = Math.ceil(idx), f = idx - lo;
+      const lo = Math.floor(idx),
+        hi = Math.ceil(idx),
+        f = idx - lo;
       const y = lerp(rows[lo].y, rows[hi].y, f);
       const hl = $('hl');
       hl.style.opacity = p(t, T.newbie - 0.1, T.newbie + 0.1) * (1 - p(t, T.best - 0.4, T.best - 0.1));
@@ -314,7 +418,7 @@ window.renderAt = function renderAt(t) {
     if (s >= 1) setLayer('home', 0);
     // Til feeden
     const f = io(p(t, T.socials2 - 0.1, T.socials2 + 0.4));
-    if (f > 0) setLayer('social-top', 1 - f, { y: -f * 300 }), setLayer('feed-markus', f, { y: (1 - f) * 300 });
+    if (f > 0) (setLayer('social-top', 1 - f, { y: -f * 300 }), setLayer('feed-markus', f, { y: (1 - f) * 300 }));
     const z = win(t, T.socials1, T.friends1 - 0.2, 0.4);
     const friends = win(t, T.friends1 - 0.1, T.socials2 - 0.2, 0.3);
     ph = { ...ph, s: (1 + z * 0.08) * (1 - friends * 0.12) };
@@ -324,10 +428,10 @@ window.renderAt = function renderAt(t) {
     setLayer('feed-markus', 1);
     const zw = io(p(t, T.workouts - 0.1, T.workouts + 0.4)) * (1 - io(p(t, T.levels - 0.4, T.levels - 0.1)));
     const pp = io(p(t, T.levels - 0.25, T.levels + 0.1));
-    if (pp > 0) setLayer('feed-markus', 1 - pp, { x: -pp * 300 }), setLayer('person', pp, { x: (1 - pp) * 300 });
+    if (pp > 0) (setLayer('feed-markus', 1 - pp, { x: -pp * 300 }), setLayer('person', pp, { x: (1 - pp) * 300 }));
     const zl = io(p(t, T.levels + 0.15, T.levels + 0.6)) * (1 - io(p(t, T.challenge1 - 0.35, T.challenge1 - 0.05)));
     const ch = io(p(t, T.challenge1 - 0.2, T.challenge1 + 0.15));
-    if (ch > 0) setLayer('person', 1 - ch), setLayer('tab-challenges', ch);
+    if (ch > 0) (setLayer('person', 1 - ch), setLayer('tab-challenges', ch));
     ph = { ...ph, s: 1 + zw * 0.32 + zl * 0.35, ox: 50, oy: zw > 0 ? 62 : 46 };
   }
   // ===== 9: Først til 80 kg benk =====
@@ -337,7 +441,7 @@ window.renderAt = function renderAt(t) {
     setLayer('sheet-bench', clamp(p(t, T.always - 0.1, T.always + 0.02)), { y: (1 - sh) * 900 });
     const z = io(p(t, T.eighty - 0.3, T.eighty + 0.2)) * (1 - io(p(t, T.let2 - 0.5, T.let2 - 0.15)));
     const cb = io(p(t, T.let2 - 0.25, T.let2 + 0.15));
-    if (cb > 0) setLayer('sheet-bench', 1 - cb, { y: cb * 500 }), setLayer('challenge-bench', cb), setLayer('tab-challenges', 1 - cb);
+    if (cb > 0) (setLayer('sheet-bench', 1 - cb, { y: cb * 500 }), setLayer('challenge-bench', cb), setLayer('tab-challenges', 1 - cb));
     const zs = io(p(t, T.let2 + 0.25, T.let2 + 0.75));
     ph = { ...ph, s: 1 + z * 0.4 + zs * 0.3, ox: 50, oy: cb > 0.5 ? 33 : 55 };
   }
@@ -359,8 +463,7 @@ window.renderAt = function renderAt(t) {
     const up = io(p(t, T.elevate - 0.1, T.elevate + 0.6));
     const gone = io(p(t, END - 0.3, END + 0.3));
     ph = { ...ph, s: lerp(1.2, 1, c) * (1 - gone * 0.3), y: -up * 90 + gone * 200, o: 1 - gone, oy: 40 };
-  }
-  else ph.o = 0;
+  } else ph.o = 0;
 
   phone.style.opacity = ph.o;
   phone.style.filter = ph.blur > 0.2 ? `blur(${ph.blur}px)` : 'none';
@@ -445,7 +548,10 @@ window.renderAt = function renderAt(t) {
   });
 
   // ----- Emoji og konfetti -----
-  const bursts = [[T.socials1, 540, 1100], [T.olympia + 0.1, 540, 900]];
+  const bursts = [
+    [T.socials1, 540, 1100],
+    [T.olympia + 0.1, 540, 900],
+  ];
   emojis.forEach((el, i) => {
     let shown = false;
     for (const [at, sx, sy] of bursts) {
@@ -493,4 +599,6 @@ window.renderAt = function renderAt(t) {
   captions(t);
 };
 
-window.ready = Promise.all([...document.images].map((im) => (im.complete ? Promise.resolve() : new Promise((r) => (im.onload = im.onerror = r))))).then(() => document.fonts.ready);
+window.ready = Promise.all(
+  [...document.images].map((im) => (im.complete ? Promise.resolve() : new Promise((r) => (im.onload = im.onerror = r)))),
+).then(() => document.fonts.ready);

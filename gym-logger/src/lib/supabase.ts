@@ -2,7 +2,10 @@ import { createClient, type Session, type SupabaseClient } from '@supabase/supab
 import { useEffect, useState } from 'react';
 import { normalizeSupabaseConfig } from './supabaseConfig';
 
-const config = normalizeSupabaseConfig(import.meta.env.VITE_SUPABASE_URL as string | undefined, import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined);
+const config = normalizeSupabaseConfig(
+  import.meta.env.VITE_SUPABASE_URL as string | undefined,
+  import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined,
+);
 
 /** Feilmelding når Supabase-oppsettet er ugyldig. Da viser appen en feilskjerm i stedet for å krasje. */
 export let supabaseConfigError: string | null = config && 'error' in config ? config.error : null;

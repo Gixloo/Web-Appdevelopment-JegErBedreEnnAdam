@@ -4,7 +4,14 @@ import { strengthProfile } from '../../lib/strength';
 
 const now = Date.parse('2026-12-31T12:00:00Z');
 const at = (days: number) => new Date(now - days * 86_400_000).toISOString();
-const set = (ex: string, weight: number, days: number) => ({ id: `${ex}${days}`, exercise_id: `ex-${ex}`, weight, reps: 1, set_type: 'normal', completed_at: at(days) });
+const set = (ex: string, weight: number, days: number) => ({
+  id: `${ex}${days}`,
+  exercise_id: `ex-${ex}`,
+  weight,
+  reps: 1,
+  set_type: 'normal',
+  completed_at: at(days),
+});
 
 describe('påminnelse om løft som slutter å telle', () => {
   it('sier fra når et løft har sluttet å telle, men ikke om løft brukeren har lagt bort', () => {

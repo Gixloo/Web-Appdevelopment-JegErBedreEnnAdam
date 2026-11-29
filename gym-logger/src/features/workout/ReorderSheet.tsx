@@ -101,8 +101,20 @@ export function ReorderSheet({
               </span>
               {ex && <MuscleDot group={ex.muscle_group} size={9} />}
               <span className="min-w-0 flex-1 truncate font-medium">{exerciseName(ex)}</span>
-              <IconButton icon="up" label={t(`Flytt ${exerciseName(ex)} opp`, `Move ${exerciseName(ex)} up`)} disabled={i === 0} className="size-10 disabled:opacity-30" onClick={() => setOrder(move(order, i, i - 1))} />
-              <IconButton icon="down" label={t(`Flytt ${exerciseName(ex)} ned`, `Move ${exerciseName(ex)} down`)} disabled={i === order.length - 1} className="size-10 disabled:opacity-30" onClick={() => setOrder(move(order, i, i + 1))} />
+              <IconButton
+                icon="up"
+                label={t(`Flytt ${exerciseName(ex)} opp`, `Move ${exerciseName(ex)} up`)}
+                disabled={i === 0}
+                className="size-10 disabled:opacity-30"
+                onClick={() => setOrder(move(order, i, i - 1))}
+              />
+              <IconButton
+                icon="down"
+                label={t(`Flytt ${exerciseName(ex)} ned`, `Move ${exerciseName(ex)} down`)}
+                disabled={i === order.length - 1}
+                className="size-10 disabled:opacity-30"
+                onClick={() => setOrder(move(order, i, i + 1))}
+              />
             </li>
           );
         })}

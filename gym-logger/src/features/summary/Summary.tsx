@@ -83,15 +83,19 @@ export function Summary() {
           </span>
           {t('Økt fullført', 'Workout complete')}
         </p>
-        <button type="button" onClick={() => { setTitle(workout.name); setRenaming(true); }} className="mt-2 flex items-center gap-2 text-left" aria-label={`${t('Endre tittel', 'Change title')}: ${workout.name}`}>
+        <button
+          type="button"
+          onClick={() => {
+            setTitle(workout.name);
+            setRenaming(true);
+          }}
+          className="mt-2 flex items-center gap-2 text-left"
+          aria-label={`${t('Endre tittel', 'Change title')}: ${workout.name}`}
+        >
           <h1 className="text-3xl font-bold tracking-tight">{workout.name}</h1>
           <Icon name="edit" size={18} className="text-faint" />
         </button>
-        {prSets.length > 0 && (
-          <p className="mt-1 text-accent-strong">
-            {prText(prSets.length)}
-          </p>
-        )}
+        {prSets.length > 0 && <p className="mt-1 text-accent-strong">{prText(prSets.length)}</p>}
       </section>
 
       <div className="grid grid-cols-3 gap-2">
@@ -100,7 +104,9 @@ export function Summary() {
         <Stat label={`${t('Volum', 'Volume')} (${unit})`} value={num(toDisplay(vol, unit), 0)} />
       </div>
       {diff !== null && (
-        <p className={`mt-3 rounded-xl px-4 py-3 text-center font-medium ${diff >= 0 ? 'bg-accent-soft/40 text-accent-strong' : 'bg-raised text-muted'}`}>
+        <p
+          className={`mt-3 rounded-xl px-4 py-3 text-center font-medium ${diff >= 0 ? 'bg-accent-soft/40 text-accent-strong' : 'bg-raised text-muted'}`}
+        >
           {diff >= 0 ? '▲' : '▼'} {num(Math.abs(diff), 0)} % {t('volum mot forrige gang', 'volume vs. last time')}
         </p>
       )}
@@ -165,7 +171,14 @@ export function Summary() {
             setRenaming(false);
           }}
         >
-          <input id="summary-title" className={inputClass} value={title} onChange={(e) => setTitle(e.target.value)} maxLength={80} autoFocus />
+          <input
+            id="summary-title"
+            className={inputClass}
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            maxLength={80}
+            autoFocus
+          />
           <Button full type="submit" className="mt-4">
             {t('Lagre', 'Save')}
           </Button>

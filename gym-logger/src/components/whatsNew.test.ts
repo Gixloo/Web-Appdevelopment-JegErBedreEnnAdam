@@ -20,7 +20,10 @@ describe('hva er nytt', () => {
     const w = parseWhatsNew({
       version: '1.3.0',
       items: [{ nb: 'c', en: 'c' }],
-      history: [{ version: '1.2.0', items: [{ nb: 'b', en: 'b' }] }, { version: '1.1.0', items: [{ nb: 'a', en: 'a' }] }],
+      history: [
+        { version: '1.2.0', items: [{ nb: 'b', en: 'b' }] },
+        { version: '1.1.0', items: [{ nb: 'a', en: 'a' }] },
+      ],
     })!;
     expect(releasesSince(w, '1.1.0').map((r) => r.version)).toEqual(['1.3.0', '1.2.0']);
     expect(releasesSince(w, '1.2.0').map((r) => r.version)).toEqual(['1.3.0']);

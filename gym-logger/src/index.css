@@ -30,20 +30,38 @@
   --animate-rise: rise 420ms cubic-bezier(0.2, 0.9, 0.3, 1) both;
 
   @keyframes pop {
-    0% { transform: scale(0.8); }
-    100% { transform: scale(1); }
+    0% {
+      transform: scale(0.8);
+    }
+    100% {
+      transform: scale(1);
+    }
   }
   @keyframes sheet {
-    from { transform: translateY(100%); }
-    to { transform: translateY(0); }
+    from {
+      transform: translateY(100%);
+    }
+    to {
+      transform: translateY(0);
+    }
   }
   @keyframes fade {
-    from { opacity: 0; }
-    to { opacity: 1; }
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
   }
   @keyframes rise {
-    from { opacity: 0.001; transform: translateY(12px); }
-    to { opacity: 1; transform: translateY(0); }
+    from {
+      opacity: 0.001;
+      transform: translateY(12px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
   }
 }
 
@@ -67,9 +85,7 @@
 
   body {
     margin: 0;
-    background:
-      radial-gradient(120% 60% at 50% -10%, rgb(52 197 106 / 0.07), transparent 60%),
-      var(--color-bg);
+    background: radial-gradient(120% 60% at 50% -10%, rgb(52 197 106 / 0.07), transparent 60%), var(--color-bg);
     background-attachment: fixed;
     color: var(--color-ink);
     font-family: var(--font-sans);
@@ -142,44 +158,119 @@
 /* ---------- Styrkenivå ---------- */
 
 @keyframes level-card-in {
-  from { transform: translateY(-120%); opacity: 0; }
-  to { transform: translateY(0); opacity: 1; }
+  from {
+    transform: translateY(-120%);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
 }
 @keyframes level-card-out {
-  to { transform: translateY(-120%); opacity: 0; }
+  to {
+    transform: translateY(-120%);
+    opacity: 0;
+  }
 }
 @keyframes level-emblem-in {
-  from { transform: scale(0.85); opacity: 0; }
-  to { transform: scale(1); opacity: 1; }
+  from {
+    transform: scale(0.85);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
 }
 @keyframes level-text-in {
-  from { transform: translateY(16px); opacity: 0; }
-  to { transform: translateY(0); opacity: 1; }
+  from {
+    transform: translateY(16px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
 }
-.level-card { animation: level-card-in 420ms cubic-bezier(0.2, 0.9, 0.3, 1) both; }
-.level-card.leaving { animation: level-card-out 260ms ease-in both; }
-.level-emblem-in { animation: level-emblem-in 500ms cubic-bezier(0.2, 0.9, 0.3, 1) both; }
-.level-text-in { animation: level-text-in 600ms cubic-bezier(0.2, 0.9, 0.3, 1) both; }
+.level-card {
+  animation: level-card-in 420ms cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
+.level-card.leaving {
+  animation: level-card-out 260ms ease-in both;
+}
+.level-emblem-in {
+  animation: level-emblem-in 500ms cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
+.level-text-in {
+  animation: level-text-in 600ms cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
 
 @media (prefers-reduced-motion: reduce) {
-  .level-card, .level-emblem-in, .level-text-in {
+  .level-card,
+  .level-emblem-in,
+  .level-text-in {
     animation: none !important;
   }
 }
 
 /* Personvernsiden: vanlige lister. */
-.privacy ul { list-style: disc; padding-left: 1.25rem; display: flex; flex-direction: column; gap: 0.35rem; }
-.privacy b { color: var(--color-ink); font-weight: 600; }
+.privacy ul {
+  list-style: disc;
+  padding-left: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+.privacy b {
+  color: var(--color-ink);
+  font-weight: 600;
+}
 
 /* ---------- Intro ved oppstart ---------- */
-@keyframes intro-logo-in { from { opacity: 0; transform: scale(0.8); } to { opacity: 1; transform: scale(1); } }
-@keyframes intro-name-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-@keyframes intro-bar { from { width: 0; } to { width: 100%; } }
-.intro-logo { animation: intro-logo-in 320ms cubic-bezier(0.2, 0.9, 0.3, 1) both; }
-.intro-name { animation: intro-name-in 360ms ease-out 180ms both; }
-.intro-bar { animation: intro-bar 1500ms linear both; }
+@keyframes intro-logo-in {
+  from {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@keyframes intro-name-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes intro-bar {
+  from {
+    width: 0;
+  }
+  to {
+    width: 100%;
+  }
+}
+.intro-logo {
+  animation: intro-logo-in 320ms cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
+.intro-name {
+  animation: intro-name-in 360ms ease-out 180ms both;
+}
+.intro-bar {
+  animation: intro-bar 1500ms linear both;
+}
 @media (prefers-reduced-motion: reduce) {
-  .intro-logo, .intro-name, .intro-bar { animation: none; }
+  .intro-logo,
+  .intro-name,
+  .intro-bar {
+    animation: none;
+  }
 }
 
 /* Skrivefelt under 16 px får iPhone til å zoome inn. Holdes på minst 16 px (utenfor lagene, så det vinner). */
@@ -190,19 +281,74 @@ select {
 }
 
 /* Sideoverganger (PageTransition). «backwards»: ingen transform igjen etterpå, så sticky og fixed virker som før. */
-@keyframes page-forward { from { opacity: 0; transform: translateX(28px); } to { opacity: 1; transform: none; } }
-@keyframes page-back { from { opacity: 0; transform: translateX(-28px); } to { opacity: 1; transform: none; } }
-@keyframes page-fade { from { opacity: 0; } to { opacity: 1; } }
-.page-forward { animation: page-forward 220ms cubic-bezier(0.2, 0.9, 0.3, 1) backwards; }
-.page-back { animation: page-back 220ms cubic-bezier(0.2, 0.9, 0.3, 1) backwards; }
-.page-fade { animation: page-fade 160ms ease-out backwards; }
+@keyframes page-forward {
+  from {
+    opacity: 0;
+    transform: translateX(28px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes page-back {
+  from {
+    opacity: 0;
+    transform: translateX(-28px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes page-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.page-forward {
+  animation: page-forward 220ms cubic-bezier(0.2, 0.9, 0.3, 1) backwards;
+}
+.page-back {
+  animation: page-back 220ms cubic-bezier(0.2, 0.9, 0.3, 1) backwards;
+}
+.page-fade {
+  animation: page-fade 160ms ease-out backwards;
+}
 
 /* Ark som lukkes: glir ned og tones ut før de fjernes. */
-@keyframes sheet-out { from { transform: none; } to { transform: translateY(100%); } }
-@keyframes fade-out { from { opacity: 1; } to { opacity: 0; } }
-.sheet-out { animation: sheet-out 180ms cubic-bezier(0.4, 0, 1, 1) forwards; }
-.fade-out { animation: fade-out 180ms ease-in forwards; }
+@keyframes sheet-out {
+  from {
+    transform: none;
+  }
+  to {
+    transform: translateY(100%);
+  }
+}
+@keyframes fade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+.sheet-out {
+  animation: sheet-out 180ms cubic-bezier(0.4, 0, 1, 1) forwards;
+}
+.fade-out {
+  animation: fade-out 180ms ease-in forwards;
+}
 
 @media (prefers-reduced-motion: reduce) {
-  .page-forward, .page-back, .page-fade, .sheet-out, .fade-out { animation: none; }
+  .page-forward,
+  .page-back,
+  .page-fade,
+  .sheet-out,
+  .fade-out {
+    animation: none;
+  }
 }

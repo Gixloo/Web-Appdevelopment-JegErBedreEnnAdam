@@ -120,9 +120,16 @@ export default function ShareSheet({ workoutId, onClose }: { workoutId: string; 
           <p className="text-center text-xs text-faint">{CARD_LEVELS[level - 1].text}</p>
 
           <div className="mx-auto w-full" style={{ maxWidth: `calc(34vh * ${ratio})` }}>
-            <div className="relative w-full overflow-hidden rounded-xl border border-line bg-black shadow-2xl" style={{ aspectRatio: `${ratio}` }}>
+            <div
+              className="relative w-full overflow-hidden rounded-xl border border-line bg-black shadow-2xl"
+              style={{ aspectRatio: `${ratio}` }}
+            >
               {preview ? (
-                <img src={preview} alt={t(`Delekort: ${CARD_LEVELS[level - 1].name}`, `Share card: ${CARD_LEVELS[level - 1].name}`)} className="h-full w-full animate-fade" />
+                <img
+                  src={preview}
+                  alt={t(`Delekort: ${CARD_LEVELS[level - 1].name}`, `Share card: ${CARD_LEVELS[level - 1].name}`)}
+                  className="h-full w-full animate-fade"
+                />
               ) : (
                 <div className="grid h-full place-items-center text-sm text-muted">{t('Lager kort …', 'Making card …')}</div>
               )}
@@ -145,10 +152,21 @@ export default function ShareSheet({ workoutId, onClose }: { workoutId: string; 
       </Sheet>
 
       {fullImage && (
-        <div className="fixed inset-0 z-[90] flex animate-fade flex-col items-center justify-center gap-3 bg-black/95 p-4" role="dialog" aria-modal="true" aria-label={t('Bilde', 'Image')}>
+        <div
+          className="fixed inset-0 z-[90] flex animate-fade flex-col items-center justify-center gap-3 bg-black/95 p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-label={t('Bilde', 'Image')}
+        >
           <img src={fullImage} alt={t('Delekort', 'Share card')} className="max-h-[80vh] max-w-full rounded-xl" />
-          <p className="text-sm text-muted">{t('Hold inne på bildet for å lagre eller dele det.', 'Press and hold the image to save or share it.')}</p>
-          <button type="button" onClick={() => setFullImage(null)} className="flex min-h-12 items-center gap-2 rounded-xl bg-raised px-5 font-semibold">
+          <p className="text-sm text-muted">
+            {t('Hold inne på bildet for å lagre eller dele det.', 'Press and hold the image to save or share it.')}
+          </p>
+          <button
+            type="button"
+            onClick={() => setFullImage(null)}
+            className="flex min-h-12 items-center gap-2 rounded-xl bg-raised px-5 font-semibold"
+          >
             <Icon name="x" size={18} /> {t('Lukk', 'Close')}
           </button>
         </div>

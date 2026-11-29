@@ -21,7 +21,12 @@ export function RoutinesSection() {
 
   const start = async (routineId: string) => {
     if (await getActiveWorkout()) {
-      await showInfo(t('Du har allerede en økt i gang. Avslutt den før du starter en ny.', 'You already have a workout in progress. Finish it before starting a new one.'));
+      await showInfo(
+        t(
+          'Du har allerede en økt i gang. Avslutt den før du starter en ny.',
+          'You already have a workout in progress. Finish it before starting a new one.',
+        ),
+      );
       navigate('/workout');
       return;
     }
@@ -48,7 +53,9 @@ export function RoutinesSection() {
           </span>
           <span className="min-w-0 flex-1">
             <span className="block font-semibold">{t('Velg et program som passer uka di', 'Pick a program that fits your week')}</span>
-            <span className="block text-sm text-muted">{t('PPL, overkropp/underkropp, fullkropp og flere', 'PPL, upper/lower, full body and more')}</span>
+            <span className="block text-sm text-muted">
+              {t('PPL, overkropp/underkropp, fullkropp og flere', 'PPL, upper/lower, full body and more')}
+            </span>
           </span>
           <Icon name="chevron" size={18} className="text-faint" />
         </Link>

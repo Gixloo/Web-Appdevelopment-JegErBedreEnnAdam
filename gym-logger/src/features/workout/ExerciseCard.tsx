@@ -92,6 +92,8 @@ export function ExerciseCard({
     setNotes(we.notes);
     setShowNotes(!!we.notes);
     // Bare ved bytte av øvelse, ikke etter egen autolagring (da ville teksten hoppet).
+    // Only when the exercise is swapped, not after our own autosave.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [we.exercise_id]);
 
   const sorted = [...sets].sort((a, b) => a.position - b.position);
@@ -139,7 +141,12 @@ export function ExerciseCard({
   return (
     <Card className={`p-2.5 transition-shadow ${sorted.some((s) => s.id === currentSetId) ? 'border-accent/30' : ''}`}>
       <div className="mb-1 flex items-center gap-1 pl-1">
-        <button type="button" className="min-w-0 flex-1 text-left" onClick={() => navigate(`/exercise/${we.exercise_id}`)} aria-label={`${exerciseName(exercise)}: ${t('rekorder, grafer og historikk', 'records, charts and history')}`}>
+        <button
+          type="button"
+          className="min-w-0 flex-1 text-left"
+          onClick={() => navigate(`/exercise/${we.exercise_id}`)}
+          aria-label={`${exerciseName(exercise)}: ${t('rekorder, grafer og historikk', 'records, charts and history')}`}
+        >
           <h2 className="flex items-center gap-2 truncate text-base font-bold text-accent">
             {exercise && <MuscleDot group={exercise.muscle_group} size={9} />}
             <span className="truncate">{exerciseName(exercise)}</span>
@@ -164,7 +171,14 @@ export function ExerciseCard({
             <Demo3DBadge className="px-2 py-0.5 text-[11px]" />
           </button>
         )}
-        <IconButton icon="info" label={t('Slik gjør du', 'How to')} onClick={() => { setDemo(false); setInfo(true); }} />
+        <IconButton
+          icon="info"
+          label={t('Slik gjør du', 'How to')}
+          onClick={() => {
+            setDemo(false);
+            setInfo(true);
+          }}
+        />
         {barbell && <IconButton icon="plates" label={t('Platekalkulator', 'Plate calculator')} onClick={openPlates} />}
         <IconButton icon="more" label={t('Valg for øvelse', 'Exercise options')} onClick={() => setMenu(true)} />
       </div>
@@ -178,7 +192,10 @@ export function ExerciseCard({
             void setExerciseNotes(we.id, previousNote);
           }}
           className="mb-2 flex w-full items-center gap-2 rounded-xl bg-raised/70 px-3 py-2 text-left text-sm text-muted"
-          aria-label={t(`Notat fra sist: ${previousNote}. Trykk for å bruke det igjen.`, `Note from last time: ${previousNote}. Tap to use it again.`)}
+          aria-label={t(
+            `Notat fra sist: ${previousNote}. Trykk for å bruke det igjen.`,
+            `Note from last time: ${previousNote}. Tap to use it again.`,
+          )}
         >
           <Icon name="note" size={15} className="shrink-0 text-faint" />
           <span className="min-w-0 flex-1 truncate">
@@ -228,7 +245,12 @@ export function ExerciseCard({
         >
           <Icon name="info" size={14} className={`shrink-0 ${suspicious ? 'text-warn' : 'text-faint'}`} />
           <span className="flex-1">
-            {suspicious ? t(`Over ${num(toDisplay(SUSPICIOUS_KG, unit), 0)} ${unit} per stk? `, `Over ${num(toDisplay(SUSPICIOUS_KG, unit), 0)} ${unit} each? `) : ''}
+            {suspicious
+              ? t(
+                  `Over ${num(toDisplay(SUSPICIOUS_KG, unit), 0)} ${unit} per stk? `,
+                  `Over ${num(toDisplay(SUSPICIOUS_KG, unit), 0)} ${unit} each? `,
+                )
+              : ''}
             {perHandHint(hand)}
           </span>
           {weighted.length > 0 && (
@@ -275,7 +297,13 @@ export function ExerciseCard({
                 kind={kind}
                 perHand={!!hand}
                 current={s.id === currentSetId}
-                label={s.set_type === 'normal' ? label : s.set_type === 'warmup' ? `${t('oppvarming', 'warm-up')} ${++warmIndex}` : `${label + 1} (${SET_TYPE_LABEL[s.set_type].toLowerCase()})`}
+                label={
+                  s.set_type === 'normal'
+                    ? label
+                    : s.set_type === 'warmup'
+                      ? `${t('oppvarming', 'warm-up')} ${++warmIndex}`
+                      : `${label + 1} (${SET_TYPE_LABEL[s.set_type].toLowerCase()})`
+                }
                 previous={prev}
                 unit={unit}
                 prs={prMap.get(s.id)}
@@ -303,13 +331,68 @@ export function ExerciseCard({
                   },
                 ]
               : []),
-            { label: t('Slik gjør du', 'How to'), icon: 'book', onClick: () => { setMenu(false); setInfo(true); } },
-            { label: t('Bytt øvelse', 'Swap exercise'), icon: 'swap', onClick: () => { setMenu(false); setSwapping(true); } },
-            { label: showNotes ? t('Skjul notat', 'Hide note') : t('Legg til notat', 'Add note'), icon: 'note', onClick: () => { setShowNotes(!showNotes); setMenu(false); } },
-            { label: t('Endre hviletid', 'Change rest time'), icon: 'timer', onClick: () => { setMenu(false); openRest(); } },
-            ...(isWeight && !barbell ? [{ label: t('Platekalkulator', 'Plate calculator'), icon: 'plates' as const, onClick: () => { setMenu(false); openPlates(); } }] : []),
-            ...(!isFirst ? [{ label: t('Flytt opp', 'Move up'), icon: 'up' as const, onClick: () => void moveWorkoutExercise(we.workout_id, we.id, -1).then(() => setMenu(false)) }] : []),
-            ...(!isLast ? [{ label: t('Flytt ned', 'Move down'), icon: 'down' as const, onClick: () => void moveWorkoutExercise(we.workout_id, we.id, 1).then(() => setMenu(false)) }] : []),
+            {
+              label: t('Slik gjør du', 'How to'),
+              icon: 'book',
+              onClick: () => {
+                setMenu(false);
+                setInfo(true);
+              },
+            },
+            {
+              label: t('Bytt øvelse', 'Swap exercise'),
+              icon: 'swap',
+              onClick: () => {
+                setMenu(false);
+                setSwapping(true);
+              },
+            },
+            {
+              label: showNotes ? t('Skjul notat', 'Hide note') : t('Legg til notat', 'Add note'),
+              icon: 'note',
+              onClick: () => {
+                setShowNotes(!showNotes);
+                setMenu(false);
+              },
+            },
+            {
+              label: t('Endre hviletid', 'Change rest time'),
+              icon: 'timer',
+              onClick: () => {
+                setMenu(false);
+                openRest();
+              },
+            },
+            ...(isWeight && !barbell
+              ? [
+                  {
+                    label: t('Platekalkulator', 'Plate calculator'),
+                    icon: 'plates' as const,
+                    onClick: () => {
+                      setMenu(false);
+                      openPlates();
+                    },
+                  },
+                ]
+              : []),
+            ...(!isFirst
+              ? [
+                  {
+                    label: t('Flytt opp', 'Move up'),
+                    icon: 'up' as const,
+                    onClick: () => void moveWorkoutExercise(we.workout_id, we.id, -1).then(() => setMenu(false)),
+                  },
+                ]
+              : []),
+            ...(!isLast
+              ? [
+                  {
+                    label: t('Flytt ned', 'Move down'),
+                    icon: 'down' as const,
+                    onClick: () => void moveWorkoutExercise(we.workout_id, we.id, 1).then(() => setMenu(false)),
+                  },
+                ]
+              : []),
             {
               label: t('Fjern øvelse', 'Remove exercise'),
               icon: 'trash',
@@ -325,8 +408,22 @@ export function ExerciseCard({
       </Sheet>
 
       <Sheet open={restSheet} onClose={() => setRestSheet(false)} title={t('Hviletid', 'Rest time')}>
-        <p className="mb-3 text-muted">{t(`Timeren starter når du huker av et set. Hviletiden huskes for ${exerciseName(exercise)} til neste gang.`, `The timer starts when you tick off a set. The rest time is remembered for ${exerciseName(exercise)} next time.`)}</p>
-        <NumberStepper label={t('Hviletid', 'Rest time')} size="lg" value={rest} step={15} min={0} max={600} onChange={setRest} format={(v) => (v ? duration(v * 1000) : t('Av', 'Off'))} />
+        <p className="mb-3 text-muted">
+          {t(
+            `Timeren starter når du huker av et set. Hviletiden huskes for ${exerciseName(exercise)} til neste gang.`,
+            `The timer starts when you tick off a set. The rest time is remembered for ${exerciseName(exercise)} next time.`,
+          )}
+        </p>
+        <NumberStepper
+          label={t('Hviletid', 'Rest time')}
+          size="lg"
+          value={rest}
+          step={15}
+          min={0}
+          max={600}
+          onChange={setRest}
+          format={(v) => (v ? duration(v * 1000) : t('Av', 'Off'))}
+        />
         <Button full className="mt-4" onClick={() => void setExerciseRest(we.id, rest).then(() => setRestSheet(false))}>
           {t('Lagre', 'Save')}
         </Button>
@@ -346,7 +443,9 @@ export function ExerciseCard({
         <div className="mt-4">
           <PlateCalculator targetKg={plateTarget} barKg={barWeight} plates={plates} />
         </div>
-        <p className="mt-3 text-xs text-faint">{t('Stangvekt og skiver endres under Profil → Innstillinger.', 'Bar weight and plates are changed under Profile → Settings.')}</p>
+        <p className="mt-3 text-xs text-faint">
+          {t('Stangvekt og skiver endres under Profil → Innstillinger.', 'Bar weight and plates are changed under Profile → Settings.')}
+        </p>
       </Sheet>
 
       <SetEditor set={editing} unit={unit} kind={kind} hand={hand} onClose={() => setEditing(null)} />
@@ -363,7 +462,19 @@ export function ExerciseCard({
 }
 
 /** Ark for ett set: verdier med hold-inne-knapper, set-type og sletting. Feltene følger øvelsestypen. */
-function SetEditor({ set, unit, kind, hand, onClose }: { set: WorkoutSet | null; unit: 'kg' | 'lbs'; kind: ExerciseKind; hand: PerHand | null; onClose: () => void }) {
+function SetEditor({
+  set,
+  unit,
+  kind,
+  hand,
+  onClose,
+}: {
+  set: WorkoutSet | null;
+  unit: 'kg' | 'lbs';
+  kind: ExerciseKind;
+  hand: PerHand | null;
+  onClose: () => void;
+}) {
   const [first, setFirst] = useState(0);
   const [second, setSecond] = useState(0);
   const cardio = kind === 'cardio';
@@ -380,7 +491,13 @@ function SetEditor({ set, unit, kind, hand, onClose }: { set: WorkoutSet | null;
     onClose();
   };
   const cols = kindColumns(kind, unit);
-  const firstLabel = cardio ? t('Distanse (km)', 'Distance (km)') : kind === 'weight' ? (hand ? `${t('Vekt per stk', 'Weight each')} (${unit})` : `${t('Vekt', 'Weight')} (${unit})`) : `${t('Ekstra vekt', 'Extra weight')} (${unit})`;
+  const firstLabel = cardio
+    ? t('Distanse (km)', 'Distance (km)')
+    : kind === 'weight'
+      ? hand
+        ? `${t('Vekt per stk', 'Weight each')} (${unit})`
+        : `${t('Vekt', 'Weight')} (${unit})`
+      : `${t('Ekstra vekt', 'Extra weight')} (${unit})`;
   const secondLabel = kind === 'time' ? t('Sekunder', 'Seconds') : cardio ? t('Minutter', 'Minutes') : 'Reps';
   return (
     <Sheet open onClose={() => void save()} title={t('Rediger set', 'Edit set')}>

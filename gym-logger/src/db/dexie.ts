@@ -1,15 +1,5 @@
 import Dexie, { type EntityTable } from 'dexie';
-import type {
-  Bodyweight,
-  Exercise,
-  KV,
-  Profile,
-  Routine,
-  RoutineExercise,
-  Workout,
-  WorkoutExercise,
-  WorkoutSet,
-} from './types';
+import type { Bodyweight, Exercise, KV, Profile, Routine, RoutineExercise, Workout, WorkoutExercise, WorkoutSet } from './types';
 import { BUILTIN_EXERCISES } from './exercises';
 
 /** Én database per konto, så dataene til ulike brukere på samme enhet holdes helt adskilt. */
@@ -26,6 +16,13 @@ export class GymDB extends Dexie {
 
   constructor(name: string) {
     super(name);
+    // Nye versjoner av skjemaet (appen er i bruk, så eldre data må alltid kunne åpnes):
+    //   - Legg til en ny `this.version(N).stores({...})` under, med `.upgrade(tx => ...)` om rader må endres.
+    //     Ikke endre eller fjern eldre versjoner, og ikke gi nye felt som må finnes uten en upgrade.
+    //   - Frys skjemaet og legg inn eksempeldata for versjon N i src/db/upgrade.test.ts (SCHEMAS og FIXTURES).
+    //     Testen feiler til det er gjort, og sjekker at data fra hver eldre versjon overlever oppgraderingen.
+    //   - Synk (sync.ts) sender hele rader: nye felt må også finnes i Supabase (ny migrasjon) før appen sender dem.
+    // New schema versions: add version(N) with an upgrade, never edit old ones, freeze it in upgrade.test.ts.
     this.version(1).stores({
       exercises: 'id, name, muscle_group, custom, dirty',
       routines: 'id, name, dirty',

@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useUser } from '../auth/AuthProvider';
 import { getProfile } from '../db/repo';
@@ -29,13 +29,29 @@ export function StrengthSync() {
   const strength = useStrength();
   const color = useLiveQuery(async () => (await getProfile(user.id))?.color, [user.id]);
   const { profile } = useMySocial();
+  // Det som sist ble sendt. Serveren sjekker tallene (015) og kan justere dem ned, så profilen kan avvike fra
+  // det telefonen regnet ut. Da skal vi ikke sende det samme igjen og igjen.
+  const lastSent = useRef<string | null>(null);
   useEffect(() => {
     if (!profile || !strength) return;
     const next = strengthPayload(strength.profile);
     const c = color ?? profile.color;
-    if (next.tier_index === profile.tier_index && next.score === (profile.score === null ? null : r1(profile.score)) && same(next.lift_scores, profile.lift_scores) && c === profile.color) return;
+    if (
+      next.tier_index === profile.tier_index &&
+      next.score === (profile.score === null ? null : r1(profile.score)) &&
+      same(next.lift_scores, profile.lift_scores) &&
+      c === profile.color
+    )
+      return;
+    const key = JSON.stringify([next, c]);
+    if (key === lastSent.current) return;
     // Litt venting, så flere endringer rett etter hverandre (f.eks. under en økt) blir én lagring.
-    const id = setTimeout(() => void saveMySocial({ ...inputOf(profile), ...next, color: c }).catch(() => {}), 1500);
+    const id = setTimeout(() => {
+      lastSent.current = key;
+      void saveMySocial({ ...inputOf(profile), ...next, color: c }).catch(() => {
+        lastSent.current = null; // prøv igjen neste gang (f.eks. uten nett)
+      });
+    }, 1500);
     return () => clearTimeout(id);
   }, [profile, strength, color]);
   return null;

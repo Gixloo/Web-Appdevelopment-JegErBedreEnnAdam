@@ -12,8 +12,16 @@ const data = (volume_kg: number, top: Record<string, number> = {}): ActivityData
   sets: 10,
   reps: 50,
   volume_kg,
-  exercises: Object.entries(top).map(([exercise_id, weight]) => ({ exercise_id, name: exercise_id, kind: 'weight' as const, muscle_group: 'Bein',
-    sets: [{ weight: weight + 30, reps: 1, set_type: 'warmup' as const }, { weight, reps: 1, set_type: 'normal' as const }] })),
+  exercises: Object.entries(top).map(([exercise_id, weight]) => ({
+    exercise_id,
+    name: exercise_id,
+    kind: 'weight' as const,
+    muscle_group: 'Bein',
+    sets: [
+      { weight: weight + 30, reps: 1, set_type: 'warmup' as const },
+      { weight, reps: 1, set_type: 'normal' as const },
+    ],
+  })),
   records: [],
   muscles: {},
   lifts: Object.fromEntries(Object.entries(top).map(([k, v]) => [k, v + 15])),
@@ -24,7 +32,14 @@ const ago = (h: number) => new Date(Date.now() - h * 3_600_000).toISOString();
 let store: FakeStorage;
 const as = (u: string): SocialBackend => createFakeSocial(() => u, store);
 async function profile(u: string, visibility: Visibility, extra: Partial<{ score: number; lift_scores: Record<string, number> }> = {}) {
-  await as(u).saveProfile({ handle: `user_${u.toLowerCase()}`, display_name: `User ${u}`, color: '#34c56a', visibility, is_16_plus: visibility > 1, ...extra });
+  await as(u).saveProfile({
+    handle: `user_${u.toLowerCase()}`,
+    display_name: `User ${u}`,
+    color: '#34c56a',
+    visibility,
+    is_16_plus: visibility > 1,
+    ...extra,
+  });
 }
 async function publish(u: string, id: string, hoursAgo: number, d = data(1000)) {
   await as(u).publish({ id, name: id, started_at: ago(hoursAgo), ended_at: ago(hoursAgo - 1), data: d });
@@ -44,9 +59,15 @@ beforeEach(async () => {
 
 describe('profil', () => {
   it('avviser ugyldig og opptatt brukernavn, og nivå 2+ uten 16+', async () => {
-    await expect(as('X').saveProfile({ handle: 'Ugyldig!', display_name: 'X', color: '#34c56a', visibility: 1, is_16_plus: false })).rejects.toThrow();
-    await expect(as('X').saveProfile({ handle: 'user_a', display_name: 'X', color: '#34c56a', visibility: 1, is_16_plus: false })).rejects.toThrow(/taken|tatt/);
-    await expect(as('X').saveProfile({ handle: 'ung', display_name: 'X', color: '#34c56a', visibility: 3, is_16_plus: false })).rejects.toThrow(/16/);
+    await expect(
+      as('X').saveProfile({ handle: 'Ugyldig!', display_name: 'X', color: '#34c56a', visibility: 1, is_16_plus: false }),
+    ).rejects.toThrow();
+    await expect(
+      as('X').saveProfile({ handle: 'user_a', display_name: 'X', color: '#34c56a', visibility: 1, is_16_plus: false }),
+    ).rejects.toThrow(/taken|tatt/);
+    await expect(
+      as('X').saveProfile({ handle: 'ung', display_name: 'X', color: '#34c56a', visibility: 3, is_16_plus: false }),
+    ).rejects.toThrow(/16/);
     expect(await as('X').handleAvailable('ledig_navn')).toBe(true);
     expect(await as('X').handleAvailable('user_a')).toBe(false);
   });
@@ -148,7 +169,10 @@ describe('ledertavler og Oppdag', () => {
   it('bare nivå 2 og 3, og bare for dem', async () => {
     await expect(as('A').leaderboard('level')).rejects.toThrow();
     const rows = await as('B').leaderboard('level');
-    expect(rows.map((r) => [r.rank, r.user_id])).toEqual([[1, 'C'], [2, 'B']]);
+    expect(rows.map((r) => [r.rank, r.user_id])).toEqual([
+      [1, 'C'],
+      [2, 'B'],
+    ]);
     expect((await as('B').leaderboard('lift', 'all', 'ex-benkpress')).length).toBe(2);
     expect((await as('B').leaderboard('level', 'following')).map((r) => r.user_id)).toEqual(['B']);
     await as('B').follow('C');
@@ -156,7 +180,15 @@ describe('ledertavler og Oppdag', () => {
     expect((await as('B').leaderboard('workouts', 'all', undefined, ago(24))).length).toBe(2);
     // Mitt nivå: B (52 → nivå 5) og C (71 → nivå 7) er på hvert sitt nivå
     const withTier = (u: string, v: 2 | 3, tier: number, score: number) =>
-      as(u).saveProfile({ handle: `user_${u.toLowerCase()}`, display_name: `User ${u}`, color: '#34c56a', visibility: v, is_16_plus: true, tier_index: tier, score });
+      as(u).saveProfile({
+        handle: `user_${u.toLowerCase()}`,
+        display_name: `User ${u}`,
+        color: '#34c56a',
+        visibility: v,
+        is_16_plus: true,
+        tier_index: tier,
+        score,
+      });
     await withTier('B', 2, 5, 52);
     await withTier('C', 3, 7, 71);
     expect((await as('B').leaderboard('level', 'tier')).map((r) => r.user_id)).toEqual(['B']);
@@ -165,7 +197,13 @@ describe('ledertavler og Oppdag', () => {
   });
 
   it('fremgang: poeng nå minus poeng etter siste økt før perioden', async () => {
-    await as('C').publish({ id: 'c0', name: 'gammel', started_at: ago(40 * 24), ended_at: ago(40 * 24 - 1), data: { ...data(1), tier: { index: 6, score: 60 } } });
+    await as('C').publish({
+      id: 'c0',
+      name: 'gammel',
+      started_at: ago(40 * 24),
+      ended_at: ago(40 * 24 - 1),
+      data: { ...data(1), tier: { index: 6, score: 60 } },
+    });
     const rows = await as('B').leaderboard('gain', 'all', undefined, ago(30 * 24));
     expect(rows.map((r) => [r.user_id, r.value])).toEqual([['C', 11]]);
   });
@@ -202,7 +240,10 @@ describe('utfordringer', () => {
   });
 
   it('løft og uke regnes som i databasen', async () => {
-    for (const [a, b] of [['A', 'D'], ['D', 'A']]) {
+    for (const [a, b] of [
+      ['A', 'D'],
+      ['D', 'A'],
+    ]) {
       await as(a).follow(b);
       await as(b).acceptFollower(a);
     }
@@ -215,13 +256,22 @@ describe('utfordringer', () => {
     const weekly = await as('A').createChallenge({ kind: 'weekly', title: 'Uke', target: 1, invitees: ['D'], ...period(20) });
     expect((await as('A').standings(weekly)).find((s) => s.user_id === 'A')?.value).toBe(2);
     // Først til 110 kg: A nådde det (120 for 2 t siden), D har ingen økter
-    const goal = await as('A').createChallenge({ kind: 'goal', title: '110', exercise_id: 'ex-kneboy', target: 110, invitees: ['D'], ...period(1) });
+    const goal = await as('A').createChallenge({
+      kind: 'goal',
+      title: '110',
+      exercise_id: 'ex-kneboy',
+      target: 110,
+      invitees: ['D'],
+      ...period(1),
+    });
     await as('D').respondChallenge(goal, true);
     const gs = await as('A').standings(goal);
     expect(gs[0]).toMatchObject({ user_id: 'A', rank: 1, value: 120 });
     expect(gs[0].reached_at).toBeTruthy();
     expect(gs[1]).toMatchObject({ user_id: 'D', rank: 2, reached_at: null });
-    await expect(as('A').createChallenge({ kind: 'goal', title: 'x', exercise_id: 'ex-kneboy', invitees: ['D'], ...period(1) })).rejects.toThrow();
+    await expect(
+      as('A').createChallenge({ kind: 'goal', title: 'x', exercise_id: 'ex-kneboy', invitees: ['D'], ...period(1) }),
+    ).rejects.toThrow();
     await as('A').leaveChallenge(goal);
     await as('A').leaveChallenge(weekly);
     expect((await as('A').challenges()).challenges.map((c) => c.id)).toEqual([lift]);
@@ -270,7 +320,13 @@ describe('forslag', () => {
     await as('O').saveProfile({ handle: 'ola', display_name: 'Ola', color: '#34c56a', visibility: 3, is_16_plus: true });
     const list = await as('M').suggestions();
     expect(list.map((p) => p.handle)).toEqual(['sara', 'ola', 'tor']);
-    expect(list[0]).toMatchObject({ mutual_count: 2, mutual_names: ['Frida', 'Geir'], follows_you: false, tier_index: null, visibility: 1 });
+    expect(list[0]).toMatchObject({
+      mutual_count: 2,
+      mutual_names: ['Frida', 'Geir'],
+      follows_you: false,
+      tier_index: null,
+      visibility: 1,
+    });
     expect(list[1]).toMatchObject({ mutual_count: 1, tier_index: 4 });
     expect(list[2]).toMatchObject({ mutual_count: 0, follows_you: true });
     expect(await as('M').suggestions(1)).toHaveLength(1);

@@ -22,9 +22,23 @@ export function EditExerciseSheet({ exercise, onClose, onDeleted }: { exercise: 
           onClose();
         }}
       >
-        <ExerciseFields name={name} setName={setName} group={group} setGroup={setGroup} equipment={equipment} setEquipment={setEquipment} kind={kind} setKind={setKind} />
+        <ExerciseFields
+          name={name}
+          setName={setName}
+          group={group}
+          setGroup={setGroup}
+          equipment={equipment}
+          setEquipment={setEquipment}
+          kind={kind}
+          setKind={setKind}
+        />
         {kind !== (exercise.kind ?? 'weight') && (
-          <p className="rounded-xl bg-warn/10 px-3 py-2 text-sm text-warn">{t('Tidligere sets beholder tallene sine, men vises med den nye typen.', 'Earlier sets keep their numbers but are shown with the new type.')}</p>
+          <p className="rounded-xl bg-warn/10 px-3 py-2 text-sm text-warn">
+            {t(
+              'Tidligere sets beholder tallene sine, men vises med den nye typen.',
+              'Earlier sets keep their numbers but are shown with the new type.',
+            )}
+          </p>
         )}
         <button type="submit" className="min-h-12 rounded-xl bg-accent font-semibold text-on-accent">
           {t('Lagre endringer', 'Save changes')}
@@ -42,7 +56,12 @@ export function EditExerciseSheet({ exercise, onClose, onDeleted }: { exercise: 
         >
           {t('Slett øvelse', 'Delete exercise')}
         </Button>
-        <p className="text-center text-xs text-faint">{t('Sletting skjuler øvelsen fra listene. Øktene der du har brukt den beholdes.', 'Deleting hides the exercise from the lists. Workouts where you used it are kept.')}</p>
+        <p className="text-center text-xs text-faint">
+          {t(
+            'Sletting skjuler øvelsen fra listene. Øktene der du har brukt den beholdes.',
+            'Deleting hides the exercise from the lists. Workouts where you used it are kept.',
+          )}
+        </p>
       </form>
     </Sheet>
   );

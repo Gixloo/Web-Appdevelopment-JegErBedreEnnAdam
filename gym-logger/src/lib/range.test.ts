@@ -6,7 +6,16 @@ const now = new Date(2026, 10, 27, 12).getTime(); // 27. nov 2026
 const iso = (y: number, m: number, d: number) => new Date(y, m, d, 10).toISOString();
 const w = (id: string, at: string) => ({ id, started_at: at, ended_at: at, deleted: 0 }) as unknown as Workout;
 const s = (wid: string, weight: number, reps: number) =>
-  ({ id: `${wid}-s`, workout_id: wid, exercise_id: 'ex-kneboy', weight, reps, set_type: 'normal', completed_at: '2026-01-01T00:00:00Z', deleted: 0 }) as unknown as WorkoutSet;
+  ({
+    id: `${wid}-s`,
+    workout_id: wid,
+    exercise_id: 'ex-kneboy',
+    weight,
+    reps,
+    set_type: 'normal',
+    completed_at: '2026-01-01T00:00:00Z',
+    deleted: 0,
+  }) as unknown as WorkoutSet;
 
 describe('tidsrom', () => {
   it('7 d og 30 d teller dager, 12 mnd og år teller måneder', () => {

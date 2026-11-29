@@ -7,7 +7,9 @@ export function SexPicker({ value, onChange }: { value: Sex | null; onChange: (s
   return (
     <div className="mt-6" role="group" aria-label={t('Kjønn (for styrkenivå)', 'Sex (for strength level)')}>
       <h3 className="mb-1 text-sm font-semibold text-muted">{t('Kjønn (for styrkenivå)', 'Sex (for strength level)')}</h3>
-      <p className="mb-2 text-xs text-faint">{t('Styrkestandardene er ulike for menn og kvinner.', 'Strength standards differ for men and women.')}</p>
+      <p className="mb-2 text-xs text-faint">
+        {t('Styrkestandardene er ulike for menn og kvinner.', 'Strength standards differ for men and women.')}
+      </p>
       <div className="flex flex-wrap gap-2">
         {SEXES.map((s) => (
           <Chip key={s} active={value === s} onClick={() => onChange(s)}>

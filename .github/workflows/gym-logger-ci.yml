@@ -1,0 +1,59 @@
+name: RepGrade → checks
+
+# Typesjekk, enhetstester, bygg og databasetester. Kjøres på pull requests og på pushes til andre grener enn
+# standardgrenen, og brukes av publiseringen (gym-logger-pages.yml) før noe går ut til brukerne.
+on:
+  pull_request:
+    paths: ['gym-logger/**', '.github/workflows/gym-logger-*.yml']
+  push:
+    branches-ignore: ['gh-pages']
+    paths: ['gym-logger/**', '.github/workflows/gym-logger-*.yml']
+  # Fra publiseringen: kjør alltid (der er hendelsen en push til standardgrenen).
+  workflow_call:
+    inputs:
+      from_deploy:
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+jobs:
+  app:
+    # Push til standardgrenen: sjekkene kjøres fra publiseringen (workflow_call), ikke to ganger.
+    if: inputs.from_deploy || github.event_name != 'push' || github.ref_name != github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: gym-logger
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: gym-logger/package-lock.json
+      - run: npm ci
+      - name: Typesjekk
+        run: npx tsc -b
+      - name: Lint (ESLint)
+        run: npm run lint
+      - name: Formatering (Prettier)
+        run: npm run format:check
+      - name: Enhetstester
+        run: npm test
+      - name: Bygg (uten publisering)
+        run: npx vite build
+
+  db:
+    if: inputs.from_deploy || github.event_name != 'push' || github.ref_name != github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: gym-logger
+    steps:
+      - uses: actions/checkout@v4
+      # Ubuntu-runnerne har Postgres installert; scripts/test-db.sh starter en midlertidig instans selv
+      # (initdb/pg_ctl) med supabase/tests/00_supabase_stub.sql i stedet for Supabase sine interne deler.
+      - name: Databasetester (migrasjoner og sikkerhetsregler)
+        run: bash scripts/test-db.sh

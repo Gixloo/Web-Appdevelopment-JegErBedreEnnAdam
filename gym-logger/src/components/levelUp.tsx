@@ -71,7 +71,11 @@ export function LevelHost() {
 }
 
 const setText = (ev: ShownLevelEvent) => {
-  const w = ev.after.bodyweightLoad ? (ev.weight > 0 ? `+${num(toDisplay(ev.weight, ev.unit), 1)} ${ev.unit}` : t('Kroppsvekt', 'Bodyweight')) : `${num(toDisplay(ev.weight, ev.unit), 1)} ${ev.unit}`;
+  const w = ev.after.bodyweightLoad
+    ? ev.weight > 0
+      ? `+${num(toDisplay(ev.weight, ev.unit), 1)} ${ev.unit}`
+      : t('Kroppsvekt', 'Bodyweight')
+    : `${num(toDisplay(ev.weight, ev.unit), 1)} ${ev.unit}`;
   return `${w} × ${ev.reps}`;
 };
 
@@ -101,57 +105,70 @@ function RecordCard({ ev }: { ev: ShownLevelEvent }) {
 
   return (
     <div className="pointer-events-none fixed inset-x-0 top-0 z-[70] flex justify-center px-3 pt-safe">
-      <div role="status" aria-live="polite" className={`level-card pointer-events-auto relative mt-3 w-full max-w-md overflow-hidden rounded-xl border border-line bg-surface shadow-2xl ${leaving ? 'leaving' : ''}`}>
-      <button
-        type="button"
-        onClick={() => {
-          close(ev.id);
-          navigate(`/exercise/${ev.exerciseId}`);
-        }}
-        aria-label={t(`${ev.exerciseLabel}: se rekorder og nivå`, `${ev.exerciseLabel}: see records and level`)}
-        className="block w-full p-4 pr-10 text-left"
+      <div
+        role="status"
+        aria-live="polite"
+        className={`level-card pointer-events-auto relative mt-3 w-full max-w-md overflow-hidden rounded-xl border border-line bg-surface shadow-2xl ${leaving ? 'leaving' : ''}`}
       >
-                <div className="flex items-center gap-3">
-          <span className="level-emblem-in shrink-0">
-            <TierEmblem index={tier.index} size={56} />
-          </span>
-          <div className="min-w-0 flex-1">
-            <div className="text-[11px] font-semibold" style={{ color: accent }}>
-              {liftUp && before ? t('Nytt nivå på løftet', 'Lift level up') : before ? t('Ny rekord', 'New record') : t('Nytt rangert løft', 'New ranked lift')}
-            </div>
-            <div className="line-clamp-2 font-semibold">
-              {ev.exerciseLabel} · <span className="font-num">{setText(ev)}</span>
-            </div>
-            <div className="mt-0.5 text-xs text-muted">
-              {liftUp && before ? `${before.tier.name} → ` : ''}
-              <span className="font-semibold" style={{ color: accent }}>
-                {tier.name}
-              </span>
-              {' · '}
-              <span className="font-num">+{num(gained, 1)}</span> {t('poeng', 'points')}
-            </div>
-          </div>
-          <div className="font-num shrink-0 text-right text-2xl font-bold" aria-hidden="true">
-            {num(score, 1)}
-          </div>
-        </div>
-        <div className="mt-3 h-2 overflow-hidden rounded-full bg-raised">
-          <div className="h-full rounded-full" style={{ width: `${Math.max(0, Math.min(1, progress)) * 100}%`, background: accent }} />
-        </div>
-        <div className="mt-1.5 flex justify-between text-[11px] text-faint">
-          <span>
-            {t('Totalt', 'Overall')}: {ev.overallAfter.tier.name} · <span className="font-num">{num(ev.overallAfter.score, 1)}</span>
-          </span>
-          {next && (
-            <span>
-              {Math.round(Math.max(0, Math.min(1, progress)) * 100)} % {t('til', 'to')} {next.name}
+        <button
+          type="button"
+          onClick={() => {
+            close(ev.id);
+            navigate(`/exercise/${ev.exerciseId}`);
+          }}
+          aria-label={t(`${ev.exerciseLabel}: se rekorder og nivå`, `${ev.exerciseLabel}: see records and level`)}
+          className="block w-full p-4 pr-10 text-left"
+        >
+          <div className="flex items-center gap-3">
+            <span className="level-emblem-in shrink-0">
+              <TierEmblem index={tier.index} size={56} />
             </span>
-          )}
-        </div>
-      </button>
-      <button type="button" aria-label={t('Lukk', 'Close')} onClick={() => close(ev.id)} className="absolute top-1 right-1 grid size-9 place-items-center text-faint">
-        <Icon name="x" size={16} />
-      </button>
+            <div className="min-w-0 flex-1">
+              <div className="text-[11px] font-semibold" style={{ color: accent }}>
+                {liftUp && before
+                  ? t('Nytt nivå på løftet', 'Lift level up')
+                  : before
+                    ? t('Ny rekord', 'New record')
+                    : t('Nytt rangert løft', 'New ranked lift')}
+              </div>
+              <div className="line-clamp-2 font-semibold">
+                {ev.exerciseLabel} · <span className="font-num">{setText(ev)}</span>
+              </div>
+              <div className="mt-0.5 text-xs text-muted">
+                {liftUp && before ? `${before.tier.name} → ` : ''}
+                <span className="font-semibold" style={{ color: accent }}>
+                  {tier.name}
+                </span>
+                {' · '}
+                <span className="font-num">+{num(gained, 1)}</span> {t('poeng', 'points')}
+              </div>
+            </div>
+            <div className="font-num shrink-0 text-right text-2xl font-bold" aria-hidden="true">
+              {num(score, 1)}
+            </div>
+          </div>
+          <div className="mt-3 h-2 overflow-hidden rounded-full bg-raised">
+            <div className="h-full rounded-full" style={{ width: `${Math.max(0, Math.min(1, progress)) * 100}%`, background: accent }} />
+          </div>
+          <div className="mt-1.5 flex justify-between text-[11px] text-faint">
+            <span>
+              {t('Totalt', 'Overall')}: {ev.overallAfter.tier.name} · <span className="font-num">{num(ev.overallAfter.score, 1)}</span>
+            </span>
+            {next && (
+              <span>
+                {Math.round(Math.max(0, Math.min(1, progress)) * 100)} % {t('til', 'to')} {next.name}
+              </span>
+            )}
+          </div>
+        </button>
+        <button
+          type="button"
+          aria-label={t('Lukk', 'Close')}
+          onClick={() => close(ev.id)}
+          className="absolute top-1 right-1 grid size-9 place-items-center text-faint"
+        >
+          <Icon name="x" size={16} />
+        </button>
       </div>
     </div>
   );

@@ -3,7 +3,18 @@ import { Button, Chip, NumberStepper, Sheet, inputClass } from '../../components
 import { Avatar } from '../../components/widgets';
 import { showToast } from '../../components/toast';
 import { social, type ChallengeKind } from '../../social';
-import { CHALLENGE_LIFTS, KINDS, LENGTHS, defaultTitle, eligible, kindName, kindText, lengthName, liftName, type Length } from '../../social/challenges';
+import {
+  CHALLENGE_LIFTS,
+  KINDS,
+  LENGTHS,
+  defaultTitle,
+  eligible,
+  kindName,
+  kindText,
+  lengthName,
+  liftName,
+  type Length,
+} from '../../social/challenges';
 import { useGraph } from '../../social/graph';
 import { errorText } from '../../social/store';
 import { t } from '../../i18n';
@@ -11,7 +22,15 @@ import { useSetting } from '../../lib/settings';
 import { fromDisplay, num, toDisplay } from '../../lib/format';
 
 /** Ny utfordring: type, (løft eller ukemål), varighet, navn og hvem som inviteres. */
-export function CreateChallengeSheet({ open, onClose, onCreated }: { open: boolean; onClose: () => void; onCreated: (id: string) => void }) {
+export function CreateChallengeSheet({
+  open,
+  onClose,
+  onCreated,
+}: {
+  open: boolean;
+  onClose: () => void;
+  onCreated: (id: string) => void;
+}) {
   const g = useGraph();
   const unit = useSetting('unit');
   const [kind, setKind] = useState<ChallengeKind>('goal');
@@ -89,7 +108,9 @@ export function CreateChallengeSheet({ open, onClose, onCreated }: { open: boole
 
         {kind === 'goal' && (
           <div>
-            <div className="mb-2 text-sm text-muted">{t('Målvekt (faktisk løftet, minst 1 rep)', 'Target (actually lifted, at least 1 rep)')}</div>
+            <div className="mb-2 text-sm text-muted">
+              {t('Målvekt (faktisk løftet, minst 1 rep)', 'Target (actually lifted, at least 1 rep)')}
+            </div>
             <NumberStepper
               label={t('Målvekt', 'Target weight')}
               value={toDisplay(goalKg, unit)}
@@ -129,7 +150,10 @@ export function CreateChallengeSheet({ open, onClose, onCreated }: { open: boole
           <div className="mb-2 text-sm text-muted">{t(`Inviter (${invited.size} valgt)`, `Invite (${invited.size} selected)`)}</div>
           {candidates.length === 0 ? (
             <p className="text-sm text-faint">
-              {t('Du kan utfordre folk som følger deg tilbake, og åpne kontoer du følger. Finn folk under Folk.', 'You can challenge people who follow you back, and open accounts you follow. Find people under People.')}
+              {t(
+                'Du kan utfordre folk som følger deg tilbake, og åpne kontoer du følger. Finn folk under Folk.',
+                'You can challenge people who follow you back, and open accounts you follow. Find people under People.',
+              )}
             </p>
           ) : (
             <ul className="flex flex-col divide-y divide-line rounded-xl border border-line">
@@ -141,7 +165,13 @@ export function CreateChallengeSheet({ open, onClose, onCreated }: { open: boole
                       <span className="block truncate font-medium">{p.display_name}</span>
                       <span className="block truncate text-xs text-faint">@{p.handle}</span>
                     </span>
-                    <input type="checkbox" className="size-5 accent-[var(--color-accent)]" checked={invited.has(p.user_id)} onChange={() => toggle(p.user_id)} aria-label={t(`Inviter ${p.display_name}`, `Invite ${p.display_name}`)} />
+                    <input
+                      type="checkbox"
+                      className="size-5 accent-[var(--color-accent)]"
+                      checked={invited.has(p.user_id)}
+                      onChange={() => toggle(p.user_id)}
+                      aria-label={t(`Inviter ${p.display_name}`, `Invite ${p.display_name}`)}
+                    />
                   </label>
                 </li>
               ))}

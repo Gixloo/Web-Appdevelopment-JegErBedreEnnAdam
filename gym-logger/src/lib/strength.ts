@@ -8,9 +8,15 @@ import { t } from '../i18n';
 export type Category = 'push' | 'pull' | 'legs';
 export const CATEGORIES: Category[] = ['push', 'pull', 'legs'];
 export const CATEGORY_LABEL: Record<Category, string> = {
-  get push() { return t('Press', 'Push'); },
-  get pull() { return t('Trekk', 'Pull'); },
-  get legs() { return t('Bein', 'Legs'); },
+  get push() {
+    return t('Press', 'Push');
+  },
+  get pull() {
+    return t('Trekk', 'Pull');
+  },
+  get legs() {
+    return t('Bein', 'Legs');
+  },
 };
 
 export interface Tier {
@@ -58,7 +64,7 @@ const SCORES = [10, 30, 50, 70, 85, 98];
 
 type AnchorId = 'bench' | 'squat' | 'deadlift' | 'ohp' | 'row' | 'pullup' | 'dip' | 'curl';
 
-const STANDARDS: Record<AnchorId, { male: Anchors; female: Anchors; category: Category }> = {
+export const STANDARDS: Record<AnchorId, { male: Anchors; female: Anchors; category: Category }> = {
   bench: { male: [0.5, 0.75, 1.0, 1.5, 1.9, 2.4], female: [0.3, 0.5, 0.8, 1.15, 1.5, 1.85], category: 'push' },
   ohp: { male: [0.35, 0.5, 0.7, 0.95, 1.2, 1.5], female: [0.2, 0.35, 0.5, 0.7, 0.95, 1.2], category: 'push' },
   dip: { male: [1.0, 1.2, 1.45, 1.8, 2.1, 2.5], female: [0.9, 1.05, 1.2, 1.5, 1.8, 2.1], category: 'push' },
@@ -134,7 +140,8 @@ export function scoreFromRatio(ratio: number, anchors: readonly number[]): numbe
   if (ratio <= 0) return 0;
   if (ratio <= anchors[0]) return (ratio / anchors[0]) * SCORES[0];
   for (let i = 1; i < anchors.length; i++) {
-    if (ratio <= anchors[i]) return SCORES[i - 1] + ((ratio - anchors[i - 1]) / (anchors[i] - anchors[i - 1])) * (SCORES[i] - SCORES[i - 1]);
+    if (ratio <= anchors[i])
+      return SCORES[i - 1] + ((ratio - anchors[i - 1]) / (anchors[i] - anchors[i - 1])) * (SCORES[i] - SCORES[i - 1]);
   }
   const last = anchors.length - 1;
   const slope = (SCORES[last] - SCORES[last - 1]) / (anchors[last] - anchors[last - 1]);

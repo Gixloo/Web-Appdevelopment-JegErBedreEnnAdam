@@ -80,11 +80,7 @@ export function Page({
     <div className="mx-auto w-full max-w-xl">
       <header className="pt-safe sticky top-0 z-20 border-b border-line bg-bg">
         <div className="flex min-h-12 items-center gap-1 px-2">
-          {back ? (
-            <IconButton icon="back" label={t('Tilbake', 'Back')} onClick={() => navigate(-1)} />
-          ) : (
-            <span className="w-2" />
-          )}
+          {back ? <IconButton icon="back" label={t('Tilbake', 'Back')} onClick={() => navigate(-1)} /> : <span className="w-2" />}
           {brand ? (
             <div className="min-w-0 flex-1">
               <Logo size={11} className="text-[10px] leading-none text-faint" />
@@ -101,12 +97,7 @@ export function Page({
   );
 }
 
-export function EmptyState({ icon, title, text, children }: {
-  icon: IconName;
-  title: string;
-  text?: string;
-  children?: ReactNode;
-}) {
+export function EmptyState({ icon, title, text, children }: { icon: IconName; title: string; text?: string; children?: ReactNode }) {
   return (
     <div className="flex flex-col items-center px-6 py-12 text-center">
       <div className="relative mb-4 grid size-16 place-items-center">
@@ -167,7 +158,13 @@ export function Sheet({
       aria-hidden={closing || undefined}
       aria-label={closing ? undefined : title}
     >
-      <button type="button" aria-label={t('Lukk', 'Close')} tabIndex={closing ? -1 : undefined} className={`absolute inset-0 bg-black/70 ${closing ? 'fade-out' : 'animate-fade'}`} onClick={onClose} />
+      <button
+        type="button"
+        aria-label={t('Lukk', 'Close')}
+        tabIndex={closing ? -1 : undefined}
+        className={`absolute inset-0 bg-black/70 ${closing ? 'fade-out' : 'animate-fade'}`}
+        onClick={onClose}
+      />
       <div
         className={`pb-safe relative flex w-full max-w-xl ${closing ? 'sheet-out' : 'animate-sheet'} flex-col rounded-t-2xl border-t border-line bg-surface shadow-[0_-12px_40px_rgb(0_0_0/0.6)] ${
           tall ? 'h-[88vh]' : 'max-h-[88vh]'
@@ -185,9 +182,7 @@ export function Sheet({
 }
 
 /** Liste med valg i et ark (brukes som meny). */
-export function ActionList({ actions }: {
-  actions: { label: string; icon?: IconName; danger?: boolean; onClick: () => void }[];
-}) {
+export function ActionList({ actions }: { actions: { label: string; icon?: IconName; danger?: boolean; onClick: () => void }[] }) {
   return (
     <div className="flex flex-col gap-2">
       {actions.map((a) => (

@@ -69,7 +69,6 @@ describe('strength scoring', () => {
     expect(inc.nextTierKg).toBeCloseTo(liftScore('ex-benkpress', 80, 80, 'male')!.nextTierKg! * 0.85);
   });
 
-
   it('ignores warm-ups, high-rep sets and unranked exercises', () => {
     const best = bestLifts([set('benkpress', 200, 1, 'warmup'), set('benkpress', 60, 20), set('sidehev', 20, 10)], 80);
     expect(best.size).toBe(0);
@@ -107,9 +106,41 @@ describe('strength scoring', () => {
   });
 
   it('exactly the chosen lifts count; other machines, dumbbell work and variants give no level', () => {
-    const counted = ['benkpress', 'skrabenk', 'smal-benkpress', 'militaerpress', 'benkpress-med-manualer', 'skrabenk-med-manualer', 'pull-ups', 'stangroing', 'nedtrekk', 'bicepscurl-med-manualer', 'kneboy', 'markloft', 'rumensk-markloft', 'beinspark', 'sumo-markloft', 'trap-bar-markloft', 'bulgarsk-splittboy', 'beinpress', 'hack-squat'];
+    const counted = [
+      'benkpress',
+      'skrabenk',
+      'smal-benkpress',
+      'militaerpress',
+      'benkpress-med-manualer',
+      'skrabenk-med-manualer',
+      'pull-ups',
+      'stangroing',
+      'nedtrekk',
+      'bicepscurl-med-manualer',
+      'kneboy',
+      'markloft',
+      'rumensk-markloft',
+      'beinspark',
+      'sumo-markloft',
+      'trap-bar-markloft',
+      'bulgarsk-splittboy',
+      'beinpress',
+      'hack-squat',
+    ];
     expect(Object.keys(RANKED).sort()).toEqual([...counted].sort());
-    for (const slug of ['dips', 'chin-ups', 'frontboy', 'pendlay-roing', 'sittende-militaerpress', 'box-squat', 'hip-thrust', 'sittende-roing', 'smith-benkpress', 'skulderpress-med-manualer', 'bicepscurl-med-stang'])
+    for (const slug of [
+      'dips',
+      'chin-ups',
+      'frontboy',
+      'pendlay-roing',
+      'sittende-militaerpress',
+      'box-squat',
+      'hip-thrust',
+      'sittende-roing',
+      'smith-benkpress',
+      'skulderpress-med-manualer',
+      'bicepscurl-med-stang',
+    ])
       expect(liftScore(`ex-${slug}`, 100, 80, 'male'), slug).toBeNull();
   });
 

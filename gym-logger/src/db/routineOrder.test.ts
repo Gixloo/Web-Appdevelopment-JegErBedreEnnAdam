@@ -12,7 +12,17 @@ const item = { exercise_id: 'ex-benkpress', target_sets: 3, target_reps: 8, rest
 const make = (name: string) => saveRoutine({ name, notes: '' }, [item]);
 /** En ferdig økt fra en rutine på et gitt tidspunkt. */
 const done = (routineId: string, at: string) =>
-  db.workouts.put({ id: `w-${at}`, routine_id: routineId, name: 'x', started_at: at, ended_at: at, notes: '', updated_at: at, deleted: 0, dirty: 0 });
+  db.workouts.put({
+    id: `w-${at}`,
+    routine_id: routineId,
+    name: 'x',
+    started_at: at,
+    ended_at: at,
+    notes: '',
+    updated_at: at,
+    deleted: 0,
+    dirty: 0,
+  });
 
 describe('routine order', () => {
   it('keeps creation order, rotates «up next» through it, and follows moves', async () => {

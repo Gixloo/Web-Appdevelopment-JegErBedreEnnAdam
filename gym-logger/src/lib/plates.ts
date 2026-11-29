@@ -21,6 +21,6 @@ export function platesPerSide(target: number, bar = 20, available = DEFAULT_PLAT
     }
   }
   const loaded = perSide.reduce((s, p) => s + p, 0) * 2;
-  const achieved = Math.round((Math.max(bar, target <= bar ? bar : bar + loaded)) * 100) / 100;
+  const achieved = Math.round(Math.max(bar, target <= bar ? bar : bar + loaded) * 100) / 100;
   return { perSide, remainder: Math.round(Math.max(0, target - achieved) * 100) / 100, achieved };
 }

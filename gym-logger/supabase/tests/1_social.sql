@@ -44,6 +44,14 @@ select test.fails($q$update public.social_profiles set handle = 'anna' where use
 select pg_temp.as_user(:'C');
 insert into public.social_profiles (user_id, handle, display_name, visibility, is_16_plus, tier_index, score, lift_scores)
 values (:'C', 'cecilie', 'Cecilie', 3, true, 7, 71, '{"ex-benkpress": 70}');
+-- Styrketallene sjekkes av serveren (015, testet i 3_strength.sql). Her er de ferdig godkjente verdier,
+-- satt direkte (uten triggere), så testene under kan handle om synlighet og tavler.
+reset role;
+set session_replication_role = replica;
+update public.social_profiles set tier_index = 5, score = 52, lift_scores = '{"ex-benkpress": 55}' where user_id = :'B';
+update public.social_profiles set tier_index = 7, score = 71, lift_scores = '{"ex-benkpress": 70}' where user_id = :'C';
+set session_replication_role = origin;
+set role authenticated;
 select pg_temp.as_user(:'D');
 insert into public.social_profiles (user_id, handle, display_name) values (:'D', 'david', 'David');
 select pg_temp.as_user(:'E');
@@ -177,19 +185,27 @@ select test.ok(test.n($q$select * from public.leaderboard('level', 'following')$
 -- Mitt nivå: B er nivå 5, C er nivå 7 → bare B. Settes C til nivå 5, er begge med.
 select test.ok((select array_agg(handle) from public.leaderboard('level', 'tier')) = array['bjorn'], 'mitt nivå: bare de på samme nivå');
 reset role;
+set session_replication_role = replica;
 update public.social_profiles set tier_index = 5 where user_id = :'C';
+set session_replication_role = origin;
 set role authenticated;
 select test.ok(test.n($q$select * from public.leaderboard('level', 'tier')$q$) = 2, 'mitt nivå: C på samme nivå er med');
 reset role;
+set session_replication_role = replica;
 update public.social_profiles set tier_index = 7 where user_id = :'C';
+set session_replication_role = origin;
 set role authenticated;
--- Fremgang: C hadde 60 poeng etter en økt før måneden, nå 71 → +11. B har ingen økt med nivå → ikke med.
+-- Fremgang: fra serverens poenghistorikk. C hadde 60 poeng for 40 dager siden, nå 71 → +11. B har ingen historikk → ikke med.
+-- Nivået telefonen la i en økt (data.tier) brukes ikke lenger.
 select pg_temp.as_user(:'C');
 insert into public.activities (user_id, id, started_at, ended_at, data)
-values (:'C', 'w-c0', now() - interval '40 days', now() - interval '40 days' + interval '1 hour', '{"volume_kg": 1, "tier": {"index": 6, "score": 60}}');
+values (:'C', 'w-c0', now() - interval '40 days', now() - interval '40 days' + interval '1 hour', '{"volume_kg": 1, "tier": {"index": 9, "score": 5}}');
+reset role;
+insert into public.score_history (user_id, at, score) values (:'C', now() - interval '40 days', 60);
+set role authenticated;
 select pg_temp.as_user(:'B');
-select test.ok((select value from public.leaderboard('gain', 'all', null, now() - interval '30 days') where handle = 'cecilie') = 11, 'fremgang: 71 − 60 = 11 poeng');
-select test.ok(test.n($q$select * from public.leaderboard('gain', 'all', null, now() - interval '30 days') where handle = 'bjorn'$q$) = 0, 'fremgang krever en økt med nivå');
+select test.ok((select value from public.leaderboard('gain', 'all', null, date_trunc('month', now()) - interval '20 days') where handle = 'cecilie') = 11, 'fremgang: 71 − 60 = 11 poeng (serverens historikk, ikke data.tier)');
+select test.ok(test.n($q$select * from public.leaderboard('gain', 'all', null, date_trunc('month', now()) - interval '20 days') where handle = 'bjorn'$q$) = 0, 'fremgang krever poenghistorikk');
 select pg_temp.as_user(:'C');
 update public.social_profiles set share_from = now() - interval '7 days' where user_id = auth.uid();
 select test.ok((select share_from from public.social_profiles where user_id = auth.uid()) is not null, 'deling fra-dato lagres');
@@ -272,12 +288,16 @@ select test.ok(public.award_challenge_badges() = 3, 'merker: delt seier (A og C)
 select test.ok(public.award_challenge_badges() = 0, 'merker gis aldri to ganger');
 select test.ok((select count(*) from public.notifications where kind = 'badge' and user_id = :'A') = 2, 'varsel om merke');
 -- Månedens tavler: C (71) og B (52) på samme nivå → C vinner «Sterkest» på nivå 5
+set session_replication_role = replica;
 update public.social_profiles set tier_index = 5 where user_id = :'C';
+set session_replication_role = origin;
 select test.ok(public.award_monthly_badges(current_date) > 0, 'månedsmerker deles ut');
 select test.ok(exists (select 1 from public.badges where user_id = :'C' and ref = 'board:level:5:' || to_char(now(), 'YYYY-MM')), 'C vant Sterkest på nivå 5');
 select test.ok(not exists (select 1 from public.badges where user_id = :'B' and board = 'level'), 'B vant ikke Sterkest');
 select test.ok(public.award_monthly_badges(current_date) = 0, 'månedsmerker gis bare én gang');
+set session_replication_role = replica;
 update public.social_profiles set tier_index = 7 where user_id = :'C';
+set session_replication_role = origin;
 -- Hvem ser merkene
 set role authenticated;
 select pg_temp.as_user(:'A');

@@ -39,7 +39,17 @@ export function timeAgo(iso: string, now = Date.now()): string {
 const SHOWN = 3;
 
 /** Én økt i feeden: hvem, når, tall, alle øvelser med sets (som Hevy) og reaksjoner. */
-export function ActivityCard({ item, me, onReact, onRemoved }: { item: FeedItem; me: string | null; onReact: (emoji: Emoji) => Promise<void>; onRemoved?: () => void }) {
+export function ActivityCard({
+  item,
+  me,
+  onReact,
+  onRemoved,
+}: {
+  item: FeedItem;
+  me: string | null;
+  onReact: (emoji: Emoji) => Promise<void>;
+  onRemoved?: () => void;
+}) {
   const unit = useSetting('unit');
   const { activity: a, author } = item;
   const d = a.data;
@@ -56,125 +66,134 @@ export function ActivityCard({ item, me, onReact, onRemoved }: { item: FeedItem;
 
   return (
     <div data-activity={a.id}>
-    <Card className="p-3.5">
-      <div className="flex items-center gap-3">
-        <Link to={author ? `/u/${author.handle}` : '#'} className="flex min-w-0 flex-1 items-center gap-3">
-          <Avatar name={name} color={author?.color ?? '#6c6c72'} size={40} />
-          <span className="min-w-0">
-            <span className="block truncate font-semibold">{name}</span>
-            <span className="block truncate text-xs text-faint">
-              {author ? `@${author.handle} · ` : ''}
-              {timeAgo(a.started_at)}
+      <Card className="p-3.5">
+        <div className="flex items-center gap-3">
+          <Link to={author ? `/u/${author.handle}` : '#'} className="flex min-w-0 flex-1 items-center gap-3">
+            <Avatar name={name} color={author?.color ?? '#6c6c72'} size={40} />
+            <span className="min-w-0">
+              <span className="block truncate font-semibold">{name}</span>
+              <span className="block truncate text-xs text-faint">
+                {author ? `@${author.handle} · ` : ''}
+                {timeAgo(a.started_at)}
+              </span>
             </span>
-          </span>
-        </Link>
-        {d.tier && <TierEmblem index={d.tier.index} size={26} />}
-        {own && <IconButton icon="more" label={t('Valg for økta', 'Workout options')} onClick={() => setMenu(true)} />}
-      </div>
+          </Link>
+          {d.tier && <TierEmblem index={d.tier.index} size={26} />}
+          {own && <IconButton icon="more" label={t('Valg for økta', 'Workout options')} onClick={() => setMenu(true)} />}
+        </div>
 
-      <h3 className="mt-3 text-lg font-bold">{a.name}</h3>
-      <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted">
-        <span>
-          <Icon name="timer" size={14} className="mr-1 inline -translate-y-px" />
-          {durationShort(d.duration_s * 1000)}
-        </span>
-        {d.volume_kg > 0 && (
+        <h3 className="mt-3 text-lg font-bold">{a.name}</h3>
+        <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted">
           <span>
-            <span className="font-num font-semibold text-ink">{num(toDisplay(d.volume_kg, unit), 0)}</span> {unit}
+            <Icon name="timer" size={14} className="mr-1 inline -translate-y-px" />
+            {durationShort(d.duration_s * 1000)}
           </span>
-        )}
-        <span>
-          <span className="font-num font-semibold text-ink">{d.sets}</span> {d.sets === 1 ? 'set' : 'sets'}
-        </span>
-        {prs > 0 && (
-          <span className="text-accent">
-            <Icon name="trophy" size={14} className="mr-1 inline -translate-y-px" />
-            {t(`${prs} ${prs === 1 ? 'rekord' : 'rekorder'}`, `${prs} ${prs === 1 ? 'record' : 'records'}`)}
+          {d.volume_kg > 0 && (
+            <span>
+              <span className="font-num font-semibold text-ink">{num(toDisplay(d.volume_kg, unit), 0)}</span> {unit}
+            </span>
+          )}
+          <span>
+            <span className="font-num font-semibold text-ink">{d.sets}</span> {d.sets === 1 ? 'set' : 'sets'}
           </span>
+          {prs > 0 && (
+            <span className="text-accent">
+              <Icon name="trophy" size={14} className="mr-1 inline -translate-y-px" />
+              {t(`${prs} ${prs === 1 ? 'rekord' : 'rekorder'}`, `${prs} ${prs === 1 ? 'record' : 'records'}`)}
+            </span>
+          )}
+        </div>
+
+        <ul className="mt-3 flex flex-col gap-3">
+          {shown.map((e, i) => {
+            let n = 0;
+            return (
+              <li key={`${e.exercise_id}-${i}`}>
+                <div className="flex items-center gap-2 font-medium">
+                  <MuscleDot group={group(e.muscle_group)} />
+                  <span className="truncate">{nameOf(e.exercise_id, e.name)}</span>
+                </div>
+                <ol className="mt-1 flex flex-col gap-0.5 pl-4">
+                  {e.sets.map((s, j) => {
+                    const label = SET_TYPE_SHORT[s.set_type] || String(++n);
+                    return (
+                      <li key={j} className="flex items-center gap-2 text-sm">
+                        <span className={`font-num w-5 text-center text-xs ${s.set_type === 'normal' ? 'text-faint' : 'text-warn'}`}>
+                          {label}
+                        </span>
+                        <span className="font-num">{formatSetShort(s, e.kind, unit)}</span>
+                        {s.pr && <PRBadge />}
+                      </li>
+                    );
+                  })}
+                </ol>
+              </li>
+            );
+          })}
+        </ul>
+        {d.exercises.length > SHOWN && (
+          <button type="button" className="mt-2 text-sm font-medium text-accent" onClick={() => setAll((v) => !v)}>
+            {all
+              ? t('Vis færre', 'Show fewer')
+              : t(`Vis ${d.exercises.length - SHOWN} øvelser til`, `Show ${d.exercises.length - SHOWN} more exercises`)}
+          </button>
         )}
-      </div>
 
-      <ul className="mt-3 flex flex-col gap-3">
-        {shown.map((e, i) => {
-          let n = 0;
-          return (
-            <li key={`${e.exercise_id}-${i}`}>
-              <div className="flex items-center gap-2 font-medium">
-                <MuscleDot group={group(e.muscle_group)} />
-                <span className="truncate">{nameOf(e.exercise_id, e.name)}</span>
-              </div>
-              <ol className="mt-1 flex flex-col gap-0.5 pl-4">
-                {e.sets.map((s, j) => {
-                  const label = SET_TYPE_SHORT[s.set_type] || String(++n);
-                  return (
-                    <li key={j} className="flex items-center gap-2 text-sm">
-                      <span className={`font-num w-5 text-center text-xs ${s.set_type === 'normal' ? 'text-faint' : 'text-warn'}`}>{label}</span>
-                      <span className="font-num">{formatSetShort(s, e.kind, unit)}</span>
-                      {s.pr && <PRBadge />}
-                    </li>
-                  );
-                })}
-              </ol>
-            </li>
-          );
-        })}
-      </ul>
-      {d.exercises.length > SHOWN && (
-        <button type="button" className="mt-2 text-sm font-medium text-accent" onClick={() => setAll((v) => !v)}>
-          {all ? t('Vis færre', 'Show fewer') : t(`Vis ${d.exercises.length - SHOWN} øvelser til`, `Show ${d.exercises.length - SHOWN} more exercises`)}
-        </button>
-      )}
+        <div className="mt-3 flex gap-1.5 border-t border-line pt-3" role="group" aria-label={t('Reaksjoner', 'Reactions')}>
+          {EMOJIS.map((emoji) => {
+            const c = counts.get(emoji) ?? 0;
+            const on = mine === emoji;
+            return (
+              <button
+                key={emoji}
+                type="button"
+                aria-pressed={on}
+                disabled={own}
+                aria-label={`${emoji} ${c}`}
+                onClick={() => void onReact(emoji).catch((e) => showToast(errorText(e)))}
+                className={`flex min-h-9 items-center gap-1 rounded-full border px-2.5 text-sm transition-colors disabled:cursor-default ${on ? 'border-accent bg-accent-soft' : 'border-line bg-raised'} ${own && !c ? 'opacity-40' : ''}`}
+              >
+                <span aria-hidden="true">{emoji}</span>
+                {c > 0 && <span className="font-num text-xs text-muted">{c}</span>}
+              </button>
+            );
+          })}
+          {d.tier && <span className="ml-auto self-center text-xs text-faint">{tierAt(d.tier.index).name}</span>}
+        </div>
+        {item.reactions.length > 0 && (
+          <button type="button" className="mt-2 min-h-8 text-sm text-muted" onClick={() => setWho(true)}>
+            {item.reactions.length === 1
+              ? t('1 reaksjon · se hvem', '1 reaction · see who')
+              : t(`${item.reactions.length} reaksjoner · se hvem`, `${item.reactions.length} reactions · see who`)}
+          </button>
+        )}
+        <ReactionsSheet open={who} onClose={() => setWho(false)} reactions={item.reactions} />
 
-      <div className="mt-3 flex gap-1.5 border-t border-line pt-3" role="group" aria-label={t('Reaksjoner', 'Reactions')}>
-        {EMOJIS.map((emoji) => {
-          const c = counts.get(emoji) ?? 0;
-          const on = mine === emoji;
-          return (
-            <button
-              key={emoji}
-              type="button"
-              aria-pressed={on}
-              disabled={own}
-              aria-label={`${emoji} ${c}`}
-              onClick={() => void onReact(emoji).catch((e) => showToast(errorText(e)))}
-              className={`flex min-h-9 items-center gap-1 rounded-full border px-2.5 text-sm transition-colors disabled:cursor-default ${on ? 'border-accent bg-accent-soft' : 'border-line bg-raised'} ${own && !c ? 'opacity-40' : ''}`}
-            >
-              <span aria-hidden="true">{emoji}</span>
-              {c > 0 && <span className="font-num text-xs text-muted">{c}</span>}
-            </button>
-          );
-        })}
-        {d.tier && <span className="ml-auto self-center text-xs text-faint">{tierAt(d.tier.index).name}</span>}
-      </div>
-      {item.reactions.length > 0 && (
-        <button type="button" className="mt-2 min-h-8 text-sm text-muted" onClick={() => setWho(true)}>
-          {item.reactions.length === 1
-            ? t('1 reaksjon · se hvem', '1 reaction · see who')
-            : t(`${item.reactions.length} reaksjoner · se hvem`, `${item.reactions.length} reactions · see who`)}
-        </button>
-      )}
-      <ReactionsSheet open={who} onClose={() => setWho(false)} reactions={item.reactions} />
-
-      {own && (
-        <Sheet open={menu} onClose={() => setMenu(false)} title={a.name}>
-          <ActionList
-            actions={[
-              {
-                label: t('Fjern fra feeden', 'Remove from the feed'),
-                icon: 'trash',
-                danger: true,
-                onClick: async () => {
-                  setMenu(false);
-                  await setShared(a.id, false);
-                  onRemoved?.();
-                  showToast(t('Økta er fjernet fra feeden. Den ligger fortsatt i historikken din.', 'The workout is removed from the feed. It is still in your history.'));
+        {own && (
+          <Sheet open={menu} onClose={() => setMenu(false)} title={a.name}>
+            <ActionList
+              actions={[
+                {
+                  label: t('Fjern fra feeden', 'Remove from the feed'),
+                  icon: 'trash',
+                  danger: true,
+                  onClick: async () => {
+                    setMenu(false);
+                    await setShared(a.id, false);
+                    onRemoved?.();
+                    showToast(
+                      t(
+                        'Økta er fjernet fra feeden. Den ligger fortsatt i historikken din.',
+                        'The workout is removed from the feed. It is still in your history.',
+                      ),
+                    );
+                  },
                 },
-              },
-            ]}
-          />
-        </Sheet>
-      )}
-    </Card>
+              ]}
+            />
+          </Sheet>
+        )}
+      </Card>
     </div>
   );
 }

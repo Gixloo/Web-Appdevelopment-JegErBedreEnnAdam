@@ -77,7 +77,11 @@ export function Onboarding({ user }: { user: AuthUser }) {
   return (
     <div className="pt-safe pb-safe mx-auto flex min-h-full max-w-xl flex-col px-5">
       <div className="flex h-14 items-center justify-between">
-        {step > 0 ? <IconButton icon="back" label={t('Forrige steg', 'Previous step')} className="-ml-2" onClick={() => setStep(step - 1)} /> : <span />}
+        {step > 0 ? (
+          <IconButton icon="back" label={t('Forrige steg', 'Previous step')} className="-ml-2" onClick={() => setStep(step - 1)} />
+        ) : (
+          <span />
+        )}
         <StepDots step={step} total={STEPS + 1} />
         <span className="w-11" />
       </div>
@@ -85,33 +89,67 @@ export function Onboarding({ user }: { user: AuthUser }) {
       <div key={step} className="animate-rise flex flex-1 flex-col">
         {step === 0 && (
           <>
-          <div className="mb-2 flex justify-end">
-            <LanguageToggle size="md" />
-          </div>
-          <Step title={`${t('Hei', 'Hi')}${user.name ? `, ${user.name.split(' ')[0]}` : ''}`} text={t('Hva vil du kalles, og hvilken farge vil du ha?', 'What should we call you, and which colour do you want?')}>
-            <div className="flex items-center gap-4">
-              <Avatar name={name || '?'} color={color} size={64} />
-              <input id="ob-name" aria-label={t('Navn', 'Name')} className={inputClass} value={name} onChange={(e) => setName(e.target.value)} />
+            <div className="mb-2 flex justify-end">
+              <LanguageToggle size="md" />
             </div>
-            <h3 className="mt-8 mb-1 text-[15px] font-semibold">{t('Appfarge', 'App colour')}</h3>
-            <p className="mb-3 text-sm text-muted">{t('Brukes på knapper og grafer. Du kan bytte når som helst under Profil.', 'Used for buttons and charts. You can change it any time under Profile.')}</p>
-            <ColorPicker value={color} label={t('Appfarge', 'App colour')} onChange={(c) => { setColor(c); applyAccent(c); }} />
-          </Step>
+            <Step
+              title={`${t('Hei', 'Hi')}${user.name ? `, ${user.name.split(' ')[0]}` : ''}`}
+              text={t('Hva vil du kalles, og hvilken farge vil du ha?', 'What should we call you, and which colour do you want?')}
+            >
+              <div className="flex items-center gap-4">
+                <Avatar name={name || '?'} color={color} size={64} />
+                <input
+                  id="ob-name"
+                  aria-label={t('Navn', 'Name')}
+                  className={inputClass}
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                />
+              </div>
+              <h3 className="mt-8 mb-1 text-[15px] font-semibold">{t('Appfarge', 'App colour')}</h3>
+              <p className="mb-3 text-sm text-muted">
+                {t(
+                  'Brukes på knapper og grafer. Du kan bytte når som helst under Profil.',
+                  'Used for buttons and charts. You can change it any time under Profile.',
+                )}
+              </p>
+              <ColorPicker
+                value={color}
+                label={t('Appfarge', 'App colour')}
+                onChange={(c) => {
+                  setColor(c);
+                  applyAccent(c);
+                }}
+              />
+            </Step>
           </>
         )}
 
         {step === 1 && (
-          <Step title={t('Hva er målet ditt?', 'What is your goal?')} text={t('Vi tilpasser sets, reps og hvile etter det.', 'We tailor sets, reps and rest to it.')}>
+          <Step
+            title={t('Hva er målet ditt?', 'What is your goal?')}
+            text={t('Vi tilpasser sets, reps og hvile etter det.', 'We tailor sets, reps and rest to it.')}
+          >
             <div className="flex flex-col gap-2" role="radiogroup" aria-label={t('Mål', 'Goal')}>
               {GOALS.map((g) => (
-                <Choice key={g} selected={goal === g} onClick={() => setGoal(g)} icon={GOAL_INFO[g].icon} title={GOAL_LABEL[g]} text={GOAL_INFO[g].text} />
+                <Choice
+                  key={g}
+                  selected={goal === g}
+                  onClick={() => setGoal(g)}
+                  icon={GOAL_INFO[g].icon}
+                  title={GOAL_LABEL[g]}
+                  text={GOAL_INFO[g].text}
+                />
               ))}
             </div>
           </Step>
         )}
 
         {step === 2 && (
-          <Step title={t('Hvor ofte vil du trene?', 'How often do you want to train?')} text={t('Ukemålet ditt. Du kan endre det senere.', 'Your weekly goal. You can change it later.')}>
+          <Step
+            title={t('Hvor ofte vil du trene?', 'How often do you want to train?')}
+            text={t('Ukemålet ditt. Du kan endre det senere.', 'Your weekly goal. You can change it later.')}
+          >
             <div className="grid grid-cols-5 gap-2" role="radiogroup" aria-label={t('Økter per uke', 'Workouts per week')}>
               {[2, 3, 4, 5, 6].map((n) => (
                 <button
@@ -125,7 +163,9 @@ export function Onboarding({ user }: { user: AuthUser }) {
                   }`}
                 >
                   {n}
-                  <span className={`text-[10px] font-medium ${perWeek === n ? 'text-on-accent/70' : 'text-faint'}`}>{t('/uke', '/week')}</span>
+                  <span className={`text-[10px] font-medium ${perWeek === n ? 'text-on-accent/70' : 'text-faint'}`}>
+                    {t('/uke', '/week')}
+                  </span>
                 </button>
               ))}
             </div>
@@ -141,7 +181,13 @@ export function Onboarding({ user }: { user: AuthUser }) {
         )}
 
         {step === 3 && (
-          <Step title={t('Litt om deg', 'A bit about you')} text={t('Brukes til grafer og styrkenivået ditt. Alt her er valgfritt.', 'Used for charts and your strength level. Everything here is optional.')}>
+          <Step
+            title={t('Litt om deg', 'A bit about you')}
+            text={t(
+              'Brukes til grafer og styrkenivået ditt. Alt her er valgfritt.',
+              'Used for charts and your strength level. Everything here is optional.',
+            )}
+          >
             <h3 className="mb-2 text-sm font-semibold text-muted">{t('Vektenhet', 'Weight unit')}</h3>
             <div className="flex gap-2">
               <Chip active={unit === 'kg'} onClick={() => setUnit('kg')}>
@@ -152,8 +198,17 @@ export function Onboarding({ user }: { user: AuthUser }) {
               </Chip>
             </div>
             <label className="mt-6 flex flex-col gap-1.5">
-              <span className="text-sm text-muted">{t('Kroppsvekt', 'Bodyweight')} ({unit})</span>
-              <input id="ob-bodyweight" className={inputClass} inputMode="decimal" placeholder={t('Valgfritt', 'Optional')} value={bodyweight} onChange={(e) => setBodyweight(e.target.value)} />
+              <span className="text-sm text-muted">
+                {t('Kroppsvekt', 'Bodyweight')} ({unit})
+              </span>
+              <input
+                id="ob-bodyweight"
+                className={inputClass}
+                inputMode="decimal"
+                placeholder={t('Valgfritt', 'Optional')}
+                value={bodyweight}
+                onChange={(e) => setBodyweight(e.target.value)}
+              />
             </label>
             <SexPicker value={sex} onChange={setSex} />
             {user.kind === 'cloud' && <HealthConsent checked={consent} onChange={setConsent} />}
@@ -163,18 +218,37 @@ export function Onboarding({ user }: { user: AuthUser }) {
         {step === 4 && (
           <Step
             title={t('Velg program', 'Choose a program')}
-            text={t(`Splitter som passer ${perWeek} økter i uka. Du kan bytte når som helst under Rutiner.`, `Splits that fit ${perWeek} workouts a week. You can switch any time under Routines.`)}
+            text={t(
+              `Splitter som passer ${perWeek} økter i uka. Du kan bytte når som helst under Rutiner.`,
+              `Splits that fit ${perWeek} workouts a week. You can switch any time under Routines.`,
+            )}
           >
             <ProgramList days={perWeek} experience={experience} goal={goal} selected={program} onSelect={setPicked} allowNone />
             <div className="mt-2 flex flex-col gap-2">
               <div className="mt-2 flex flex-col gap-2 rounded-xl border border-line bg-surface p-4">
                 <div className="font-semibold">{t('Bytter du fra en annen app?', 'Switching from another app?')}</div>
-                <p className="text-sm text-muted">{t('Importer øktene dine fra Hevy, Strong eller Lyfto, så er historikken og rekordene med fra start.', 'Import your workouts from Hevy, Strong or Lyfto so your history and records come with you.')}</p>
+                <p className="text-sm text-muted">
+                  {t(
+                    'Importer øktene dine fra Hevy, Strong eller Lyfto, så er historikken og rekordene med fra start.',
+                    'Import your workouts from Hevy, Strong or Lyfto so your history and records come with you.',
+                  )}
+                </p>
                 <ImportButton label={t('Importer data', 'Import data')} />
                 <ImportHelp />
               </div>
               {legacy > 0 && (
-                <Toggle checked={moveLegacy} onChange={setMoveLegacy} title={t(`Flytt ${legacy} økt${legacy === 1 ? '' : 'er'} fra før`, `Move ${legacy} earlier workout${legacy === 1 ? '' : 's'}`)} text={t('Det finnes treningsdata på denne enheten fra før du hadde konto.', 'There is training data on this device from before you had an account.')} />
+                <Toggle
+                  checked={moveLegacy}
+                  onChange={setMoveLegacy}
+                  title={t(
+                    `Flytt ${legacy} økt${legacy === 1 ? '' : 'er'} fra før`,
+                    `Move ${legacy} earlier workout${legacy === 1 ? '' : 's'}`,
+                  )}
+                  text={t(
+                    'Det finnes treningsdata på denne enheten fra før du hadde konto.',
+                    'There is training data on this device from before you had an account.',
+                  )}
+                />
               )}
             </div>
           </Step>
@@ -206,7 +280,19 @@ function Step({ title, text, children }: { title: string; text: string; children
   );
 }
 
-function Choice({ selected, onClick, icon, title, text }: { selected: boolean; onClick: () => void; icon: IconName; title: string; text: string }) {
+function Choice({
+  selected,
+  onClick,
+  icon,
+  title,
+  text,
+}: {
+  selected: boolean;
+  onClick: () => void;
+  icon: IconName;
+  title: string;
+  text: string;
+}) {
   return (
     <button
       type="button"
@@ -215,14 +301,18 @@ function Choice({ selected, onClick, icon, title, text }: { selected: boolean; o
       onClick={onClick}
       className={`flex items-center gap-3 rounded-xl border p-4 text-left transition ${selected ? 'border-accent bg-accent-soft/40' : 'border-line bg-surface'}`}
     >
-      <span className={`grid size-11 shrink-0 place-items-center rounded-xl ${selected ? 'bg-accent text-on-accent' : 'bg-raised text-accent'}`}>
+      <span
+        className={`grid size-11 shrink-0 place-items-center rounded-xl ${selected ? 'bg-accent text-on-accent' : 'bg-raised text-accent'}`}
+      >
         <Icon name={icon} />
       </span>
       <span className="flex-1">
         <span className="block font-semibold">{title}</span>
         <span className="block text-sm text-muted">{text}</span>
       </span>
-      <span className={`grid size-6 place-items-center rounded-full border-2 ${selected ? 'border-accent bg-accent text-on-accent' : 'border-line'}`}>
+      <span
+        className={`grid size-6 place-items-center rounded-full border-2 ${selected ? 'border-accent bg-accent text-on-accent' : 'border-line'}`}
+      >
         {selected && <Icon name="check" size={14} strokeWidth={3.5} />}
       </span>
     </button>
@@ -238,7 +328,9 @@ function Toggle({ checked, onChange, title, text }: { checked: boolean; onChange
       onClick={() => onChange(!checked)}
       className={`flex items-start gap-3 rounded-xl border p-4 text-left transition ${checked ? 'border-accent/60 bg-accent-soft/30' : 'border-line bg-surface'}`}
     >
-      <span className={`mt-0.5 grid size-6 shrink-0 place-items-center rounded-lg border-2 ${checked ? 'border-accent bg-accent text-on-accent' : 'border-line'}`}>
+      <span
+        className={`mt-0.5 grid size-6 shrink-0 place-items-center rounded-lg border-2 ${checked ? 'border-accent bg-accent text-on-accent' : 'border-line'}`}
+      >
         {checked && <Icon name="check" size={14} strokeWidth={3.5} />}
       </span>
       <span>

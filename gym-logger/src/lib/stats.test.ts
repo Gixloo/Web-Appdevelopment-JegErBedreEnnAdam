@@ -1,5 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { lifetime, loadLevel, longestStreak, muscleLoad, thisWeekCount, trainedDaysThisWeek, weekKey, weekStreak, weeklySeries } from './stats';
+import {
+  lifetime,
+  loadLevel,
+  longestStreak,
+  muscleLoad,
+  thisWeekCount,
+  trainedDaysThisWeek,
+  weekKey,
+  weekStreak,
+  weeklySeries,
+} from './stats';
 import type { Workout, WorkoutSet } from '../db/types';
 
 const w = (id: string, date: string): Workout => ({
@@ -25,9 +35,13 @@ describe('uker', () => {
 describe('ukemål og streak', () => {
   const now = new Date('2026-11-26T20:00:00'); // torsdag
   const list = [
-    w('a', '2026-11-23'), w('b', '2026-11-25'), // denne uka: 2
-    w('c', '2026-11-16'), w('d', '2026-11-18'), w('e', '2026-11-20'), // forrige: 3
-    w('f', '2026-11-10'), w('g', '2026-11-12'), // 2 uker siden: 2
+    w('a', '2026-11-23'),
+    w('b', '2026-11-25'), // denne uka: 2
+    w('c', '2026-11-16'),
+    w('d', '2026-11-18'),
+    w('e', '2026-11-20'), // forrige: 3
+    w('f', '2026-11-10'),
+    w('g', '2026-11-12'), // 2 uker siden: 2
     w('h', '2026-11-03'), // 3 uker siden: 1
   ];
   it('teller denne uka', () => expect(thisWeekCount(list, now)).toBe(2));
@@ -40,14 +54,32 @@ describe('ukemål og streak', () => {
     expect(weekStreak(ny, 1, new Date('2027-01-06T12:00:00'))).toBe(2);
   });
   it('slettede og pågående økter teller ikke', () => {
-    expect(thisWeekCount([{ ...w('z', '2026-11-24'), deleted: 1 }, { ...w('q', '2026-11-24'), ended_at: null }], now)).toBe(0);
+    expect(
+      thisWeekCount(
+        [
+          { ...w('z', '2026-11-24'), deleted: 1 },
+          { ...w('q', '2026-11-24'), ended_at: null },
+        ],
+        now,
+      ),
+    ).toBe(0);
   });
 });
 
 describe('volum', () => {
   const s = (id: string, workout_id: string, weight: number, reps: number): WorkoutSet => ({
-    id, workout_id, workout_exercise_id: 'we', exercise_id: 'ex', position: 0, weight, reps, set_type: 'normal',
-    completed_at: '2026-11-25T18:10:00.000Z', updated_at: '', deleted: 0, dirty: 0,
+    id,
+    workout_id,
+    workout_exercise_id: 'we',
+    exercise_id: 'ex',
+    position: 0,
+    weight,
+    reps,
+    set_type: 'normal',
+    completed_at: '2026-11-25T18:10:00.000Z',
+    updated_at: '',
+    deleted: 0,
+    dirty: 0,
   });
   it('ukeserie og livstid', () => {
     const ws = [w('a', '2026-11-25'), w('b', '2026-11-18')];
@@ -64,8 +96,18 @@ describe('muscleLoad', () => {
   const exercises = new Map([ex('bench', 'Bryst'), ex('squat', 'Bein')]);
   const secondary = (id: string) => (id === 'bench' ? (['Triceps'] as const).slice() : []);
   const set = (id: string, exercise_id: string, completed_at: string, set_type: 'normal' | 'warmup' = 'normal'): WorkoutSet => ({
-    id, exercise_id, completed_at, set_type, workout_id: 'w', workout_exercise_id: 'we', position: 0, weight: 100, reps: 5,
-    updated_at: '', deleted: 0, dirty: 0,
+    id,
+    exercise_id,
+    completed_at,
+    set_type,
+    workout_id: 'w',
+    workout_exercise_id: 'we',
+    position: 0,
+    weight: 100,
+    reps: 5,
+    updated_at: '',
+    deleted: 0,
+    dirty: 0,
   });
   const now = new Date('2026-11-26T12:00:00Z');
 

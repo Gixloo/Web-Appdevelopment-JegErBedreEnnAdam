@@ -74,7 +74,13 @@ export function periodSeries(workouts: Workout[], sets: WorkoutSet[], r: Range, 
   } else {
     const d = new Date(b.from);
     for (let m = new Date(d.getFullYear(), d.getMonth(), 1); m.getTime() <= b.to; m = new Date(m.getFullYear(), m.getMonth() + 1, 1)) {
-      buckets.push({ key: key(m.getTime()), start: m.getTime(), x: m.toLocaleDateString(locale(), { month: 'short' }).replace('.', ''), volume: 0, workouts: 0 });
+      buckets.push({
+        key: key(m.getTime()),
+        start: m.getTime(),
+        x: m.toLocaleDateString(locale(), { month: 'short' }).replace('.', ''),
+        volume: 0,
+        workouts: 0,
+      });
     }
   }
   const byKey = new Map(buckets.map((x) => [x.key, x]));

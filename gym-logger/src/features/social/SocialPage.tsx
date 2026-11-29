@@ -116,12 +116,21 @@ function SocialTabs() {
   }, [then, navigate]);
   if (!profile) return null;
   const requests = g.rel.requests.length;
-  const tabClass = (on: boolean) => `relative flex min-h-9 min-w-0 flex-1 items-center justify-center gap-1 rounded-lg px-1 text-[13px] font-semibold transition-colors ${on ? 'bg-raised text-ink' : 'text-muted'}`;
+  const tabClass = (on: boolean) =>
+    `relative flex min-h-9 min-w-0 flex-1 items-center justify-center gap-1 rounded-lg px-1 text-[13px] font-semibold transition-colors ${on ? 'bg-raised text-ink' : 'text-muted'}`;
   const bell = (
-    <button type="button" onClick={() => navigate('/inbox')} aria-label={inbox.unread ? t(`Varsler, ${inbox.unread} nye`, `Notifications, ${inbox.unread} new`) : t('Varsler', 'Notifications')} className="relative grid size-11 place-items-center rounded-lg text-muted active:bg-raised">
+    <button
+      type="button"
+      onClick={() => navigate('/inbox')}
+      aria-label={inbox.unread ? t(`Varsler, ${inbox.unread} nye`, `Notifications, ${inbox.unread} new`) : t('Varsler', 'Notifications')}
+      className="relative grid size-11 place-items-center rounded-lg text-muted active:bg-raised"
+    >
       <Icon name="bell" />
       {inbox.unread > 0 && (
-        <span className="absolute top-1.5 right-1.5 grid min-w-4.5 place-items-center rounded-full bg-accent px-1 text-[10px] leading-4.5 font-bold text-on-accent" aria-hidden="true">
+        <span
+          className="absolute top-1.5 right-1.5 grid min-w-4.5 place-items-center rounded-full bg-accent px-1 text-[10px] leading-4.5 font-bold text-on-accent"
+          aria-hidden="true"
+        >
           {inbox.unread > 9 ? '9+' : inbox.unread}
         </span>
       )}
@@ -138,18 +147,39 @@ function SocialTabs() {
         <button type="button" role="tab" aria-selected={tab === 'feed'} className={tabClass(tab === 'feed')} onClick={() => choose('feed')}>
           {t('Feed', 'Feed')}
         </button>
-        <button type="button" role="tab" aria-selected={tab === 'people'} className={tabClass(tab === 'people')} onClick={() => choose('people')}>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={tab === 'people'}
+          className={tabClass(tab === 'people')}
+          onClick={() => choose('people')}
+        >
           {t('Folk', 'People')}
           {requests > 0 && (
-            <span className="grid min-w-5 place-items-center rounded-full bg-accent px-1.5 text-[11px] font-bold text-on-accent" aria-label={t(`${requests} forespørsler`, `${requests} requests`)}>
+            <span
+              className="grid min-w-5 place-items-center rounded-full bg-accent px-1.5 text-[11px] font-bold text-on-accent"
+              aria-label={t(`${requests} forespørsler`, `${requests} requests`)}
+            >
               {requests}
             </span>
           )}
         </button>
-        <button type="button" role="tab" aria-selected={tab === 'boards'} className={tabClass(tab === 'boards')} onClick={() => choose('boards')}>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={tab === 'boards'}
+          className={tabClass(tab === 'boards')}
+          onClick={() => choose('boards')}
+        >
           {t('Topp', 'Top')}
         </button>
-        <button type="button" role="tab" aria-selected={tab === 'challenges'} className={tabClass(tab === 'challenges')} onClick={() => choose('challenges')}>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={tab === 'challenges'}
+          className={tabClass(tab === 'challenges')}
+          onClick={() => choose('challenges')}
+        >
           {t('Utfordringer', 'Challenges')}
         </button>
       </div>

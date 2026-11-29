@@ -1,0 +1,11 @@
+dist
+dist-site
+node_modules
+public
+coverage
+package-lock.json
+supabase/setup.sql
+*.sql
+*.md
+*.html
+scripts/ad/**/*.html

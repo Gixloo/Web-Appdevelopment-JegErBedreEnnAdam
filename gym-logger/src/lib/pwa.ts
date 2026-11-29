@@ -12,7 +12,9 @@ const listeners = new Set<() => void>();
 const emit = () => listeners.forEach((l) => l());
 
 export function isStandalone() {
-  return window.matchMedia?.('(display-mode: standalone)').matches || (navigator as unknown as { standalone?: boolean }).standalone === true;
+  return (
+    window.matchMedia?.('(display-mode: standalone)').matches || (navigator as unknown as { standalone?: boolean }).standalone === true
+  );
 }
 
 /** Fanger nettleserens installasjonstilbud så vi kan vise vår egen knapp. Kalles én gang ved oppstart. */

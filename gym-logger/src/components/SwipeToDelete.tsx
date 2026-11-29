@@ -41,7 +41,11 @@ export function SwipeToDelete({ children, onDelete }: { children: ReactNode; onD
       </div>
       <div
         className="relative bg-surface"
-        style={{ transform: `translateX(${dx}px)`, transition: start.current?.active ? 'none' : 'transform 180ms ease', touchAction: 'pan-y' }}
+        style={{
+          transform: `translateX(${dx}px)`,
+          transition: start.current?.active ? 'none' : 'transform 180ms ease',
+          touchAction: 'pan-y',
+        }}
         onPointerDown={(e) => {
           if (gone || (e.pointerType === 'mouse' && e.button !== 0)) return;
           width.current = e.currentTarget.offsetWidth || 1;

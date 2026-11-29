@@ -14,7 +14,9 @@ export function badgeIcon(b: Pick<Badge, 'kind'>): string {
 
 export function badgeText(b: Pick<Badge, 'kind' | 'title' | 'board' | 'tier_index' | 'period'>): string {
   if (b.kind === 'challenge') return t(`Vant «${b.title ?? ''}»`, `Won “${b.title ?? ''}”`);
-  const month = b.period ? new Date(`${b.period.slice(0, 7)}-01T12:00:00Z`).toLocaleDateString(locale(), { month: 'short', year: 'numeric' }).replace('.', '') : '';
+  const month = b.period
+    ? new Date(`${b.period.slice(0, 7)}-01T12:00:00Z`).toLocaleDateString(locale(), { month: 'short', year: 'numeric' }).replace('.', '')
+    : '';
   const tier = b.tier_index !== null ? tierAt(b.tier_index).name : '';
   return `#1 ${boardName(b.board)} · ${tier} · ${month}`;
 }

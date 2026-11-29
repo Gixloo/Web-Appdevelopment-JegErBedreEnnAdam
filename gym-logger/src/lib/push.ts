@@ -16,12 +16,14 @@ export type PushStatus =
 
 const isIOS = () => typeof navigator !== 'undefined' && /iP(hone|ad|od)/.test(navigator.userAgent);
 const isStandalone = () =>
-  typeof window !== 'undefined' && (window.matchMedia?.('(display-mode: standalone)').matches || (navigator as unknown as { standalone?: boolean }).standalone === true);
+  typeof window !== 'undefined' &&
+  (window.matchMedia?.('(display-mode: standalone)').matches || (navigator as unknown as { standalone?: boolean }).standalone === true);
 
 export function pushStatus(): PushStatus {
   if (!VAPID || !supabase) return 'unconfigured';
   if (isIOS() && !isStandalone()) return 'install-first';
-  if (typeof window === 'undefined' || !('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) return 'unsupported';
+  if (typeof window === 'undefined' || !('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window))
+    return 'unsupported';
   if (Notification.permission === 'denied') return 'denied';
   return 'ready';
 }
@@ -52,7 +54,9 @@ export async function enableRestPush(): Promise<void> {
   await (await reg.pushManager.getSubscription())?.unsubscribe().catch(() => undefined);
   const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlBase64ToBytes(VAPID) as BufferSource });
   const json = sub.toJSON() as { endpoint: string; keys: { p256dh: string; auth: string } };
-  const { error } = await supabase!.from('push_subscriptions').upsert({ endpoint: json.endpoint, user_id: uid, p256dh: json.keys.p256dh, auth: json.keys.auth });
+  const { error } = await supabase!
+    .from('push_subscriptions')
+    .upsert({ endpoint: json.endpoint, user_id: uid, p256dh: json.keys.p256dh, auth: json.keys.auth });
   if (error) throw new Error(error.message);
   await setSetting('restPush', true);
 }
@@ -73,7 +77,8 @@ export async function unregisterPushDevice(): Promise<void> {
   try {
     if (!(await getSetting('restPush'))) return;
     await cancelRestAlarm();
-    const reg = typeof navigator !== 'undefined' && 'serviceWorker' in navigator ? await navigator.serviceWorker.getRegistration() : undefined;
+    const reg =
+      typeof navigator !== 'undefined' && 'serviceWorker' in navigator ? await navigator.serviceWorker.getRegistration() : undefined;
     const sub = await reg?.pushManager.getSubscription();
     if (sub) {
       await supabase?.from('push_subscriptions').delete().eq('endpoint', sub.endpoint);
@@ -137,18 +142,25 @@ export async function cancelRestAlarm(): Promise<void> {
 }
 
 /** Testvarsel om 15 sekunder. Gir feilmelding eller null. */
-export const sendTestAlarm = () => scheduleRestAlarm(Date.now() + 15_000, t('Testvarsel fra RepGrade. Det virker!', 'Test notification from RepGrade. It works!'));
+export const sendTestAlarm = () =>
+  scheduleRestAlarm(Date.now() + 15_000, t('Testvarsel fra RepGrade. Det virker!', 'Test notification from RepGrade. It works!'));
 
 export function pushStatusText(s: PushStatus): string {
   switch (s) {
     case 'unconfigured':
       return t('Varsler er ikke satt opp i denne versjonen av appen.', 'Notifications are not set up in this version of the app.');
     case 'install-first':
-      return t('På iPhone må appen ligge på Hjem-skjermen: trykk Del-knappen i Safari og «Legg til på Hjem-skjerm», og åpne appen derfra.', 'On iPhone the app must be on the Home Screen: tap Share in Safari, then “Add to Home Screen”, and open the app from there.');
+      return t(
+        'På iPhone må appen ligge på Hjem-skjermen: trykk Del-knappen i Safari og «Legg til på Hjem-skjerm», og åpne appen derfra.',
+        'On iPhone the app must be on the Home Screen: tap Share in Safari, then “Add to Home Screen”, and open the app from there.',
+      );
     case 'unsupported':
       return t('Nettleseren din støtter ikke varsler.', 'Your browser does not support notifications.');
     case 'denied':
-      return t('Varsler er blokkert. Slå dem på for RepGrade i telefonens innstillinger.', 'Notifications are blocked. Turn them on for RepGrade in your phone’s settings.');
+      return t(
+        'Varsler er blokkert. Slå dem på for RepGrade i telefonens innstillinger.',
+        'Notifications are blocked. Turn them on for RepGrade in your phone’s settings.',
+      );
     default:
       return '';
   }
