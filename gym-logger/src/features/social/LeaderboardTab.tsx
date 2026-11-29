@@ -26,7 +26,11 @@ function boardName(b: Shown) {
 
 function boardText(b: Shown) {
   const month = monthStart().toLocaleDateString(locale(), { month: 'long' });
-  if (b === 'level') return t('Styrkenivå i forhold til kroppsvekt. Samme regler for alle.', 'Strength level relative to bodyweight. Same rules for everyone.');
+  if (b === 'level')
+    return t(
+      'Styrkenivå i forhold til kroppsvekt. Bare løft fra økter du har delt de siste 30 dagene teller her.',
+      'Strength level relative to bodyweight. Only lifts from workouts you shared in the last 30 days count here.',
+    );
   if (b === 'gain') return t(`Nivåpoeng økt i ${month}.`, `Level points gained in ${month}.`);
   return t(`Delte økter i ${month}.`, `Shared workouts in ${month}.`);
 }
