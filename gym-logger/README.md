@@ -236,6 +236,8 @@ Skjul en profil som bryter reglene: `update public.profiles set social = 0 where
 **Tester:**
 - `npm run test:db`: migrasjonene og sikkerhetsreglene mot en midlertidig lokal Postgres (krever Postgres installert), med testbrukere på alle nivåer.
 - `npm test`: blant annet en falsk Sosialt-variant (`src/social/fake.ts`) med de samme reglene, som e2e-testene bruker.
+- Komponenttester (`*.test.tsx`, jsdom + Testing Library) for økta, settradene, hvilenedtellingen og innlogging/registrering. Hjelpere i `src/test/render.tsx`.
+- `npm run lint` (ESLint, `react-hooks/exhaustive-deps` er en feil) og `npm run format` / `npm run format:check` (Prettier). Begge kjøres i CI.
 - `STAGING_SUPABASE_URL=… STAGING_SUPABASE_KEY=<publishable key> npm run test:staging`: den ekte koden mot et eget staging-prosjekt (lager og sletter testkontoer). Krever «Confirm email» slått av i staging.
 
 ## Navn og varemerke (sjekk før lansering)
