@@ -564,9 +564,25 @@ function spineCard(ctx: Ctx, w: number, h: number, data: ShareData, top: number,
     ctx.fillStyle = C.bg;
     ctx.fill();
   });
+  // Forklaring med egne symboler: liten + stor skive, og en ring. Legend with its own symbols.
+  const ly = bottom - 22;
+  const disc = (x: number, r: number, ring: boolean) => {
+    ctx.beginPath();
+    ctx.arc(x, ly, r, 0, Math.PI * 2);
+    ctx.fillStyle = C.raised;
+    ctx.fill();
+    ctx.lineWidth = ring ? 5 : 3;
+    ctx.strokeStyle = ring ? A.strong : C.faint;
+    ctx.stroke();
+  };
   font(ctx, 500, story ? 32 : 28, SANS);
-  draw(ctx, t('Størrelse = volum · ring = rekord', 'Size = volume · ring = record'), PAD, bottom - 10, C.faint);
-  draw(ctx, `${data.volume} ${data.unit}`, w - PAD, bottom - 10, C.ink, 'right');
+  disc(PAD + 9, 9, false);
+  disc(PAD + 38, 15, false);
+  const t1 = t('Større skive = mer volum', 'Bigger plate = more volume');
+  draw(ctx, t1, PAD + 66, bottom - 10, C.muted);
+  const x2 = PAD + 66 + ctx.measureText(t1).width + 44;
+  disc(x2 + 15, 15, true);
+  draw(ctx, t('Ring = rekord', 'Ring = record'), x2 + 44, bottom - 10, C.muted);
 }
 
 /** Tegner ett kort og returnerer canvasen. */
