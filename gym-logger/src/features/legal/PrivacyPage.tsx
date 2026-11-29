@@ -91,7 +91,7 @@ const NB: Section[] = [
           meg i forslag (åpne kontoer vises alltid). Under 16 år blir du aldri foreslått. Den som skriver hele brukernavnet ditt kan alltid finne navnet ditt.
         </li>
         <li>
-          <b>Blokkering og rapportering:</b> blokkerer du noen, slutter dere å følge hverandre og den andre kan ikke finne deg. Rapporter leses bare av RepGrade og brukes til å stoppe
+          <b>Blokkering og rapportering:</b> blokkerer du noen, slutter dere å følge hverandre og den andre kan ikke finne deg. Rapporter leses bare av RepGrade (vi får beskjed på e-post) og brukes til å stoppe
           misbruk. Den du rapporterer, får ikke vite hvem som rapporterte.
         </li>
         <li>Bytter du til treningskonto, skjules den sosiale profilen og øktene for alle. Følgerne dine beholdes til du bytter tilbake.</li>
@@ -105,6 +105,11 @@ const NB: Section[] = [
         <li><b>På enheten:</b> i nettleserens lagring (IndexedDB) for denne appen.</li>
         <li><b>I skyen (bare sky-konto):</b> hos Supabase, i et datasenter i EU (Frankfurt). Supabase er databehandler for oss og behandler data bare etter våre instrukser.</li>
         <li><b>E-post</b> (bekreftelse av konto og tilbakestilling av passord) sendes via Resend, fra et datasenter i EU (Irland). Resend får bare e-postadressen din og selve e-posten, er databehandler for oss og bruker ikke dataene til noe annet.</li>
+        <li>
+          <b>Feilrapporter:</b> krasjer appen eller feiler synken, sendes en kort teknisk feilmelding til databasen vår hos Supabase i EU: appversjonen, feilmeldingen, hvor i appen
+          det skjedde og type enhet og nettleser (f.eks. «iOS Safari»). Den inneholder ikke navn, e-post, bruker-id, brukernavn eller treningsdata (det vaskes bort før den sendes),
+          brukes bare til å rette feil og slettes etter 90 dager.
+        </li>
         <li><b>Nettsiden</b> leveres av GitHub Pages, som kan registrere IP-adresse i tekniske logger. Vi har ikke tilgang til disse loggene.</li>
         <li>Delekort lages på telefonen og deles bare når du selv trykker «Del».</li>
       </ul>
@@ -118,6 +123,7 @@ const NB: Section[] = [
         <li>Kroppsdata i skyen: ditt uttrykkelige samtykke (art. 9 nr. 2 a og art. 6 nr. 1 a).</li>
         <li>Deling i Sosialt: for å levere funksjonen du har valgt å slå på (art. 6 nr. 1 b).</li>
         <li>Blokkering og rapporter: berettiget interesse i å holde appen trygg (art. 6 nr. 1 f).</li>
+        <li>Feilrapporter: berettiget interesse i en app som virker (art. 6 nr. 1 f).</li>
       </ul>
     ),
   },
@@ -223,7 +229,7 @@ const EN: Section[] = [
           your name.
         </li>
         <li>
-          <b>Blocking and reporting:</b> if you block someone, you stop following each other and they cannot find you. Reports are only read by RepGrade and are used to stop abuse.
+          <b>Blocking and reporting:</b> if you block someone, you stop following each other and they cannot find you. Reports are only read by RepGrade (we are notified by email) and are used to stop abuse.
           The person you report is not told who reported them.
         </li>
         <li>If you switch to a training account, your social profile and workouts are hidden from everyone. Your followers are kept until you switch back.</li>
@@ -237,6 +243,11 @@ const EN: Section[] = [
         <li><b>On the device:</b> in the browser storage (IndexedDB) for this app.</li>
         <li><b>In the cloud (cloud accounts only):</b> with Supabase, in a data centre in the EU (Frankfurt). Supabase is our data processor and only processes data on our instructions.</li>
         <li><b>Email</b> (account confirmation and password reset) is sent through Resend, from a data centre in the EU (Ireland). Resend only receives your email address and the email itself, is our data processor and does not use the data for anything else.</li>
+        <li>
+          <b>Error reports:</b> if the app crashes or sync fails, a short technical error message is sent to our database at Supabase in the EU: the app version, the error
+          message, where in the app it happened and the type of device and browser (e.g. “iOS Safari”). It contains no name, email, user ID, username or training data (that is
+          removed before it is sent), is only used to fix bugs and is deleted after 90 days.
+        </li>
         <li><b>The website</b> is served by GitHub Pages, which may record IP addresses in technical logs. We have no access to those logs.</li>
         <li>Share cards are made on your phone and only shared when you tap “Share”.</li>
       </ul>
@@ -250,6 +261,7 @@ const EN: Section[] = [
         <li>Body data in the cloud: your explicit consent (Art. 9(2)(a) and Art. 6(1)(a)).</li>
         <li>Sharing in Social: to provide the feature you chose to turn on (Art. 6(1)(b)).</li>
         <li>Blocking and reports: legitimate interest in keeping the app safe (Art. 6(1)(f)).</li>
+        <li>Error reports: legitimate interest in an app that works (Art. 6(1)(f)).</li>
       </ul>
     ),
   },
