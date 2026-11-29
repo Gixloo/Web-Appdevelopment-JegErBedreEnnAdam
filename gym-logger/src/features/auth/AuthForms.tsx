@@ -1,8 +1,8 @@
 import { Logo } from '../../components/Logo';
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../auth/AuthProvider';
-import { AuthError } from '../../auth/types';
+import { AuthError, EmailTakenError } from '../../auth/types';
 import { Button, IconButton, inputClass } from '../../components/ui';
 import { PasswordField } from '../../components/widgets';
 import { Icon } from '../../components/Icon';
@@ -62,16 +62,26 @@ const ErrorText = ({ error }: { error: string | null }) =>
   ) : null;
 
 export function SignUp() {
-  const { signUp } = useAuth();
+  const { signUp, backend } = useAuth();
+  const navigate = useNavigate();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState(false);
   // «Feil e-post?»: tilbake til skjemaet med alt utfylt og e-postfeltet valgt
   const [fixEmail, setFixEmail] = useState(false);
+  // E-posten er i bruk: vis det ved feltet, med vei videre til innlogging eller nytt passord
+  const [taken, setTaken] = useState<{ email: string; message: string } | null>(null);
   const { busy, error, onSubmit } = useSubmit(async () => {
-    if ((await signUp(name, email, password)) === 'confirm-email') setConfirm(true);
+    setTaken(null);
+    try {
+      if ((await signUp(name, email, password)) === 'confirm-email') setConfirm(true);
+    } catch (e) {
+      if (e instanceof EmailTakenError) setTaken({ email: email.trim(), message: e.message });
+      else throw e;
+    }
   });
+  const toLogin = (forgot: boolean) => navigate('/login', { state: { email: email.trim(), forgot } });
   useEffect(() => {
     if (!fixEmail || confirm) return;
     const el = document.getElementById('signup-email') as HTMLInputElement | null;
@@ -121,8 +131,37 @@ export function SignUp() {
         </label>
         <label className="flex flex-col gap-1.5">
           <span className="text-sm text-muted">{t('E-post', 'Email')}</span>
-          <input id="signup-email" className={inputClass} type="email" inputMode="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" required />
+          <input
+            id="signup-email"
+            className={`${inputClass} ${taken ? 'border-warn' : ''}`}
+            type="email"
+            inputMode="email"
+            value={email}
+            onChange={(e) => {
+              setEmail(e.target.value);
+              setTaken(null);
+            }}
+            autoComplete="email"
+            required
+          />
         </label>
+        {taken && (
+          <div role="alert" className="rounded-xl border border-warn/40 bg-warn/10 p-3.5" data-email-taken>
+            <p className="font-semibold">{taken.message}</p>
+            <p className="mt-0.5 text-sm text-muted break-all">{taken.email}</p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              <Button className="min-h-10 px-4 text-sm" onClick={() => toLogin(false)}>
+                {t('Logg inn', 'Log in')}
+              </Button>
+              {backend.resetPassword && (
+                <Button variant="secondary" className="min-h-10 px-4 text-sm" onClick={() => toLogin(true)}>
+                  {t('Glemt passord?', 'Forgot password?')}
+                </Button>
+              )}
+            </div>
+            <p className="mt-2 text-xs text-faint">{t('Eller bruk en annen e-postadresse over.', 'Or use a different email address above.')}</p>
+          </div>
+        )}
         <PasswordField id="signup-password" label={t('Passord (minst 8 tegn)', 'Password (at least 8 characters)')} value={password} onChange={setPassword} autoComplete="new-password" showStrength />
         <ErrorText error={error} />
         <button type="submit" disabled={busy} className="mt-2 min-h-14 rounded-xl bg-accent text-lg font-semibold text-on-accent disabled:opacity-50">
@@ -149,7 +188,9 @@ export function SignUp() {
 
 export function Login() {
   const { signIn, backend } = useAuth();
-  const [email, setEmail] = useState('');
+  // Fra «Det finnes allerede en konto»: e-posten er fylt inn, og «Glemt passord?» sendes med en gang om det ble valgt
+  const from = (useLocation().state ?? {}) as { email?: string; forgot?: boolean };
+  const [email, setEmail] = useState(from.email ?? '');
   const [password, setPassword] = useState('');
   const [reset, setReset] = useState<'idle' | 'sent'>('idle');
   // Les markøren én gang og fjern den fra adressen, så den ikke henger igjen etter utlogging.
@@ -163,6 +204,11 @@ export function Login() {
     await backend.resetPassword!(email);
     setReset('sent');
   });
+  useEffect(() => {
+    if (from.email && from.forgot && backend.resetPassword) void forgot.onSubmit(new Event('submit') as unknown as FormEvent);
+    else if (from.email) document.getElementById('login-password')?.focus();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   return (
     <Shell title={t('Velkommen tilbake', 'Welcome back')} subtitle={t('Logg inn for å fortsette der du slapp.', 'Log in to pick up where you left off.')}>
