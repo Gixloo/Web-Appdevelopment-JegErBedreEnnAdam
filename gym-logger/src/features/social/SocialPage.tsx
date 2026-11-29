@@ -106,7 +106,8 @@ function SocialTabs() {
     // fane (Topp) gjøre siden kortere enn der du står, og iPhone tegner da bunnmenyen for høyt.
     const bar = document.getElementById('social-tabs');
     if (bar) {
-      const top = bar.getBoundingClientRect().top + window.scrollY - (document.querySelector('header')?.getBoundingClientRect().height ?? 0) - 8;
+      const top =
+        bar.getBoundingClientRect().top + window.scrollY - (document.querySelector('header')?.getBoundingClientRect().height ?? 0) - 8;
       if (window.scrollY > top) window.scrollTo({ top, behavior: 'instant' as ScrollBehavior });
     }
     setTab(next);
@@ -150,7 +151,12 @@ function SocialTabs() {
         <FollowCounts userId={profile.user_id} className="mt-2" onClick={() => choose('people')} />
         <BadgeRow userId={profile.user_id} />
       </Card>
-      <div id="social-tabs" role="tablist" aria-label={t('Sosialt', 'Social')} className="mb-4 flex gap-1 rounded-xl border border-line bg-surface p-1">
+      <div
+        id="social-tabs"
+        role="tablist"
+        aria-label={t('Sosialt', 'Social')}
+        className="mb-4 flex gap-1 rounded-xl border border-line bg-surface p-1"
+      >
         <button type="button" role="tab" aria-selected={tab === 'feed'} className={tabClass(tab === 'feed')} onClick={() => choose('feed')}>
           {t('Feed', 'Feed')}
         </button>

@@ -26,7 +26,9 @@ export function FollowCounts({ userId, className = '', onClick }: { userId: stri
       <span>
         <b className="font-num text-ink">{c.followers}</b> {t('Følgere', 'Followers')}
       </span>
-      <span aria-hidden="true" className="text-faint">·</span>
+      <span aria-hidden="true" className="text-faint">
+        ·
+      </span>
       <span>
         <b className="font-num text-ink">{c.following}</b> {t('Følger', 'Following')}
       </span>
@@ -34,7 +36,16 @@ export function FollowCounts({ userId, className = '', onClick }: { userId: stri
   );
   const cls = `flex items-center gap-2 text-sm text-muted ${className}`;
   return onClick ? (
-    <button type="button" onClick={onClick} className={`${cls} active:opacity-70`} data-follow-counts aria-label={t(`${c.followers} følgere, følger ${c.following}. Vis folk`, `${c.followers} followers, ${c.following} following. Show people`)}>
+    <button
+      type="button"
+      onClick={onClick}
+      className={`${cls} active:opacity-70`}
+      data-follow-counts
+      aria-label={t(
+        `${c.followers} følgere, følger ${c.following}. Vis folk`,
+        `${c.followers} followers, ${c.following} following. Show people`,
+      )}
+    >
       {body}
     </button>
   ) : (

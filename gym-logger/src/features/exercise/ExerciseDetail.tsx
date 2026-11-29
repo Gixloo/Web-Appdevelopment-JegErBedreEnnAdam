@@ -7,7 +7,6 @@ import { DumbbellCheck } from '../level/DumbbellCheck';
 import { halveSetWeights, restoreSetWeights, setIdsForExercise } from '../../db/repo';
 import { askConfirm } from '../../components/confirm';
 import { undoToast } from '../../components/toast';
-import { currentAccent } from '../../lib/theme';
 import { LiftLevel } from '../level/LiftLevel';
 import { useMemo, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
@@ -323,9 +322,9 @@ export function ExerciseDetail() {
                         <Line
                           type="monotone"
                           dataKey="value"
-                          stroke={currentAccent().accent}
+                          stroke="var(--color-ink)"
                           strokeWidth={2.5}
-                          dot={{ r: 3, fill: 'var(--color-accent, #34c56a)', strokeWidth: 0 }}
+                          dot={{ r: 3, fill: 'var(--color-ink)', strokeWidth: 0 }}
                           activeDot={{ r: 5, fill: '#7dffaa' }}
                         />
                       </LineChart>

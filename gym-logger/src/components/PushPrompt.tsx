@@ -173,7 +173,12 @@ export function PushOnboard({ workoutActive, eligible }: { workoutActive: boolea
   if (!open) return null;
   const close = () => setOpen(false);
   return (
-    <div className="fixed inset-0 z-[85] flex items-end justify-center animate-fade bg-black/70 p-3 sm:items-center" role="dialog" aria-modal="true" aria-labelledby="push-onboard-title">
+    <div
+      className="fixed inset-0 z-[85] flex items-end justify-center animate-fade bg-black/70 p-3 sm:items-center"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="push-onboard-title"
+    >
       <div className="pb-safe w-full max-w-md animate-sheet rounded-2xl border border-line bg-surface p-5">
         <div className="mx-auto grid size-14 place-items-center rounded-2xl bg-accent-soft text-accent-strong">
           <Icon name="bell" size={28} />
@@ -181,20 +186,35 @@ export function PushOnboard({ workoutActive, eligible }: { workoutActive: boolea
         <h2 id="push-onboard-title" className="mt-4 text-center text-xl font-bold">
           {t('Ikke gå glipp av noe', "Don't miss a thing")}
         </h2>
-        <p className="mt-2 text-center text-sm text-muted">{t('Slå på varsler, så sier RepGrade fra når det betyr noe.', 'Turn on notifications and RepGrade lets you know when it matters.')}</p>
+        <p className="mt-2 text-center text-sm text-muted">
+          {t(
+            'Slå på varsler, så sier RepGrade fra når det betyr noe.',
+            'Turn on notifications and RepGrade lets you know when it matters.',
+          )}
+        </p>
         <ul className="mt-4 flex flex-col gap-2.5 text-sm">
           <li className="flex gap-3 rounded-xl bg-raised px-3 py-2.5">
             <Icon name="timer" size={20} className="mt-0.5 shrink-0 text-accent" />
             <span>
               <span className="block font-semibold">{t('Pausen er over', 'Rest is over')}</span>
-              <span className="block text-muted">{t('Lyd og vibrasjon når det er tid for neste set, også med låst telefon.', "Sound and vibration when it's time for the next set, even with your phone locked.")}</span>
+              <span className="block text-muted">
+                {t(
+                  'Lyd og vibrasjon når det er tid for neste set, også med låst telefon.',
+                  "Sound and vibration when it's time for the next set, even with your phone locked.",
+                )}
+              </span>
             </span>
           </li>
           <li className="flex gap-3 rounded-xl bg-raised px-3 py-2.5">
             <Icon name="sparkle" size={20} className="mt-0.5 shrink-0 text-accent" />
             <span>
               <span className="block font-semibold">{t('Viktige nyheter', 'Important news')}</span>
-              <span className="block text-muted">{t('Nye funksjoner og beskjeder om RepGrade. Sjelden, aldri reklame.', 'New features and updates about RepGrade. Rarely, never ads.')}</span>
+              <span className="block text-muted">
+                {t(
+                  'Nye funksjoner og beskjeder om RepGrade. Sjelden, aldri reklame.',
+                  'New features and updates about RepGrade. Rarely, never ads.',
+                )}
+              </span>
             </span>
           </li>
         </ul>
@@ -223,7 +243,9 @@ export function PushOnboard({ workoutActive, eligible }: { workoutActive: boolea
             {t('Ikke nå', 'Not now')}
           </Button>
         </div>
-        <p className="mt-2 text-center text-xs text-faint">{t('Du kan endre dette under Profil når som helst.', 'You can change this under Profile at any time.')}</p>
+        <p className="mt-2 text-center text-xs text-faint">
+          {t('Du kan endre dette under Profil når som helst.', 'You can change this under Profile at any time.')}
+        </p>
       </div>
     </div>
   );

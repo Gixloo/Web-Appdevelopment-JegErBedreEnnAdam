@@ -1,5 +1,6 @@
-// Brukerens egen appfarge. Én aksentfarge settes som CSS-variabler på <html>, og alle
-// aksentklassene (bg-accent, text-accent, …) følger den. Fargen ligger i profilen og synkes.
+// Brukerens egen farge. Den settes som «mark»-variabler på <html> (bg-mark, text-mark, …) og brukes bare
+// for rekorder og fullførte sett; resten av appen er svart/hvit («accent» = blekk, se index.css).
+// Fargen ligger i profilen og synkes (uendret format). The user's colour, used only for PRs and done sets.
 
 export interface Swatch {
   hex: string;
@@ -97,14 +98,14 @@ export function accentPalette(hex: string): AccentPalette {
 export function applyAccent(hex: string | null | undefined) {
   const p = accentPalette(hex ?? DEFAULT_ACCENT);
   const root = document.documentElement.style;
-  root.setProperty('--color-accent', p.accent);
-  root.setProperty('--color-accent-soft', p.soft);
-  root.setProperty('--color-accent-strong', p.strong);
-  root.setProperty('--color-on-accent', p.on);
+  root.setProperty('--color-mark', p.accent);
+  root.setProperty('--color-mark-soft', p.soft);
+  root.setProperty('--color-mark-strong', p.strong);
+  root.setProperty('--color-on-mark', p.on);
 }
 
 /** Aksentfargen akkurat nå (for canvas og SVG som tegnes utenfor CSS). */
 export function currentAccent(): AccentPalette {
-  const v = typeof document !== 'undefined' ? getComputedStyle(document.documentElement).getPropertyValue('--color-accent').trim() : '';
+  const v = typeof document !== 'undefined' ? getComputedStyle(document.documentElement).getPropertyValue('--color-mark').trim() : '';
   return accentPalette(v || DEFAULT_ACCENT);
 }

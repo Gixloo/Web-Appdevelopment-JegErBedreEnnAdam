@@ -722,7 +722,10 @@ function AccentSetting() {
   if (!profile) return null;
   return (
     <div>
-      <div className="mb-2">{t('Appfarge', 'App colour')}</div>
+      <div>{t('Appfarge', 'App colour')}</div>
+      <p className="mb-2 text-sm text-muted">
+        {t('Vises på rekorder, fullførte sett og avataren din.', 'Shown on records, completed sets and your avatar.')}
+      </p>
       <ColorPicker
         value={profile.color}
         label={t('Appfarge', 'App colour')}

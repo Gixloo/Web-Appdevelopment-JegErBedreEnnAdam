@@ -24,11 +24,19 @@
   --radius-xl: 0.5rem;
   --radius-2xl: 0.625rem;
   --radius-3xl: 0.875rem;
-  /* Standard aksent; byttes ved innlogging til brukerens farge (applyAccent). */
-  --color-accent: #34c56a;
-  --color-accent-strong: #7dd89e;
-  --color-accent-soft: #123a22;
-  --color-on-accent: #0b0b0c;
+  /*
+   * «Accent» er blekk: hovedknapper, valgt fane, lenker og fokus er svart/hvitt.
+   * «Mark» er brukerens farge (applyAccent), og brukes bare for rekorder og fullførte sett.
+   * Accent is ink (primary buttons, tabs, links, focus); mark is the user's colour, only for PRs and done sets.
+   */
+  --color-accent: #f2f2f3;
+  --color-accent-strong: #ffffff;
+  --color-accent-soft: #232325;
+  --color-on-accent: #0a0a0a;
+  --color-mark: #34c56a;
+  --color-mark-strong: #7dd89e;
+  --color-mark-soft: #123a22;
+  --color-on-mark: #0a0a0a;
   --color-ink: #f2f2f3;
   --color-muted: #a1a1a6;
   --color-faint: #6c6c72;

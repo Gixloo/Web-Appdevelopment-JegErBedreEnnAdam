@@ -521,7 +521,12 @@ try {
     // Hjem: «Sosialt er her» med filmen øverst, for kontoer som kan bruke Sosialt
     await nav().getByRole('link', { name: 'Hjem' }).click();
     await page.getByRole('heading', { name: 'Sosialt er her' }).waitFor();
-    const firstCard = await page.locator('main > [data-home-notices] > *').first().locator('section').first().getAttribute('aria-labelledby');
+    const firstCard = await page
+      .locator('main > [data-home-notices] > *')
+      .first()
+      .locator('section')
+      .first()
+      .getAttribute('aria-labelledby');
     assert.equal(firstCard, 'socials-news', 'Sosialt-kortet ligger øverst på Hjem');
     // Bare én beskjed om gangen
     assert.equal(await page.locator('main > [data-home-notices] > *:visible').count(), 1, 'én beskjed om gangen på Hjem');
@@ -1510,14 +1515,15 @@ try {
   // 9-1. Appfarge: velg blå, se at knapper og grafer følger, og at valget huskes
   await btn(/^Design/).click(); // innstillingene er gruppert og foldet sammen
   await page.getByRole('radiogroup', { name: 'Appfarge' }).getByRole('radio', { name: 'Blå' }).click();
-  const accentNow = () => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--color-accent').trim());
+  // Brukerens farge brukes bare for rekorder og fullførte sett (--color-mark); resten er svart/hvitt.
+  const accentNow = () => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--color-mark').trim());
   assert.equal(await accentNow(), '#4d9bf0');
   await page.getByRole('navigation').getByRole('link', { name: 'Hjem' }).click();
   await page.getByRole('heading', { name: 'Dine rutiner' }).waitFor();
   const primary = page.locator('main button.bg-accent').first();
   await primary.waitFor();
   const startBg = await primary.evaluate((el) => getComputedStyle(el).backgroundColor);
-  assert.equal(startBg, 'rgb(77, 155, 240)', 'hovedknappen er blå');
+  assert.equal(startBg, 'rgb(242, 242, 243)', 'hovedknappen er blekk (hvit), ikke brukerens farge');
   await page.reload();
   await page.getByText('Dine rutiner').first().waitFor();
   assert.equal(await accentNow(), '#4d9bf0', 'fargen huskes etter omlasting');

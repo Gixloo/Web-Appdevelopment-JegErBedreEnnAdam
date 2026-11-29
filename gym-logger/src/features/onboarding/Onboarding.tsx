@@ -109,8 +109,8 @@ export function Onboarding({ user }: { user: AuthUser }) {
               <h3 className="mt-8 mb-1 text-[15px] font-semibold">{t('Appfarge', 'App colour')}</h3>
               <p className="mb-3 text-sm text-muted">
                 {t(
-                  'Brukes på knapper og grafer. Du kan bytte når som helst under Profil.',
-                  'Used for buttons and charts. You can change it any time under Profile.',
+                  'Vises på rekorder, fullførte sett og avataren din. Du kan bytte når som helst under Profil.',
+                  'Shown on records, completed sets and your avatar. You can change it any time under Profile.',
                 )}
               </p>
               <ColorPicker

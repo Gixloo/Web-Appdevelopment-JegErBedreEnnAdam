@@ -1,4 +1,3 @@
-import { currentAccent } from '../lib/theme';
 import { Bar, BarChart, CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { locale } from '../i18n';
 
@@ -22,9 +21,9 @@ export function LineTrend({ data, label, unit }: { data: { x: string; y: number 
           <Line
             type="monotone"
             dataKey="y"
-            stroke={currentAccent().accent}
+            stroke="var(--color-ink)"
             strokeWidth={2.5}
-            dot={{ r: 3, fill: 'var(--color-accent, #34c56a)', strokeWidth: 0 }}
+            dot={{ r: 3, fill: 'var(--color-ink)', strokeWidth: 0 }}
             activeDot={{ r: 5, fill: '#7dffaa' }}
           />
         </LineChart>
@@ -46,7 +45,7 @@ export function BarTrend({ data, label, unit }: { data: { x: string; y: number; 
             tickFormatter={(v) => (v >= 1000 ? `${(v / 1000).toLocaleString(locale(), { maximumFractionDigits: 1 })}k` : String(v))}
           />
           <Tooltip {...TOOLTIP} formatter={(v) => [`${Number(v).toLocaleString(locale(), { maximumFractionDigits: 0 })} ${unit}`, label]} />
-          <Bar dataKey="y" radius={[6, 6, 0, 0]} fill={currentAccent().accent} fillOpacity={0.85} />
+          <Bar dataKey="y" radius={[6, 6, 0, 0]} fill="var(--color-ink)" fillOpacity={0.85} />
         </BarChart>
       </ResponsiveContainer>
     </div>

@@ -270,7 +270,6 @@ export function Home() {
           </section>
         )}
 
-
         {stats && stats.recentPRs.length > 0 && (
           <section>
             <SectionTitle>{t('Siste rekorder', 'Latest records')}</SectionTitle>

@@ -296,7 +296,7 @@ export function Chip({ active, children, onClick }: { active?: boolean; children
 
 export function PRBadge({ label }: { label?: string }) {
   return (
-    <span className="inline-flex items-center gap-1 rounded-full bg-accent-soft px-2 py-0.5 text-xs font-semibold text-accent-strong">
+    <span className="inline-flex items-center gap-1 rounded-full bg-mark-soft px-2 py-0.5 text-xs font-semibold text-mark-strong">
       <Icon name="trophy" size={13} />
       {label ?? 'PR'}
     </span>
