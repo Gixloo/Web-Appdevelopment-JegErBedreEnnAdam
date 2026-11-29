@@ -19,6 +19,7 @@ import { PageTransition } from './components/PageTransition';
 import { AfterUpdateNews } from './components/AfterUpdate';
 import { PushPrompt } from './components/PushPrompt';
 import { BottomNav } from './components/BottomNav';
+import { SessionBar } from './components/SessionBar';
 import { RestTimerBar, unlockAudio } from './features/workout/restTimer';
 import { StartSheet } from './features/workout/StartSheet';
 import { WorkoutTab } from './features/workout/WorkoutTab';
@@ -215,6 +216,7 @@ function SignedIn({ user }: { user: AuthUser }) {
         <ToastHost />
         <LevelHost />
         <RestTimerBar />
+        <SessionBar />
         <BottomNav />
       </div>
       <StartSheet />

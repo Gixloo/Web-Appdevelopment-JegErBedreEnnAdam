@@ -222,6 +222,12 @@ try {
   await dismiss();
   await shot('workout-rest');
 
+  // Økta som «spiller» over menyen når du er på en annen side
+  await btn('Hopp over').click();
+  await nav('Fremgang').click();
+  await page.locator('[data-session-bar]').waitFor();
+  await shot('progress-live');
+
   // Historikk vises fra Fremgang for treningskontoer; bruk ruten direkte så den er med uansett meny
   await page.goto(`${BASE}#/history`);
   await page.locator('main').waitFor();
