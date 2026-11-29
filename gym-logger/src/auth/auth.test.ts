@@ -2,6 +2,7 @@ import 'fake-indexeddb/auto';
 import { describe, expect, it } from 'vitest';
 import { hashPassword, newSalt, passwordStrength, safeEqual } from './crypto';
 import { createLocalBackend } from './local';
+import { EmailTakenError } from './types';
 
 describe('crypto', () => {
   it('samme passord og salt gir samme hash, annet passord gir annen', async () => {
@@ -30,6 +31,7 @@ describe('lokal konto', () => {
     expect((await auth.current())?.email).toBe('ola@eksempel.no');
 
     await expect(auth.signUp('Ola', 'ola@eksempel.no', 'annet-passord')).rejects.toThrow(/allerede/);
+    await expect(auth.signUp('Ola', 'ola@eksempel.no', 'annet-passord')).rejects.toBeInstanceOf(EmailTakenError);
     await auth.signOut();
     expect(await auth.current()).toBeNull();
 

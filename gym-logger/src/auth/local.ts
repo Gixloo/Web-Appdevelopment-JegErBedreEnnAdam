@@ -1,5 +1,5 @@
 import Dexie, { type EntityTable } from 'dexie';
-import { AuthError, MIN_PASSWORD, validateSignUp, type AuthBackend, type AuthUser } from './types';
+import { AuthError, MIN_PASSWORD, validateSignUp, type AuthBackend, type AuthUser, EmailTakenError } from './types';
 import { hashPassword, newSalt, safeEqual } from './crypto';
 import { userDbName } from '../db/dexie';
 import { t } from '../i18n';
@@ -50,7 +50,7 @@ export function createLocalBackend(): AuthBackend {
     async signUp(name, email, password) {
       validateSignUp(name, email, password);
       if (await adb.accounts.where('email').equals(norm(email)).count()) {
-        throw new AuthError(t('Det finnes allerede en konto med denne e-posten på enheten. Logg inn i stedet.', 'There is already an account with this email on this device. Log in instead.'));
+        throw new EmailTakenError(t('Det finnes allerede en konto med denne e-posten på denne enheten.', 'There is already an account with this email on this device.'));
       }
       const salt = newSalt();
       const acc: Account = {

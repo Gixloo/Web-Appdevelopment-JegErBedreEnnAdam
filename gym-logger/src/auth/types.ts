@@ -23,6 +23,8 @@ export interface AuthBackend {
 
 /** Feil med en melding som kan vises direkte til brukeren. */
 export class AuthError extends Error {}
+/** Det finnes allerede en konto med e-posten (skjemaet viser «Logg inn» og «Glemt passord?»). */
+export class EmailTakenError extends AuthError {}
 
 export const MIN_PASSWORD = 8;
 

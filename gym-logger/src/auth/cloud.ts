@@ -1,5 +1,5 @@
 import type { SupabaseClient, User } from '@supabase/supabase-js';
-import { AuthError, MIN_PASSWORD, validateSignUp, type AuthBackend, type AuthUser } from './types';
+import { AuthError, MIN_PASSWORD, validateSignUp, type AuthBackend, type AuthUser, EmailTakenError } from './types';
 import { userDbName } from '../db/dexie';
 import Dexie from 'dexie';
 import { t } from '../i18n';
@@ -30,6 +30,15 @@ function message(e: { message: string; code?: string } | null): string {
   return e.message;
 }
 
+/**
+ * Supabase sier ikke rett ut at e-posten er i bruk (så ingen kan sjekke hvem som har konto): med
+ * e-postbekreftelse på svarer den som om alt gikk bra, men brukeren har ingen innloggingsmåter
+ * (identities er tom), og ingen e-post sendes.
+ */
+export const isExistingUser = (user: { identities?: unknown[] | null } | null | undefined) => !!user && Array.isArray(user.identities) && user.identities.length === 0;
+
+const TAKEN = () => t('Det finnes allerede en konto med denne e-posten.', 'There is already an account with this email.');
+
 /** Kontoer i Supabase. Brukes når appen er bygget med Supabase-nøkler. */
 export function createCloudBackend(sb: SupabaseClient): AuthBackend {
   return {
@@ -48,7 +57,8 @@ export function createCloudBackend(sb: SupabaseClient): AuthBackend {
         // Lenken i bekreftelses-e-posten fører tilbake til innloggingen med en «bekreftet»-melding.
         options: { data: { name: name.trim() }, emailRedirectTo: confirmRedirect() },
       });
-      if (error) throw new AuthError(message(error));
+      if (error) throw error.message.toLowerCase().includes('already registered') ? new EmailTakenError(TAKEN()) : new AuthError(message(error));
+      if (isExistingUser(data.user)) throw new EmailTakenError(TAKEN());
       if (!data.session || !data.user) return { needsConfirmation: true };
       return toUser(data.user);
     },
