@@ -20,6 +20,7 @@ import { AfterUpdateNews } from './components/AfterUpdate';
 import { PushPrompt } from './components/PushPrompt';
 import { BottomNav } from './components/BottomNav';
 import { SessionBar } from './components/SessionBar';
+import { NextSetBar } from './features/workout/NextSetBar';
 import { RestTimerBar, unlockAudio } from './features/workout/restTimer';
 import { StartSheet } from './features/workout/StartSheet';
 import { WorkoutTab } from './features/workout/WorkoutTab';
@@ -217,6 +218,7 @@ function SignedIn({ user }: { user: AuthUser }) {
         <LevelHost />
         <RestTimerBar />
         <SessionBar />
+        <NextSetBar />
         <BottomNav />
       </div>
       <StartSheet />

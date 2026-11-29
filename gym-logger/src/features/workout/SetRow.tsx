@@ -228,7 +228,8 @@ export function SetRow({
           decimal
           done={done}
           value={firstValue}
-          placeholder={kind === 'weight' ? '0' : '–'}
+          // Spøkelsestall: forrige gangs vekt i blyantgrått når feltet er tomt. Ghost value from last time.
+          placeholder={kind === 'weight' ? (previous?.weight ? num(toDisplay(previous.weight, unit), 2) : '0') : '–'}
           onCommit={(v) => void saveFirst(v)}
           onEnter={(v, el) => {
             if (v !== firstValue) void saveFirst(v);
@@ -241,7 +242,15 @@ export function SetRow({
           done={done}
           value={timingFrom !== null ? Math.round((now - timingFrom) / 1000) : set.reps}
           placeholder={
-            targetReps ? `${t('mål', 'goal')} ${targetReps}` : kind === 'time' ? t('sek', 'sec') : kind === 'cardio' ? 'min' : '0'
+            targetReps
+              ? `${t('mål', 'goal')} ${targetReps}`
+              : previous?.reps
+                ? String(previous.reps)
+                : kind === 'time'
+                  ? t('sek', 'sec')
+                  : kind === 'cardio'
+                    ? 'min'
+                    : '0'
           }
           onCommit={(v) => void updateSet(set.id, { reps: Math.round(v) })}
           onEnter={async (v, el) => {
