@@ -49,7 +49,7 @@ export function ProgressList() {
     const bw = (await db.bodyweights.toArray()).filter((b) => !b.deleted).sort((a, b) => (a.date < b.date ? 1 : -1))[0];
     return { sets, workouts, bw };
   }, []);
-  const sets = data?.sets ?? [];
+  const sets = useMemo(() => data?.sets ?? [], [data]);
 
   const [range, setRange] = useRange();
   const bounds = useMemo(() => rangeBounds(range), [range]);

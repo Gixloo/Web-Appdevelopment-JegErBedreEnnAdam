@@ -92,6 +92,8 @@ export function ExerciseCard({
     setNotes(we.notes);
     setShowNotes(!!we.notes);
     // Bare ved bytte av øvelse, ikke etter egen autolagring (da ville teksten hoppet).
+    // Only when the exercise is swapped, not after our own autosave.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [we.exercise_id]);
 
   const sorted = [...sets].sort((a, b) => a.position - b.position);

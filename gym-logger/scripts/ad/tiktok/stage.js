@@ -164,7 +164,6 @@ const confetti = Array.from({ length: 90 }, (_, i) => {
   $('confetti').appendChild(el);
   return el;
 });
-const BURSTS = [];
 const emojis = Array.from({ length: 10 }, (_, i) => {
   const el = document.createElement('div');
   el.className = 'em';

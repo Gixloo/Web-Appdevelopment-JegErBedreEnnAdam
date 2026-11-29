@@ -80,7 +80,7 @@ function caption(t, list) {
   const c1 = $('cap1');
   const c2 = $('cap2');
   if (!c) { c1.style.opacity = 0; c2.style.opacity = 0; return; }
-  const [a, b, main, sub] = c;
+  const [a, , main, sub] = c;
   const v = vis(c);
   if (c1.innerHTML !== main) c1.innerHTML = main;
   if (c2.innerHTML !== (sub ?? '')) c2.innerHTML = sub ?? '';

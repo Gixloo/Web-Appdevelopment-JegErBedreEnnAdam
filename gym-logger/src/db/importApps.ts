@@ -14,7 +14,7 @@ export const SOURCE_LABEL: Record<ImportSource, string> = { repgrade: 'RepGrade'
 
 /** Leser CSV med anførselstegn. Skilletegn (komma eller semikolon) finnes fra første linje. */
 export function parseCSV(text: string): Record<string, string>[] {
-  const src = text.replace(/^﻿/, '');
+  const src = text.replace(/^\uFEFF/, '');
   const firstLine = src.slice(0, src.indexOf('\n') >>> 0);
   const sep = (firstLine.match(/;/g)?.length ?? 0) > (firstLine.match(/,/g)?.length ?? 0) ? ';' : ',';
   const rows: string[][] = [];
@@ -321,7 +321,7 @@ export function strongToBackup(rows: Record<string, string>[], unit: 'kg' | 'lbs
 
 /** Leser en fil fra RepGrade, Lyfto, Hevy eller Strong og gir data som parseBackup/importBackup forstår. */
 export function convertImport(text: string, unit: 'kg' | 'lbs'): { source: ImportSource; data: unknown } {
-  const trimmed = text.replace(/^﻿/, '').trimStart();
+  const trimmed = text.replace(/^\uFEFF/, '').trimStart();
   if (trimmed.startsWith('{')) {
     const json: unknown = JSON.parse(trimmed);
     return isLyfto(json) ? { source: 'lyfto', data: lyftoToBackup(json) } : { source: 'repgrade', data: json };

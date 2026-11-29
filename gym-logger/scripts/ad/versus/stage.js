@@ -1,6 +1,5 @@
 // «Talk-talk, but you won't beat me»: konkurrentene (bare navnet, i vår skrift), så RepGrade og hvorfor.
 // Klippene følger lyden i referansen (ca. 96 BPM, slag hvert 0,63 s). Alt regnes fra tiden t.
-/* global shots */
 const $ = (id) => document.getElementById(id);
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const p = (t, a, b) => clamp((t - a) / (b - a));
@@ -71,7 +70,6 @@ for (let i = 0; i < 9; i++) {
   c.style.height = `${220 + rnd(i + 3) * 200}px`;
   $('clouds').appendChild(c);
 }
-const clouds = [...document.querySelectorAll('.cloud')];
 {
   let s = '';
   for (let i = 0; i < 16; i++) {
@@ -139,7 +137,6 @@ window.renderAt = function renderAt(t) {
     const card = CARDS.find(([a, b]) => t >= a && t < b);
     const name = $('name');
     const row = $('row');
-    const label = $('label');
     if (card) {
       const [a, b, n, lab, style] = card;
       $('card').className = `abs layer${style === 'i' ? ' inv' : ''}`;
