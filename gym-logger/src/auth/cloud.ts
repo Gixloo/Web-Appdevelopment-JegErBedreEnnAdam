@@ -18,7 +18,9 @@ export function confirmLanding(href: string): 'ok' | 'failed' | null {
 }
 
 /** token_hash og type fra lenken i e-posten (malen i supabase/email/confirm-signup.html). */
-export function emailLinkParams(href: string): { token_hash: string; type: 'email' | 'signup' | 'recovery' | 'email_change' | 'invite' | 'magiclink' } | null {
+export function emailLinkParams(
+  href: string,
+): { token_hash: string; type: 'email' | 'signup' | 'recovery' | 'email_change' | 'invite' | 'magiclink' } | null {
   const u = new URL(href);
   const token_hash = u.searchParams.get('token_hash');
   const type = u.searchParams.get('type') ?? 'email';
@@ -46,11 +48,22 @@ function message(e: { message: string; code?: string } | null): string {
   if (!e) return t('Noe gikk galt.', 'Something went wrong.');
   const m = e.message.toLowerCase();
   if (m.includes('invalid login')) return t('Feil e-post eller passord.', 'Wrong email or password.');
-  if (m.includes('already registered')) return t('Det finnes allerede en konto med denne e-posten. Logg inn i stedet.', 'There is already an account with this email. Log in instead.');
-  if (m.includes('email not confirmed')) return t('Bekreft e-posten din først. Sjekk innboksen.', 'Confirm your email first. Check your inbox.');
-  if (m.includes('error sending') || m.includes('sending confirmation') || m.includes('smtp')) return t('Vi fikk ikke sendt e-posten akkurat nå. Prøv igjen om litt.', "We couldn't send the email right now. Try again in a moment.");
-  if (m.includes('rate limit') || m.includes('security purposes')) return t('Vent litt før du ber om en ny e-post.', 'Please wait a little before asking for another email.');
-  if (m.includes('fetch') || m.includes('network')) return t('Fikk ikke kontakt med serveren. Sjekk nettet og prøv igjen.', "Couldn't reach the server. Check your connection and try again.");
+  if (m.includes('already registered'))
+    return t(
+      'Det finnes allerede en konto med denne e-posten. Logg inn i stedet.',
+      'There is already an account with this email. Log in instead.',
+    );
+  if (m.includes('email not confirmed'))
+    return t('Bekreft e-posten din først. Sjekk innboksen.', 'Confirm your email first. Check your inbox.');
+  if (m.includes('error sending') || m.includes('sending confirmation') || m.includes('smtp'))
+    return t('Vi fikk ikke sendt e-posten akkurat nå. Prøv igjen om litt.', "We couldn't send the email right now. Try again in a moment.");
+  if (m.includes('rate limit') || m.includes('security purposes'))
+    return t('Vent litt før du ber om en ny e-post.', 'Please wait a little before asking for another email.');
+  if (m.includes('fetch') || m.includes('network'))
+    return t(
+      'Fikk ikke kontakt med serveren. Sjekk nettet og prøv igjen.',
+      "Couldn't reach the server. Check your connection and try again.",
+    );
   return e.message;
 }
 
@@ -59,7 +72,8 @@ function message(e: { message: string; code?: string } | null): string {
  * e-postbekreftelse på svarer den som om alt gikk bra, men brukeren har ingen innloggingsmåter
  * (identities er tom), og ingen e-post sendes.
  */
-export const isExistingUser = (user: { identities?: unknown[] | null } | null | undefined) => !!user && Array.isArray(user.identities) && user.identities.length === 0;
+export const isExistingUser = (user: { identities?: unknown[] | null } | null | undefined) =>
+  !!user && Array.isArray(user.identities) && user.identities.length === 0;
 
 const TAKEN = () => t('Det finnes allerede en konto med denne e-posten.', 'There is already an account with this email.');
 
@@ -81,7 +95,8 @@ export function createCloudBackend(sb: SupabaseClient): AuthBackend {
         // Lenken i bekreftelses-e-posten fører tilbake til innloggingen med en «bekreftet»-melding.
         options: { data: { name: name.trim() }, emailRedirectTo: confirmRedirect() },
       });
-      if (error) throw error.message.toLowerCase().includes('already registered') ? new EmailTakenError(TAKEN()) : new AuthError(message(error));
+      if (error)
+        throw error.message.toLowerCase().includes('already registered') ? new EmailTakenError(TAKEN()) : new AuthError(message(error));
       if (isExistingUser(data.user)) throw new EmailTakenError(TAKEN());
       if (!data.session || !data.user) return { needsConfirmation: true };
       return toUser(data.user);
@@ -115,7 +130,10 @@ export function createCloudBackend(sb: SupabaseClient): AuthBackend {
       if (!data.user?.email) throw new AuthError(t('Du er ikke logget inn.', "You're not logged in."));
       const check = await sb.auth.signInWithPassword({ email: data.user.email, password: oldPassword });
       if (check.error) throw new AuthError(t('Nåværende passord er feil.', 'Your current password is wrong.'));
-      if (newPassword.length < MIN_PASSWORD) throw new AuthError(t(`Nytt passord må ha minst ${MIN_PASSWORD} tegn.`, `The new password must be at least ${MIN_PASSWORD} characters.`));
+      if (newPassword.length < MIN_PASSWORD)
+        throw new AuthError(
+          t(`Nytt passord må ha minst ${MIN_PASSWORD} tegn.`, `The new password must be at least ${MIN_PASSWORD} characters.`),
+        );
       const { error } = await sb.auth.updateUser({ password: newPassword });
       if (error) throw new AuthError(message(error));
     },

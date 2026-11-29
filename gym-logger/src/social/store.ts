@@ -19,7 +19,11 @@ const set = (patch: Partial<MySocial>) => {
 };
 
 export const errorText = (e: unknown) =>
-  e instanceof SocialError ? e.message : navigator.onLine ? t('Noe gikk galt. Prøv igjen.', 'Something went wrong. Try again.') : t('Ingen nettforbindelse.', 'No internet connection.');
+  e instanceof SocialError
+    ? e.message
+    : navigator.onLine
+      ? t('Noe gikk galt. Prøv igjen.', 'Something went wrong. Try again.')
+      : t('Ingen nettforbindelse.', 'No internet connection.');
 
 /** Ved inn- og utlogging. */
 export function resetMySocial() {

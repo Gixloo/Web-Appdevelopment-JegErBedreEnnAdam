@@ -64,20 +64,29 @@ export function SocialProfileSection() {
 export function SuggestableSetting({ profile }: { profile: SocialProfile }) {
   const [busy, setBusy] = useState(false);
   const on = profile.suggestable !== false;
-  const note =
-    !profile.is_16_plus
-      ? t('Under 16 år blir du aldri foreslått for andre.', "Under 16 you're never suggested to others.")
-      : profile.visibility === 3
-        ? t('Åpne kontoer vises alltid i Oppdag og forslag.', 'Open accounts always show up in Discover and suggestions.')
-        : on
-          ? t('Andre kan se navnet, @brukernavnet og fargen din i forslag og søk. Øktene og nivået ditt er skjult til du godtar dem.', 'Others can see your name, @username and colour in suggestions and search. Your workouts and level stay hidden until you accept them.')
-          : t('Du vises ikke i forslag eller navnesøk. Venner finner deg fortsatt på hele @brukernavnet.', "You don't show up in suggestions or name search. Friends can still find you by your full @username.");
+  const note = !profile.is_16_plus
+    ? t('Under 16 år blir du aldri foreslått for andre.', "Under 16 you're never suggested to others.")
+    : profile.visibility === 3
+      ? t('Åpne kontoer vises alltid i Oppdag og forslag.', 'Open accounts always show up in Discover and suggestions.')
+      : on
+        ? t(
+            'Andre kan se navnet, @brukernavnet og fargen din i forslag og søk. Øktene og nivået ditt er skjult til du godtar dem.',
+            'Others can see your name, @username and colour in suggestions and search. Your workouts and level stay hidden until you accept them.',
+          )
+        : t(
+            'Du vises ikke i forslag eller navnesøk. Venner finner deg fortsatt på hele @brukernavnet.',
+            "You don't show up in suggestions or name search. Friends can still find you by your full @username.",
+          );
   const disabled = busy || !profile.is_16_plus || profile.visibility === 3;
   const toggle = async () => {
     setBusy(true);
     try {
       await setMySuggestable(!on);
-      showToast(on ? t('Du vises ikke lenger i forslag', 'You no longer show up in suggestions') : t('Du kan foreslås for andre', 'You can be suggested to others'));
+      showToast(
+        on
+          ? t('Du vises ikke lenger i forslag', 'You no longer show up in suggestions')
+          : t('Du kan foreslås for andre', 'You can be suggested to others'),
+      );
     } catch (e) {
       showToast(errorText(e));
     } finally {
@@ -87,7 +96,14 @@ export function SuggestableSetting({ profile }: { profile: SocialProfile }) {
   const shown = profile.is_16_plus && (profile.visibility === 3 || on);
   return (
     <div className="mt-3 border-t border-line pt-2">
-      <button type="button" role="switch" aria-checked={shown} disabled={disabled} onClick={() => void toggle()} className="flex min-h-12 w-full items-center justify-between gap-3 text-left disabled:opacity-60">
+      <button
+        type="button"
+        role="switch"
+        aria-checked={shown}
+        disabled={disabled}
+        onClick={() => void toggle()}
+        className="flex min-h-12 w-full items-center justify-between gap-3 text-left disabled:opacity-60"
+      >
         <span>{t('Vis meg i forslag', 'Show me in suggestions')}</span>
         <span className={`relative h-7 w-12 shrink-0 rounded-full transition-colors ${shown ? 'bg-accent' : 'bg-line'}`}>
           <span className={`absolute top-0.5 size-6 rounded-full bg-ink shadow transition-all ${shown ? 'left-[22px]' : 'left-0.5'}`} />

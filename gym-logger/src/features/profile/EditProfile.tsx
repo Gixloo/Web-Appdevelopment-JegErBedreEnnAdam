@@ -34,7 +34,12 @@ export function EditProfile() {
     });
   }, [user.id]);
 
-  if (!p) return <Page title={t('Rediger profil', 'Edit profile')} back>{null}</Page>;
+  if (!p)
+    return (
+      <Page title={t('Rediger profil', 'Edit profile')} back>
+        {null}
+      </Page>
+    );
   const set = (patch: Partial<Profile>) => setP({ ...p, ...patch });
 
   const save = async () => {
@@ -54,7 +59,9 @@ export function EditProfile() {
       try {
         await (consent ? grantHealthConsent(user.id) : withdrawHealthConsent(user.id));
       } catch {
-        showToast(t('Kunne ikke oppdatere samtykket. Prøv igjen når du er på nett.', 'Could not update consent. Try again when you are online.'));
+        showToast(
+          t('Kunne ikke oppdatere samtykket. Prøv igjen når du er på nett.', 'Could not update consent. Try again when you are online.'),
+        );
         return;
       }
     }
@@ -79,7 +86,14 @@ export function EditProfile() {
         </label>
       </div>
       <div className="mt-4">
-        <ColorPicker value={p.color} label={t('Appfarge', 'App colour')} onChange={(c) => { set({ color: c }); applyAccent(c); }} />
+        <ColorPicker
+          value={p.color}
+          label={t('Appfarge', 'App colour')}
+          onChange={(c) => {
+            set({ color: c });
+            applyAccent(c);
+          }}
+        />
       </div>
 
       <SectionTitle>{t('Mål', 'Goal')}</SectionTitle>
@@ -92,7 +106,13 @@ export function EditProfile() {
       </div>
 
       <SectionTitle>{t('Økter per uke', 'Workouts per week')}</SectionTitle>
-      <NumberStepper label={t('Økter per uke', 'Workouts per week')} value={p.weekly_target} min={1} max={7} onChange={(v) => set({ weekly_target: v })} />
+      <NumberStepper
+        label={t('Økter per uke', 'Workouts per week')}
+        value={p.weekly_target}
+        min={1}
+        max={7}
+        onChange={(v) => set({ weekly_target: v })}
+      />
 
       <SectionTitle>{t('Erfaring', 'Experience')}</SectionTitle>
       <div className="flex flex-wrap gap-2">
@@ -117,7 +137,9 @@ export function EditProfile() {
           <input id="edit-born" className={inputClass} inputMode="numeric" value={born} onChange={(e) => setBorn(e.target.value)} />
         </label>
       </div>
-      <p className="mt-3 text-sm text-muted">{t('Kroppsvekt logges under Fremgang → Kroppsvekt.', 'Bodyweight is logged under Progress → Bodyweight.')}</p>
+      <p className="mt-3 text-sm text-muted">
+        {t('Kroppsvekt logges under Fremgang → Kroppsvekt.', 'Bodyweight is logged under Progress → Bodyweight.')}
+      </p>
     </Page>
   );
 }

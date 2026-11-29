@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { IconButton } from './ui';
 import { locale, t } from '../i18n';
 
-const dayNames = () => (t('ma ti on to fr lø sø', 'mo tu we th fr sa su')).split(' ');
+const dayNames = () => t('ma ti on to fr lø sø', 'mo tu we th fr sa su').split(' ');
 const key = (d: Date) => `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
 
 /** Månedskalender med markerte treningsdager. */
@@ -22,19 +22,32 @@ export function Calendar({
   const first = (month.getDay() + 6) % 7;
   const days = new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate();
   const today = key(new Date());
-  const cells: (Date | null)[] = [...Array(first).fill(null), ...Array.from({ length: days }, (_, i) => new Date(month.getFullYear(), month.getMonth(), i + 1))];
+  const cells: (Date | null)[] = [
+    ...Array(first).fill(null),
+    ...Array.from({ length: days }, (_, i) => new Date(month.getFullYear(), month.getMonth(), i + 1)),
+  ];
   const title = month.toLocaleDateString(locale(), { month: 'long', year: 'numeric' });
   const count = cells.filter((d) => d && marked.has(key(d))).length;
 
   return (
     <div className="card rounded-xl p-3">
       <div className="mb-2 flex items-center">
-        <IconButton icon="back" label={t('Forrige måned', 'Previous month')} onClick={() => setMonth(new Date(month.getFullYear(), month.getMonth() - 1, 1))} />
+        <IconButton
+          icon="back"
+          label={t('Forrige måned', 'Previous month')}
+          onClick={() => setMonth(new Date(month.getFullYear(), month.getMonth() - 1, 1))}
+        />
         <div className="flex-1 text-center">
           <div className="font-semibold first-letter:uppercase">{title}</div>
-          <div className="text-xs text-muted">{count} {t('treningsdager', 'training days')}</div>
+          <div className="text-xs text-muted">
+            {count} {t('treningsdager', 'training days')}
+          </div>
         </div>
-        <IconButton icon="chevron" label={t('Neste måned', 'Next month')} onClick={() => setMonth(new Date(month.getFullYear(), month.getMonth() + 1, 1))} />
+        <IconButton
+          icon="chevron"
+          label={t('Neste måned', 'Next month')}
+          onClick={() => setMonth(new Date(month.getFullYear(), month.getMonth() + 1, 1))}
+        />
       </div>
       <div className="grid grid-cols-7 gap-1 text-center">
         {dayNames().map((d) => (

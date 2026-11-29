@@ -38,6 +38,8 @@ jobs:
         run: npx tsc -b
       - name: Lint (ESLint)
         run: npm run lint
+      - name: Formatering (Prettier)
+        run: npm run format:check
       - name: Enhetstester
         run: npm test
       - name: Bygg (uten publisering)

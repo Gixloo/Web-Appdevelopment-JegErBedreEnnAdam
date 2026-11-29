@@ -26,7 +26,11 @@ const r1 = (n: number) => Math.round(n * 10) / 10;
  * Beste beregnede 1RM per løft som teller i styrkenivået (til løftutfordringer).
  * Løft der kroppsvekten er med i tallet (pull-ups, dips) utelates, ellers kunne kroppsvekten regnes ut.
  */
-export function liftsOf(sets: (WorkoutSet | (Pick<WorkoutSet, 'exercise_id' | 'weight' | 'reps' | 'set_type' | 'completed_at'>))[], bw: number, sex: Sex | null): Record<string, number> {
+export function liftsOf(
+  sets: (WorkoutSet | Pick<WorkoutSet, 'exercise_id' | 'weight' | 'reps' | 'set_type' | 'completed_at'>)[],
+  bw: number,
+  sex: Sex | null,
+): Record<string, number> {
   const best: Record<string, number> = {};
   for (const s of sets) {
     const rank = rankOf(s.exercise_id);
@@ -37,15 +41,27 @@ export function liftsOf(sets: (WorkoutSet | (Pick<WorkoutSet, 'exercise_id' | 'w
   return best;
 }
 
-export async function buildActivity(workoutId: string, ctx: BuildContext): Promise<Omit<Activity, 'user_id' | 'created_at' | 'updated_at'> | null> {
+export async function buildActivity(
+  workoutId: string,
+  ctx: BuildContext,
+): Promise<Omit<Activity, 'user_id' | 'created_at' | 'updated_at'> | null> {
   const workout = await db.workouts.get(workoutId);
   if (!workout || workout.deleted || !workout.ended_at) return null;
   const sets = (await setsForWorkout(workoutId)).filter((s) => s.completed_at);
   if (!sets.length) return null;
   const wes = await workoutExercises(workoutId);
-  const exMap = new Map((await db.exercises.bulkGet([...new Set(wes.map((w) => w.exercise_id))])).filter((e) => !!e).map((e) => [e!.id, e!]));
+  const exMap = new Map(
+    (await db.exercises.bulkGet([...new Set(wes.map((w) => w.exercise_id))])).filter((e) => !!e).map((e) => [e!.id, e!]),
+  );
   // Rekorder regnes mot all historikk (som ellers i appen).
-  const prMap = computePRMap((await db.sets.where('exercise_id').anyOf([...exMap.keys()]).toArray()).filter((s) => !s.deleted));
+  const prMap = computePRMap(
+    (
+      await db.sets
+        .where('exercise_id')
+        .anyOf([...exMap.keys()])
+        .toArray()
+    ).filter((s) => !s.deleted),
+  );
 
   const exercises: ActivityExercise[] = wes
     .map((we) => {

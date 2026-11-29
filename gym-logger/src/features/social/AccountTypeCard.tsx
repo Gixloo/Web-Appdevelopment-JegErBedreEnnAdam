@@ -27,7 +27,10 @@ export function AccountTypeCard() {
           title={t('Sosial', 'Social')}
           text={
             cloud
-              ? t('Følg venner, se aktivitet og utfordre hverandre. Historikk flyttes inn under Fremgang.', 'Follow friends, see activity and challenge each other. History moves into Progress.')
+              ? t(
+                  'Følg venner, se aktivitet og utfordre hverandre. Historikk flyttes inn under Fremgang.',
+                  'Follow friends, see activity and challenge each other. History moves into Progress.',
+                )
               : t('Krever en konto på nett.', 'Needs an online account.')
           }
           checked={social}
@@ -39,7 +42,21 @@ export function AccountTypeCard() {
   );
 }
 
-function Option({ icon, title, text, checked, disabled, onSelect }: { icon: IconName; title: string; text: string; checked: boolean; disabled?: boolean; onSelect: () => void }) {
+function Option({
+  icon,
+  title,
+  text,
+  checked,
+  disabled,
+  onSelect,
+}: {
+  icon: IconName;
+  title: string;
+  text: string;
+  checked: boolean;
+  disabled?: boolean;
+  onSelect: () => void;
+}) {
   return (
     <button
       type="button"
@@ -49,14 +66,19 @@ function Option({ icon, title, text, checked, disabled, onSelect }: { icon: Icon
       onClick={onSelect}
       className={`flex min-h-14 w-full items-center gap-3 rounded-lg px-2.5 py-2 text-left transition-colors disabled:opacity-50 ${checked ? 'bg-raised' : 'active:bg-raised'}`}
     >
-      <span className={`grid size-9 shrink-0 place-items-center rounded-lg ${checked ? 'bg-accent-soft text-accent-strong' : 'bg-raised text-muted'}`}>
+      <span
+        className={`grid size-9 shrink-0 place-items-center rounded-lg ${checked ? 'bg-accent-soft text-accent-strong' : 'bg-raised text-muted'}`}
+      >
         <Icon name={icon} size={18} />
       </span>
       <span className="min-w-0 flex-1">
         <span className="block font-medium">{title}</span>
         <span className="block text-xs text-faint">{text}</span>
       </span>
-      <span className={`grid size-5 shrink-0 place-items-center rounded-full border-2 ${checked ? 'border-accent bg-accent text-on-accent' : 'border-line'}`} aria-hidden="true">
+      <span
+        className={`grid size-5 shrink-0 place-items-center rounded-full border-2 ${checked ? 'border-accent bg-accent text-on-accent' : 'border-line'}`}
+        aria-hidden="true"
+      >
         {checked && <Icon name="check" size={12} strokeWidth={3} />}
       </span>
     </button>

@@ -15,17 +15,25 @@ const SAMPLE: LyftoExport = {
       date: '2026-11-20T11:00:00.000Z',
       durationSeconds: 3600,
       exercises: [
-        { id: 'e1', exerciseId: 'bench-press', sets: [
-          { weight: 40, reps: 10, completed: true, isWarmup: true, completedAt: '2026-11-20T10:05:00.000Z' },
-          { weight: 80, reps: 5, completed: true, completedAt: '2026-11-20T10:10:00.000Z' },
-          { weight: 80, reps: 5, completed: false },
-        ] },
+        {
+          id: 'e1',
+          exerciseId: 'bench-press',
+          sets: [
+            { weight: 40, reps: 10, completed: true, isWarmup: true, completedAt: '2026-11-20T10:05:00.000Z' },
+            { weight: 80, reps: 5, completed: true, completedAt: '2026-11-20T10:10:00.000Z' },
+            { weight: 80, reps: 5, completed: false },
+          ],
+        },
         { id: 'e2', exerciseId: 'mystery-machine', sets: [{ weight: 20, reps: 12, completed: true }] },
         { id: 'e3', exerciseId: 'custom_abc', sets: [{ weight: 50, reps: 8, completed: true }] },
         { id: 'e4', exerciseId: 'squat', sets: [{ weight: 100, reps: 5, completed: false }] },
       ],
     },
-    { id: 'w2', date: '2026-11-21T11:00:00.000Z', exercises: [{ id: 'e5', exerciseId: 'deadlift', sets: [{ weight: 100, reps: 3, completed: false }] }] },
+    {
+      id: 'w2',
+      date: '2026-11-21T11:00:00.000Z',
+      exercises: [{ id: 'e5', exerciseId: 'deadlift', sets: [{ weight: 100, reps: 3, completed: false }] }],
+    },
   ],
   bodyWeight: [{ date: '2026-08-12T13:49:42.181Z', weight: 82 }],
   templates: [{ id: 't1', name: 'Upper', exerciseIds: ['incline-bench-press', 'lat-pulldown'] }],

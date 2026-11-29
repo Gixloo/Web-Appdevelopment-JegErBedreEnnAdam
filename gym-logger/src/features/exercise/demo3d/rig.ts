@@ -154,7 +154,11 @@ function footFrame(ankle: V3, knee: V3, side: number, pitchDeg: number): { toe: 
     // Hengende fot: vinkelrett på leggen og litt strakt.
     const shin = norm(sub(ankle, knee));
     const side3: V3 = [1, 0, 0];
-    const f = norm([shin[1] * side3[2] - shin[2] * side3[1], shin[2] * side3[0] - shin[0] * side3[2], shin[0] * side3[1] - shin[1] * side3[0]]);
+    const f = norm([
+      shin[1] * side3[2] - shin[2] * side3[1],
+      shin[2] * side3[0] - shin[0] * side3[2],
+      shin[0] * side3[1] - shin[1] * side3[0],
+    ]);
     dir = norm(add(scale(f[2] < 0 ? scale(f, -1) : f, 0.75), scale(shin, 0.55)));
   }
   if (!planted) return { toe: add(ankle, scale(dir, 0.16)), heel: add(ankle, scale(dir, -0.045)) };
@@ -162,7 +166,10 @@ function footFrame(ankle: V3, knee: V3, side: number, pitchDeg: number): { toe: 
   const drop = BODY.ankleHeight - FOOT_R;
   const toe = add(ankle, scale(dir, 0.16));
   const heel = add(ankle, scale(dir, -0.045));
-  return { toe: [toe[0], Math.max(FOOT_R, toe[1] - drop * Math.cos(rad(pitchDeg))), toe[2]], heel: [heel[0], Math.max(FOOT_R, heel[1] - drop), heel[2]] };
+  return {
+    toe: [toe[0], Math.max(FOOT_R, toe[1] - drop * Math.cos(rad(pitchDeg))), toe[2]],
+    heel: [heel[0], Math.max(FOOT_R, heel[1] - drop), heel[2]],
+  };
 }
 
 /** Regner ut alle ledd for en positur. `handsFrame` = 'trunk' betyr at hendene er gitt i overkroppens koordinater. */

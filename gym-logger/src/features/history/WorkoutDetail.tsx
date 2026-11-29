@@ -4,8 +4,29 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { useEffect } from 'react';
 import { db } from '../../db/dexie';
 import { SET_TYPE_SHORT, type Workout, type WorkoutSet } from '../../db/types';
-import { deleteWorkout, editSet, repeatWorkout, restore, routineFromWorkout, setsForWorkout, updateWorkoutTimes, workoutExercises } from '../../db/repo';
-import { ActionList, Button, Card, EmptyState, IconButton, NumberStepper, Page, PRBadge, Sheet, Stat, inputClass } from '../../components/ui';
+import {
+  deleteWorkout,
+  editSet,
+  repeatWorkout,
+  restore,
+  routineFromWorkout,
+  setsForWorkout,
+  updateWorkoutTimes,
+  workoutExercises,
+} from '../../db/repo';
+import {
+  ActionList,
+  Button,
+  Card,
+  EmptyState,
+  IconButton,
+  NumberStepper,
+  Page,
+  PRBadge,
+  Sheet,
+  Stat,
+  inputClass,
+} from '../../components/ui';
 import { undoToast } from '../../components/toast';
 import { MuscleDot } from '../../components/MuscleTag';
 import { formatSet, kindOf } from '../../lib/kinds';
@@ -35,7 +56,12 @@ export function WorkoutDetail() {
     return { workout, wes: await workoutExercises(id), sets: (await setsForWorkout(id)).filter((s) => s.completed_at) };
   }, [id]);
 
-  if (!data) return <Page title="" back>{null}</Page>;
+  if (!data)
+    return (
+      <Page title="" back>
+        {null}
+      </Page>
+    );
   const { workout, wes, sets } = data;
   if (!workout || workout.deleted) {
     return (
@@ -48,7 +74,10 @@ export function WorkoutDetail() {
   const prCount = sets.filter((s) => prMap.has(s.id)).length;
 
   return (
-    <Page title={workout.name} back actions={
+    <Page
+      title={workout.name}
+      back
+      actions={
         <>
           {workout.ended_at && <IconButton icon="share" label={t('Del økta', 'Share workout')} onClick={() => setSharing(true)} />}
           <IconButton icon="more" label={t('Valg', 'Options')} onClick={() => setMenu(true)} />
@@ -57,7 +86,14 @@ export function WorkoutDetail() {
     >
       <p className="text-muted first-letter:uppercase">{dateLong(workout.started_at)}</p>
       <div className="tabular mt-3 grid grid-cols-3 gap-2 text-center">
-        <Stat label={t('Varighet', 'Duration')} value={workout.ended_at ? durationShort(new Date(workout.ended_at).getTime() - new Date(workout.started_at).getTime()) : t('Pågår', 'In progress')} />
+        <Stat
+          label={t('Varighet', 'Duration')}
+          value={
+            workout.ended_at
+              ? durationShort(new Date(workout.ended_at).getTime() - new Date(workout.started_at).getTime())
+              : t('Pågår', 'In progress')
+          }
+        />
         <Stat label={`${t('Volum', 'Volume')} (${unit})`} value={num(toDisplay(volume(sets), unit), 0)} />
         <Stat label={t('Rekorder', 'Records')} value={String(prCount)} />
       </div>
@@ -71,7 +107,11 @@ export function WorkoutDetail() {
           let n = 0;
           return (
             <Card key={we.id} className="p-4">
-              <button type="button" className="flex items-center gap-2 text-lg font-bold text-accent" onClick={() => navigate(`/exercise/${we.exercise_id}`)}>
+              <button
+                type="button"
+                className="flex items-center gap-2 text-lg font-bold text-accent"
+                onClick={() => navigate(`/exercise/${we.exercise_id}`)}
+              >
                 {exMap.get(we.exercise_id) && <MuscleDot group={exMap.get(we.exercise_id)!.muscle_group} size={9} />}
                 {exerciseName(exMap.get(we.exercise_id))}
               </button>
@@ -88,12 +128,21 @@ export function WorkoutDetail() {
                       {kind === 'cardio' ? (
                         <span className="font-num font-bold">{text}</span>
                       ) : (
-                        <button type="button" className="font-num font-bold underline decoration-line decoration-dotted underline-offset-4" aria-label={`${t('Rediger set', 'Edit set')}: ${text}`} onClick={() => setEditing(s)}>
+                        <button
+                          type="button"
+                          className="font-num font-bold underline decoration-line decoration-dotted underline-offset-4"
+                          aria-label={`${t('Rediger set', 'Edit set')}: ${text}`}
+                          onClick={() => setEditing(s)}
+                        >
                           {text}
                         </button>
                       )}
-                      {kind === 'weight' && <span className="text-sm text-faint">1RM {num(toDisplay(estimate1RM(s.weight, s.reps), unit))}</span>}
-                      {prs?.map((p) => <PRBadge key={p} label={PR_LABEL[p]} />)}
+                      {kind === 'weight' && (
+                        <span className="text-sm text-faint">1RM {num(toDisplay(estimate1RM(s.weight, s.reps), unit))}</span>
+                      )}
+                      {prs?.map((p) => (
+                        <PRBadge key={p} label={PR_LABEL[p]} />
+                      ))}
                     </li>
                   );
                 })}
@@ -103,7 +152,13 @@ export function WorkoutDetail() {
         })}
       </div>
 
-      <Button full icon="repeat" variant="secondary" className="mt-4" onClick={() => void repeatWorkout(id).then(() => navigate('/workout'))}>
+      <Button
+        full
+        icon="repeat"
+        variant="secondary"
+        className="mt-4"
+        onClick={() => void repeatWorkout(id).then(() => navigate('/workout'))}
+      >
         {t('Gjenta økt', 'Repeat workout')}
       </Button>
 
@@ -113,9 +168,28 @@ export function WorkoutDetail() {
       <Sheet open={menu} onClose={() => setMenu(false)} title={t('Økt', 'Workout')}>
         <ActionList
           actions={[
-            ...(workout.ended_at ? [{ label: t('Endre navn, dato og varighet', 'Change name, date and duration'), icon: 'edit' as const, onClick: () => { setMenu(false); setEditTimes(true); } }] : []),
-            { label: t('Gjenta økt', 'Repeat workout'), icon: 'repeat', onClick: () => void repeatWorkout(id).then(() => navigate('/workout')) },
-            { label: t('Lagre som rutine', 'Save as routine'), icon: 'list', onClick: () => void routineFromWorkout(id).then((rid) => navigate(`/routines/${rid}`)) },
+            ...(workout.ended_at
+              ? [
+                  {
+                    label: t('Endre navn, dato og varighet', 'Change name, date and duration'),
+                    icon: 'edit' as const,
+                    onClick: () => {
+                      setMenu(false);
+                      setEditTimes(true);
+                    },
+                  },
+                ]
+              : []),
+            {
+              label: t('Gjenta økt', 'Repeat workout'),
+              icon: 'repeat',
+              onClick: () => void repeatWorkout(id).then(() => navigate('/workout')),
+            },
+            {
+              label: t('Lagre som rutine', 'Save as routine'),
+              icon: 'list',
+              onClick: () => void routineFromWorkout(id).then((rid) => navigate(`/routines/${rid}`)),
+            },
             {
               label: t('Slett økt', 'Delete workout'),
               icon: 'trash',
@@ -158,7 +232,14 @@ function EditTimesSheet({ workout, onClose }: { workout: Workout; onClose: () =>
         <div className="grid grid-cols-2 gap-2">
           <label className="flex flex-col gap-1.5">
             <span className="text-sm text-muted">{t('Dato', 'Date')}</span>
-            <input id="edit-workout-date" type="date" className={inputClass} value={date} max={toDateInput(new Date())} onChange={(e) => setDate(e.target.value)} />
+            <input
+              id="edit-workout-date"
+              type="date"
+              className={inputClass}
+              value={date}
+              max={toDateInput(new Date())}
+              onChange={(e) => setDate(e.target.value)}
+            />
           </label>
           <label className="flex flex-col gap-1.5">
             <span className="text-sm text-muted">{t('Startet', 'Started')}</span>
@@ -167,7 +248,15 @@ function EditTimesSheet({ workout, onClose }: { workout: Workout; onClose: () =>
         </div>
         <div>
           <div className="mb-1.5 text-sm text-muted">{t('Varighet', 'Duration')}</div>
-          <NumberStepper label={t('Varighet', 'Duration')} value={minutes} step={5} min={5} max={600} onChange={setMinutes} format={(v) => durationShort(v * 60_000)} />
+          <NumberStepper
+            label={t('Varighet', 'Duration')}
+            value={minutes}
+            step={5}
+            min={5}
+            max={600}
+            onChange={setMinutes}
+            format={(v) => durationShort(v * 60_000)}
+          />
         </div>
         {inFuture && <p className="text-sm text-warn">{t('Starttidspunktet er fram i tid.', 'The start time is in the future.')}</p>}
         <Button
@@ -196,8 +285,18 @@ function EditSetSheet({ set, unit, onClose }: { set: WorkoutSet | null; unit: 'k
     <Sheet open={!!set} onClose={onClose} title={t('Rediger set', 'Edit set')}>
       <div className="flex flex-col gap-3">
         <div>
-          <div className="mb-1.5 text-sm text-muted">{t('Vekt', 'Weight')} ({unit})</div>
-          <NumberStepper label={t('Vekt', 'Weight')} size="lg" value={weight} step={unit === 'kg' ? 2.5 : 5} max={unit === 'kg' ? 500 : 1100} onChange={setWeight} format={(v) => num(v)} />
+          <div className="mb-1.5 text-sm text-muted">
+            {t('Vekt', 'Weight')} ({unit})
+          </div>
+          <NumberStepper
+            label={t('Vekt', 'Weight')}
+            size="lg"
+            value={weight}
+            step={unit === 'kg' ? 2.5 : 5}
+            max={unit === 'kg' ? 500 : 1100}
+            onChange={setWeight}
+            format={(v) => num(v)}
+          />
         </div>
         <div>
           <div className="mb-1.5 text-sm text-muted">Reps</div>

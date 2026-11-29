@@ -1,7 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import { cloudPayload, keepLocalSensitive } from './consent';
 
-const profile: Record<string, unknown> = { id: 'u1', updated_at: 'x', deleted: 0, name: 'Ola', bodyweight_kg: 80, height_cm: 180, birth_year: 1990, sex: 'male' };
+const profile: Record<string, unknown> = {
+  id: 'u1',
+  updated_at: 'x',
+  deleted: 0,
+  name: 'Ola',
+  bodyweight_kg: 80,
+  height_cm: 180,
+  birth_year: 1990,
+  sex: 'male',
+};
 
 describe('health data consent', () => {
   it('sends everything with consent', () => {
@@ -17,7 +26,14 @@ describe('health data consent', () => {
   });
 
   it('keeps local body data when a profile without it comes back from the cloud', () => {
-    const remote: Record<string, unknown> = { ...profile, name: 'Ola N', bodyweight_kg: null, height_cm: null, birth_year: null, sex: null };
+    const remote: Record<string, unknown> = {
+      ...profile,
+      name: 'Ola N',
+      bodyweight_kg: null,
+      height_cm: null,
+      birth_year: null,
+      sex: null,
+    };
     expect(keepLocalSensitive(remote, { ...profile }, false)).toMatchObject({ name: 'Ola N', bodyweight_kg: 80, sex: 'male' });
     expect(keepLocalSensitive(remote, { ...profile }, true)).toMatchObject({ bodyweight_kg: null });
   });

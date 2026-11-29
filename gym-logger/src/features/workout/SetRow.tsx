@@ -18,7 +18,6 @@ import { t } from '../../i18n';
 import { SET_TYPE_COLOR } from '../../lib/setTypes';
 import { SUSPICIOUS_KG } from '../../lib/perHand';
 
-
 /**
  * Felt som holder egen tekst mens du skriver. Lagrer kort etter siste tastetrykk (og straks
  * hvis appen lukkes), og når du forlater feltet. Enter kaller `onEnter` med verdien.
@@ -179,14 +178,18 @@ export function SetRow({
     // Manualer: over 50 kg per stk er trolig begge lagt sammen. Si fra hver gang, med «Del på to» rett i varselet.
     if (perHand && kind === 'weight' && kg >= SUSPICIOUS_KG && kg !== set.weight) {
       showToast(
-        t(`${num(v)} ${unit} per manual? Logg vekten på én, ikke begge til sammen.`, `${num(v)} ${unit} per dumbbell? Log the weight of one, not both together.`),
+        t(
+          `${num(v)} ${unit} per manual? Logg vekten på én, ikke begge til sammen.`,
+          `${num(v)} ${unit} per dumbbell? Log the weight of one, not both together.`,
+        ),
         { label: t('Del på to', 'Halve it'), onClick: () => void updateSet(set.id, { weight: Math.round((kg / 2) * 100) / 100 }) },
         9000,
       );
     }
   };
   const secondLabel = kind === 'time' ? t('Sekunder', 'Seconds') : kind === 'cardio' ? t('Minutter', 'Minutes') : 'Reps';
-  const firstLabel = kind === 'cardio' ? t('Distanse', 'Distance') : kind === 'weight' ? t('Vekt', 'Weight') : t('Ekstra vekt', 'Extra weight');
+  const firstLabel =
+    kind === 'cardio' ? t('Distanse', 'Distance') : kind === 'weight' ? t('Vekt', 'Weight') : t('Ekstra vekt', 'Extra weight');
   return (
     <div
       className={`rounded-xl transition-colors ${done ? 'bg-accent-soft/25' : current ? 'bg-raised/60 ring-1 ring-accent/50' : ''}`}
@@ -215,7 +218,11 @@ export function SetRow({
           {prevLabel}
         </button>
         <NumField
-          label={kind === 'weight' ? `${t('Vekt', 'Weight')} set ${label} (${unit})` : `${firstLabel} set ${label} (${cols.first.replace('+', '')})`}
+          label={
+            kind === 'weight'
+              ? `${t('Vekt', 'Weight')} set ${label} (${unit})`
+              : `${firstLabel} set ${label} (${cols.first.replace('+', '')})`
+          }
           field="weight"
           decimal
           done={done}
@@ -232,7 +239,9 @@ export function SetRow({
           field="reps"
           done={done}
           value={timingFrom !== null ? Math.round((now - timingFrom) / 1000) : set.reps}
-          placeholder={targetReps ? `${t('mål', 'goal')} ${targetReps}` : kind === 'time' ? t('sek', 'sec') : kind === 'cardio' ? 'min' : '0'}
+          placeholder={
+            targetReps ? `${t('mål', 'goal')} ${targetReps}` : kind === 'time' ? t('sek', 'sec') : kind === 'cardio' ? 'min' : '0'
+          }
           onCommit={(v) => void updateSet(set.id, { reps: Math.round(v) })}
           onEnter={async (v, el) => {
             // Lagre først, så fullføre: rekkefølgen hindrer at fullføringen overskriver reps.

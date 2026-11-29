@@ -46,7 +46,9 @@ async function consentFor(userId: string) {
 
 /** Det synken trenger av Supabase-klienten (egen type, så den kan testes uten nett). */
 export interface Upserter {
-  from(table: string): { upsert(rows: unknown[], opts: { onConflict: string }): PromiseLike<{ error: { message: string; code?: string } | null }> };
+  from(table: string): {
+    upsert(rows: unknown[], opts: { onConflict: string }): PromiseLike<{ error: { message: string; code?: string } | null }>;
+  };
 }
 
 /** Nektet fordi id-en allerede tilhører en annen bruker (sikkerhetsregelen «own rows»). */
@@ -59,7 +61,11 @@ const isForeignId = (e: { message: string }) => /row-level security/i.test(e.mes
  */
 export async function pushWith(client: Upserter, userId: string): Promise<number> {
   const consent = await consentFor(userId);
-  await db.exercises.where('dirty').equals(1).filter((e) => !e.custom).modify({ dirty: 0 });
+  await db.exercises
+    .where('dirty')
+    .equals(1)
+    .filter((e) => !e.custom)
+    .modify({ dirty: 0 });
   let repaired = 0;
   for (let pass = 0; pass < 3; pass++) {
     let fixed = 0;
@@ -208,7 +214,10 @@ export function friendlySyncError(message: string): string {
     return t('Feil Supabase-nøkkel. Sjekk VITE_SUPABASE_ANON_KEY.', 'Wrong Supabase key. Check VITE_SUPABASE_ANON_KEY.');
   }
   if (m.includes('row-level security') || m.includes('permission denied')) {
-    return t('Tilgang nektet av databasen. Kjør supabase/setup.sql på nytt.', 'Access denied by the database. Run supabase/setup.sql again.');
+    return t(
+      'Tilgang nektet av databasen. Kjør supabase/setup.sql på nytt.',
+      'Access denied by the database. Run supabase/setup.sql again.',
+    );
   }
   return message;
 }

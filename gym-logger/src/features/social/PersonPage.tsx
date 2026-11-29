@@ -52,14 +52,28 @@ export function PersonPage() {
   if (!socialAvailable(user)) {
     return (
       <Page title={`@${handle}`} back>
-        <EmptyState icon="cloud" title={t('Krever konto på nett', 'Needs an online account')} text={t('For å følge andre trenger du en konto som er lagret på nett.', 'To follow others you need an account that is stored online.')} />
+        <EmptyState
+          icon="cloud"
+          title={t('Krever konto på nett', 'Needs an online account')}
+          text={t(
+            'For å følge andre trenger du en konto som er lagret på nett.',
+            'To follow others you need an account that is stored online.',
+          )}
+        />
       </Page>
     );
   }
   if (!socialMode || (myStatus === 'ready' && !mine)) {
     return (
       <Page title={`@${handle}`} back>
-        <EmptyState icon="users" title={t(`Følg @${handle}`, `Follow @${handle}`)} text={t('Bytt til sosial konto og lag en sosial profil for å følge andre.', 'Switch to a social account and create a social profile to follow others.')}>
+        <EmptyState
+          icon="users"
+          title={t(`Følg @${handle}`, `Follow @${handle}`)}
+          text={t(
+            'Bytt til sosial konto og lag en sosial profil for å følge andre.',
+            'Switch to a social account and create a social profile to follow others.',
+          )}
+        >
           <Button
             full
             onClick={() =>
@@ -75,11 +89,20 @@ export function PersonPage() {
       </Page>
     );
   }
-  if (person === null) return <Page title={`@${handle}`} back>{null}</Page>;
+  if (person === null)
+    return (
+      <Page title={`@${handle}`} back>
+        {null}
+      </Page>
+    );
   if (person === 'none') {
     return (
       <Page title={`@${handle}`} back>
-        <EmptyState icon="search" title={t('Fant ikke brukeren', 'User not found')} text={t(`Ingen bruker heter @${handle}.`, `No user is called @${handle}.`)} />
+        <EmptyState
+          icon="search"
+          title={t('Fant ikke brukeren', 'User not found')}
+          text={t(`Ingen bruker heter @${handle}.`, `No user is called @${handle}.`)}
+        />
       </Page>
     );
   }
@@ -90,7 +113,11 @@ export function PersonPage() {
   const self = rel === 'self';
 
   return (
-    <Page title={person.display_name} back actions={!self && <IconButton icon="more" label={t('Valg', 'Options')} onClick={() => setMenu(true)} />}>
+    <Page
+      title={person.display_name}
+      back
+      actions={!self && <IconButton icon="more" label={t('Valg', 'Options')} onClick={() => setMenu(true)} />}
+    >
       <div className="flex flex-col items-center pt-2 pb-4 text-center">
         <Avatar name={person.display_name} color={person.color} size={80} />
         <h2 className="mt-3 text-2xl font-bold">{person.display_name}</h2>
@@ -114,28 +141,57 @@ export function PersonPage() {
       {self || rel === 'following' || person.visibility === 3 ? (
         <FeedList userId={person.user_id} />
       ) : (
-        <EmptyState icon="lock" title={t('Privat profil', 'Private profile')} text={t('Følg for å se øktene og nivået.', 'Follow to see their workouts and level.')} />
+        <EmptyState
+          icon="lock"
+          title={t('Privat profil', 'Private profile')}
+          text={t('Følg for å se øktene og nivået.', 'Follow to see their workouts and level.')}
+        />
       )}
 
       <Sheet open={menu} onClose={() => setMenu(false)} title={person.display_name}>
         <ActionList
           actions={[
             ...(followsMe
-              ? [{ label: t('Fjern som følger', 'Remove follower'), icon: 'x' as const, onClick: async () => {
-                  setMenu(false);
-                  if (await askConfirm(t(`Fjerne ${person.display_name} som følger? Personen får ikke beskjed.`, `Remove ${person.display_name} as a follower? They won't be notified.`), { confirmLabel: t('Fjern', 'Remove') })) {
-                    await removeFollower(person.user_id).catch((e) => showToast(errorText(e)));
-                  }
-                } }]
+              ? [
+                  {
+                    label: t('Fjern som følger', 'Remove follower'),
+                    icon: 'x' as const,
+                    onClick: async () => {
+                      setMenu(false);
+                      if (
+                        await askConfirm(
+                          t(
+                            `Fjerne ${person.display_name} som følger? Personen får ikke beskjed.`,
+                            `Remove ${person.display_name} as a follower? They won't be notified.`,
+                          ),
+                          { confirmLabel: t('Fjern', 'Remove') },
+                        )
+                      ) {
+                        await removeFollower(person.user_id).catch((e) => showToast(errorText(e)));
+                      }
+                    },
+                  },
+                ]
               : []),
-            { label: t('Rapporter', 'Report'), icon: 'info' as const, onClick: () => {
+            {
+              label: t('Rapporter', 'Report'),
+              icon: 'info' as const,
+              onClick: () => {
                 setMenu(false);
                 setReport(true);
-              } },
-            { label: t('Blokker', 'Block'), icon: 'lock' as const, danger: true, onClick: async () => {
+              },
+            },
+            {
+              label: t('Blokker', 'Block'),
+              icon: 'lock' as const,
+              danger: true,
+              onClick: async () => {
                 setMenu(false);
                 const ok = await askConfirm(
-                  t(`${person.display_name} kan ikke se profilen din, finne deg eller følge deg, og dere slutter å følge hverandre. Personen får ikke beskjed.`, `${person.display_name} won't be able to see your profile, find you or follow you, and you'll stop following each other. They won't be notified.`),
+                  t(
+                    `${person.display_name} kan ikke se profilen din, finne deg eller følge deg, og dere slutter å følge hverandre. Personen får ikke beskjed.`,
+                    `${person.display_name} won't be able to see your profile, find you or follow you, and you'll stop following each other. They won't be notified.`,
+                  ),
                   { title: t(`Blokkere ${person.display_name}?`, `Block ${person.display_name}?`), confirmLabel: t('Blokker', 'Block') },
                 );
                 if (!ok) return;
@@ -146,7 +202,8 @@ export function PersonPage() {
                 } catch (e) {
                   showToast(errorText(e));
                 }
-              } },
+              },
+            },
           ]}
         />
       </Sheet>

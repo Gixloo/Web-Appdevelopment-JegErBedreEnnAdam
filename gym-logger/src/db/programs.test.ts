@@ -43,19 +43,32 @@ describe('applying programs', () => {
   it('replaces only unchanged program routines and old starter routines, never your own', async () => {
     // Gammel startrutine fra før programbiblioteket (uten source) + en egen rutine.
     const legacy = TEMPLATES.fullbody[0];
-    await saveRoutine({ name: legacy.name, notes: '' }, legacy.exercises.map(([exercise_id]) => ({ exercise_id, target_sets: 3, target_reps: 10, rest_seconds: 90 })));
-    await db.routines.toCollection().modify((r) => { delete r.source; }); // som laget før kolonnen fantes
-    const own = await saveRoutine({ name: 'Min egen', notes: '' }, [{ exercise_id: 'ex-benkpress', target_sets: 3, target_reps: 8, rest_seconds: 120 }]);
+    await saveRoutine(
+      { name: legacy.name, notes: '' },
+      legacy.exercises.map(([exercise_id]) => ({ exercise_id, target_sets: 3, target_reps: 10, rest_seconds: 90 })),
+    );
+    await db.routines.toCollection().modify((r) => {
+      delete r.source;
+    }); // som laget før kolonnen fantes
+    const own = await saveRoutine({ name: 'Min egen', notes: '' }, [
+      { exercise_id: 'ex-benkpress', target_sets: 3, target_reps: 8, rest_seconds: 120 },
+    ]);
 
     await applyProgram('ppl3', 'hypertrophy', 'add');
     expect((await replaceableRoutines()).map((r) => r.name).sort()).toEqual(['Bein', 'Fullkropp A', 'Pull', 'Push'].sort());
 
     // Redigering gjør en programrutine til din egen.
     const push = (await db.routines.toArray()).find((r) => r.name === 'Push')!;
-    await saveRoutine({ id: push.id, name: 'Push', notes: '' }, (await routineItems(push.id)).map((i) => ({ ...i })));
+    await saveRoutine(
+      { id: push.id, name: 'Push', notes: '' },
+      (await routineItems(push.id)).map((i) => ({ ...i })),
+    );
 
     await applyProgram('ul4', 'hypertrophy', 'replace');
-    const names = (await db.routines.toArray()).filter((r) => !r.deleted).map((r) => r.name).sort();
+    const names = (await db.routines.toArray())
+      .filter((r) => !r.deleted)
+      .map((r) => r.name)
+      .sort();
     expect(names).toEqual(['Min egen', 'Overkropp', 'Overkropp B', 'Push', 'Underkropp', 'Underkropp B'].sort());
     expect((await db.routines.get(own))?.deleted).toBe(0);
   });

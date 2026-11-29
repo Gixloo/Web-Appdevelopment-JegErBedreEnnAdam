@@ -46,13 +46,27 @@ describe('publisering til feeden', () => {
     const [a] = await feed();
     expect(a.id).toBe(w);
     expect(a.name).toBe('Push');
-    expect(a.data.exercises.map((e) => [e.exercise_id, e.sets.length])).toEqual([['ex-benkpress', 1], ['ex-pull-ups', 1]]);
+    expect(a.data.exercises.map((e) => [e.exercise_id, e.sets.length])).toEqual([
+      ['ex-benkpress', 1],
+      ['ex-pull-ups', 1],
+    ]);
     expect(a.data.exercises[0].sets[0]).toMatchObject({ weight: 100, reps: 5, set_type: 'normal' });
     expect(a.data.volume_kg).toBe(500);
     expect(a.data.tier).toEqual(ctx.tier);
     // Benk: Epley 100 × (1 + 5/30) = 116,7. Pull-ups (kroppsvekt + 10) sendes ikke.
     expect(a.data.lifts).toEqual({ 'ex-benkpress': 116.7 });
-    expect(Object.keys(a.data).sort()).toEqual(['duration_s', 'exercises', 'lifts', 'muscles', 'records', 'reps', 'sets', 'tier', 'version', 'volume_kg']);
+    expect(Object.keys(a.data).sort()).toEqual([
+      'duration_s',
+      'exercises',
+      'lifts',
+      'muscles',
+      'records',
+      'reps',
+      'sets',
+      'tier',
+      'version',
+      'volume_kg',
+    ]);
     expect(JSON.stringify(a)).not.toMatch(/bodyweight_kg|weight_kg|"bw"/);
     // Pull-ups logges med ekstravekten (+10), ikke kroppsvekt + 10.
     expect(a.data.exercises[1]).toMatchObject({ kind: 'bodyweight', sets: [{ weight: 10, reps: 8 }] });
@@ -112,7 +126,12 @@ describe('publisering til feeden', () => {
 
   it('prøver igjen etter en feil (f.eks. uten nett)', async () => {
     await workout();
-    const failing: SocialBackend = { ...me, publish: async () => { throw new Error('offline'); } };
+    const failing: SocialBackend = {
+      ...me,
+      publish: async () => {
+        throw new Error('offline');
+      },
+    };
     await expect(syncActivities(failing, ctx, since)).rejects.toThrow('offline');
     expect(await syncActivities(me, ctx, since)).toEqual({ published: 1, removed: 0 });
     expect(await db.kv.get('social-published')).toBeTruthy();

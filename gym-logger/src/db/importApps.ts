@@ -51,7 +51,13 @@ export function parseCSV(text: string): Record<string, string>[] {
 
 // ---------- Øvelsesnavn ----------
 
-const norm = (s: string) => s.toLowerCase().replace(/\bbiceps?\b/g, 'bicep').replace(/\btriceps?\b/g, 'tricep').replace(/[^a-z0-9]+/g, ' ').trim();
+const norm = (s: string) =>
+  s
+    .toLowerCase()
+    .replace(/\bbiceps?\b/g, 'bicep')
+    .replace(/\btriceps?\b/g, 'tricep')
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim();
 
 /** Navn fra Hevy/Strong som ikke treffes automatisk. Nøkkel: normalisert navn. */
 const NAME_MAP: Record<string, string> = {
@@ -200,7 +206,14 @@ function buildBackup(source: ImportSource, rows: FlatSet[]): Backup {
       const items = list.filter((r) => r.exercise === name);
       const ex = exerciseFor(name, items[0]);
       const weid = `${wid}-${pos}`;
-      wes.push({ ...row(weid), workout_id: wid, exercise_id: ex.id, position: pos, rest_seconds: 120, notes: items[0].exerciseNotes } as Row);
+      wes.push({
+        ...row(weid),
+        workout_id: wid,
+        exercise_id: ex.id,
+        position: pos,
+        rest_seconds: 120,
+        notes: items[0].exerciseNotes,
+      } as Row);
       items.forEach((r, i) => {
         // Kondisjon: minutter i reps-feltet. Tid: sekunder.
         const reps = ex.kind === 'cardio' ? Math.round((r.seconds / 60) * 10) / 10 : ex.kind === 'time' ? r.seconds || r.reps : r.reps;
@@ -218,7 +231,14 @@ function buildBackup(source: ImportSource, rows: FlatSet[]): Backup {
         } as Row);
       });
     });
-    workouts.push({ ...row(wid), routine_id: null, name: first.workoutName || SOURCE_LABEL[source], started_at: first.start, ended_at: first.end ?? first.start, notes: first.workoutNotes } as Row);
+    workouts.push({
+      ...row(wid),
+      routine_id: null,
+      name: first.workoutName || SOURCE_LABEL[source],
+      started_at: first.start,
+      ended_at: first.end ?? first.start,
+      notes: first.workoutNotes,
+    } as Row);
   }
   return { app: 'repgrade', version: 2, exported_at: stamp, tables: { exercises, workouts, workout_exercises: wes, sets } };
 }
@@ -329,5 +349,10 @@ export function convertImport(text: string, unit: 'kg' | 'lbs'): { source: Impor
   const rows = parseCSV(trimmed);
   if (isHevy(rows)) return { source: 'hevy', data: hevyToBackup(rows) };
   if (isStrong(rows)) return { source: 'strong', data: strongToBackup(rows, unit) };
-  throw new Error(t('Fant ikke ut hvilken app filen kommer fra. Bruk eksporten fra RepGrade, Lyfto, Hevy eller Strong.', 'Could not tell which app the file is from. Use the export from RepGrade, Lyfto, Hevy or Strong.'));
+  throw new Error(
+    t(
+      'Fant ikke ut hvilken app filen kommer fra. Bruk eksporten fra RepGrade, Lyfto, Hevy eller Strong.',
+      'Could not tell which app the file is from. Use the export from RepGrade, Lyfto, Hevy or Strong.',
+    ),
+  );
 }

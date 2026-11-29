@@ -119,7 +119,8 @@ export interface Reaction {
   created_at: string;
 }
 
-export type NotificationKind = 'follow_request' | 'follow_accepted' | 'new_follower' | 'reaction' | 'challenge_invite' | 'challenge_joined' | 'badge';
+export type NotificationKind =
+  'follow_request' | 'follow_accepted' | 'new_follower' | 'reaction' | 'challenge_invite' | 'challenge_joined' | 'badge';
 export interface SocialNotification {
   id: string;
   user_id: string;

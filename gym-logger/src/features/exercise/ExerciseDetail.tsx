@@ -34,21 +34,75 @@ type Metric = keyof Pick<SessionPoint, 'heaviest' | 'e1rm' | 'volume' | 'maxReps
 /** Grafvalg per øvelsestype. `weightUnit` betyr at verdien er kg og skal vises i valgt enhet. */
 const METRICS: Record<ExerciseKind, { key: Metric; label: string; suffix: 'weight' | 'reps' | 'sec' | 'min' | 'km' }[]> = {
   weight: [
-    { key: 'e1rm', get label() { return t('Beregnet 1RM', 'Estimated 1RM'); }, suffix: 'weight' },
-    { key: 'heaviest', get label() { return t('Tyngste set', 'Heaviest set'); }, suffix: 'weight' },
-    { key: 'volume', get label() { return t('Volum', 'Volume'); }, suffix: 'weight' },
+    {
+      key: 'e1rm',
+      get label() {
+        return t('Beregnet 1RM', 'Estimated 1RM');
+      },
+      suffix: 'weight',
+    },
+    {
+      key: 'heaviest',
+      get label() {
+        return t('Tyngste set', 'Heaviest set');
+      },
+      suffix: 'weight',
+    },
+    {
+      key: 'volume',
+      get label() {
+        return t('Volum', 'Volume');
+      },
+      suffix: 'weight',
+    },
   ],
   bodyweight: [
-    { key: 'maxReps', get label() { return t('Flest reps i ett set', 'Most reps in a set'); }, suffix: 'reps' },
-    { key: 'totalReps', get label() { return t('Reps totalt', 'Total reps'); }, suffix: 'reps' },
+    {
+      key: 'maxReps',
+      get label() {
+        return t('Flest reps i ett set', 'Most reps in a set');
+      },
+      suffix: 'reps',
+    },
+    {
+      key: 'totalReps',
+      get label() {
+        return t('Reps totalt', 'Total reps');
+      },
+      suffix: 'reps',
+    },
   ],
   time: [
-    { key: 'maxReps', get label() { return t('Lengste set', 'Longest set'); }, suffix: 'sec' },
-    { key: 'totalReps', get label() { return t('Total tid', 'Total time'); }, suffix: 'sec' },
+    {
+      key: 'maxReps',
+      get label() {
+        return t('Lengste set', 'Longest set');
+      },
+      suffix: 'sec',
+    },
+    {
+      key: 'totalReps',
+      get label() {
+        return t('Total tid', 'Total time');
+      },
+      suffix: 'sec',
+    },
   ],
   cardio: [
-    { key: 'distance', get label() { return t('Distanse', 'Distance'); }, suffix: 'km' },
-    { key: 'totalReps', get label() { return t('Tid', 'Time'); }, suffix: 'min' },
+    {
+      key: 'distance',
+      get label() {
+        return t('Distanse', 'Distance');
+      },
+      suffix: 'km',
+    },
+    {
+      key: 'totalReps',
+      get label() {
+        return t('Tid', 'Time');
+      },
+      suffix: 'min',
+    },
   ],
 };
 
@@ -73,7 +127,11 @@ export function ExerciseDetail() {
   const kind: ExerciseKind = data?.exercise?.kind ?? 'weight';
   const metric = METRICS[kind][Math.min(metricIdx, METRICS[kind].length - 1)];
   const fmt = (v: number) =>
-    metric.suffix === 'weight' ? `${num(toDisplay(v, unit))} ${unit}` : metric.suffix === 'sec' ? duration(v * 1000) : `${num(v, 1)} ${metric.suffix}`;
+    metric.suffix === 'weight'
+      ? `${num(toDisplay(v, unit))} ${unit}`
+      : metric.suffix === 'sec'
+        ? duration(v * 1000)
+        : `${num(v, 1)} ${metric.suffix}`;
   const [range, setRange] = useRange();
   const periodSessions = useMemo(() => {
     const b = rangeBounds(range);
@@ -89,7 +147,12 @@ export function ExerciseDetail() {
     [periodSessions, metric, unit],
   );
 
-  if (!data) return <Page title="" back>{null}</Page>;
+  if (!data)
+    return (
+      <Page title="" back>
+        {null}
+      </Page>
+    );
   const { exercise, sessions } = data;
   if (!exercise) {
     return (
@@ -108,8 +171,16 @@ export function ExerciseDetail() {
       back
       actions={
         <>
-          <IconButton icon="star" filled={fav} className={fav ? 'text-warn' : ''} label={fav ? t('Fjern fra favoritter', 'Remove from favourites') : t('Legg til i favoritter', 'Add to favourites')} onClick={() => void toggleFavorite(exercise.id)} />
-          {exercise.custom ? <IconButton icon="edit" label={t('Rediger øvelse', 'Edit exercise')} onClick={() => setEditing(true)} /> : null}
+          <IconButton
+            icon="star"
+            filled={fav}
+            className={fav ? 'text-warn' : ''}
+            label={fav ? t('Fjern fra favoritter', 'Remove from favourites') : t('Legg til i favoritter', 'Add to favourites')}
+            onClick={() => void toggleFavorite(exercise.id)}
+          />
+          {exercise.custom ? (
+            <IconButton icon="edit" label={t('Rediger øvelse', 'Edit exercise')} onClick={() => setEditing(true)} />
+          ) : null}
         </>
       }
     >
@@ -153,106 +224,141 @@ export function ExerciseDetail() {
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block text-sm font-semibold">{t('Se øvelsen i 3D', 'Watch it in 3D')}</span>
-                <span className="block text-xs text-muted">{t('Animert demo av riktig teknikk', 'Animated demo of the right technique')}</span>
+                <span className="block text-xs text-muted">
+                  {t('Animert demo av riktig teknikk', 'Animated demo of the right technique')}
+                </span>
               </span>
               <Demo3DBadge />
             </button>
           )}
           {sessions.length === 0 ? (
-        <EmptyState icon="chart" title={t('Ingen fullførte sets', 'No completed sets')} text={t('Logg øvelsen i en økt for å se rekorder og grafer.', 'Log the exercise in a workout to see records and charts.')} />
-      ) : (
-        <>
-          <DumbbellCheck only={exercise.id} />
-          {perHand(exercise) && (
-            <div className="mb-3 flex items-start gap-2.5 rounded-xl border border-line bg-raised px-3 py-2.5 text-xs text-muted" data-per-hand-history>
-              <Icon name="info" size={15} className="mt-0.5 shrink-0 text-faint" />
-              <span className="flex-1">
-                {perHandHint(perHand(exercise)!)}{' '}
-                <button
-                  type="button"
-                  className="font-semibold text-accent"
-                  onClick={async () => {
-                    const ok = await askConfirm(
-                      t(
-                        'Alle vektene du har logget på denne øvelsen deles på to. Bruk dette hvis du har skrevet inn begge manualene til sammen. Styrkenivå og rekorder regnes ut på nytt.',
-                        'All weights you have logged for this exercise are halved. Use this if you entered both dumbbells together. Strength level and records are recalculated.',
-                      ),
-                      { confirmLabel: t('Del på to', 'Halve'), title: t('Logget feil?', 'Logged wrong?'), danger: false },
-                    );
-                    if (!ok) return;
-                    const prev = await halveSetWeights(await setIdsForExercise(exercise.id));
-                    undoToast(t(`Vektene er delt på to (${prev.length} set)`, `Weights halved (${prev.length} sets)`), () => restoreSetWeights(prev));
-                  }}
+            <EmptyState
+              icon="chart"
+              title={t('Ingen fullførte sets', 'No completed sets')}
+              text={t('Logg øvelsen i en økt for å se rekorder og grafer.', 'Log the exercise in a workout to see records and charts.')}
+            />
+          ) : (
+            <>
+              <DumbbellCheck only={exercise.id} />
+              {perHand(exercise) && (
+                <div
+                  className="mb-3 flex items-start gap-2.5 rounded-xl border border-line bg-raised px-3 py-2.5 text-xs text-muted"
+                  data-per-hand-history
                 >
-                  {t('Logget feil? Del alle på to', 'Logged wrong? Halve all')}
-                </button>
-              </span>
-            </div>
-          )}
-          <div className="mb-1.5 text-xs font-semibold text-faint">{t('Rekorder · alle tider', 'Records · all time')}</div>
-          <Records kind={kind} sessions={sessions} unit={unit} />
+                  <Icon name="info" size={15} className="mt-0.5 shrink-0 text-faint" />
+                  <span className="flex-1">
+                    {perHandHint(perHand(exercise)!)}{' '}
+                    <button
+                      type="button"
+                      className="font-semibold text-accent"
+                      onClick={async () => {
+                        const ok = await askConfirm(
+                          t(
+                            'Alle vektene du har logget på denne øvelsen deles på to. Bruk dette hvis du har skrevet inn begge manualene til sammen. Styrkenivå og rekorder regnes ut på nytt.',
+                            'All weights you have logged for this exercise are halved. Use this if you entered both dumbbells together. Strength level and records are recalculated.',
+                          ),
+                          { confirmLabel: t('Del på to', 'Halve'), title: t('Logget feil?', 'Logged wrong?'), danger: false },
+                        );
+                        if (!ok) return;
+                        const prev = await halveSetWeights(await setIdsForExercise(exercise.id));
+                        undoToast(t(`Vektene er delt på to (${prev.length} set)`, `Weights halved (${prev.length} sets)`), () =>
+                          restoreSetWeights(prev),
+                        );
+                      }}
+                    >
+                      {t('Logget feil? Del alle på to', 'Logged wrong? Halve all')}
+                    </button>
+                  </span>
+                </div>
+              )}
+              <div className="mb-1.5 text-xs font-semibold text-faint">{t('Rekorder · alle tider', 'Records · all time')}</div>
+              <Records kind={kind} sessions={sessions} unit={unit} />
 
-          <div className="mt-5 mb-1.5 text-xs font-semibold text-faint">{t('Graf og økter · velg tidsrom', 'Chart and workouts · choose a range')}</div>
-          <div>
-            <RangePicker value={range} onChange={setRange} years={years} />
-          </div>
-          <div className="-mx-4 mt-2 flex gap-2 overflow-x-auto px-4">
-            {METRICS[kind].map((m, i) => (
-              <Chip key={m.key} active={metric.key === m.key} onClick={() => setMetricIdx(i)}>
-                {m.label}
-              </Chip>
-            ))}
-          </div>
-
-          <Card className="mt-3 p-2 pt-4">
-            {chart.length < 2 ? (
-              <p className="p-6 text-center text-muted">
-                {sessions.length >= 2
-                  ? t('For få økter i denne perioden til en graf. Velg et lengre tidsrom.', 'Too few workouts in this period for a chart. Choose a longer range.')
-                  : t('Grafen vises når du har logget øvelsen minst to ganger.', 'The chart appears once you have logged the exercise at least twice.')}
-              </p>
-            ) : (
-              <div className="h-56" role="img" aria-label={`${t('Graf', 'Chart')}: ${metric.label} ${t('over tid', 'over time')}`}>
-                <ResponsiveContainer width="100%" height="100%">
-                  <LineChart data={chart} margin={{ top: 8, right: 12, left: -8, bottom: 0 }}>
-                    <CartesianGrid stroke="#232a26" vertical={false} />
-                    <XAxis dataKey="date" stroke="#66706a" tick={{ fontSize: 11 }} tickLine={false} axisLine={false} minTickGap={16} />
-                    <YAxis stroke="#66706a" tick={{ fontSize: 11 }} tickLine={false} axisLine={false} width={44} domain={['auto', 'auto']} />
-                    <Tooltip
-                      contentStyle={{ background: '#161b18', border: '1px solid #232a26', borderRadius: 12, color: '#f2f5f3' }}
-                      labelStyle={{ color: '#9ba59f' }}
-                      formatter={(v) => [metric.suffix === 'weight' ? `${num(Number(v))} ${unit}` : fmt(Number(v)), metric.label]}
-                    />
-                    <Line type="monotone" dataKey="value" stroke={currentAccent().accent} strokeWidth={2.5} dot={{ r: 3, fill: 'var(--color-accent, #34c56a)', strokeWidth: 0 }} activeDot={{ r: 5, fill: '#7dffaa' }} />
-                  </LineChart>
-                </ResponsiveContainer>
+              <div className="mt-5 mb-1.5 text-xs font-semibold text-faint">
+                {t('Graf og økter · velg tidsrom', 'Chart and workouts · choose a range')}
               </div>
-            )}
-          </Card>
+              <div>
+                <RangePicker value={range} onChange={setRange} years={years} />
+              </div>
+              <div className="-mx-4 mt-2 flex gap-2 overflow-x-auto px-4">
+                {METRICS[kind].map((m, i) => (
+                  <Chip key={m.key} active={metric.key === m.key} onClick={() => setMetricIdx(i)}>
+                    {m.label}
+                  </Chip>
+                ))}
+              </div>
 
-          {kind === 'weight' && <OneRepMaxTable oneRm={Math.max(...sessions.map((s) => s.e1rm))} equipment={exercise.equipment} />}
+              <Card className="mt-3 p-2 pt-4">
+                {chart.length < 2 ? (
+                  <p className="p-6 text-center text-muted">
+                    {sessions.length >= 2
+                      ? t(
+                          'For få økter i denne perioden til en graf. Velg et lengre tidsrom.',
+                          'Too few workouts in this period for a chart. Choose a longer range.',
+                        )
+                      : t(
+                          'Grafen vises når du har logget øvelsen minst to ganger.',
+                          'The chart appears once you have logged the exercise at least twice.',
+                        )}
+                  </p>
+                ) : (
+                  <div className="h-56" role="img" aria-label={`${t('Graf', 'Chart')}: ${metric.label} ${t('over tid', 'over time')}`}>
+                    <ResponsiveContainer width="100%" height="100%">
+                      <LineChart data={chart} margin={{ top: 8, right: 12, left: -8, bottom: 0 }}>
+                        <CartesianGrid stroke="#232a26" vertical={false} />
+                        <XAxis dataKey="date" stroke="#66706a" tick={{ fontSize: 11 }} tickLine={false} axisLine={false} minTickGap={16} />
+                        <YAxis
+                          stroke="#66706a"
+                          tick={{ fontSize: 11 }}
+                          tickLine={false}
+                          axisLine={false}
+                          width={44}
+                          domain={['auto', 'auto']}
+                        />
+                        <Tooltip
+                          contentStyle={{ background: '#161b18', border: '1px solid #232a26', borderRadius: 12, color: '#f2f5f3' }}
+                          labelStyle={{ color: '#9ba59f' }}
+                          formatter={(v) => [metric.suffix === 'weight' ? `${num(Number(v))} ${unit}` : fmt(Number(v)), metric.label]}
+                        />
+                        <Line
+                          type="monotone"
+                          dataKey="value"
+                          stroke={currentAccent().accent}
+                          strokeWidth={2.5}
+                          dot={{ r: 3, fill: 'var(--color-accent, #34c56a)', strokeWidth: 0 }}
+                          activeDot={{ r: 5, fill: '#7dffaa' }}
+                        />
+                      </LineChart>
+                    </ResponsiveContainer>
+                  </div>
+                )}
+              </Card>
 
-          <SectionTitle>{t('Økter', 'Workouts')}</SectionTitle>
-          <ul className="flex flex-col gap-2">
-            {[...periodSessions].reverse().map((p) => (
-              <li key={p.workoutId}>
-                <button type="button" className="w-full text-left" onClick={() => navigate(`/history/${p.workoutId}`)}>
-                  <Card className="p-3">
-                    <div className="mb-1 text-sm text-muted">{dateShort(p.date)}</div>
-                    <div className="font-num flex flex-wrap items-center gap-x-3 gap-y-1">
-                      {p.sets.map((s) => (
-                        <span key={s.id} className="inline-flex items-center gap-1">
-                          <span className="font-semibold">{formatSet(s, kind, unit)}</span>
-                          {prMap.get(s.id)?.map((k) => <PRBadge key={k} label={PR_LABEL[k]} />)}
-                        </span>
-                      ))}
-                    </div>
-                  </Card>
-                </button>
-              </li>
-            ))}
-          </ul>
-        </>
+              {kind === 'weight' && <OneRepMaxTable oneRm={Math.max(...sessions.map((s) => s.e1rm))} equipment={exercise.equipment} />}
+
+              <SectionTitle>{t('Økter', 'Workouts')}</SectionTitle>
+              <ul className="flex flex-col gap-2">
+                {[...periodSessions].reverse().map((p) => (
+                  <li key={p.workoutId}>
+                    <button type="button" className="w-full text-left" onClick={() => navigate(`/history/${p.workoutId}`)}>
+                      <Card className="p-3">
+                        <div className="mb-1 text-sm text-muted">{dateShort(p.date)}</div>
+                        <div className="font-num flex flex-wrap items-center gap-x-3 gap-y-1">
+                          {p.sets.map((s) => (
+                            <span key={s.id} className="inline-flex items-center gap-1">
+                              <span className="font-semibold">{formatSet(s, kind, unit)}</span>
+                              {prMap.get(s.id)?.map((k) => (
+                                <PRBadge key={k} label={PR_LABEL[k]} />
+                              ))}
+                            </span>
+                          ))}
+                        </div>
+                      </Card>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </>
           )}
         </>
       )}
@@ -272,7 +378,11 @@ function Records({ kind, sessions, unit }: { kind: ExerciseKind; sessions: Sessi
     const bestVol = max('volume');
     tiles = [
       { label: t('Tyngste', 'Heaviest'), value: num(toDisplay(bestWeight.weight, unit)), sub: `× ${bestWeight.reps}` },
-      { label: t('Beste 1RM', 'Best 1RM'), value: num(toDisplay(estimate1RM(best1.weight, best1.reps), unit), 0), sub: `${num(toDisplay(best1.weight, unit))} × ${best1.reps}` },
+      {
+        label: t('Beste 1RM', 'Best 1RM'),
+        value: num(toDisplay(estimate1RM(best1.weight, best1.reps), unit), 0),
+        sub: `${num(toDisplay(best1.weight, unit))} × ${best1.reps}`,
+      },
       { label: t('Mest volum', 'Most volume'), value: num(toDisplay(bestVol.volume, unit), 0), sub: dateShort(bestVol.date) },
     ];
   } else if (kind === 'bodyweight') {
@@ -311,7 +421,11 @@ function Records({ kind, sessions, unit }: { kind: ExerciseKind; sessions: Sessi
           </div>
         ))}
       </div>
-      {kind === 'weight' && <p className="mt-1 text-center text-xs text-faint">{t('Alle vekter i', 'All weights in')} {unit}</p>}
+      {kind === 'weight' && (
+        <p className="mt-1 text-center text-xs text-faint">
+          {t('Alle vekter i', 'All weights in')} {unit}
+        </p>
+      )}
     </>
   );
 }

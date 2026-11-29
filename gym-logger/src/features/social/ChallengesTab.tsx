@@ -48,7 +48,10 @@ export function ChallengesTab() {
         <span className="min-w-0 flex-1">
           <span className={`block font-semibold ${stacked ? 'line-clamp-2' : 'truncate'}`}>{c.title}</span>
           <span className={`block text-xs text-faint ${stacked ? '' : 'truncate'}`}>
-            {invites.includes(c) ? t(`Fra ${person(c.creator)?.display_name ?? '…'}`, `From ${person(c.creator)?.display_name ?? '…'}`) : kindName(c.kind)} · {t(`${count(c)} med`, `${count(c)} in`)} ·{' '}
+            {invites.includes(c)
+              ? t(`Fra ${person(c.creator)?.display_name ?? '…'}`, `From ${person(c.creator)?.display_name ?? '…'}`)
+              : kindName(c.kind)}{' '}
+            · {t(`${count(c)} med`, `${count(c)} in`)} ·{' '}
             {right === null ? t(`ferdig ${dateShort(c.ends_at)}`, `ended ${dateShort(c.ends_at)}`) : timeLeft(c)}
           </span>
         </span>
@@ -75,7 +78,12 @@ export function ChallengesTab() {
                     <Button className="min-h-10 flex-1 px-3 text-sm" onClick={() => void respond(c, true)}>
                       {t('Bli med', 'Join')}
                     </Button>
-                    <Button variant="secondary" aria-label={t(`Avslå ${c.title}`, `Decline ${c.title}`)} className="min-h-10 flex-1 px-3 text-sm" onClick={() => void respond(c, false)}>
+                    <Button
+                      variant="secondary"
+                      aria-label={t(`Avslå ${c.title}`, `Decline ${c.title}`)}
+                      className="min-h-10 flex-1 px-3 text-sm"
+                      onClick={() => void respond(c, false)}
+                    >
                       {t('Avslå', 'Decline')}
                     </Button>
                   </span>,
@@ -90,10 +98,19 @@ export function ChallengesTab() {
       <SectionTitle>{t('Pågår', 'Active')}</SectionTitle>
       {active.length ? (
         <Card>
-          <ul className="divide-y divide-line">{active.map((c) => row(c, <Icon name="chevron" size={18} className="shrink-0 text-faint" />))}</ul>
+          <ul className="divide-y divide-line">
+            {active.map((c) => row(c, <Icon name="chevron" size={18} className="shrink-0 text-faint" />))}
+          </ul>
         </Card>
       ) : (
-        <EmptyState icon="trophy" title={t('Ingen utfordringer ennå', 'No challenges yet')} text={t('Utfordre en venn: flest økter, mest volum, ukemål eller et løft.', 'Challenge a friend: most workouts, most volume, a weekly goal or a lift.')} />
+        <EmptyState
+          icon="trophy"
+          title={t('Ingen utfordringer ennå', 'No challenges yet')}
+          text={t(
+            'Utfordre en venn: flest økter, mest volum, ukemål eller et løft.',
+            'Challenge a friend: most workouts, most volume, a weekly goal or a lift.',
+          )}
+        />
       )}
 
       {ended.length > 0 && (

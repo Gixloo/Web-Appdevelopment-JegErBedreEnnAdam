@@ -23,7 +23,10 @@ export function BadgeRow({ userId }: { userId: string }) {
     <div className="mt-3">
       <ul aria-label={t('Merker', 'Badges')} className="flex flex-wrap gap-1.5">
         {shown.map((b) => (
-          <li key={b.id} className="inline-flex items-center gap-1 rounded-full border border-accent/30 bg-accent-soft/30 px-2.5 py-1 text-xs font-medium text-accent-strong">
+          <li
+            key={b.id}
+            className="inline-flex items-center gap-1 rounded-full border border-accent/30 bg-accent-soft/30 px-2.5 py-1 text-xs font-medium text-accent-strong"
+          >
             <span aria-hidden="true">{badgeIcon(b)}</span>
             {badgeText(b)}
           </li>

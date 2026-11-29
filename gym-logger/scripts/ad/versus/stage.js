@@ -7,11 +7,21 @@ const lerp = (a, b, x) => a + (b - a) * x;
 const io = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
 const out = (x) => 1 - Math.pow(1 - x, 3);
 const out5 = (x) => 1 - Math.pow(1 - x, 5);
-const back = (x) => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); };
-const rnd = (i) => { const x = Math.sin(i * 12.9898 + 78.233) * 43758.5453; return x - Math.floor(x); };
+const back = (x) => {
+  const c1 = 1.70158,
+    c3 = c1 + 1;
+  return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2);
+};
+const rnd = (i) => {
+  const x = Math.sin(i * 12.9898 + 78.233) * 43758.5453;
+  return x - Math.floor(x);
+};
 
 // Slagene i lyden (librosa) og de harde klippene i referansen
-const B = [0.28, 0.91, 1.53, 2.18, 2.81, 3.44, 4.06, 4.69, 5.32, 5.94, 6.57, 7.22, 7.85, 8.48, 9.1, 9.73, 10.38, 11.03, 11.66, 12.28, 12.91, 13.56, 14.35, 15.07, 15.72];
+const B = [
+  0.28, 0.91, 1.53, 2.18, 2.81, 3.44, 4.06, 4.69, 5.32, 5.94, 6.57, 7.22, 7.85, 8.48, 9.1, 9.73, 10.38, 11.03, 11.66, 12.28, 12.91, 13.56,
+  14.35, 15.07, 15.72,
+];
 const C = { pill: 6.2, talk: 7.06, but: 7.52, me1: 8.01, me2: 8.48, hero: 9.03, word: 9.73, end: 15.07, stop: 16.3 };
 
 // ---------- Konkurrentene: et nytt kort på hvert slag ----------
@@ -28,12 +38,20 @@ const CARDS = [
   [4.69, 5.32, 'Lyfto', '', 'i'],
 ];
 const ROW = [5.32, C.pill];
-const CLABELS = [[0.15, 1.53, '“The social one”'], [1.66, 2.81, '“The classic”'], [3.85, 5.32, '“Clean & simple”'], [5.45, C.pill, '“Everyone’s go-to”']];
+const CLABELS = [
+  [0.15, 1.53, '“The social one”'],
+  [1.66, 2.81, '“The classic”'],
+  [3.85, 5.32, '“Clean & simple”'],
+  [5.45, C.pill, '“Everyone’s go-to”'],
+];
 // Merkelapp som glir opp og blir stående til den byttes
 function labelAt(t, list, cls, top) {
   const label = $('label');
   const l = list.find(([a, b]) => t >= a && t < b);
-  if (!l) { label.style.opacity = 0; return; }
+  if (!l) {
+    label.style.opacity = 0;
+    return;
+  }
   const [a, b, txt] = l;
   label.className = cls;
   label.style.top = `${top}px`;
@@ -107,7 +125,11 @@ function p3(o, shot, q, blur = 0, scroll = 0) {
   // Glansen flytter seg med vinkelen
   $('glare').style.transform = `translateX(${((q.ry ?? 0) + (q.rx ?? 0)) * 6}px)`;
 }
-const mix = (a, b, e) => { const r = {}; for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) r[k] = lerp(a[k] ?? POSE_REST[k] ?? 0, b[k] ?? POSE_REST[k] ?? 0, e); return r; };
+const mix = (a, b, e) => {
+  const r = {};
+  for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) r[k] = lerp(a[k] ?? POSE_REST[k] ?? 0, b[k] ?? POSE_REST[k] ?? 0, e);
+  return r;
+};
 
 const CHIPS = ['Hevy', 'Strong', 'Lyfto'].map((n) => {
   const el = document.createElement('div');
@@ -117,7 +139,9 @@ const CHIPS = ['Hevy', 'Strong', 'Lyfto'].map((n) => {
   return el;
 });
 const show = (id, o) => ($(id).style.opacity = o);
-const setText = (el, html) => { if (el.innerHTML !== html) el.innerHTML = html; };
+const setText = (el, html) => {
+  if (el.innerHTML !== html) el.innerHTML = html;
+};
 const letters = (s) => [...s].map((c) => `<span>${c === ' ' ? '&nbsp;' : c}</span>`).join('');
 function flashAt(t, cuts, strength = 0.85, dur = 0.1) {
   return cuts.reduce((o, a) => (t >= a && t < a + dur ? Math.max(o, strength * (1 - p(t, a, a + dur))) : o), 0);
@@ -244,7 +268,11 @@ window.renderAt = function renderAt(t) {
       $('big0').style.opacity = 0;
       $('hub').style.opacity = 0;
       CHIPS.forEach((c, j) => {
-        const start = [[-120, 380], [620, 300], [700, 1300]][j];
+        const start = [
+          [-120, 380],
+          [620, 300],
+          [700, 1300],
+        ][j];
         const fly = io(p(t, imp[0] + 0.25 + j * 0.12, imp[0] + 0.85 + j * 0.1));
         const x = lerp(start[0], 540 - c.offsetWidth / 2, fly);
         const y = lerp(start[1], 820, fly);
@@ -274,4 +302,6 @@ window.renderAt = function renderAt(t) {
   $('grain').style.transform = `translate(${(rnd(Math.floor(t * 24)) - 0.5) * 30}px, ${(rnd(Math.floor(t * 24) + 1) - 0.5) * 30}px)`;
 };
 
-window.ready = Promise.all([...document.images].map((im) => (im.complete ? Promise.resolve() : new Promise((r) => (im.onload = im.onerror = r))))).then(() => document.fonts.ready);
+window.ready = Promise.all(
+  [...document.images].map((im) => (im.complete ? Promise.resolve() : new Promise((r) => (im.onload = im.onerror = r)))),
+).then(() => document.fonts.ready);

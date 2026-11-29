@@ -16,7 +16,8 @@ import { cancelRestAlarm, scheduleRestAlarm } from '../../lib/push';
 let audio: AudioContext | null = null;
 
 type AudioSessionType = 'auto' | 'playback' | 'transient' | 'transient-solo' | 'ambient' | 'play-and-record';
-const audioSession = () => (typeof navigator !== 'undefined' ? (navigator as unknown as { audioSession?: { type: AudioSessionType } }).audioSession : undefined);
+const audioSession = () =>
+  typeof navigator !== 'undefined' ? (navigator as unknown as { audioSession?: { type: AudioSessionType } }).audioSession : undefined;
 
 /**
  * Lydmodus på iPhone (Safari 16.4+): «ambient» blander seg med musikk, så Spotify o.l. fortsetter.
@@ -168,12 +169,12 @@ export function RestTimerBar() {
               cy="21"
               r={R}
               fill="none"
-             
+
               strokeWidth="4"
               strokeLinecap="round"
               strokeDasharray={C}
               strokeDashoffset={C * (1 - frac)}
-              style={{ stroke: 'var(--color-accent)',  transition: 'stroke-dashoffset 250ms linear' }}
+              style={{ stroke: 'var(--color-accent)', transition: 'stroke-dashoffset 250ms linear' }}
             />
           </svg>
           <span className={`font-num min-w-0 flex-1 text-xl leading-tight font-bold ${done ? 'text-accent-strong' : ''}`}>
@@ -181,10 +182,18 @@ export function RestTimerBar() {
           </span>
           {!done && (
             <>
-              <button type="button" className="min-h-10 rounded-lg bg-raised px-3 text-sm font-semibold" onClick={() => void adjustRest(-15)}>
+              <button
+                type="button"
+                className="min-h-10 rounded-lg bg-raised px-3 text-sm font-semibold"
+                onClick={() => void adjustRest(-15)}
+              >
                 −15
               </button>
-              <button type="button" className="min-h-10 rounded-lg bg-raised px-3 text-sm font-semibold" onClick={() => void adjustRest(15)}>
+              <button
+                type="button"
+                className="min-h-10 rounded-lg bg-raised px-3 text-sm font-semibold"
+                onClick={() => void adjustRest(15)}
+              >
                 +15
               </button>
             </>

@@ -16,7 +16,8 @@ import { t } from '../../i18n';
 export function PeopleTab() {
   const { profile } = useMySocial();
   const g = useGraph();
-  const person = (id: string): Person => g.people.get(id) ?? { user_id: id, handle: '…', display_name: t('Ukjent', 'Unknown'), color: '#6c6c72' };
+  const person = (id: string): Person =>
+    g.people.get(id) ?? { user_id: id, handle: '…', display_name: t('Ukjent', 'Unknown'), color: '#6c6c72' };
   const [showBlocked, setShowBlocked] = useState(false);
 
   // Hent på nytt når fanen åpnes (andre kan ha sendt forespørsler).
@@ -44,69 +45,97 @@ export function PeopleTab() {
         <PeopleResults query={query} />
       ) : (
         <>
-      {g.error && g.status !== 'ready' && <p className="mt-4 text-sm text-danger">{g.error}</p>}
+          {g.error && g.status !== 'ready' && <p className="mt-4 text-sm text-danger">{g.error}</p>}
 
-      {g.rel.requests.length > 0 && (
-        <List title={t(`Forespørsler (${g.rel.requests.length})`, `Requests (${g.rel.requests.length})`)}>
-          {g.rel.requests.map((id) => (
-            <PersonRow key={id} person={person(id)}>
-              <Button className="min-h-9 px-3 text-sm" onClick={() => void run(() => acceptFollower(id), t('Godtatt', 'Accepted'))}>
-                {t('Godta', 'Accept')}
-              </Button>
-              <button type="button" aria-label={t(`Avslå ${person(id).display_name}`, `Decline ${person(id).display_name}`)} className="grid size-9 place-items-center rounded-lg text-muted active:bg-raised" onClick={() => void run(() => removeFollower(id))}>
-                <Icon name="x" size={18} />
-              </button>
-            </PersonRow>
-          ))}
-        </List>
-      )}
-
-      {profile && (
-        <Button variant="secondary" icon="share" full className="mt-4" onClick={() => void shareInvite(profile.handle)}>
-          {t('Inviter venner', 'Invite friends')}
-        </Button>
-      )}
-
-      <SuggestedPeople />
-
-      <List title={t(`Du følger (${g.rel.following.length + g.rel.requested.length})`, `Following (${g.rel.following.length + g.rel.requested.length})`)} empty={t('Du følger ingen ennå. Finn venner på brukernavnet deres, eller send dem en invitasjon.', "You don't follow anyone yet. Find friends by their username, or send them an invite.")}>
-        {[...g.rel.requested, ...g.rel.following].map((id) => (
-          <PersonRow key={id} person={person(id)}>
-            <FollowButton person={person(id)} compact />
-          </PersonRow>
-        ))}
-      </List>
-
-      <List title={t(`Følgere (${g.rel.followers.length})`, `Followers (${g.rel.followers.length})`)} empty={t('Ingen følger deg ennå.', 'Nobody follows you yet.')}>
-        {g.rel.followers.map((id) => (
-          <PersonRow key={id} person={person(id)}>
-            <FollowButton person={person(id)} compact />
-          </PersonRow>
-        ))}
-      </List>
-
-      {g.blocked.length > 0 && (
-        <>
-          <button type="button" className="mt-6 flex items-center gap-1 text-sm text-muted" aria-expanded={showBlocked} onClick={() => setShowBlocked((v) => !v)}>
-            {t(`Blokkerte (${g.blocked.length})`, `Blocked (${g.blocked.length})`)}
-            <Icon name="down" size={16} className={showBlocked ? 'rotate-180' : ''} />
-          </button>
-          {showBlocked && (
-            <Card className="mt-2">
-              <ul className="divide-y divide-line">
-                {g.blocked.map((id) => (
-                  <li key={id} className="flex min-h-14 items-center gap-3 px-3">
-                    <span className="min-w-0 flex-1 truncate">{g.people.get(id)?.display_name ?? t('Blokkert bruker', 'Blocked user')}</span>
-                    <Button variant="secondary" className="min-h-9 px-3 text-sm" onClick={() => void run(() => unblock(id), t('Blokkering opphevet', 'Unblocked'))}>
-                      {t('Opphev', 'Unblock')}
-                    </Button>
-                  </li>
-                ))}
-              </ul>
-            </Card>
+          {g.rel.requests.length > 0 && (
+            <List title={t(`Forespørsler (${g.rel.requests.length})`, `Requests (${g.rel.requests.length})`)}>
+              {g.rel.requests.map((id) => (
+                <PersonRow key={id} person={person(id)}>
+                  <Button className="min-h-9 px-3 text-sm" onClick={() => void run(() => acceptFollower(id), t('Godtatt', 'Accepted'))}>
+                    {t('Godta', 'Accept')}
+                  </Button>
+                  <button
+                    type="button"
+                    aria-label={t(`Avslå ${person(id).display_name}`, `Decline ${person(id).display_name}`)}
+                    className="grid size-9 place-items-center rounded-lg text-muted active:bg-raised"
+                    onClick={() => void run(() => removeFollower(id))}
+                  >
+                    <Icon name="x" size={18} />
+                  </button>
+                </PersonRow>
+              ))}
+            </List>
           )}
-        </>
-      )}
+
+          {profile && (
+            <Button variant="secondary" icon="share" full className="mt-4" onClick={() => void shareInvite(profile.handle)}>
+              {t('Inviter venner', 'Invite friends')}
+            </Button>
+          )}
+
+          <SuggestedPeople />
+
+          <List
+            title={t(
+              `Du følger (${g.rel.following.length + g.rel.requested.length})`,
+              `Following (${g.rel.following.length + g.rel.requested.length})`,
+            )}
+            empty={t(
+              'Du følger ingen ennå. Finn venner på brukernavnet deres, eller send dem en invitasjon.',
+              "You don't follow anyone yet. Find friends by their username, or send them an invite.",
+            )}
+          >
+            {[...g.rel.requested, ...g.rel.following].map((id) => (
+              <PersonRow key={id} person={person(id)}>
+                <FollowButton person={person(id)} compact />
+              </PersonRow>
+            ))}
+          </List>
+
+          <List
+            title={t(`Følgere (${g.rel.followers.length})`, `Followers (${g.rel.followers.length})`)}
+            empty={t('Ingen følger deg ennå.', 'Nobody follows you yet.')}
+          >
+            {g.rel.followers.map((id) => (
+              <PersonRow key={id} person={person(id)}>
+                <FollowButton person={person(id)} compact />
+              </PersonRow>
+            ))}
+          </List>
+
+          {g.blocked.length > 0 && (
+            <>
+              <button
+                type="button"
+                className="mt-6 flex items-center gap-1 text-sm text-muted"
+                aria-expanded={showBlocked}
+                onClick={() => setShowBlocked((v) => !v)}
+              >
+                {t(`Blokkerte (${g.blocked.length})`, `Blocked (${g.blocked.length})`)}
+                <Icon name="down" size={16} className={showBlocked ? 'rotate-180' : ''} />
+              </button>
+              {showBlocked && (
+                <Card className="mt-2">
+                  <ul className="divide-y divide-line">
+                    {g.blocked.map((id) => (
+                      <li key={id} className="flex min-h-14 items-center gap-3 px-3">
+                        <span className="min-w-0 flex-1 truncate">
+                          {g.people.get(id)?.display_name ?? t('Blokkert bruker', 'Blocked user')}
+                        </span>
+                        <Button
+                          variant="secondary"
+                          className="min-h-9 px-3 text-sm"
+                          onClick={() => void run(() => unblock(id), t('Blokkering opphevet', 'Unblocked'))}
+                        >
+                          {t('Opphev', 'Unblock')}
+                        </Button>
+                      </li>
+                    ))}
+                  </ul>
+                </Card>
+              )}
+            </>
+          )}
         </>
       )}
     </div>
@@ -169,7 +198,12 @@ function SuggestedPeople() {
           {t('Laster …', 'Loading …')}
         </p>
       ) : s.list.length === 0 ? (
-        <p className="text-sm text-muted">{t('Ingen forslag akkurat nå. Søk etter navn, eller inviter venner.', 'No suggestions right now. Search by name, or invite friends.')}</p>
+        <p className="text-sm text-muted">
+          {t(
+            'Ingen forslag akkurat nå. Søk etter navn, eller inviter venner.',
+            'No suggestions right now. Search by name, or invite friends.',
+          )}
+        </p>
       ) : (
         <>
           <Card>
@@ -183,7 +217,9 @@ function SuggestedPeople() {
           </Card>
           {s.list.length > DISCOVER_SHOWN && (
             <button type="button" className="mt-2 min-h-9 text-sm font-medium text-accent" onClick={() => setAll((v) => !v)}>
-              {all ? t('Vis færre', 'Show fewer') : t(`Vis ${s.list.length - DISCOVER_SHOWN} til`, `Show ${s.list.length - DISCOVER_SHOWN} more`)}
+              {all
+                ? t('Vis færre', 'Show fewer')
+                : t(`Vis ${s.list.length - DISCOVER_SHOWN} til`, `Show ${s.list.length - DISCOVER_SHOWN} more`)}
             </button>
           )}
         </>
@@ -206,18 +242,21 @@ function PeopleResults({ query }: { query: string }) {
     if (!b) return;
     let live = true;
     setError(null);
-    const id = setTimeout(async () => {
-      try {
-        const h = cleanHandle(query);
-        const [found, exact] = await Promise.all([b.discover(query), h.length >= 3 ? b.findByHandle(h) : Promise.resolve(null)]);
-        if (!live) return;
-        const list = exact ? [exact, ...found.filter((p) => p.user_id !== exact.user_id)] : found;
-        for (const p of list) rememberPerson(p);
-        setResults(list);
-      } catch (e) {
-        if (live) setError(errorText(e));
-      }
-    }, query ? 350 : 0);
+    const id = setTimeout(
+      async () => {
+        try {
+          const h = cleanHandle(query);
+          const [found, exact] = await Promise.all([b.discover(query), h.length >= 3 ? b.findByHandle(h) : Promise.resolve(null)]);
+          if (!live) return;
+          const list = exact ? [exact, ...found.filter((p) => p.user_id !== exact.user_id)] : found;
+          for (const p of list) rememberPerson(p);
+          setResults(list);
+        } catch (e) {
+          if (live) setError(errorText(e));
+        }
+      },
+      query ? 350 : 0,
+    );
     return () => {
       live = false;
       clearTimeout(id);
@@ -240,7 +279,10 @@ function PeopleResults({ query }: { query: string }) {
         <p className="text-sm text-muted">
           {discover
             ? t('Ingen å vise ennå.', 'No one to show yet.')
-            : t(`Fant ingen som heter «${query}». Noen har slått av forslag og finnes bare på hele brukernavnet.`, `No one found for “${query}”. Some people have turned off suggestions and can only be found by their full username.`)}
+            : t(
+                `Fant ingen som heter «${query}». Noen har slått av forslag og finnes bare på hele brukernavnet.`,
+                `No one found for “${query}”. Some people have turned off suggestions and can only be found by their full username.`,
+              )}
         </p>
       ) : (
         <>
@@ -255,7 +297,9 @@ function PeopleResults({ query }: { query: string }) {
           </Card>
           {discover && results.length > DISCOVER_SHOWN && (
             <button type="button" className="mt-2 text-sm font-medium text-accent" onClick={() => setAll((v) => !v)}>
-              {all ? t('Vis færre', 'Show fewer') : t(`Vis ${results.length - DISCOVER_SHOWN} til`, `Show ${results.length - DISCOVER_SHOWN} more`)}
+              {all
+                ? t('Vis færre', 'Show fewer')
+                : t(`Vis ${results.length - DISCOVER_SHOWN} til`, `Show ${results.length - DISCOVER_SHOWN} more`)}
             </button>
           )}
         </>

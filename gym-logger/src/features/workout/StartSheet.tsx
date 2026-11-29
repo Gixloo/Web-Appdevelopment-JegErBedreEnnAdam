@@ -52,14 +52,25 @@ export function StartSheet() {
           <ul className="mb-5 flex flex-col gap-2">
             {data.routines.map(({ r, items }) => (
               <li key={r.id}>
-                <button type="button" className="w-full text-left" disabled={!items.length} onClick={() => void go(() => startWorkout({ routineId: r.id }))}>
+                <button
+                  type="button"
+                  className="w-full text-left"
+                  disabled={!items.length}
+                  onClick={() => void go(() => startWorkout({ routineId: r.id }))}
+                >
                   <Card className={`flex items-center gap-3 p-4 ${data.next?.id === r.id ? 'border-accent/60' : ''}`}>
                     <span className="min-w-0 flex-1">
                       <span className="flex items-center gap-2">
                         <span className="font-semibold">{r.name}</span>
-                        {data.next?.id === r.id && <span className="rounded-full bg-accent-soft px-2 py-0.5 text-[11px] font-semibold text-accent-strong">{t('Neste', 'Next')}</span>}
+                        {data.next?.id === r.id && (
+                          <span className="rounded-full bg-accent-soft px-2 py-0.5 text-[11px] font-semibold text-accent-strong">
+                            {t('Neste', 'Next')}
+                          </span>
+                        )}
                       </span>
-                      <span className="mt-0.5 line-clamp-1 block text-sm text-muted">{items.map((i) => exerciseName(exMap.get(i.exercise_id))).join(', ')}</span>
+                      <span className="mt-0.5 line-clamp-1 block text-sm text-muted">
+                        {items.map((i) => exerciseName(exMap.get(i.exercise_id))).join(', ')}
+                      </span>
                     </span>
                     <Icon name="play" className="text-accent" />
                   </Card>
@@ -70,12 +81,20 @@ export function StartSheet() {
         </>
       )}
       <div className="flex flex-col gap-2">
-        <button type="button" onClick={() => void go(() => startWorkout())} className="flex min-h-16 items-center gap-3 rounded-xl bg-accent px-4 text-left font-semibold text-on-accent active:scale-[0.99]">
+        <button
+          type="button"
+          onClick={() => void go(() => startWorkout())}
+          className="flex min-h-16 items-center gap-3 rounded-xl bg-accent px-4 text-left font-semibold text-on-accent active:scale-[0.99]"
+        >
           <Icon name="plus" size={24} strokeWidth={2.6} />
           <span className="flex-1 text-lg">{t('Tom økt', 'Empty workout')}</span>
         </button>
         {data?.last && (
-          <button type="button" onClick={() => void go(() => repeatWorkout(data.last!.id))} className="card flex min-h-14 items-center gap-3 rounded-xl px-4 text-left active:bg-raised">
+          <button
+            type="button"
+            onClick={() => void go(() => repeatWorkout(data.last!.id))}
+            className="card flex min-h-14 items-center gap-3 rounded-xl px-4 text-left active:bg-raised"
+          >
             <Icon name="repeat" className="text-accent" />
             <span className="flex-1">
               <span className="block font-semibold">{t('Gjenta forrige', 'Repeat last')}</span>
@@ -88,10 +107,24 @@ export function StartSheet() {
       </div>
       <PastWorkout onStart={(startedAt) => void go(() => startWorkout({ startedAt }))} />
       <div className="mt-2 grid grid-cols-2 gap-2">
-        <button type="button" className="py-3 text-center font-medium text-accent" onClick={() => { set(false); navigate('/routines'); }}>
+        <button
+          type="button"
+          className="py-3 text-center font-medium text-accent"
+          onClick={() => {
+            set(false);
+            navigate('/routines');
+          }}
+        >
           {t('Administrer rutiner', 'Manage routines')}
         </button>
-        <button type="button" className="py-3 text-center font-medium text-accent" onClick={() => { set(false); navigate('/programs'); }}>
+        <button
+          type="button"
+          className="py-3 text-center font-medium text-accent"
+          onClick={() => {
+            set(false);
+            navigate('/programs');
+          }}
+        >
           {t('Finn et program', 'Find a program')}
         </button>
       </div>
@@ -110,11 +143,17 @@ function PastWorkout({ onStart }: { onStart: (startedAt: string) => void }) {
 
   if (!open) {
     return (
-      <button type="button" onClick={() => setOpen(true)} className="card mt-4 flex min-h-14 w-full items-center gap-3 rounded-xl px-4 text-left active:bg-raised">
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        className="card mt-4 flex min-h-14 w-full items-center gap-3 rounded-xl px-4 text-left active:bg-raised"
+      >
         <Icon name="calendar" className="text-accent" />
         <span className="flex-1">
           <span className="block font-semibold">{t('Logg tidligere økt', 'Log a past workout')}</span>
-          <span className="block text-sm text-muted">{t('Glemte du å logge? Legg den inn i ettertid.', 'Forgot to log? Add it afterwards.')}</span>
+          <span className="block text-sm text-muted">
+            {t('Glemte du å logge? Legg den inn i ettertid.', 'Forgot to log? Add it afterwards.')}
+          </span>
         </span>
       </button>
     );
@@ -125,7 +164,14 @@ function PastWorkout({ onStart }: { onStart: (startedAt: string) => void }) {
       <div className="grid grid-cols-2 gap-2">
         <label className="flex flex-col gap-1.5">
           <span className="text-sm text-muted">{t('Dato', 'Date')}</span>
-          <input id="past-date" type="date" className={inputClass} value={date} max={toDateInput(new Date())} onChange={(e) => setDate(e.target.value)} />
+          <input
+            id="past-date"
+            type="date"
+            className={inputClass}
+            value={date}
+            max={toDateInput(new Date())}
+            onChange={(e) => setDate(e.target.value)}
+          />
         </label>
         <label className="flex flex-col gap-1.5">
           <span className="text-sm text-muted">{t('Startet', 'Started')}</span>
@@ -136,7 +182,12 @@ function PastWorkout({ onStart }: { onStart: (startedAt: string) => void }) {
       <Button full disabled={!date || inFuture} onClick={() => onStart(startedAt)}>
         {t('Start registrering', 'Start logging')}
       </Button>
-      <p className="text-xs text-faint">{t('Du logger øvelser og sets som vanlig, og setter varigheten når du lagrer.', 'Log exercises and sets as usual, and set the duration when you save.')}</p>
+      <p className="text-xs text-faint">
+        {t(
+          'Du logger øvelser og sets som vanlig, og setter varigheten når du lagrer.',
+          'Log exercises and sets as usual, and set the duration when you save.',
+        )}
+      </p>
     </Card>
   );
 }

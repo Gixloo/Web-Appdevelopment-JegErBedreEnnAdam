@@ -52,13 +52,20 @@ export async function saveRoutine(
     const position = prev?.position ?? (prev ? null : Math.max(-1, ...alive(await db.routines.toArray()).map((r) => r.position ?? -1)) + 1);
     await db.routines.put(
       // Lagres rutinen uten source (f.eks. fra redigering), blir den brukerens egen.
-      touched<Routine>({ ...(prev ?? { deleted: 0 }), id, name: routine.name, notes: routine.notes, source: routine.source ?? null, position, updated_at: '', dirty: 1 }),
+      touched<Routine>({
+        ...(prev ?? { deleted: 0 }),
+        id,
+        name: routine.name,
+        notes: routine.notes,
+        source: routine.source ?? null,
+        position,
+        updated_at: '',
+        dirty: 1,
+      }),
     );
     const old = await routineItems(id);
     const keep = new Set(items.map((i) => i.id).filter(Boolean));
-    await db.routine_exercises.bulkPut(
-      old.filter((o) => !keep.has(o.id)).map((o) => touched({ ...o, deleted: 1 as const })),
-    );
+    await db.routine_exercises.bulkPut(old.filter((o) => !keep.has(o.id)).map((o) => touched({ ...o, deleted: 1 as const })));
     await db.routine_exercises.bulkPut(
       items.map((item, position) =>
         touched<RoutineExercise>({
@@ -141,7 +148,12 @@ export async function updateRoutineFromWorkout(workoutId: string): Promise<void>
 /** Lager en kopi av en rutine og returnerer id-en til kopien. */
 export async function duplicateRoutine(id: string): Promise<string> {
   const r = await db.routines.get(id);
-  const items = (await routineItems(id)).map(({ exercise_id, target_sets, target_reps, rest_seconds }) => ({ exercise_id, target_sets, target_reps, rest_seconds }));
+  const items = (await routineItems(id)).map(({ exercise_id, target_sets, target_reps, rest_seconds }) => ({
+    exercise_id,
+    target_sets,
+    target_reps,
+    rest_seconds,
+  }));
   return saveRoutine({ name: `${r?.name ?? t('Rutine', 'Routine')} ${t('(kopi)', '(copy)')}`, notes: r?.notes ?? '' }, items);
 }
 
@@ -159,7 +171,9 @@ const sameList = (a: string[], b: string[]) => a.length === b.length && a.every(
  */
 export async function replaceableRoutines(): Promise<Routine[]> {
   const routines = alive(await db.routines.toArray());
-  const legacy = Object.values(TEMPLATES).flat().map((tpl) => tpl.exercises.map(([id]) => id));
+  const legacy = Object.values(TEMPLATES)
+    .flat()
+    .map((tpl) => tpl.exercises.map(([id]) => id));
   const out: Routine[] = [];
   for (const r of routines) {
     if (r.source?.startsWith('program:')) {

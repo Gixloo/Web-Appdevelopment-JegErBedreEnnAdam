@@ -57,13 +57,20 @@ export function DumbbellCheck({ only }: { only?: string }) {
                 void setSetting('dumbbellChecked', [...checked, x.dumbbell]);
                 undoToast(t(`Vektene er delt på to (${prev.length} set)`, `Weights halved (${prev.length} sets)`), async () => {
                   await restoreSetWeights(prev);
-                  void setSetting('dumbbellChecked', checked.filter((c) => c !== x.dumbbell));
+                  void setSetting(
+                    'dumbbellChecked',
+                    checked.filter((c) => c !== x.dumbbell),
+                  );
                 });
               }}
             >
               {t('Ja, del alle på to', 'Yes, halve them all')}
             </button>
-            <button type="button" className="font-semibold text-muted" onClick={() => void setSetting('dumbbellChecked', [...checked, x.dumbbell])}>
+            <button
+              type="button"
+              className="font-semibold text-muted"
+              onClick={() => void setSetting('dumbbellChecked', [...checked, x.dumbbell])}
+            >
               {t('Nei, det stemmer', 'No, that is right')}
             </button>
           </div>

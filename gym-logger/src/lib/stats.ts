@@ -72,7 +72,10 @@ export function weekStreak(workouts: Workout[], target: number, now = new Date()
 }
 
 export function longestStreak(workouts: Workout[], target: number): number {
-  const keys = [...workoutsPerWeek(workouts).entries()].filter(([, n]) => n >= target).map(([k]) => k).sort();
+  const keys = [...workoutsPerWeek(workouts).entries()]
+    .filter(([, n]) => n >= target)
+    .map(([k]) => k)
+    .sort();
   let best = 0;
   let run = 0;
   let prev: string | null = null;

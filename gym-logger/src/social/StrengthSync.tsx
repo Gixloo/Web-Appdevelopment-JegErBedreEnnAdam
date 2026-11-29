@@ -33,7 +33,13 @@ export function StrengthSync() {
     if (!profile || !strength) return;
     const next = strengthPayload(strength.profile);
     const c = color ?? profile.color;
-    if (next.tier_index === profile.tier_index && next.score === (profile.score === null ? null : r1(profile.score)) && same(next.lift_scores, profile.lift_scores) && c === profile.color) return;
+    if (
+      next.tier_index === profile.tier_index &&
+      next.score === (profile.score === null ? null : r1(profile.score)) &&
+      same(next.lift_scores, profile.lift_scores) &&
+      c === profile.color
+    )
+      return;
     // Litt venting, så flere endringer rett etter hverandre (f.eks. under en økt) blir én lagring.
     const id = setTimeout(() => void saveMySocial({ ...inputOf(profile), ...next, color: c }).catch(() => {}), 1500);
     return () => clearTimeout(id);

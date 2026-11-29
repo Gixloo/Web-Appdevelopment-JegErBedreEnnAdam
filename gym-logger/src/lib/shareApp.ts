@@ -13,7 +13,10 @@ export function siteUrl(): string {
  */
 export async function shareApp(): Promise<void> {
   const url = siteUrl();
-  const text = t('Jeg logger treningen min i RepGrade. Gratis, uten reklame, og den måler styrken din:', 'I log my training in RepGrade. Free, no ads, and it measures your strength:');
+  const text = t(
+    'Jeg logger treningen min i RepGrade. Gratis, uten reklame, og den måler styrken din:',
+    'I log my training in RepGrade. Free, no ads, and it measures your strength:',
+  );
   try {
     if (navigator.share) {
       await navigator.share({ title: 'RepGrade', text, url });

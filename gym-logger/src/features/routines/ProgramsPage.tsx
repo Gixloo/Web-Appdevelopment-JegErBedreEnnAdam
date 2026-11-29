@@ -27,7 +27,12 @@ export function ProgramsPage() {
     void db.kv.put({ key: PROGRAMS_SEEN_KEY, value: now() });
   }, []);
 
-  if (!profile) return <Page title={t('Programmer', 'Programs')} back>{null}</Page>;
+  if (!profile)
+    return (
+      <Page title={t('Programmer', 'Programs')} back>
+        {null}
+      </Page>
+    );
   const d = days ?? (Number(params.get('days')) || profile.weekly_target || 3);
   const goal = profile.goal;
   const selected = picked ?? recommendedProgramId(d, profile.experience, goal);
@@ -54,11 +59,21 @@ export function ProgramsPage() {
   return (
     <Page title={t('Programmer', 'Programs')} back>
       <p className="text-muted">
-        {t('Velg hvor mange dager i uka du vil trene, så foreslår vi en splitt. Rutinene kan endres etterpå.', 'Choose how many days a week you want to train, and we suggest a split. The routines can be changed afterwards.')}
+        {t(
+          'Velg hvor mange dager i uka du vil trene, så foreslår vi en splitt. Rutinene kan endres etterpå.',
+          'Choose how many days a week you want to train, and we suggest a split. The routines can be changed afterwards.',
+        )}
       </p>
       <div className="mt-4 mb-4 flex flex-wrap items-center gap-2" role="group" aria-label={t('Dager i uka', 'Days a week')}>
         {[2, 3, 4, 5, 6].map((n) => (
-          <Chip key={n} active={d === n} onClick={() => { setDays(n); setPicked(null); }}>
+          <Chip
+            key={n}
+            active={d === n}
+            onClick={() => {
+              setDays(n);
+              setPicked(null);
+            }}
+          >
             {t(`${n} dager`, `${n} days`)}
           </Chip>
         ))}

@@ -7,7 +7,13 @@ const out = process.argv[2] ?? 'tests/level-shots';
 mkdirSync(out, { recursive: true });
 const server = spawn('npx', ['vite', '--port', '5198', '--strictPort'], { stdio: 'ignore' });
 for (let i = 0; i < 100; i++) {
-  if (await fetch('http://localhost:5198/scripts/preview/levels.html').then((r) => r.ok, () => false)) break;
+  if (
+    await fetch('http://localhost:5198/scripts/preview/levels.html').then(
+      (r) => r.ok,
+      () => false,
+    )
+  )
+    break;
   await new Promise((r) => setTimeout(r, 200));
 }
 const browser = await chromium.launch();

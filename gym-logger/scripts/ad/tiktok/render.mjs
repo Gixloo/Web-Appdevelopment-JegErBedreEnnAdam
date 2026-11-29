@@ -8,7 +8,11 @@ import { resolve } from 'node:path';
 
 const require = createRequire(import.meta.url);
 let pw;
-try { pw = require('playwright'); } catch { pw = require(execSync('npm root -g').toString().trim() + '/playwright'); }
+try {
+  pw = require('playwright');
+} catch {
+  pw = require(execSync('npm root -g').toString().trim() + '/playwright');
+}
 
 const [shotsDir, outDir] = process.argv.slice(2);
 if (!shotsDir || !outDir) throw new Error('Bruk: node scripts/ad/tiktok/render.mjs <skjermbilder> <ut-mappe>');
@@ -32,10 +36,13 @@ cpSync('node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.wo
 cpSync(shotsDir, `${stage}/shots`, { recursive: true });
 writeFileSync(`${stage}/shots.js`, `window.shots = ${readFileSync(`${shotsDir}/shots.json`, 'utf8')};`);
 // Ordtider: «start slutt ord(2)» → { t, w }
-const words = readFileSync(`${DIR}/words.txt`, 'utf8').trim().split('\n').map((l) => {
-  const [s, , raw] = l.trim().split(/\s+/);
-  return { t: Number(s), w: raw.replace(/\(\d+\)$/, ''), raw };
-});
+const words = readFileSync(`${DIR}/words.txt`, 'utf8')
+  .trim()
+  .split('\n')
+  .map((l) => {
+    const [s, , raw] = l.trim().split(/\s+/);
+    return { t: Number(s), w: raw.replace(/\(\d+\)$/, ''), raw };
+  });
 writeFileSync(`${stage}/words.js`, `window.WORDS = ${JSON.stringify(words)};`);
 
 const frames = resolve(outDir, 'frames');
@@ -63,6 +70,30 @@ const ff = (args) => {
   if (r.status !== 0) throw new Error('ffmpeg feilet');
 };
 const out = `${outDir}/repgrade-tiktok${preview ? '-preview' : ''}.mp4`;
-ff(['-framerate', String(FPS), '-i', `${frames}/%05d.jpg`, '-ss', String(FROM), '-i', audio, '-c:v', 'libx264', '-preset', preview ? 'veryfast' : 'slow', '-crf', preview ? '26' : '18',
-  '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', out]);
+ff([
+  '-framerate',
+  String(FPS),
+  '-i',
+  `${frames}/%05d.jpg`,
+  '-ss',
+  String(FROM),
+  '-i',
+  audio,
+  '-c:v',
+  'libx264',
+  '-preset',
+  preview ? 'veryfast' : 'slow',
+  '-crf',
+  preview ? '26' : '18',
+  '-pix_fmt',
+  'yuv420p',
+  '-c:a',
+  'aac',
+  '-b:a',
+  '192k',
+  '-shortest',
+  '-movflags',
+  '+faststart',
+  out,
+]);
 console.log(`\n✓ ${out}`);

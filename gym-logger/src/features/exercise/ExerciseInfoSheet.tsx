@@ -70,7 +70,9 @@ export function ExerciseInfoSheet({ exercise, onClose, demo = false }: { exercis
       {tab === 'guide' ? (
         <ExerciseGuide exercise={exercise} autoStartDemo={demo} />
       ) : sessions.length === 0 ? (
-        <p className="py-6 text-center text-muted">{t('Du har ikke logget denne øvelsen ennå.', 'You have not logged this exercise yet.')}</p>
+        <p className="py-6 text-center text-muted">
+          {t('Du har ikke logget denne øvelsen ennå.', 'You have not logged this exercise yet.')}
+        </p>
       ) : (
         <ul className="flex flex-col gap-2">
           {sessions.map(({ workout, sets }) => (
@@ -104,7 +106,16 @@ export function ExerciseInfoSheet({ exercise, onClose, demo = false }: { exercis
       >
         <Icon name="chart" size={18} /> {t('Rekorder og grafer', 'Records and charts')}
       </Button>
-      {editing && <EditExerciseSheet exercise={exercise} onClose={() => setEditing(false)} onDeleted={() => { setEditing(false); onClose(); }} />}
+      {editing && (
+        <EditExerciseSheet
+          exercise={exercise}
+          onClose={() => setEditing(false)}
+          onDeleted={() => {
+            setEditing(false);
+            onClose();
+          }}
+        />
+      )}
     </Sheet>
   );
 }

@@ -85,7 +85,9 @@ export function Home() {
     const b = rangeBounds(range);
     const load = muscleLoad(data.sets, exMap, (id) => guideFor(id)?.secondary ?? [], b);
     const cardio = new Set(
-      data.sets.filter((s) => inRange(s.completed_at, b) && exMap.get(s.exercise_id)?.muscle_group === 'Kondisjon').map((s) => s.workout_id),
+      data.sets
+        .filter((s) => inRange(s.completed_at, b) && exMap.get(s.exercise_id)?.muscle_group === 'Kondisjon')
+        .map((s) => s.workout_id),
     ).size;
     return { load, cardio, days: b.days, years: yearsWithData(data.workouts.map((w) => w.started_at)) };
   }, [data, exMap, range]);
@@ -108,7 +110,12 @@ export function Home() {
             {strength && <LevelBadge strength={strength.profile} />}
             {strength && <LevelNudge profile={strength.profile} />}
           </div>
-          <IconButton icon="share" label={t('Del RepGrade med en venn', 'Share RepGrade with a friend')} className="-mr-1 text-muted" onClick={() => void shareApp()} />
+          <IconButton
+            icon="share"
+            label={t('Del RepGrade med en venn', 'Share RepGrade with a friend')}
+            className="-mr-1 text-muted"
+            onClick={() => void shareApp()}
+          />
           <Link to="/profile" aria-label={t('Profil', 'Profile')}>
             <Avatar name={profile?.name || user.name} color={profile?.color ?? '#34c56a'} size={44} />
           </Link>
@@ -131,7 +138,14 @@ export function Home() {
                 <h2 className="font-semibold">{t('Glemte du å avslutte?', 'Forgot to finish?')}</h2>
                 <p className="mt-0.5 text-sm text-muted">
                   «{active.name}» {t('startet', 'started')}{' '}
-                  {new Date(active.started_at).toLocaleString(locale(), { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}.
+                  {new Date(active.started_at).toLocaleString(locale(), {
+                    weekday: 'short',
+                    day: 'numeric',
+                    month: 'short',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                  })}
+                  .
                 </p>
               </div>
             </div>
@@ -147,7 +161,11 @@ export function Home() {
         )}
 
         {active && (
-          <button type="button" onClick={() => navigate('/workout')} className="flex items-center gap-3 rounded-xl bg-accent p-4 text-left text-on-accent">
+          <button
+            type="button"
+            onClick={() => navigate('/workout')}
+            className="flex items-center gap-3 rounded-xl bg-accent p-4 text-left text-on-accent"
+          >
             <span className="grid size-11 place-items-center rounded-xl bg-black/15">
               <Icon name="play" />
             </span>
@@ -163,7 +181,11 @@ export function Home() {
 
         <Card className="p-5">
           <div className="flex items-center gap-5">
-            <ProgressRing value={stats?.count ?? 0} max={target} label={t(`${stats?.count ?? 0} av ${target} økter denne uka`, `${stats?.count ?? 0} of ${target} workouts this week`)}>
+            <ProgressRing
+              value={stats?.count ?? 0}
+              max={target}
+              label={t(`${stats?.count ?? 0} av ${target} økter denne uka`, `${stats?.count ?? 0} of ${target} workouts this week`)}
+            >
               <div>
                 <div className="font-num text-4xl leading-none font-bold">
                   {stats?.count ?? 0}
@@ -178,11 +200,15 @@ export function Home() {
                   <Icon name="flame" size={18} />
                   <span className="font-num text-2xl font-bold text-ink">{stats?.streak ?? 0}</span>
                 </div>
-                <div className="text-xs text-muted">{stats?.streak === 1 ? t('uke på rad', 'week in a row') : t('uker på rad', 'weeks in a row')}</div>
+                <div className="text-xs text-muted">
+                  {stats?.streak === 1 ? t('uke på rad', 'week in a row') : t('uker på rad', 'weeks in a row')}
+                </div>
               </div>
               <div>
                 <div className="font-num text-2xl font-bold">{num(toDisplay(stats?.volume ?? 0, unit), 0)}</div>
-                <div className="text-xs text-muted">{unit} {t('løftet denne uka', 'lifted this week')}</div>
+                <div className="text-xs text-muted">
+                  {unit} {t('løftet denne uka', 'lifted this week')}
+                </div>
               </div>
             </div>
           </div>
@@ -190,7 +216,9 @@ export function Home() {
             <WeekStrip trained={stats?.days ?? Array(7).fill(false)} today={stats?.today ?? 0} />
           </div>
           {stats && stats.count >= target && (
-            <p className="mt-4 rounded-xl bg-accent-soft/40 px-3 py-2 text-center text-sm font-medium text-accent-strong">{t('Ukemålet er nådd.', 'Weekly goal reached.')}</p>
+            <p className="mt-4 rounded-xl bg-accent-soft/40 px-3 py-2 text-center text-sm font-medium text-accent-strong">
+              {t('Ukemålet er nådd.', 'Weekly goal reached.')}
+            </p>
           )}
         </Card>
 
@@ -198,7 +226,9 @@ export function Home() {
           <Card className="p-5">
             <div className="text-sm font-semibold text-muted">{t('Neste økt', 'Next workout')}</div>
             <h2 className="mt-1 text-xl font-bold">{data.next.name}</h2>
-            <p className="mt-1 line-clamp-2 text-sm text-muted">{data.nextItems.map((i) => exerciseName(exMap.get(i.exercise_id))).join(' · ')}</p>
+            <p className="mt-1 line-clamp-2 text-sm text-muted">
+              {data.nextItems.map((i) => exerciseName(exMap.get(i.exercise_id))).join(' · ')}
+            </p>
             <Button
               full
               icon="play"
@@ -260,7 +290,6 @@ export function Home() {
             </Card>
           </section>
         )}
-
       </main>
     </div>
   );

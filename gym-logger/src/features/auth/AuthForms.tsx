@@ -32,7 +32,10 @@ function LocalNote() {
   return (
     <p className="mt-6 flex gap-2 rounded-xl border border-line bg-surface p-3 text-sm text-muted">
       <Icon name="lock" size={18} className="mt-0.5 shrink-0 text-accent" />
-      {t('Kontoen og øktene lagres på denne enheten, med kryptert passord. Sky-synk mellom enheter kan slås på senere.', 'Your account and workouts are stored on this device, with an encrypted password. Cloud sync between devices can be turned on later.')}
+      {t(
+        'Kontoen og øktene lagres på denne enheten, med kryptert passord. Sky-synk mellom enheter kan slås på senere.',
+        'Your account and workouts are stored on this device, with an encrypted password. Cloud sync between devices can be turned on later.',
+      )}
     </p>
   );
 }
@@ -92,14 +95,22 @@ export function SignUp() {
 
   if (confirm) {
     return (
-      <Shell title={t('Sjekk e-posten', 'Check your email')} subtitle={t('Trykk på lenken i e-posten for å bekrefte kontoen, og logg så inn.', 'Tap the link in the email to confirm your account, then log in.')}>
+      <Shell
+        title={t('Sjekk e-posten', 'Check your email')}
+        subtitle={t(
+          'Trykk på lenken i e-posten for å bekrefte kontoen, og logg så inn.',
+          'Tap the link in the email to confirm your account, then log in.',
+        )}
+      >
         <div className="rounded-xl border border-line bg-surface p-4" data-sent-to>
           <div className="text-sm text-muted">{t('Sendt til', 'Sent to')}</div>
           <div className="mt-0.5 flex items-center gap-2 text-lg font-semibold break-all">
             <Icon name="check" size={18} className="shrink-0 text-accent" />
             {email.trim()}
           </div>
-          <p className="mt-2 text-xs text-faint">{t('Finner du den ikke? Sjekk søppelpost eller kampanjer.', "Can't find it? Check your spam or promotions folder.")}</p>
+          <p className="mt-2 text-xs text-faint">
+            {t('Finner du den ikke? Sjekk søppelpost eller kampanjer.', "Can't find it? Check your spam or promotions folder.")}
+          </p>
         </div>
         <div className="mt-4 flex flex-col gap-2">
           <Link to="/login" className="flex min-h-12 items-center justify-center rounded-xl bg-accent font-semibold text-on-accent">
@@ -123,12 +134,23 @@ export function SignUp() {
   return (
     <Shell
       title={t('Lag konto', 'Create account')}
-      subtitle={fixEmail ? t('Rett e-postadressen og trykk «Lag konto» igjen.', 'Fix your email address and tap “Create account” again.') : t('Det tar under ett minutt.', 'It takes less than a minute.')}
+      subtitle={
+        fixEmail
+          ? t('Rett e-postadressen og trykk «Lag konto» igjen.', 'Fix your email address and tap “Create account” again.')
+          : t('Det tar under ett minutt.', 'It takes less than a minute.')
+      }
     >
       <form className="flex flex-col gap-4" onSubmit={onSubmit} noValidate>
         <label className="flex flex-col gap-1.5">
           <span className="text-sm text-muted">{t('Navn', 'Name')}</span>
-          <input id="signup-name" className={inputClass} value={name} onChange={(e) => setName(e.target.value)} autoComplete="given-name" required />
+          <input
+            id="signup-name"
+            className={inputClass}
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            autoComplete="given-name"
+            required
+          />
         </label>
         <label className="flex flex-col gap-1.5">
           <span className="text-sm text-muted">{t('E-post', 'Email')}</span>
@@ -160,12 +182,25 @@ export function SignUp() {
                 </Button>
               )}
             </div>
-            <p className="mt-2 text-xs text-faint">{t('Eller bruk en annen e-postadresse over.', 'Or use a different email address above.')}</p>
+            <p className="mt-2 text-xs text-faint">
+              {t('Eller bruk en annen e-postadresse over.', 'Or use a different email address above.')}
+            </p>
           </div>
         )}
-        <PasswordField id="signup-password" label={t('Passord (minst 8 tegn)', 'Password (at least 8 characters)')} value={password} onChange={setPassword} autoComplete="new-password" showStrength />
+        <PasswordField
+          id="signup-password"
+          label={t('Passord (minst 8 tegn)', 'Password (at least 8 characters)')}
+          value={password}
+          onChange={setPassword}
+          autoComplete="new-password"
+          showStrength
+        />
         <ErrorText error={error} />
-        <button type="submit" disabled={busy} className="mt-2 min-h-14 rounded-xl bg-accent text-lg font-semibold text-on-accent disabled:opacity-50">
+        <button
+          type="submit"
+          disabled={busy}
+          className="mt-2 min-h-14 rounded-xl bg-accent text-lg font-semibold text-on-accent disabled:opacity-50"
+        >
           {busy ? t('Lager konto …', 'Creating account …') : t('Lag konto', 'Create account')}
         </button>
         <p className="text-center text-xs text-faint">
@@ -233,13 +268,31 @@ export function Login() {
   }, []);
 
   return (
-    <Shell title={t('Velkommen tilbake', 'Welcome back')} subtitle={t('Logg inn for å fortsette der du slapp.', 'Log in to pick up where you left off.')}>
+    <Shell
+      title={t('Velkommen tilbake', 'Welcome back')}
+      subtitle={t('Logg inn for å fortsette der du slapp.', 'Log in to pick up where you left off.')}
+    >
       <form className="flex flex-col gap-4" onSubmit={onSubmit} noValidate>
         <label className="flex flex-col gap-1.5">
           <span className="text-sm text-muted">{t('E-post', 'Email')}</span>
-          <input id="login-email" className={inputClass} type="email" inputMode="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" required />
+          <input
+            id="login-email"
+            className={inputClass}
+            type="email"
+            inputMode="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            autoComplete="email"
+            required
+          />
         </label>
-        <PasswordField id="login-password" label={t('Passord', 'Password')} value={password} onChange={setPassword} autoComplete="current-password" />
+        <PasswordField
+          id="login-password"
+          label={t('Passord', 'Password')}
+          value={password}
+          onChange={setPassword}
+          autoComplete="current-password"
+        />
         <ErrorText error={needsConfirm || resent ? (resend.error ?? forgot.error) : (error ?? forgot.error ?? resend.error)} />
         {needsConfirm && backend.resendConfirmation && !resent && (
           <div role="alert" className="rounded-xl border border-warn/40 bg-warn/10 p-3.5" data-needs-confirm>
@@ -249,16 +302,26 @@ export function Login() {
                 : t('E-posten din er ikke bekreftet ennå.', "Your email isn't confirmed yet.")}
             </p>
             <p className="mt-0.5 text-sm text-muted">
-              {t('Skriv inn e-posten over, så sender vi en ny lenke. Bruk den nyeste e-posten.', "Enter your email above and we'll send a new link. Use the newest email.")}
+              {t(
+                'Skriv inn e-posten over, så sender vi en ny lenke. Bruk den nyeste e-posten.',
+                "Enter your email above and we'll send a new link. Use the newest email.",
+              )}
             </p>
-            <Button className="mt-3 min-h-10 px-4 text-sm" disabled={resend.busy} onClick={(e) => void resend.onSubmit(e as unknown as FormEvent)}>
+            <Button
+              className="mt-3 min-h-10 px-4 text-sm"
+              disabled={resend.busy}
+              onClick={(e) => void resend.onSubmit(e as unknown as FormEvent)}
+            >
               {resend.busy ? t('Sender …', 'Sending …') : t('Send ny bekreftelse', 'Send new confirmation email')}
             </Button>
           </div>
         )}
         {resent && (
           <p role="status" className="rounded-xl bg-accent-soft/40 px-3 py-2.5 text-sm text-accent-strong">
-            {t(`Ny bekreftelse sendt til ${resent}. Trykk på lenken i den nyeste e-posten.`, `New confirmation sent to ${resent}. Tap the link in the newest email.`)}
+            {t(
+              `Ny bekreftelse sendt til ${resent}. Trykk på lenken i den nyeste e-posten.`,
+              `New confirmation sent to ${resent}. Tap the link in the newest email.`,
+            )}
           </p>
         )}
         {landing === 'ok' && (
@@ -271,7 +334,11 @@ export function Login() {
             {t('Sjekk e-posten for en lenke til å lage nytt passord.', 'Check your email for a link to set a new password.')}
           </p>
         )}
-        <button type="submit" disabled={busy} className="mt-2 min-h-14 rounded-xl bg-accent text-lg font-semibold text-on-accent disabled:opacity-50">
+        <button
+          type="submit"
+          disabled={busy}
+          className="mt-2 min-h-14 rounded-xl bg-accent text-lg font-semibold text-on-accent disabled:opacity-50"
+        >
           {busy ? t('Logger inn …', 'Logging in …') : t('Logg inn', 'Log in')}
         </button>
         {backend.resetPassword && (
@@ -287,7 +354,12 @@ export function Login() {
         </Link>
       </p>
       {backend.kind === 'local' && (
-        <p className="mt-6 text-center text-sm text-faint">{t('Kontoer lagres på enheten de ble laget på. Glemt passord kan ikke tilbakestilles uten sky-synk.', 'Accounts are stored on the device they were created on. A forgotten password cannot be reset without cloud sync.')}</p>
+        <p className="mt-6 text-center text-sm text-faint">
+          {t(
+            'Kontoer lagres på enheten de ble laget på. Glemt passord kan ikke tilbakestilles uten sky-synk.',
+            'Accounts are stored on the device they were created on. A forgotten password cannot be reset without cloud sync.',
+          )}
+        </p>
       )}
     </Shell>
   );

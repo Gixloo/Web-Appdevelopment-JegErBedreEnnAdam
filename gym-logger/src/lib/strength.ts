@@ -8,9 +8,15 @@ import { t } from '../i18n';
 export type Category = 'push' | 'pull' | 'legs';
 export const CATEGORIES: Category[] = ['push', 'pull', 'legs'];
 export const CATEGORY_LABEL: Record<Category, string> = {
-  get push() { return t('Press', 'Push'); },
-  get pull() { return t('Trekk', 'Pull'); },
-  get legs() { return t('Bein', 'Legs'); },
+  get push() {
+    return t('Press', 'Push');
+  },
+  get pull() {
+    return t('Trekk', 'Pull');
+  },
+  get legs() {
+    return t('Bein', 'Legs');
+  },
 };
 
 export interface Tier {
@@ -134,7 +140,8 @@ export function scoreFromRatio(ratio: number, anchors: readonly number[]): numbe
   if (ratio <= 0) return 0;
   if (ratio <= anchors[0]) return (ratio / anchors[0]) * SCORES[0];
   for (let i = 1; i < anchors.length; i++) {
-    if (ratio <= anchors[i]) return SCORES[i - 1] + ((ratio - anchors[i - 1]) / (anchors[i] - anchors[i - 1])) * (SCORES[i] - SCORES[i - 1]);
+    if (ratio <= anchors[i])
+      return SCORES[i - 1] + ((ratio - anchors[i - 1]) / (anchors[i] - anchors[i - 1])) * (SCORES[i] - SCORES[i - 1]);
   }
   const last = anchors.length - 1;
   const slope = (SCORES[last] - SCORES[last - 1]) / (anchors[last] - anchors[last - 1]);

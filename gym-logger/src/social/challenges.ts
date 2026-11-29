@@ -66,7 +66,11 @@ export const lengthName = (d: Length) => (d === 7 ? t('1 uke', '1 week') : d ===
 export function defaultTitle(kind: ChallengeKind, days: Length, exerciseId?: string | null, target?: number | null): string {
   const len = lengthName(days);
   if (kind === 'lift' && exerciseId) return `${liftName(exerciseId)} – ${len}`.slice(0, 60);
-  if (kind === 'goal' && exerciseId) return t(`Først til ${num(target ?? 0, 1)} kg ${liftName(exerciseId).toLowerCase()}`, `First to ${num(target ?? 0, 1)} kg ${liftName(exerciseId).toLowerCase()}`).slice(0, 60);
+  if (kind === 'goal' && exerciseId)
+    return t(
+      `Først til ${num(target ?? 0, 1)} kg ${liftName(exerciseId).toLowerCase()}`,
+      `First to ${num(target ?? 0, 1)} kg ${liftName(exerciseId).toLowerCase()}`,
+    ).slice(0, 60);
   return `${kindName(kind)} – ${len}`.slice(0, 60);
 }
 

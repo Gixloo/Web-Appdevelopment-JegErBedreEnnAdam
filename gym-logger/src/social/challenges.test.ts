@@ -2,7 +2,13 @@ import { describe, expect, it } from 'vitest';
 import { CHALLENGE_LIFTS, defaultTitle, eligible, groupChallenges, phaseOf, timeLeft, valueText } from './challenges';
 import type { Challenge, ChallengeMember, Person } from './types';
 
-const p = (id: string, visibility: 1 | 2 | 3): Person => ({ user_id: id, handle: id.toLowerCase(), display_name: id, color: '#000000', visibility });
+const p = (id: string, visibility: 1 | 2 | 3): Person => ({
+  user_id: id,
+  handle: id.toLowerCase(),
+  display_name: id,
+  color: '#000000',
+  visibility,
+});
 
 describe('utfordringer', () => {
   it('løft: de som teller i nivået, men ikke pull-ups (kroppsvekten er med i tallet)', () => {
@@ -41,10 +47,31 @@ describe('utfordringer', () => {
 
   it('deler inn i invitasjoner, pågående og ferdige', () => {
     const now = Date.parse('2026-06-10T12:00:00Z');
-    const ch = (id: string, ends: string): Challenge => ({ id, creator: 'X', kind: 'workouts', exercise_id: null, target: null, title: id, starts_at: '2026-06-01T00:00:00Z', ends_at: ends, created_at: '' });
-    const m = (id: string, status: ChallengeMember['status']): ChallengeMember => ({ challenge_id: id, user_id: 'ME', status, invited_at: '', joined_at: null });
+    const ch = (id: string, ends: string): Challenge => ({
+      id,
+      creator: 'X',
+      kind: 'workouts',
+      exercise_id: null,
+      target: null,
+      title: id,
+      starts_at: '2026-06-01T00:00:00Z',
+      ends_at: ends,
+      created_at: '',
+    });
+    const m = (id: string, status: ChallengeMember['status']): ChallengeMember => ({
+      challenge_id: id,
+      user_id: 'ME',
+      status,
+      invited_at: '',
+      joined_at: null,
+    });
     const g = groupChallenges(
-      [ch('inv', '2026-06-20T00:00:00Z'), ch('run', '2026-06-15T00:00:00Z'), ch('done', '2026-06-05T00:00:00Z'), ch('declined', '2026-06-20T00:00:00Z')],
+      [
+        ch('inv', '2026-06-20T00:00:00Z'),
+        ch('run', '2026-06-15T00:00:00Z'),
+        ch('done', '2026-06-05T00:00:00Z'),
+        ch('declined', '2026-06-20T00:00:00Z'),
+      ],
       [m('inv', 'invited'), m('run', 'joined'), m('done', 'joined'), m('declined', 'declined')],
       'ME',
       now,

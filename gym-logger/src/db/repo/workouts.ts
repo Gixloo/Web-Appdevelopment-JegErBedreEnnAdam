@@ -29,9 +29,7 @@ export async function lastPerformance(exerciseId: string, excludeWorkoutId?: str
   );
   if (!sets.length) return [];
   const workoutIds = [...new Set(sets.map((s) => s.workout_id))];
-  const workouts = alive((await db.workouts.bulkGet(workoutIds)).filter(Boolean) as Workout[]).filter(
-    (w) => w.ended_at,
-  );
+  const workouts = alive((await db.workouts.bulkGet(workoutIds)).filter(Boolean) as Workout[]).filter((w) => w.ended_at);
   const latest = workouts.sort((a, b) => (a.started_at < b.started_at ? 1 : -1))[0];
   if (!latest) return [];
   return sets.filter((s) => s.workout_id === latest.id).sort((a, b) => a.position - b.position);
@@ -147,9 +145,7 @@ export async function addExerciseToWorkout(
 }
 
 export async function addSet(we: WorkoutExercise): Promise<void> {
-  const sets = alive(await db.sets.where('workout_exercise_id').equals(we.id).toArray()).sort(
-    (a, b) => a.position - b.position,
-  );
+  const sets = alive(await db.sets.where('workout_exercise_id').equals(we.id).toArray()).sort((a, b) => a.position - b.position);
   const prev = sets[sets.length - 1];
   await db.sets.add(
     touched<WorkoutSet>({
@@ -259,7 +255,6 @@ export async function restoreSetWeights(prev: { id: string; weight: number }[]) 
 export async function setIdsForExercise(exerciseId: string): Promise<string[]> {
   return (await db.sets.where('exercise_id').equals(exerciseId).toArray()).filter((s) => !s.deleted && s.weight > 0).map((s) => s.id);
 }
-
 
 export async function deleteSet(id: string): Promise<Removed> {
   const s = await db.sets.get(id);
@@ -415,7 +410,12 @@ export async function finishWorkout(id: string, endedAt?: string): Promise<boole
     await db.workouts.put(touched({ ...w, ended_at: end }));
     // Etterregistrert økt: legg settenes tidspunkt inne i øktas tidsrom, så rekorder
     // og «forrige gang» havner i riktig rekkefølge sammenlignet med andre økter.
-    if (endedAt) await spreadSetTimes(sets.filter((s) => s.completed_at), w.started_at, end);
+    if (endedAt)
+      await spreadSetTimes(
+        sets.filter((s) => s.completed_at),
+        w.started_at,
+        end,
+      );
   });
   return true;
 }
@@ -438,7 +438,12 @@ export async function updateWorkoutTimes(id: string, patch: { name: string; star
     const end = new Date(new Date(patch.startedAt).getTime() + Math.max(1, patch.durationMin) * 60_000).toISOString();
     const moved = patch.startedAt !== w.started_at || end !== w.ended_at;
     await db.workouts.put(touched({ ...w, name: patch.name.trim() || w.name, started_at: patch.startedAt, ended_at: end }));
-    if (moved) await spreadSetTimes((await setsForWorkout(id)).filter((s) => s.completed_at), patch.startedAt, end);
+    if (moved)
+      await spreadSetTimes(
+        (await setsForWorkout(id)).filter((s) => s.completed_at),
+        patch.startedAt,
+        end,
+      );
   });
 }
 

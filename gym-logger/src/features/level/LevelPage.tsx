@@ -2,7 +2,16 @@ import { Link } from 'react-router-dom';
 import { Card, Page, SectionTitle } from '../../components/ui';
 import { TierEmblem, tierAccent } from '../../components/TierBadge';
 import { useStrength } from '../../lib/strengthLive';
-import { ACTIVE_DAYS, CATEGORIES, type StrengthProfile, CATEGORY_LABEL, TIER_COUNT, tierAt, tierFor, type Category } from '../../lib/strength';
+import {
+  ACTIVE_DAYS,
+  CATEGORIES,
+  type StrengthProfile,
+  CATEGORY_LABEL,
+  TIER_COUNT,
+  tierAt,
+  tierFor,
+  type Category,
+} from '../../lib/strength';
 import { useExerciseMap } from '../workout/ExercisePicker';
 import { exerciseName } from '../../lib/exerciseName';
 import { setSetting, useSetting } from '../../lib/settings';
@@ -15,7 +24,12 @@ export function LevelPage() {
   const data = useStrength();
   const exMap = useExerciseMap();
   const unit = useSetting('unit');
-  if (!data) return <Page title={t('Styrkenivå', 'Strength level')} back>{null}</Page>;
+  if (!data)
+    return (
+      <Page title={t('Styrkenivå', 'Strength level')} back>
+        {null}
+      </Page>
+    );
   const { profile: s, bwKnown, sex, bw } = data;
   const next = s.tier.index < TIER_COUNT - 1 ? tierAt(s.tier.index + 1) : null;
   const accent = tierAccent(s.tier.index);
@@ -33,7 +47,8 @@ export function LevelPage() {
           {s.tier.name}
         </h2>
         <p className="mt-1 text-sm text-muted">
-          {t('Nivå', 'Level')} {s.tier.index + 1} / {TIER_COUNT} · <span className="font-num">{num(s.score, 1)}</span> {t('poeng', 'points')}
+          {t('Nivå', 'Level')} {s.tier.index + 1} / {TIER_COUNT} · <span className="font-num">{num(s.score, 1)}</span>{' '}
+          {t('poeng', 'points')}
         </p>
         {next && (
           <div className="mt-4 w-full max-w-xs">
@@ -45,7 +60,14 @@ export function LevelPage() {
             </p>
           </div>
         )}
-        <a href="#levels" onClick={(e) => { e.preventDefault(); document.getElementById('levels')?.scrollIntoView({ behavior: 'smooth' }); }} className="mt-3 text-xs font-medium text-accent">
+        <a
+          href="#levels"
+          onClick={(e) => {
+            e.preventDefault();
+            document.getElementById('levels')?.scrollIntoView({ behavior: 'smooth' });
+          }}
+          className="mt-3 text-xs font-medium text-accent"
+        >
           {t('Slik fungerer nivåene ↓', 'How the levels work ↓')}
         </a>
       </div>
@@ -98,7 +120,10 @@ export function LevelPage() {
         )}
         {sex === null && (
           <Note>
-            {t('Standardene er et snitt av menn og kvinner fordi kjønn ikke er valgt.', 'The standards are an average of men and women because no sex is set.')}{' '}
+            {t(
+              'Standardene er et snitt av menn og kvinner fordi kjønn ikke er valgt.',
+              'The standards are an average of men and women because no sex is set.',
+            )}{' '}
             <Link to="/profile/edit" className="font-semibold text-accent underline">
               {t('Rediger profil', 'Edit profile')}
             </Link>
@@ -157,9 +182,17 @@ export function LevelPage() {
 
 /** Hvilke løft som teller i hver kategori. */
 const CATEGORY_LIFTS: Record<Category, () => string> = {
-  push: () => t('benk, skråbenk og smal benk (stang), benk og skråbenk med manualer, militærpress', 'bench, incline and close-grip bench (barbell), dumbbell bench and incline, overhead press'),
+  push: () =>
+    t(
+      'benk, skråbenk og smal benk (stang), benk og skråbenk med manualer, militærpress',
+      'bench, incline and close-grip bench (barbell), dumbbell bench and incline, overhead press',
+    ),
   pull: () => t('pull-ups, stangroing, nedtrekk, bicepscurl med manualer', 'pull-ups, barbell row, lat pulldown, dumbbell curl'),
-  legs: () => t('knebøy, markløft, sumo- og trap bar-markløft, rumensk markløft, bulgarsk splittbøy, beinpress, hack squat, beinspark', 'squat, deadlift, sumo and trap bar deadlift, Romanian deadlift, Bulgarian split squat, leg press, hack squat, leg extension'),
+  legs: () =>
+    t(
+      'knebøy, markløft, sumo- og trap bar-markløft, rumensk markløft, bulgarsk splittbøy, beinpress, hack squat, beinspark',
+      'squat, deadlift, sumo and trap bar deadlift, Romanian deadlift, Bulgarian split squat, leg press, hack squat, leg extension',
+    ),
 };
 
 function Note({ children }: { children: React.ReactNode }) {
@@ -169,7 +202,8 @@ function Note({ children }: { children: React.ReactNode }) {
 type Lift = StrengthProfile['lifts'][number];
 
 /** Et løft er «lagt bort» hvis brukeren har sagt det, og ikke har trent det etterpå. */
-export const isRetired = (l: Lift, retired: Record<string, string>) => !!retired[l.exerciseId] && (!l.lastAt || l.lastAt <= retired[l.exerciseId]);
+export const isRetired = (l: Lift, retired: Record<string, string>) =>
+  !!retired[l.exerciseId] && (!l.lastAt || l.lastAt <= retired[l.exerciseId]);
 
 /** Løftene delt i seksjoner: hovedløft, maskinløft (maks Sterk), teller ikke nå, og trener ikke lenger. */
 function LiftSections({ lifts, bw, unit, names }: { lifts: Lift[]; bw: number; unit: 'kg' | 'lbs'; names: (id: string) => string }) {
@@ -185,14 +219,19 @@ function LiftSections({ lifts, bw, unit, names }: { lifts: Lift[]; bw: number; u
   const machines = live.filter((l) => l.machine);
   const inactive = live.filter((l) => !l.machine && !l.active);
   const gone = lifts.filter((l) => isRetired(l, retired));
-  const row = (l: Lift, extra?: React.ReactNode) => <LiftRow key={l.exerciseId} l={l} bw={bw} unit={unit} name={names(l.exerciseId)} extra={extra} />;
+  const row = (l: Lift, extra?: React.ReactNode) => (
+    <LiftRow key={l.exerciseId} l={l} bw={bw} unit={unit} name={names(l.exerciseId)} extra={extra} />
+  );
 
   if (lifts.length === 0) {
     return (
       <>
         <SectionTitle>{t('Dine løft', 'Your lifts')}</SectionTitle>
         <Card className="p-3.5 text-sm text-muted">
-          {t('Logg en av øvelsene merket «Nivå», f.eks. benkpress, knebøy, markløft, roing eller pull-ups, for å få et nivå.', 'Log one of the exercises marked “Level”, e.g. bench press, squat, deadlift, rows or pull-ups, to get a level.')}
+          {t(
+            'Logg en av øvelsene merket «Nivå», f.eks. benkpress, knebøy, markløft, roing eller pull-ups, for å få et nivå.',
+            'Log one of the exercises marked “Level”, e.g. bench press, squat, deadlift, rows or pull-ups, to get a level.',
+          )}
         </Card>
       </>
     );
@@ -225,12 +264,21 @@ function LiftSections({ lifts, bw, unit, names }: { lifts: Lift[]; bw: number; u
 
       {inactive.length > 0 && (
         <>
-          <SectionTitle>{t(`Teller ikke nå · ikke trent på ${ACTIVE_DAYS} dager`, `Not counting now · not trained in ${ACTIVE_DAYS} days`)}</SectionTitle>
+          <SectionTitle>
+            {t(`Teller ikke nå · ikke trent på ${ACTIVE_DAYS} dager`, `Not counting now · not trained in ${ACTIVE_DAYS} days`)}
+          </SectionTitle>
           <Card className="divide-y divide-line" data-inactive-lifts>
             {inactive.map((l) =>
               row(
                 l,
-                <button type="button" className="mt-1.5 text-xs font-semibold text-accent" onClick={(e) => { e.preventDefault(); setRetired(l.exerciseId, true); }}>
+                <button
+                  type="button"
+                  className="mt-1.5 text-xs font-semibold text-accent"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    setRetired(l.exerciseId, true);
+                  }}
+                >
                   {t('Jeg trener ikke dette lenger', 'I don’t train this anymore')}
                 </button>,
               ),
@@ -252,7 +300,14 @@ function LiftSections({ lifts, bw, unit, names }: { lifts: Lift[]; bw: number; u
             {gone.map((l) =>
               row(
                 l,
-                <button type="button" className="mt-1.5 text-xs font-semibold text-accent" onClick={(e) => { e.preventDefault(); setRetired(l.exerciseId, false); }}>
+                <button
+                  type="button"
+                  className="mt-1.5 text-xs font-semibold text-accent"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    setRetired(l.exerciseId, false);
+                  }}
+                >
                   {t('Angre: jeg trener dette', 'Undo: I train this')}
                 </button>,
               ),
@@ -287,11 +342,20 @@ function LiftRow({ l, bw, unit, name, extra }: { l: Lift; bw: number; unit: 'kg'
           </div>
           <div className="mt-1 text-xs text-muted">
             {!l.active
-              ? t(`Sist trent for over ${ACTIVE_DAYS} dager siden, teller ikke nå. Tren det igjen, så teller det med en gang.`, `Last trained more than ${ACTIVE_DAYS} days ago, so it does not count now. Train it again and it counts right away.`)
+              ? t(
+                  `Sist trent for over ${ACTIVE_DAYS} dager siden, teller ikke nå. Tren det igjen, så teller det med en gang.`,
+                  `Last trained more than ${ACTIVE_DAYS} days ago, so it does not count now. Train it again and it counts right away.`,
+                )
               : l.capped
-                ? t(`1RM ${shown(l.e1rm)}. Taket er nådd: maskiner gir høyst Sterk.`, `1RM ${shown(l.e1rm)}. Cap reached: machines give at most Strong.`)
+                ? t(
+                    `1RM ${shown(l.e1rm)}. Taket er nådd: maskiner gir høyst Sterk.`,
+                    `1RM ${shown(l.e1rm)}. Cap reached: machines give at most Strong.`,
+                  )
                 : nextT && l.nextTierKg
-                  ? t(`1RM nå ${shown(l.e1rm)}. Klarer du ${shown(l.nextTierKg)}, blir du ${nextT.name}.`, `1RM now ${shown(l.e1rm)}. Lift ${shown(l.nextTierKg)} to reach ${nextT.name}.`)
+                  ? t(
+                      `1RM nå ${shown(l.e1rm)}. Klarer du ${shown(l.nextTierKg)}, blir du ${nextT.name}.`,
+                      `1RM now ${shown(l.e1rm)}. Lift ${shown(l.nextTierKg)} to reach ${nextT.name}.`,
+                    )
                   : t(`1RM ${shown(l.e1rm)} · toppnivået`, `1RM ${shown(l.e1rm)} · top level`)}
           </div>
         </div>

@@ -86,7 +86,12 @@ export function ExercisePicker({
   const filtered = useMemo(
     () =>
       exercises
-        .filter((e) => (!group || e.muscle_group === group) && (!equipment || e.equipment === equipment) && searchNames(e).some((n) => matchesSearch(n, query)))
+        .filter(
+          (e) =>
+            (!group || e.muscle_group === group) &&
+            (!equipment || e.equipment === equipment) &&
+            searchNames(e).some((n) => matchesSearch(n, query)),
+        )
         .sort((a, b) => exerciseName(a).localeCompare(exerciseName(b), 'nb')),
     [exercises, query, group, equipment],
   );
@@ -96,7 +101,9 @@ export function ExercisePicker({
     ? ((recentData?.recent ?? []).map((id) => byId.get(id)).filter((e) => e && !favorites.includes(e.id)) as Exercise[])
     : [];
   const sections = browsing
-    ? MUSCLE_GROUPS.map((g) => ({ title: MUSCLE_LABEL[g], group: g, items: filtered.filter((e) => e.muscle_group === g) })).filter((s) => s.items.length)
+    ? MUSCLE_GROUPS.map((g) => ({ title: MUSCLE_LABEL[g], group: g, items: filtered.filter((e) => e.muscle_group === g) })).filter(
+        (s) => s.items.length,
+      )
     : [{ title: `${filtered.length} ${t('treff', 'results')}`, group: null, items: filtered }];
 
   const reset = () => {
@@ -147,19 +154,36 @@ export function ExercisePicker({
               {MUSCLE_LABEL[e.muscle_group]} · {EQUIPMENT_LABEL[e.equipment]}
               {e.custom ? ` · ${t('Egen', 'Custom')}` : ''}
               {isRanked(e.id) && <span className="sr-only"> · {t('teller i styrkenivået', 'counts towards your strength level')}</span>}
-              {last ? <span className="font-num text-faint"> · {t('sist', 'last')} {formatSetShort(last, e.kind ?? 'weight', unit)}</span> : null}
+              {last ? (
+                <span className="font-num text-faint">
+                  {' '}
+                  · {t('sist', 'last')} {formatSetShort(last, e.kind ?? 'weight', unit)}
+                </span>
+              ) : null}
             </span>
           </span>
           {!single && (
-            <span className={`grid size-7 shrink-0 place-items-center rounded-lg border-2 transition ${on ? 'border-accent bg-accent text-on-accent' : 'border-line text-transparent'}`}>
+            <span
+              className={`grid size-7 shrink-0 place-items-center rounded-lg border-2 transition ${on ? 'border-accent bg-accent text-on-accent' : 'border-line text-transparent'}`}
+            >
               {on ? <span className="font-num text-xs font-bold">{selected.indexOf(e.id) + 1}</span> : <Icon name="check" size={14} />}
             </span>
           )}
         </button>
         {e.custom ? (
-          <IconButton icon="edit" label={`${t('Rediger', 'Edit')}: ${exerciseName(e)}`} onClick={() => setEditing(e)} className="text-faint" />
+          <IconButton
+            icon="edit"
+            label={`${t('Rediger', 'Edit')}: ${exerciseName(e)}`}
+            onClick={() => setEditing(e)}
+            className="text-faint"
+          />
         ) : (
-          <IconButton icon="info" label={`${t('Slik gjør du', 'How to')}: ${exerciseName(e)}`} onClick={() => setInfo(e)} className="text-faint" />
+          <IconButton
+            icon="info"
+            label={`${t('Slik gjør du', 'How to')}: ${exerciseName(e)}`}
+            onClick={() => setInfo(e)}
+            className="text-faint"
+          />
         )}
       </li>
     );
@@ -173,7 +197,16 @@ export function ExercisePicker({
   );
 
   return (
-    <Sheet open={open} onClose={close} title={creating ? t('Ny øvelse', 'New exercise') : (title ?? (single ? t('Velg øvelse', 'Choose exercise') : t('Velg øvelser', 'Choose exercises')))} tall>
+    <Sheet
+      open={open}
+      onClose={close}
+      title={
+        creating
+          ? t('Ny øvelse', 'New exercise')
+          : (title ?? (single ? t('Velg øvelse', 'Choose exercise') : t('Velg øvelser', 'Choose exercises')))
+      }
+      tall
+    >
       {creating ? (
         <NewExerciseForm
           initialName={query}
@@ -253,7 +286,8 @@ export function ExercisePicker({
           ))}
           {filtered.length === 0 && <p className="py-6 text-center text-muted">{t('Fant ingen øvelser.', 'No exercises found.')}</p>}
           <Button variant="secondary" icon="plus" full className="mt-4" onClick={() => setCreating(true)}>
-            {t('Lag ny øvelse', 'Create new exercise')}{query.trim() ? ` «${query.trim()}»` : ''}
+            {t('Lag ny øvelse', 'Create new exercise')}
+            {query.trim() ? ` «${query.trim()}»` : ''}
           </Button>
 
           {!single && (
@@ -273,9 +307,15 @@ export function ExercisePicker({
 
 const KIND_HINT: Record<ExerciseKind, string> = {
   weight: 'kg × reps',
-  get bodyweight() { return t('reps, valgfri ekstra vekt', 'reps, optional extra weight'); },
-  get time() { return t('sekunder', 'seconds'); },
-  get cardio() { return t('minutter og km', 'minutes and km'); },
+  get bodyweight() {
+    return t('reps, valgfri ekstra vekt', 'reps, optional extra weight');
+  },
+  get time() {
+    return t('sekunder', 'seconds');
+  },
+  get cardio() {
+    return t('minutter og km', 'minutes and km');
+  },
 };
 
 export function NewExerciseForm({
@@ -300,7 +340,16 @@ export function NewExerciseForm({
         onCreated(await createExercise({ name: name.trim(), muscle_group: group, equipment, kind }));
       }}
     >
-      <ExerciseFields name={name} setName={setName} group={group} setGroup={setGroup} equipment={equipment} setEquipment={setEquipment} kind={kind} setKind={setKind} />
+      <ExerciseFields
+        name={name}
+        setName={setName}
+        group={group}
+        setGroup={setGroup}
+        equipment={equipment}
+        setEquipment={setEquipment}
+        kind={kind}
+        setKind={setKind}
+      />
       <div className="flex gap-2">
         <Button variant="secondary" className="flex-1" onClick={onCancel}>
           {t('Avbryt', 'Cancel')}
@@ -328,7 +377,14 @@ export function ExerciseFields(p: {
     <>
       <label className="flex flex-col gap-1">
         <span className="text-sm text-muted">{t('Navn', 'Name')}</span>
-        <input id="new-exercise-name" className={inputClass} value={p.name} onChange={(e) => p.setName(e.target.value)} autoFocus required />
+        <input
+          id="new-exercise-name"
+          className={inputClass}
+          value={p.name}
+          onChange={(e) => p.setName(e.target.value)}
+          autoFocus
+          required
+        />
       </label>
       <fieldset>
         <legend className="mb-2 text-sm text-muted">{t('Muskelgruppe', 'Muscle group')}</legend>

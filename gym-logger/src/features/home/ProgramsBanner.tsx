@@ -12,9 +12,15 @@ export function ProgramsBanner({ days }: { days: number }) {
   return (
     <div className="flex items-center gap-2 rounded-xl border border-line bg-surface px-3 py-2 text-sm">
       <Link to={`/programs?days=${days}`} className="min-w-0 flex-1 text-muted">
-        <span className="text-ink">{t('Nye programmer er her.', 'New programs are here.')}</span> {t('Finn et som passer uka di', 'Find one that fits your week')} →
+        <span className="text-ink">{t('Nye programmer er her.', 'New programs are here.')}</span>{' '}
+        {t('Finn et som passer uka di', 'Find one that fits your week')} →
       </Link>
-      <button type="button" aria-label={t('Skjul', 'Hide')} onClick={() => void db.kv.put({ key: PROGRAMS_SEEN_KEY, value: now() })} className="grid size-7 shrink-0 place-items-center text-faint">
+      <button
+        type="button"
+        aria-label={t('Skjul', 'Hide')}
+        onClick={() => void db.kv.put({ key: PROGRAMS_SEEN_KEY, value: now() })}
+        className="grid size-7 shrink-0 place-items-center text-faint"
+      >
         <Icon name="x" size={14} />
       </button>
     </div>

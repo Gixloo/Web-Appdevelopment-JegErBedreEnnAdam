@@ -22,8 +22,23 @@ describe('CSV', () => {
   it('writes one row per completed set with a header', () => {
     const w = { id: 'w1', name: 'Bein, tung', deleted: 0 } as unknown as Workout;
     const s = (id: string, pos: number, done: string | null) =>
-      ({ id, workout_id: 'w1', exercise_id: 'ex-kneboy', position: pos, weight: 100, reps: 5, set_type: 'normal', completed_at: done, deleted: 0 }) as unknown as WorkoutSet;
-    const csv = setsToCSV([s('a', 0, '2026-11-20T10:00:00Z'), s('b', 1, null)], new Map([['w1', w]]), new Map([['ex-kneboy', { id: 'ex-kneboy', name: 'Knebøy', custom: 0 }]]), new Set(['a']));
+      ({
+        id,
+        workout_id: 'w1',
+        exercise_id: 'ex-kneboy',
+        position: pos,
+        weight: 100,
+        reps: 5,
+        set_type: 'normal',
+        completed_at: done,
+        deleted: 0,
+      }) as unknown as WorkoutSet;
+    const csv = setsToCSV(
+      [s('a', 0, '2026-11-20T10:00:00Z'), s('b', 1, null)],
+      new Map([['w1', w]]),
+      new Map([['ex-kneboy', { id: 'ex-kneboy', name: 'Knebøy', custom: 0 }]]),
+      new Set(['a']),
+    );
     const lines = csv.trim().split('\r\n');
     expect(lines[0]).toBe('date,workout,exercise,set,type,weight_kg,reps,distance_km,pr');
     expect(lines).toHaveLength(2);
@@ -56,7 +71,12 @@ describe('JSON backup', () => {
   });
 
   it('still reads version 1 files and rejects other files', async () => {
-    const v1 = { app: 'gym-logger', version: 1, exported_at: '2026-01-01T00:00:00Z', tables: { workouts: [{ id: 'w1', name: 'Gammel', updated_at: '2026-01-01T00:00:00Z', started_at: '2026-01-01T00:00:00Z' }] } };
+    const v1 = {
+      app: 'gym-logger',
+      version: 1,
+      exported_at: '2026-01-01T00:00:00Z',
+      tables: { workouts: [{ id: 'w1', name: 'Gammel', updated_at: '2026-01-01T00:00:00Z', started_at: '2026-01-01T00:00:00Z' }] },
+    };
     expect(await importBackup(v1)).toBe(1);
     expect((await db.workouts.get('w1'))?.name).toBe('Gammel');
     expect(() => parseBackup({ hello: 1 })).toThrow();

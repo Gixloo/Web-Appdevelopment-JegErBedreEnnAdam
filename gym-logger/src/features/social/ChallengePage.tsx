@@ -33,12 +33,26 @@ export function ChallengePage() {
   }, [id, data]);
 
   const c = data?.challenges.find((x) => x.id === id);
-  if (error && !data) return <Page title={t('Utfordring', 'Challenge')} back><p className="text-danger">{error}</p></Page>;
-  if (!data) return <Page title={t('Utfordring', 'Challenge')} back>{null}</Page>;
+  if (error && !data)
+    return (
+      <Page title={t('Utfordring', 'Challenge')} back>
+        <p className="text-danger">{error}</p>
+      </Page>
+    );
+  if (!data)
+    return (
+      <Page title={t('Utfordring', 'Challenge')} back>
+        {null}
+      </Page>
+    );
   if (!c) {
     return (
       <Page title={t('Utfordring', 'Challenge')} back>
-        <EmptyState icon="trophy" title={t('Fant ikke utfordringen', "Couldn't find the challenge")} text={t('Den kan være avlyst, eller du er ikke med.', 'It may have been cancelled, or you are not in it.')} />
+        <EmptyState
+          icon="trophy"
+          title={t('Fant ikke utfordringen', "Couldn't find the challenge")}
+          text={t('Den kan være avlyst, eller du er ikke med.', 'It may have been cancelled, or you are not in it.')}
+        />
       </Page>
     );
   }
@@ -48,12 +62,18 @@ export function ChallengePage() {
   const creator = c.creator === me;
   // «Først til målet» har en vinner så snart noen når målet; ellers når perioden er over.
   const goalWinner = c.kind === 'goal' && standings?.[0]?.reached_at ? standings.filter((s) => s.rank === 1) : [];
-  const winner = goalWinner.length ? goalWinner : phase === 'ended' && c.kind !== 'goal' && standings?.[0] && standings[0].value > 0 ? standings.filter((s) => s.rank === 1) : [];
+  const winner = goalWinner.length
+    ? goalWinner
+    : phase === 'ended' && c.kind !== 'goal' && standings?.[0] && standings[0].value > 0
+      ? standings.filter((s) => s.rank === 1)
+      : [];
   const won = (w: Standing) => (w.user_id === me ? t('Du', 'You') : (person(w.user_id)?.display_name ?? '…'));
 
   const leave = async () => {
     const ok = await askConfirm(
-      creator ? t('Avlyse utfordringen for alle?', 'Cancel the challenge for everyone?') : t('Forlate utfordringen?', 'Leave the challenge?'),
+      creator
+        ? t('Avlyse utfordringen for alle?', 'Cancel the challenge for everyone?')
+        : t('Forlate utfordringen?', 'Leave the challenge?'),
       { confirmLabel: creator ? t('Avlys', 'Cancel challenge') : t('Forlat', 'Leave') },
     );
     if (!ok) return;
@@ -83,10 +103,27 @@ export function ChallengePage() {
 
       {mine?.status === 'invited' && phase !== 'ended' && (
         <div className="mt-3 flex gap-2">
-          <Button full onClick={() => void social()!.respondChallenge(c.id, true).then(reload).catch((e) => showToast(errorText(e)))}>
+          <Button
+            full
+            onClick={() =>
+              void social()!
+                .respondChallenge(c.id, true)
+                .then(reload)
+                .catch((e) => showToast(errorText(e)))
+            }
+          >
             {t('Bli med', 'Join')}
           </Button>
-          <Button full variant="secondary" onClick={() => void social()!.respondChallenge(c.id, false).then(() => navigate('/social', { replace: true })).catch((e) => showToast(errorText(e)))}>
+          <Button
+            full
+            variant="secondary"
+            onClick={() =>
+              void social()!
+                .respondChallenge(c.id, false)
+                .then(() => navigate('/social', { replace: true }))
+                .catch((e) => showToast(errorText(e)))
+            }
+          >
             {t('Avslå', 'Decline')}
           </Button>
         </div>
@@ -106,8 +143,16 @@ export function ChallengePage() {
               const p = person(s.user_id);
               const you = s.user_id === me;
               return (
-                <li key={s.user_id} data-standing={p?.handle} className={`flex min-h-14 items-center gap-3 px-3 py-2 ${you ? 'bg-accent-soft/30' : ''}`}>
-                  <span className={`font-num w-6 text-center text-lg font-bold ${s.rank === 1 && s.value > 0 ? 'text-accent-strong' : 'text-faint'}`}>{s.rank}</span>
+                <li
+                  key={s.user_id}
+                  data-standing={p?.handle}
+                  className={`flex min-h-14 items-center gap-3 px-3 py-2 ${you ? 'bg-accent-soft/30' : ''}`}
+                >
+                  <span
+                    className={`font-num w-6 text-center text-lg font-bold ${s.rank === 1 && s.value > 0 ? 'text-accent-strong' : 'text-faint'}`}
+                  >
+                    {s.rank}
+                  </span>
                   <Avatar name={p?.display_name ?? '?'} color={p?.color ?? '#6c6c72'} size={34} />
                   <span className="min-w-0 flex-1 truncate font-medium">
                     {p?.display_name ?? '…'}
@@ -115,7 +160,9 @@ export function ChallengePage() {
                   </span>
                   <span className="font-num font-semibold">
                     {s.reached_at ? `✓ ${dateShort(s.reached_at)}` : valueText(c, s.value, unit)}
-                    {c.kind === 'goal' && !s.reached_at && c.target ? <span className="text-faint"> / {num(toDisplay(c.target, unit), 1)}</span> : null}
+                    {c.kind === 'goal' && !s.reached_at && c.target ? (
+                      <span className="text-faint"> / {num(toDisplay(c.target, unit), 1)}</span>
+                    ) : null}
                   </span>
                 </li>
               );
@@ -123,7 +170,11 @@ export function ChallengePage() {
           </ol>
         </Card>
       )}
-      {c.kind !== 'workouts' && <p className="mt-2 text-xs text-faint">{t('Regnes ut fra øktene som er delt i feeden.', 'Calculated from the workouts shared in the feed.')}</p>}
+      {c.kind !== 'workouts' && (
+        <p className="mt-2 text-xs text-faint">
+          {t('Regnes ut fra øktene som er delt i feeden.', 'Calculated from the workouts shared in the feed.')}
+        </p>
+      )}
 
       {invited.length > 0 && (
         <>

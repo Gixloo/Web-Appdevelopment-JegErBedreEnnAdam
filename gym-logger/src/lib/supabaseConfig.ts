@@ -6,7 +6,11 @@ export interface SupabaseConfig {
   key: string;
 }
 
-const clean = (v: string | undefined) => (v ?? '').trim().replace(/^["']|["']$/g, '').trim();
+const clean = (v: string | undefined) =>
+  (v ?? '')
+    .trim()
+    .replace(/^["']|["']$/g, '')
+    .trim();
 const looksLikeKey = (v: string) => /^(sb_publishable_|sb_secret_|eyJ)/.test(v);
 
 export function normalizeSupabaseConfig(rawUrl: string | undefined, rawKey: string | undefined): SupabaseConfig | null | { error: string } {
@@ -14,7 +18,10 @@ export function normalizeSupabaseConfig(rawUrl: string | undefined, rawKey: stri
   let key = clean(rawKey);
   if (!url && !key) return null; // bygget uten Supabase: lokal modus
   if (looksLikeKey(url) && !looksLikeKey(key)) [url, key] = [key, url];
-  if (key.startsWith('sb_secret_')) return { error: 'VITE_SUPABASE_ANON_KEY er den hemmelige nøkkelen (sb_secret_…). Bruk Publishable key (sb_publishable_…) eller anon-nøkkelen.' };
+  if (key.startsWith('sb_secret_'))
+    return {
+      error: 'VITE_SUPABASE_ANON_KEY er den hemmelige nøkkelen (sb_secret_…). Bruk Publishable key (sb_publishable_…) eller anon-nøkkelen.',
+    };
   if (!url) return { error: 'VITE_SUPABASE_URL mangler.' };
   if (!key) return { error: 'VITE_SUPABASE_ANON_KEY mangler.' };
   if (/^[a-z0-9]{10,}$/i.test(url)) url = `https://${url}.supabase.co`; // bare prosjekt-ID

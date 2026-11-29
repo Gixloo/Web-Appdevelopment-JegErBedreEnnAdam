@@ -3,7 +3,15 @@ import { describe } from './inbox';
 import type { NotificationKind, Person, SocialNotification } from './types';
 
 const zara: Person = { user_id: 'z', handle: 'zara', display_name: 'Zara', color: '#000000' };
-const n = (kind: NotificationKind, payload: Record<string, unknown> = {}): SocialNotification => ({ id: '1', user_id: 'me', kind, actor: 'z', payload, read_at: null, created_at: '' });
+const n = (kind: NotificationKind, payload: Record<string, unknown> = {}): SocialNotification => ({
+  id: '1',
+  user_id: 'me',
+  kind,
+  actor: 'z',
+  payload,
+  read_at: null,
+  created_at: '',
+});
 
 group('innboks', () => {
   it('tekst og mål for hver type varsel', () => {
@@ -11,7 +19,10 @@ group('innboks', () => {
     expect(describe(n('follow_accepted'), zara)).toEqual({ text: 'Zara godtok forespørselen din', to: '/u/zara' });
     expect(describe(n('new_follower'), zara).to).toBe('/u/zara');
     expect(describe(n('reaction', { emoji: '🔥' }), zara)).toEqual({ text: 'Zara ga 🔥 på økta di', to: '/social', tab: 'feed' });
-    expect(describe(n('challenge_invite', { challenge_id: 'c1', title: 'Uka' }), zara)).toEqual({ text: 'Zara utfordret deg: «Uka»', to: '/challenge/c1' });
+    expect(describe(n('challenge_invite', { challenge_id: 'c1', title: 'Uka' }), zara)).toEqual({
+      text: 'Zara utfordret deg: «Uka»',
+      to: '/challenge/c1',
+    });
     expect(describe(n('challenge_joined', { challenge_id: 'c1', title: 'Uka' }), zara).text).toBe('Zara ble med i «Uka»');
   });
 

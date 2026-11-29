@@ -26,7 +26,11 @@ function boardName(b: Shown) {
 
 function boardText(b: Shown) {
   const month = monthStart().toLocaleDateString(locale(), { month: 'long' });
-  if (b === 'level') return t('Styrkenivå i forhold til kroppsvekt. Samme regler for alle.', 'Strength level relative to bodyweight. Same rules for everyone.');
+  if (b === 'level')
+    return t(
+      'Styrkenivå i forhold til kroppsvekt. Samme regler for alle.',
+      'Strength level relative to bodyweight. Same rules for everyone.',
+    );
   if (b === 'gain') return t(`Nivåpoeng økt i ${month}.`, `Level points gained in ${month}.`);
   return t(`Delte økter i ${month}.`, `Shared workouts in ${month}.`);
 }
@@ -69,7 +73,10 @@ export function LeaderboardTab() {
         title={t('Ledertavlene er låst', 'Leaderboards are locked')}
         text={
           profile.is_16_plus
-            ? t('Velg synlighet «Ledertavler» eller «Åpen» for å se ledertavlene og være med på dem. Kroppsvekten din vises aldri.', 'Choose the “Leaderboards” or “Open” setting to see the leaderboards and be on them. Your bodyweight is never shown.')
+            ? t(
+                'Velg synlighet «Ledertavler» eller «Åpen» for å se ledertavlene og være med på dem. Kroppsvekten din vises aldri.',
+                'Choose the “Leaderboards” or “Open” setting to see the leaderboards and be on them. Your bodyweight is never shown.',
+              )
             : t('Ledertavlene er for deg som er 16 år eller eldre.', 'Leaderboards are for people aged 16 or older.')
         }
       >
@@ -108,7 +115,10 @@ export function LeaderboardTab() {
       {scope === 'tier' && (
         <p className="-mt-1 mb-3 text-xs text-faint">
           {profile.tier_index !== null
-            ? t(`Bare de på ditt nivå: ${tierAt(profile.tier_index).name}.`, `Only people at your level: ${tierAt(profile.tier_index).name}.`)
+            ? t(
+                `Bare de på ditt nivå: ${tierAt(profile.tier_index).name}.`,
+                `Only people at your level: ${tierAt(profile.tier_index).name}.`,
+              )
             : t('Du får et nivå når du logger et løft som teller.', 'You get a level when you log a lift that counts.')}
         </p>
       )}
@@ -130,8 +140,15 @@ export function LeaderboardTab() {
           <Card>
             <ol aria-label={boardName(board)} className="divide-y divide-line">
               {rows.map((r) => (
-                <li key={r.user_id} data-rank={r.rank} className={`flex min-h-14 items-center gap-3 px-3 py-2 ${r.user_id === me ? 'bg-accent-soft/30' : ''}`} aria-current={r.user_id === me ? 'true' : undefined}>
-                  <span className={`font-num w-7 text-center text-lg font-bold ${r.rank <= 3 ? 'text-accent-strong' : 'text-faint'}`}>{r.rank}</span>
+                <li
+                  key={r.user_id}
+                  data-rank={r.rank}
+                  className={`flex min-h-14 items-center gap-3 px-3 py-2 ${r.user_id === me ? 'bg-accent-soft/30' : ''}`}
+                  aria-current={r.user_id === me ? 'true' : undefined}
+                >
+                  <span className={`font-num w-7 text-center text-lg font-bold ${r.rank <= 3 ? 'text-accent-strong' : 'text-faint'}`}>
+                    {r.rank}
+                  </span>
                   <Link to={`/u/${r.handle}`} className="flex min-w-0 flex-1 items-center gap-3">
                     <Avatar name={r.display_name} color={r.color} size={34} />
                     <span className="min-w-0 flex-1">
@@ -151,7 +168,10 @@ export function LeaderboardTab() {
           {!mine && (
             <p className="mt-3 text-center text-sm text-muted">
               {board === 'level'
-                ? t('Du er ikke på tavla ennå. Logg et løft som teller i styrkenivået.', "You're not on the board yet. Log a lift that counts towards your strength level.")
+                ? t(
+                    'Du er ikke på tavla ennå. Logg et løft som teller i styrkenivået.',
+                    "You're not on the board yet. Log a lift that counts towards your strength level.",
+                  )
                 : t('Du er ikke på tavla ennå denne måneden.', "You're not on the board yet this month.")}
             </p>
           )}

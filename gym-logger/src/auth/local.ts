@@ -50,7 +50,12 @@ export function createLocalBackend(): AuthBackend {
     async signUp(name, email, password) {
       validateSignUp(name, email, password);
       if (await adb.accounts.where('email').equals(norm(email)).count()) {
-        throw new EmailTakenError(t('Det finnes allerede en konto med denne e-posten på denne enheten.', 'There is already an account with this email on this device.'));
+        throw new EmailTakenError(
+          t(
+            'Det finnes allerede en konto med denne e-posten på denne enheten.',
+            'There is already an account with this email on this device.',
+          ),
+        );
       }
       const salt = newSalt();
       const acc: Account = {
@@ -83,7 +88,10 @@ export function createLocalBackend(): AuthBackend {
       await verify(acc.email, oldPassword).catch(() => {
         throw new AuthError(t('Nåværende passord er feil.', 'Your current password is wrong.'));
       });
-      if (newPassword.length < MIN_PASSWORD) throw new AuthError(t(`Nytt passord må ha minst ${MIN_PASSWORD} tegn.`, `The new password must be at least ${MIN_PASSWORD} characters.`));
+      if (newPassword.length < MIN_PASSWORD)
+        throw new AuthError(
+          t(`Nytt passord må ha minst ${MIN_PASSWORD} tegn.`, `The new password must be at least ${MIN_PASSWORD} characters.`),
+        );
       const salt = newSalt();
       await adb.accounts.put({ ...acc, salt, hash: await hashPassword(newPassword, salt) });
     },
