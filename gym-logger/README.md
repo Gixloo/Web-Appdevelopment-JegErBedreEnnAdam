@@ -255,6 +255,19 @@ Ikke sjekket ennå (gjør dette selv før lansering, det tar noen minutter):
 - Personvernerklæringen ligger i appen under `/privacy` (`src/features/legal/PrivacyPage.tsx`), på norsk og engelsk, og lenkes fra velkomstsiden, registreringen, Profil og landingssiden. Behandlingsansvarlig: Adam Sommernes.
 - Kroppsvekt, høyde, fødselsår og kjønn behandles som mulige helseopplysninger (art. 9). Med sky-konto sendes de bare til Supabase etter uttrykkelig samtykke (avkrysning i oppstarten og under Rediger profil). Uten samtykke hoppes kroppsvekt-loggen over i synken og feltene sendes tomme (`src/db/consent.ts`). Trekkes samtykket, slettes kroppsvekt-loggen i skyen.
 - Ingen analyse, reklame eller sporingscookies.
+- Feilrapporter (016): krasj, uventede feil og synkfeil sendes til `client_errors` uten bruker-id, e-post, navn, brukernavn eller treningsdata (`src/lib/errorReport.ts` vasker meldingen og gjør ruten generell). Slettes etter 90 dager. Beskrevet i personvernerklæringen.
+
+## Moderering (rapporter)
+
+Når noen rapporterer en bruker eller en økt, lagres rapporten i `public.reports` (brukere kan bare legge inn, ikke lese), og en trigger kaller Edge-funksjonen `report-alert`, som sender deg en e-post via Resend.
+
+**Oppsett (én gang):**
+1. Supabase → **Edge Functions → Secrets**: `RESEND_API_KEY` (en Resend-nøkkel med «Sending access»), `REPORT_ALERT_TO` (e-posten din) og `REPORT_ALERT_SECRET` (en lang tilfeldig streng).
+2. Deploy funksjonen: `supabase functions deploy report-alert --no-verify-jwt` (eller lim inn `supabase/functions/report-alert/index.ts` som ny funksjon «report-alert» i dashbordet, med «Verify JWT» av).
+3. SQL Editor: `select vault.create_secret('https://<prosjekt>.supabase.co/functions/v1/report-alert', 'report_alert_url'); select vault.create_secret('<samme REPORT_ALERT_SECRET>', 'report_alert_secret');`
+4. Test: legg inn en rapport i appen; e-posten kommer innen et minutt. Feiler varselet, lagres rapporten likevel (se Edge Functions → Logs).
+
+**Behandling:** åpne `supabase/admin/moderation.sql` i SQL Editor. Se åpne rapporter, se økta som ble rapportert, fjern en økt eller hele den sosiale profilen ved behov, og marker rapporten som `resolved` eller `dismissed` med et notat. Gjentatt misbruk: slett kontoen under Authentication → Users. Samme fil viser de vanligste feilene fra appen (`client_errors`).
 - **Før lansering:** få erklæringen gjennomgått av noen med juridisk kompetanse, og inngå databehandleravtale (DPA) med Supabase (de har en standard DPA i dashbordet).
 
 ## Versjonsnummer
