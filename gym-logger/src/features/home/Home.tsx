@@ -24,6 +24,7 @@ import { PR_LABEL } from '../../lib/calc';
 import { InstallHint } from '../profile/InstallHint';
 import { BackupReminder } from './BackupReminder';
 import { DomainBanner } from './DomainBanner';
+import { PushOnboard } from '../../components/PushPrompt';
 import { NewsCard } from './NewsCard';
 import { ProgramsBanner } from './ProgramsBanner';
 import { ImportBanner } from './ImportBanner';
@@ -264,6 +265,7 @@ export function Home() {
         )}
 
       </main>
+      <PushOnboard workoutActive={!!active} eligible={!!data?.workouts.some((w) => !w.deleted && w.ended_at)} />
     </div>
   );
 }
