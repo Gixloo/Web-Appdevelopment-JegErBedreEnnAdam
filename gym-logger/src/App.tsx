@@ -3,7 +3,7 @@ import { applyAccent } from './lib/theme';
 import { Suspense, lazy, useEffect, useMemo } from 'react';
 import { HashRouter, MemoryRouter, Navigate, Route, Routes, useNavigate, useParams } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { AuthProvider, useAuth } from './auth/AuthProvider';
+import { AuthProvider, useAuth, emailLink } from './auth/AuthProvider';
 import { t, useLang } from './i18n';
 import type { AuthUser } from './auth/types';
 import { openUserDb } from './db/dexie';
@@ -102,7 +102,7 @@ function Splash() {
 
 /** Lenken fra bekreftelses-e-posten skal til innlogging; ellers velkomstsiden. Sjekkes ved hver visning. */
 function WelcomeOrConfirmed() {
-  return isConfirmedLanding() ? <Navigate to="/login" replace /> : <Welcome />;
+  return isConfirmedLanding() || (emailLink.outcome === 'failed' && !emailLink.consumed) ? <Navigate to="/login" replace /> : <Welcome />;
 }
 
 /** Invitasjonslenke uten innlogging: husk den, og vis velkomstsiden. Profilen åpnes etter innlogging. */
