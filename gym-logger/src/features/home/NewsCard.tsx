@@ -60,7 +60,7 @@ export function NewsCard() {
 
   return (
     <div>
-      <section aria-labelledby="socials-news" className="card relative overflow-hidden rounded-xl border-accent/40">
+      <section aria-labelledby="socials-news" className="card relative overflow-hidden border-accent/40">
         <div className="flex gap-3.5 p-3.5">
           <button
             type="button"

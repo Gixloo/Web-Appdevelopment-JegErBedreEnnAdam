@@ -19,7 +19,7 @@ export function DomainBanner() {
   if (onOldDomain()) return <MovedBanner local={user.kind !== 'cloud'} />;
   if (!onNewDomain() || dismissed) return null;
   return (
-    <section aria-labelledby="domain-live" className="card relative overflow-hidden rounded-xl border-accent/50 bg-accent-soft/30 p-3.5">
+    <section aria-labelledby="domain-live" className="card relative overflow-hidden border-accent/50 bg-accent-soft/30 p-3.5">
       <div className="flex gap-3 pr-8">
         <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-accent text-on-accent">
           <Icon name="sparkle" size={20} />
@@ -50,7 +50,7 @@ export function DomainBanner() {
 
 function MovedBanner({ local }: { local: boolean }) {
   return (
-    <section aria-labelledby="domain-moved" className="card rounded-xl border-warn/50 p-3.5">
+    <section aria-labelledby="domain-moved" className="card border-warn/50 p-3.5">
       <h2 id="domain-moved" className="font-bold">
         {t(`RepGrade har flyttet til ${SITE_DOMAIN}`, `RepGrade has moved to ${SITE_DOMAIN}`)}
       </h2>

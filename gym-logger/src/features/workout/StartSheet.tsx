@@ -93,7 +93,7 @@ export function StartSheet() {
           <button
             type="button"
             onClick={() => void go(() => repeatWorkout(data.last!.id))}
-            className="card flex min-h-14 items-center gap-3 rounded-xl px-4 text-left active:bg-raised"
+            className="card flex min-h-14 items-center gap-3 px-4 text-left active:bg-raised"
           >
             <Icon name="repeat" className="text-accent" />
             <span className="flex-1">
@@ -146,7 +146,7 @@ function PastWorkout({ onStart }: { onStart: (startedAt: string) => void }) {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="card mt-4 flex min-h-14 w-full items-center gap-3 rounded-xl px-4 text-left active:bg-raised"
+        className="card mt-4 flex min-h-14 w-full items-center gap-3 px-4 text-left active:bg-raised"
       >
         <Icon name="calendar" className="text-accent" />
         <span className="flex-1">

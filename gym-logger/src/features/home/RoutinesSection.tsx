@@ -47,7 +47,7 @@ export function RoutinesSection() {
       </div>
 
       {data.routines.length === 0 ? (
-        <Link to="/programs" className="card flex items-center gap-3 rounded-xl p-4">
+        <Link to="/programs" className="card flex items-center gap-3 p-4">
           <span className="grid size-10 place-items-center rounded-xl bg-accent text-on-accent">
             <Icon name="list" size={20} />
           </span>
@@ -63,7 +63,7 @@ export function RoutinesSection() {
         <ul className="-mx-4 flex snap-x scroll-px-4 gap-3 overflow-x-auto px-4 pb-1" aria-label={t('Rutiner', 'Routines')}>
           {data.routines.map(({ r, count }) => (
             <li key={r.id} className="w-44 shrink-0 snap-start">
-              <div className={`card flex h-full flex-col rounded-xl p-4 ${r.id === data.nextId ? 'border-accent/60' : ''}`}>
+              <div className={`card flex h-full flex-col p-4 ${r.id === data.nextId ? 'border-accent/60' : ''}`}>
                 {r.id === data.nextId && <span className="mb-1 text-[11px] font-semibold text-muted">{t('Står for tur', 'Up next')}</span>}
                 <Link to={`/routines/${r.id}`} className="line-clamp-2 text-base leading-tight font-semibold">
                   {r.name}

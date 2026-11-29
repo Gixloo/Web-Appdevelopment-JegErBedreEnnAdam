@@ -57,7 +57,7 @@ export function IconButton({
 }
 
 export function Card({ children, className = '' }: { children: ReactNode; className?: string }) {
-  return <div className={`card rounded-xl ${className}`}>{children}</div>;
+  return <div className={`card ${className}`}>{children}</div>;
 }
 
 /** Sidehode med valgfri tilbakeknapp og handlinger til høyre. */
@@ -310,7 +310,7 @@ export function SectionTitle({ children }: { children: ReactNode }) {
 /** Liten nøkkeltall-boks. */
 export function Stat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="card rounded-xl py-2 text-center">
+    <div className="card py-2 text-center">
       <div className="font-num text-lg font-bold">{value}</div>
       <div className="text-xs text-muted">{label}</div>
     </div>

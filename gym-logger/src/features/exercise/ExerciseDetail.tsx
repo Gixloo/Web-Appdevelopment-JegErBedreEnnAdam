@@ -425,7 +425,7 @@ function Records({ kind, sessions, unit }: { kind: ExerciseKind; sessions: Sessi
     <>
       <div className="grid grid-cols-3 gap-2 text-center">
         {tiles.map((t) => (
-          <div key={t.label} className="card rounded-xl border-accent/30 py-2.5">
+          <div key={t.label} className="card border-accent/30 py-2.5">
             <div className="text-xs text-muted">{t.label}</div>
             <div className="font-num text-2xl font-bold text-accent">{t.value}</div>
             <div className="text-xs text-faint">{t.sub}</div>

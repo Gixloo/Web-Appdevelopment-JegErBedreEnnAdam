@@ -167,10 +167,18 @@
   padding-top: env(safe-area-inset-top);
 }
 
+/*
+ * «Kort» er en seksjon i dagboka: en strek over, ingen boks, ingen runde hjørner.
+ * A "card" is a ledger section: a rule above, no box, no rounded corners.
+ */
 @utility card {
-  background: var(--color-surface);
-  border: 1px solid var(--color-line);
+  background: transparent;
+  border: 0;
+  border-top: 1px solid var(--color-line);
+  border-radius: 0;
   box-shadow: none;
+  /* Teksten flukter med overskriftene, som i en dagbok. Text aligns with the headings. */
+  padding-inline: 0 !important;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -11,7 +11,7 @@ import { t } from '../../i18n';
 export function SuggestionsCard({ people, title, onSeeAll }: { people: Suggestion[]; title?: string; onSeeAll?: () => void }) {
   if (!people.length) return null;
   return (
-    <section aria-label={title ?? t('Oppdag folk', 'Discover people')} className="card rounded-xl py-3.5" data-suggestions>
+    <section aria-label={title ?? t('Oppdag folk', 'Discover people')} className="card py-3.5" data-suggestions>
       <div className="mb-2.5 flex items-baseline justify-between px-4">
         <h2 className="font-bold">{title ?? t('Oppdag folk', 'Discover people')}</h2>
         {onSeeAll && (

@@ -86,13 +86,13 @@ export function BodyweightPage() {
             <RangePicker value={range} onChange={setRange} years={years} />
           </div>
           <div className="mt-3 grid grid-cols-2 gap-2">
-            <div className="card rounded-xl p-4">
+            <div className="card p-4">
               <div className="text-xs text-muted">{t('Nå', 'Now')}</div>
               <div className="font-num text-3xl font-bold">
                 {num(toDisplay(latest.weight_kg, unit))} <span className="text-base text-faint">{unit}</span>
               </div>
             </div>
-            <div className="card rounded-xl p-4">
+            <div className="card p-4">
               <div className="text-xs text-muted">
                 {oldest ? `${t('Endring siden', 'Change since')} ${dateShort(oldest.date)}` : t('Endring', 'Change')}
               </div>

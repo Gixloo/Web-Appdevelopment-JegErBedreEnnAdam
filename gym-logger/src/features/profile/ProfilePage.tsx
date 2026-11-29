@@ -81,7 +81,8 @@ export function ProfilePage() {
       <div className="mb-2">
         <RangePicker value={range} onChange={setRange} years={stats?.years ?? [new Date().getFullYear()]} />
       </div>
-      <div className="grid grid-cols-2 gap-2" aria-label={rangeLabel(range)}>
+      {/* Fire tall på én linje, skilt med tynne streker. Four figures in one ruled row. */}
+      <div className="grid grid-cols-4 divide-x divide-line border-y border-line" aria-label={rangeLabel(range)}>
         <BigStat icon="dumbbell" label={t('Økter', 'Workouts')} value={num(stats?.workouts ?? 0, 0)} />
         <BigStat
           icon="scale"
@@ -125,9 +126,9 @@ export function ProfilePage() {
 
 function BigStat({ icon, label, value }: { icon: IconName; label: string; value: string }) {
   return (
-    <div className="card rounded-xl p-4" data-icon={icon}>
+    <div className="min-w-0 px-2 py-3 first:pl-0" data-icon={icon}>
       <div className="font-num text-2xl font-bold">{value}</div>
-      <div className="mt-0.5 text-sm text-muted">{label}</div>
+      <div className="mt-0.5 text-[11px] leading-tight text-muted">{label}</div>
     </div>
   );
 }
