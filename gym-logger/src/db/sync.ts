@@ -2,7 +2,7 @@ import { useEffect, useSyncExternalStore } from 'react';
 import { liveQuery } from 'dexie';
 import { db } from './dexie';
 import { SYNCED_TABLES, type Row, type SyncedTable } from './types';
-import { normalizeRemote, remoteWins } from './merge';
+import { clampFuture, normalizeRemote, remoteWins } from './merge';
 import { rekey } from './rekey';
 import { ownId } from './ownIds';
 import { supabase } from '../lib/supabase';
@@ -69,7 +69,7 @@ export async function pushWith(client: Upserter, userId: string): Promise<number
       const rows = await table(t).where('dirty').equals(1).toArray();
       const payloadOf = ({ dirty: _dirty, ...r }: Row & Record<string, unknown>) => {
         const p = cloudPayload(t, fitIntegers(t, r as Record<string, unknown>), consent);
-        return p === null ? null : { ...p, user_id: userId };
+        return p === null ? null : { ...p, updated_at: clampFuture(String(p.updated_at)), user_id: userId };
       };
       for (let i = 0; i < rows.length; i += PAGE) {
         const chunk = rows.slice(i, i + PAGE);

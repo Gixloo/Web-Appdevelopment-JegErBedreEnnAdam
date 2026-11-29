@@ -179,6 +179,8 @@ Lokalt utviklingsoppsett: legg de samme to verdiene i `.env.local` (se `.env.exa
 
 Den publiserbare nøkkelen er laget for å ligge i nettleseren. Row Level Security sørger for at hver bruker bare ser og endrer egne rader (testet mot Postgres 16). Synken skriver alt lokalt først; når det er nett, sendes endringene og nye hentes. Ved konflikt vinner siste endring. Feil i oppsettet (f.eks. at setup.sql ikke er kjørt) vises med en forståelig melding under Profil → Synk nå.
 
+**Konflikter (siste endring vinner):** hver rad har `updated_at` (satt av enheten) og `server_updated_at` (satt av serveren, brukes bare til «hent alt siden sist»). Når en rad hentes, erstatter den den lokale hvis den lokale ikke har usendte endringer, eller hvis den hentede er nyere (`src/db/merge.ts`). Telefoner med klokka langt fram kunne vunnet for alltid; derfor kappes `updated_at` til nå + 5 minutter både når appen sender og på serveren (`018_clamp_updated_at.sql`, med serverens klokke). Klokker som går bak taper bare mot nyere endringer. Slettede rader er «gravsteiner» (`deleted = 1`) og ryddes ikke automatisk: en opprydding må vente til alle enheter har hentet slettingen, så den er ikke laget ennå.
+
 **Før det kommer ekte brukere:** godta databehandleravtalen (DPA) i Supabase, og slå på e-postbekreftelse med egen e-posttjeneste.
 
 ## Eget domene: repgrade.app
