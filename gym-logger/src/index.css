@@ -352,3 +352,8 @@ select {
     animation: none;
   }
 }
+
+/* Hjem: bare den første (viktigste) beskjeden vises; resten venter til den er lukket. */
+.home-notices > * + * {
+  display: none;
+}

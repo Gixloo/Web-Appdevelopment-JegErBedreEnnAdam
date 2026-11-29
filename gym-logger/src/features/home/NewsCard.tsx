@@ -59,7 +59,7 @@ export function NewsCard() {
   const base = import.meta.env.BASE_URL;
 
   return (
-    <>
+    <div>
       <section aria-labelledby="socials-news" className="card relative overflow-hidden rounded-xl border-accent/40">
         <div className="flex gap-3.5 p-3.5">
           <button
@@ -104,6 +104,6 @@ export function NewsCard() {
         </div>
       </section>
       <SocialsVideoSheet open={video} onClose={() => setVideo(false)} onTry={social || !canUse ? undefined : tryIt} />
-    </>
+    </div>
   );
 }

@@ -521,8 +521,10 @@ try {
     // Hjem: «Sosialt er her» med filmen øverst, for kontoer som kan bruke Sosialt
     await nav().getByRole('link', { name: 'Hjem' }).click();
     await page.getByRole('heading', { name: 'Sosialt er her' }).waitFor();
-    const firstCard = await page.locator('main > *').first().getAttribute('aria-labelledby');
+    const firstCard = await page.locator('main > [data-home-notices] > *').first().locator('section').first().getAttribute('aria-labelledby');
     assert.equal(firstCard, 'socials-news', 'Sosialt-kortet ligger øverst på Hjem');
+    // Bare én beskjed om gangen
+    assert.equal(await page.locator('main > [data-home-notices] > *:visible').count(), 1, 'én beskjed om gangen på Hjem');
     await shot('hjem-sosialt');
     const news = page.locator('section[aria-labelledby="socials-news"]');
     assert.equal(await news.getByRole('button', { name: 'Skjul', exact: true }).count(), 0, 'kan ikke lukkes før filmen er åpnet');
@@ -979,7 +981,10 @@ try {
       await sugg.locator('[data-person="aapen_1"]').getByRole('button', { name: 'Følg' }).click();
       await sugg.locator('[data-person="aapen_1"]').getByRole('button', { name: 'Følger' }).waitFor();
       // Antall følgere på profilkortet (Per følger deg; du følger Per og Åpen 1, Liv venter)
-      await page.locator('[data-follow-counts]').filter({ hasText: '1 følger' }).filter({ hasText: 'følger 2' }).waitFor();
+      await page.locator('[data-follow-counts]').filter({ hasText: '1 Følgere' }).filter({ hasText: '2 Følger' }).waitFor();
+      // Trykk på tallene åpner Folk
+      await page.locator('[data-follow-counts]').first().click();
+      await page.getByRole('tab', { name: /Folk/, selected: true }).waitFor();
       // Feeden: «Oppdag folk» etter 4 økter, med nye folk; × skjuler
       await page.getByRole('tab', { name: 'Feed' }).click();
       const card = page.getByRole('region', { name: 'Oppdag folk' }).first();

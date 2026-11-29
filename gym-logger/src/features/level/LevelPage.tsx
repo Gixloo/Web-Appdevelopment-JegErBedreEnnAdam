@@ -84,12 +84,12 @@ export function LevelPage() {
           const tier = tierFor(score);
           return (
             <div key={c}>
-              <div className="flex items-baseline justify-between text-sm">
-                <span>
+              <div className="flex items-baseline justify-between gap-3 text-sm">
+                <span className="min-w-0">
                   <span className="font-semibold">{CATEGORY_LABEL[c]}</span>{' '}
                   <span className="text-xs text-faint">{CATEGORY_LIFTS[c]()}</span>
                 </span>
-                <span className="text-muted">
+                <span className="shrink-0 whitespace-nowrap text-muted">
                   {s.missing.includes(c) ? t('Ikke logget', 'Not logged') : `${tier.name} · ${num(score, 0)}`}
                 </span>
               </div>

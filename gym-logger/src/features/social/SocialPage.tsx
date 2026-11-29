@@ -102,6 +102,13 @@ function SocialTabs() {
     }
   });
   const choose = (next: Tab) => {
+    // Står du langt nede i en lang fane (feeden), rulles fanelinja til toppen før byttet. Ellers kan en kort
+    // fane (Topp) gjøre siden kortere enn der du står, og iPhone tegner da bunnmenyen for høyt.
+    const bar = document.getElementById('social-tabs');
+    if (bar) {
+      const top = bar.getBoundingClientRect().top + window.scrollY - (document.querySelector('header')?.getBoundingClientRect().height ?? 0) - 8;
+      if (window.scrollY > top) window.scrollTo({ top, behavior: 'instant' as ScrollBehavior });
+    }
     setTab(next);
     try {
       sessionStorage.setItem(TAB_KEY, next);
@@ -140,10 +147,10 @@ function SocialTabs() {
     <Page title={t('Sosialt', 'Social')} actions={bell}>
       <Card className="mb-3 p-3.5">
         <SocialProfileHeader profile={profile} />
-        <FollowCounts userId={profile.user_id} className="mt-2" />
+        <FollowCounts userId={profile.user_id} className="mt-2" onClick={() => choose('people')} />
         <BadgeRow userId={profile.user_id} />
       </Card>
-      <div role="tablist" aria-label={t('Sosialt', 'Social')} className="mb-4 flex gap-1 rounded-xl border border-line bg-surface p-1">
+      <div id="social-tabs" role="tablist" aria-label={t('Sosialt', 'Social')} className="mb-4 flex gap-1 rounded-xl border border-line bg-surface p-1">
         <button type="button" role="tab" aria-selected={tab === 'feed'} className={tabClass(tab === 'feed')} onClick={() => choose('feed')}>
           {t('Feed', 'Feed')}
         </button>
@@ -183,15 +190,18 @@ function SocialTabs() {
           {t('Utfordringer', 'Challenges')}
         </button>
       </div>
-      {tab === 'people' ? (
-        <PeopleTab />
-      ) : tab === 'boards' ? (
-        <LeaderboardTab />
-      ) : tab === 'challenges' ? (
-        <ChallengesTab />
-      ) : (
-        <FeedList onFindPeople={() => choose('people')} />
-      )}
+      {/* Minst én skjerm høy: siden blir aldri kortere enn der du står når du bytter fane (iPhone-feil med bunnmenyen). */}
+      <div className="min-h-dvh">
+        {tab === 'people' ? (
+          <PeopleTab />
+        ) : tab === 'boards' ? (
+          <LeaderboardTab />
+        ) : tab === 'challenges' ? (
+          <ChallengesTab />
+        ) : (
+          <FeedList onFindPeople={() => choose('people')} />
+        )}
+      </div>
     </Page>
   );
 }
