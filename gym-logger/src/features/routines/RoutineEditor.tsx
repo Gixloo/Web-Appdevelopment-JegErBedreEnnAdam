@@ -11,7 +11,8 @@ import { getSetting } from '../../lib/settings';
 import { duration } from '../../lib/format';
 import { t } from '../../i18n';
 
-const targetLabel = (kind?: ExerciseKind) => (kind === 'time' ? t('Sekunder', 'Seconds') : kind === 'cardio' ? t('Minutter', 'Minutes') : 'Reps');
+const targetLabel = (kind?: ExerciseKind) =>
+  kind === 'time' ? t('Sekunder', 'Seconds') : kind === 'cardio' ? t('Minutter', 'Minutes') : 'Reps';
 
 export function RoutineEditor() {
   const { id } = useParams();
@@ -30,7 +31,15 @@ export function RoutineEditor() {
       if (r) {
         setName(r.name);
         setNotes(r.notes);
-        setItems((await routineItems(id)).map(({ id, exercise_id, target_sets, target_reps, rest_seconds }) => ({ id, exercise_id, target_sets, target_reps, rest_seconds })));
+        setItems(
+          (await routineItems(id)).map(({ id, exercise_id, target_sets, target_reps, rest_seconds }) => ({
+            id,
+            exercise_id,
+            target_sets,
+            target_reps,
+            rest_seconds,
+          })),
+        );
       }
       setLoaded(true);
     })();
@@ -53,7 +62,12 @@ export function RoutineEditor() {
     else navigate('/routines', { replace: true });
   };
 
-  if (!loaded) return <Page title={t('Rutine', 'Routine')} back>{null}</Page>;
+  if (!loaded)
+    return (
+      <Page title={t('Rutine', 'Routine')} back>
+        {null}
+      </Page>
+    );
 
   return (
     <Page
@@ -67,7 +81,12 @@ export function RoutineEditor() {
     >
       <label className="flex flex-col gap-1">
         <span className="text-sm text-muted">{t('Navn', 'Name')}</span>
-        <input className={inputClass} value={name} onChange={(e) => setName(e.target.value)} placeholder={t('F.eks. Push, Overkropp A', 'E.g. Push, Upper body A')} />
+        <input
+          className={inputClass}
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          placeholder={t('F.eks. Push, Overkropp A', 'E.g. Push, Upper body A')}
+        />
       </label>
       <label className="mt-3 flex flex-col gap-1">
         <span className="text-sm text-muted">{t('Notat', 'Note')}</span>
@@ -79,9 +98,26 @@ export function RoutineEditor() {
           <Card key={it.id ?? `${it.exercise_id}-${i}`} className="p-3">
             <div className="mb-3 flex items-center gap-1">
               <h2 className="min-w-0 flex-1 truncate font-bold text-accent">{exerciseName(exMap.get(it.exercise_id))}</h2>
-              <IconButton icon="up" label={t('Flytt opp', 'Move up')} disabled={i === 0} onClick={() => move(i, -1)} className="disabled:opacity-30" />
-              <IconButton icon="down" label={t('Flytt ned', 'Move down')} disabled={i === items.length - 1} onClick={() => move(i, 1)} className="disabled:opacity-30" />
-              <IconButton icon="trash" label={t('Fjern', 'Remove')} className="text-danger" onClick={() => setItems((l) => l.filter((_, j) => j !== i))} />
+              <IconButton
+                icon="up"
+                label={t('Flytt opp', 'Move up')}
+                disabled={i === 0}
+                onClick={() => move(i, -1)}
+                className="disabled:opacity-30"
+              />
+              <IconButton
+                icon="down"
+                label={t('Flytt ned', 'Move down')}
+                disabled={i === items.length - 1}
+                onClick={() => move(i, 1)}
+                className="disabled:opacity-30"
+              />
+              <IconButton
+                icon="trash"
+                label={t('Fjern', 'Remove')}
+                className="text-danger"
+                onClick={() => setItems((l) => l.filter((_, j) => j !== i))}
+              />
             </div>
             <div className="grid grid-cols-2 gap-2 text-sm">
               <div>

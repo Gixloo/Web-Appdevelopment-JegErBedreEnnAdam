@@ -14,7 +14,17 @@ const REASONS = () => [
 ];
 
 /** Rapporter en bruker (og valgfritt en økt). Rapporten leses bare av RepGrade. */
-export function ReportSheet({ person, activityId, open, onClose }: { person: Person; activityId?: string; open: boolean; onClose: () => void }) {
+export function ReportSheet({
+  person,
+  activityId,
+  open,
+  onClose,
+}: {
+  person: Person;
+  activityId?: string;
+  open: boolean;
+  onClose: () => void;
+}) {
   const [reason, setReason] = useState<string | null>(null);
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
@@ -36,7 +46,9 @@ export function ReportSheet({ person, activityId, open, onClose }: { person: Per
   };
   return (
     <Sheet open={open} onClose={onClose} title={t(`Rapporter ${person.display_name}`, `Report ${person.display_name}`)}>
-      <p className="mb-3 text-sm text-muted">{t('Hva er galt? Rapporten er anonym for den du rapporterer.', "What's wrong? The person you report won't see who reported them.")}</p>
+      <p className="mb-3 text-sm text-muted">
+        {t('Hva er galt? Rapporten er anonym for den du rapporterer.', "What's wrong? The person you report won't see who reported them.")}
+      </p>
       <div className="mb-3 flex flex-wrap gap-2">
         {REASONS().map((r) => (
           <Chip key={r.id} active={reason === r.id} onClick={() => setReason(r.id)}>
@@ -44,7 +56,13 @@ export function ReportSheet({ person, activityId, open, onClose }: { person: Per
           </Chip>
         ))}
       </div>
-      <textarea className={`${inputClass} mb-4 min-h-20 py-2`} maxLength={400} value={text} onChange={(e) => setText(e.target.value)} placeholder={t('Mer om hva som skjedde (valgfritt)', 'More about what happened (optional)')} />
+      <textarea
+        className={`${inputClass} mb-4 min-h-20 py-2`}
+        maxLength={400}
+        value={text}
+        onChange={(e) => setText(e.target.value)}
+        placeholder={t('Mer om hva som skjedde (valgfritt)', 'More about what happened (optional)')}
+      />
       <Button full disabled={!reason || busy} onClick={() => void send()}>
         {t('Send rapport', 'Send report')}
       </Button>

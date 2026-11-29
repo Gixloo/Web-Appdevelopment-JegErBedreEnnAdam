@@ -7,9 +7,10 @@ import { GymDB } from '../dexie';
 import { MUSCLE_GROUPS } from '../types';
 
 // Id-ene fra versjon 1–3. Historikk, rutiner og maler peker på dem, så de må aldri forsvinne.
-const OLD_IDS = `benkpress skrabenk benkpress-med-manualer skrabenk-med-manualer flyes-med-manualer kabelflyes brystpress-i-maskin pec-deck push-ups dips markloft stangroing pull-ups chin-ups nedtrekk sittende-roing roing-med-manual t-bar-roing rumensk-markloft hyperekstensjon militaerpress skulderpress-med-manualer sidehev sidehev-i-kabel face-pulls omvendt-flyes arnoldpress skulderpress-i-maskin shrugs bicepscurl-med-stang bicepscurl-med-manualer hammercurl preacher-curl kabelcurl triceps-pushdown fransk-press triceps-overhead-i-kabel smal-benkpress kickbacks kneboy frontboy beinpress utfall bulgarsk-splittboy beinspark larcurl tahev-staende tahev-sittende hack-squat goblet-squat hip-thrust glute-bridge hip-abduction kettlebell-swing planke situps hengende-beinhev kabel-crunch ab-wheel russian-twist tredemolle romaskin sykkel ellipsemaskin`
-  .split(' ')
-  .map((s) => `ex-${s}`);
+const OLD_IDS =
+  `benkpress skrabenk benkpress-med-manualer skrabenk-med-manualer flyes-med-manualer kabelflyes brystpress-i-maskin pec-deck push-ups dips markloft stangroing pull-ups chin-ups nedtrekk sittende-roing roing-med-manual t-bar-roing rumensk-markloft hyperekstensjon militaerpress skulderpress-med-manualer sidehev sidehev-i-kabel face-pulls omvendt-flyes arnoldpress skulderpress-i-maskin shrugs bicepscurl-med-stang bicepscurl-med-manualer hammercurl preacher-curl kabelcurl triceps-pushdown fransk-press triceps-overhead-i-kabel smal-benkpress kickbacks kneboy frontboy beinpress utfall bulgarsk-splittboy beinspark larcurl tahev-staende tahev-sittende hack-squat goblet-squat hip-thrust glute-bridge hip-abduction kettlebell-swing planke situps hengende-beinhev kabel-crunch ab-wheel russian-twist tredemolle romaskin sykkel ellipsemaskin`
+    .split(' ')
+    .map((s) => `ex-${s}`);
 
 describe('øvelsesbiblioteket', () => {
   const ids = BUILTIN_EXERCISES.map((e) => e.id);
@@ -35,7 +36,10 @@ describe('øvelsesbiblioteket', () => {
       expect(g, e.name).toBeDefined();
       if (e.kind !== 'cardio' || e.slug !== 'sykkel-ute') expect(g.steps.length, e.name).toBeGreaterThanOrEqual(2);
       expect(g.tips.length, e.name).toBeGreaterThanOrEqual(1);
-      expect(g.secondary.every((m) => MUSCLE_GROUPS.includes(m)), e.name).toBe(true);
+      expect(
+        g.secondary.every((m) => MUSCLE_GROUPS.includes(m)),
+        e.name,
+      ).toBe(true);
       expect(g.secondary, e.name).not.toContain(e.group);
     }
   });

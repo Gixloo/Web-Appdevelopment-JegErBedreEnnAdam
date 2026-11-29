@@ -14,7 +14,8 @@ describe('brukernavn', () => {
     expect(suggestHandle('  Bø  ')).toBe('bo1');
     expect(suggestHandle('李')).toBe('lofter');
     expect(suggestHandle('__anna__')).toBe('anna');
-    for (const n of ['Ola Nordmann', 'Bø', '李', 'x', 'Kari Kristine Langnavn-Etternavnsen']) expect(isValidHandle(suggestHandle(n))).toBe(true);
+    for (const n of ['Ola Nordmann', 'Bø', '李', 'x', 'Kari Kristine Langnavn-Etternavnsen'])
+      expect(isValidHandle(suggestHandle(n))).toBe(true);
   });
 
   it('lager alternativer når navnet er tatt', () => {

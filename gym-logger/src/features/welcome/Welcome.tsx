@@ -7,9 +7,27 @@ import { Logo } from '../../components/Logo';
 import { t } from '../../i18n';
 
 const features = (): { icon: IconName; title: string; text: string }[] => [
-  { icon: 'dumbbell', title: t('Logg på sekunder', 'Log in seconds'), text: t('Forrige økt står ved siden av hvert set. Ett trykk, så er det logget.', 'Your last session sits next to every set. One tap and it is logged.') },
-  { icon: 'timer', title: t('Hviletimer', 'Rest timer'), text: t('Starter av seg selv når du huker av et set.', 'Starts by itself when you tick off a set.') },
-  { icon: 'trophy', title: t('Rekorder og fremgang', 'Records and progress'), text: t('Nye PR-er blir oppdaget automatisk. Grafer viser utviklingen.', 'New PRs are detected automatically. Charts show your progress.') },
+  {
+    icon: 'dumbbell',
+    title: t('Logg på sekunder', 'Log in seconds'),
+    text: t(
+      'Forrige økt står ved siden av hvert set. Ett trykk, så er det logget.',
+      'Your last session sits next to every set. One tap and it is logged.',
+    ),
+  },
+  {
+    icon: 'timer',
+    title: t('Hviletimer', 'Rest timer'),
+    text: t('Starter av seg selv når du huker av et set.', 'Starts by itself when you tick off a set.'),
+  },
+  {
+    icon: 'trophy',
+    title: t('Rekorder og fremgang', 'Records and progress'),
+    text: t(
+      'Nye PR-er blir oppdaget automatisk. Grafer viser utviklingen.',
+      'New PRs are detected automatically. Charts show your progress.',
+    ),
+  },
 ];
 
 /** Første side man ser, og siden man kommer til etter å ha logget ut. */
@@ -29,7 +47,12 @@ export function Welcome() {
           <br />
           <span className="text-accent">{t('Se hver fremgang.', 'See every gain.')}</span>
         </h1>
-        <p className="mt-4 max-w-sm text-lg text-muted">{t('Treningsdagboka for gymmen. Rask nok til å bruke mellom settene, og virker uten dekning.', 'The training log for the gym. Fast enough to use between sets, and it works without signal.')}</p>
+        <p className="mt-4 max-w-sm text-lg text-muted">
+          {t(
+            'Treningsdagboka for gymmen. Rask nok til å bruke mellom settene, og virker uten dekning.',
+            'The training log for the gym. Fast enough to use between sets, and it works without signal.',
+          )}
+        </p>
       </section>
 
       <DemoCard />
@@ -82,9 +105,19 @@ function DemoCard() {
       </div>
       <div className="grid grid-cols-[2rem_1fr_1fr_3rem] items-center gap-2">
         <span className="font-num text-center font-bold text-muted">3</span>
-        <span className={`font-num rounded-xl py-2.5 text-center text-xl font-bold transition-colors ${done ? 'bg-accent-soft/60 text-accent-strong' : 'bg-raised'}`}>85 kg</span>
-        <span className={`font-num rounded-xl py-2.5 text-center text-xl font-bold transition-colors ${done ? 'bg-accent-soft/60 text-accent-strong' : 'bg-raised'}`}>8</span>
-        <span className={`grid h-11 place-items-center rounded-xl transition-colors ${done ? 'animate-pop bg-accent text-on-accent' : 'bg-raised text-faint'}`}>
+        <span
+          className={`font-num rounded-xl py-2.5 text-center text-xl font-bold transition-colors ${done ? 'bg-accent-soft/60 text-accent-strong' : 'bg-raised'}`}
+        >
+          85 kg
+        </span>
+        <span
+          className={`font-num rounded-xl py-2.5 text-center text-xl font-bold transition-colors ${done ? 'bg-accent-soft/60 text-accent-strong' : 'bg-raised'}`}
+        >
+          8
+        </span>
+        <span
+          className={`grid h-11 place-items-center rounded-xl transition-colors ${done ? 'animate-pop bg-accent text-on-accent' : 'bg-raised text-faint'}`}
+        >
           <Icon name="check" strokeWidth={3} />
         </span>
       </div>

@@ -38,12 +38,12 @@ export function ProgressRing({
           cy={size / 2}
           r={r}
           fill="none"
-         
+
           strokeWidth={stroke}
           strokeLinecap="round"
           strokeDasharray={c}
           strokeDashoffset={c * (1 - shown)}
-          style={{ stroke: 'var(--color-accent)',  transition: 'stroke-dashoffset 900ms cubic-bezier(0.2,0.9,0.3,1)' }}
+          style={{ stroke: 'var(--color-accent)', transition: 'stroke-dashoffset 900ms cubic-bezier(0.2,0.9,0.3,1)' }}
         />
       </svg>
       <div className="absolute inset-0 grid place-items-center text-center">{children}</div>
@@ -70,7 +70,7 @@ export function Avatar({ name, color, size = 48 }: { name: string; color: string
   );
 }
 
-const days = () => (t('MTOTFLS', 'MTWTFSS')).split('');
+const days = () => t('MTOTFLS', 'MTWTFSS').split('');
 
 /** Ukas dager med markering for treningsdager og i dag. */
 export function WeekStrip({ trained, today }: { trained: boolean[]; today: number }) {
@@ -131,7 +131,11 @@ export function PasswordField({
           autoComplete={autoComplete}
           required
         />
-        <button type="button" className="absolute top-1/2 right-2 -translate-y-1/2 rounded-lg px-2 py-1.5 text-sm font-medium text-accent" onClick={() => setShow((s) => !s)}>
+        <button
+          type="button"
+          className="absolute top-1/2 right-2 -translate-y-1/2 rounded-lg px-2 py-1.5 text-sm font-medium text-accent"
+          onClick={() => setShow((s) => !s)}
+        >
           {show ? t('Skjul', 'Hide') : t('Vis', 'Show')}
         </button>
       </div>
@@ -203,7 +207,10 @@ export function StepDots({ step, total }: { step: number; total: number }) {
   return (
     <div className="flex items-center gap-1.5" aria-label={t(`Steg ${step + 1} av ${total}`, `Step ${step + 1} of ${total}`)}>
       {Array.from({ length: total }, (_, i) => (
-        <span key={i} className={`h-1.5 rounded-full transition-all ${i === step ? 'w-6 bg-accent' : i < step ? 'w-1.5 bg-accent/60' : 'w-1.5 bg-line'}`} />
+        <span
+          key={i}
+          className={`h-1.5 rounded-full transition-all ${i === step ? 'w-6 bg-accent' : i < step ? 'w-1.5 bg-accent/60' : 'w-1.5 bg-line'}`}
+        />
       ))}
     </div>
   );

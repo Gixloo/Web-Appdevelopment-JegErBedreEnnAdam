@@ -6,7 +6,18 @@ import { Component, type ReactNode } from 'react';
 
 export function ErrorScreen({ title, message, hint }: { title: string; message: string; hint?: string }) {
   return (
-    <div role="alert" style={{ minHeight: '100%', display: 'grid', placeItems: 'center', padding: 24, background: '#07090a', color: '#f2f5f3', fontFamily: 'system-ui, sans-serif' }}>
+    <div
+      role="alert"
+      style={{
+        minHeight: '100%',
+        display: 'grid',
+        placeItems: 'center',
+        padding: 24,
+        background: '#07090a',
+        color: '#f2f5f3',
+        fontFamily: 'system-ui, sans-serif',
+      }}
+    >
       <div style={{ maxWidth: 420 }}>
         <h1 style={{ fontSize: 24, margin: '0 0 8px' }}>{title}</h1>
         <p style={{ color: '#9aa59f', margin: '0 0 12px', lineHeight: 1.5 }}>{message}</p>
@@ -23,7 +34,16 @@ export function ErrorScreen({ title, message, hint }: { title: string; message: 
             }
             location.reload();
           }}
-          style={{ minHeight: 48, padding: '0 20px', borderRadius: 14, border: 0, background: '#f2f2f3', color: '#000', fontWeight: 700, fontSize: 16 }}
+          style={{
+            minHeight: 48,
+            padding: '0 20px',
+            borderRadius: 14,
+            border: 0,
+            background: '#f2f2f3',
+            color: '#000',
+            fontWeight: 700,
+            fontSize: 16,
+          }}
         >
           Last inn på nytt / Reload
         </button>

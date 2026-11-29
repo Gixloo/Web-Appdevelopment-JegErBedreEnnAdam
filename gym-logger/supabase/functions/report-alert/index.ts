@@ -16,7 +16,9 @@ function safeEqual(a: string, b: string): boolean {
 }
 
 Deno.serve(async (req) => {
-  const missing = ['REPORT_ALERT_SECRET', 'RESEND_API_KEY', 'REPORT_ALERT_TO', 'SUPABASE_URL', 'SUPABASE_SERVICE_ROLE_KEY'].filter((k) => !env(k));
+  const missing = ['REPORT_ALERT_SECRET', 'RESEND_API_KEY', 'REPORT_ALERT_TO', 'SUPABASE_URL', 'SUPABASE_SERVICE_ROLE_KEY'].filter(
+    (k) => !env(k),
+  );
   if (missing.length) {
     console.error('report-alert: mangler hemmeligheter', missing);
     return new Response(`missing secrets: ${missing.join(', ')}`, { status: 500 });
@@ -36,7 +38,12 @@ Deno.serve(async (req) => {
   };
   let activity = '';
   if (r.activity_id) {
-    const { data: a } = await db.from('activities').select('name, started_at').eq('user_id', r.target).eq('id', r.activity_id).maybeSingle();
+    const { data: a } = await db
+      .from('activities')
+      .select('name, started_at')
+      .eq('user_id', r.target)
+      .eq('id', r.activity_id)
+      .maybeSingle();
     activity = a ? `Økt: «${a.name}» (${a.started_at}), id ${r.activity_id}` : `Økt-id: ${r.activity_id} (finnes ikke lenger)`;
   }
 
@@ -58,7 +65,12 @@ Deno.serve(async (req) => {
   const res = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: { Authorization: `Bearer ${env('RESEND_API_KEY')}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ from: 'RepGrade <noreply@repgrade.app>', to: [env('REPORT_ALERT_TO')], subject: `Ny rapport: ${who(r.target)}`, text }),
+    body: JSON.stringify({
+      from: 'RepGrade <noreply@repgrade.app>',
+      to: [env('REPORT_ALERT_TO')],
+      subject: `Ny rapport: ${who(r.target)}`,
+      text,
+    }),
   });
   if (!res.ok) {
     const body = await res.text();

@@ -2,7 +2,13 @@
 // (src/lib/restAlarms.test.ts). index.ts kobler den til Supabase og web-push.
 // The rest-alarms logic without runtime dependencies, so it can be unit tested.
 
-export const REQUIRED_SECRETS = ['CRON_SECRET', 'VAPID_PUBLIC_KEY', 'VAPID_PRIVATE_KEY', 'SUPABASE_URL', 'SUPABASE_SERVICE_ROLE_KEY'] as const;
+export const REQUIRED_SECRETS = [
+  'CRON_SECRET',
+  'VAPID_PUBLIC_KEY',
+  'VAPID_PRIVATE_KEY',
+  'SUPABASE_URL',
+  'SUPABASE_SERVICE_ROLE_KEY',
+] as const;
 
 /** Sammenligning som tar like lang tid uansett hvor tidlig strengene er ulike. Constant-time compare. */
 export function safeEqual(a: string, b: string): boolean {
@@ -35,7 +41,8 @@ export interface Deps {
   log: (msg: string, detail?: Record<string, unknown>) => void;
 }
 
-const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
+const json = (body: unknown, status = 200) =>
+  new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
 
 /** Bare vertsnavnet til push-tjenesten (f.eks. fcm.googleapis.com), aldri hele endepunktet eller innholdet. */
 const host = (endpoint: string) => {

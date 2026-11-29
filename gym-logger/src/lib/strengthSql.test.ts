@@ -26,11 +26,22 @@ describe('styrkeformelen på serveren er lik appen', () => {
   it('løftlista i SQL er lik RANKED (kategori, faktor, kroppsvekt, maskin og standarder)', () => {
     const sql = migrationSql;
     const rows = [...sql.matchAll(/\('(ex-[^']+)', '(push|pull|legs)', ([\d.]+), (true|false), (true|false), '\{([^}]+)\}'\)/g)];
-    const fromSql = Object.fromEntries(rows.map((r) => [r[1].replace(/^ex-/, ''), { category: r[2], factor: Number(r[3]), bw: r[4] === 'true', machine: r[5] === 'true', anchors: r[6].split(',').map(Number) }]));
+    const fromSql = Object.fromEntries(
+      rows.map((r) => [
+        r[1].replace(/^ex-/, ''),
+        { category: r[2], factor: Number(r[3]), bw: r[4] === 'true', machine: r[5] === 'true', anchors: r[6].split(',').map(Number) },
+      ]),
+    );
     const fromApp = Object.fromEntries(
       Object.entries(RANKED).map(([slug, r]) => [
         slug,
-        { category: STANDARDS[r.anchor].category, factor: r.factor, bw: r.load === 'bw', machine: !!r.machine, anchors: [...STANDARDS[r.anchor].female] },
+        {
+          category: STANDARDS[r.anchor].category,
+          factor: r.factor,
+          bw: r.load === 'bw',
+          machine: !!r.machine,
+          anchors: [...STANDARDS[r.anchor].female],
+        },
       ]),
     );
     expect(fromSql).toEqual(fromApp);

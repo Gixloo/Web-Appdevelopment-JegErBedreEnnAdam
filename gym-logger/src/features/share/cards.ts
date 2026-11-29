@@ -15,10 +15,42 @@ export type CardLevel = 1 | 2 | 3 | 4;
 export type CardFormat = 'story' | 'post';
 
 export const CARD_LEVELS: { level: CardLevel; readonly name: string; readonly text: string }[] = [
-  { level: 1, get name() { return t('Enkel', 'Basic'); }, get text() { return t('Tid, sets, reps og volum', 'Time, sets, reps and volume'); } },
-  { level: 2, get name() { return t('Tall', 'Stats'); }, get text() { return t('Tyngste løft, rekorder og nivå', 'Heaviest lift, records and level'); } },
-  { level: 3, get name() { return t('Høyde\u00ADpunkter', 'High\u00ADlights'); }, get text() { return t('Muskler trent, rekorder og toppsett', 'Muscles trained, records and top sets'); } },
-  { level: 4, get name() { return t('Hele økta', 'Full workout'); }, get text() { return t('Hver øvelse med alle sets', 'Every exercise with all sets'); } },
+  {
+    level: 1,
+    get name() {
+      return t('Enkel', 'Basic');
+    },
+    get text() {
+      return t('Tid, sets, reps og volum', 'Time, sets, reps and volume');
+    },
+  },
+  {
+    level: 2,
+    get name() {
+      return t('Tall', 'Stats');
+    },
+    get text() {
+      return t('Tyngste løft, rekorder og nivå', 'Heaviest lift, records and level');
+    },
+  },
+  {
+    level: 3,
+    get name() {
+      return t('Høyde\u00ADpunkter', 'High\u00ADlights');
+    },
+    get text() {
+      return t('Muskler trent, rekorder og toppsett', 'Muscles trained, records and top sets');
+    },
+  },
+  {
+    level: 4,
+    get name() {
+      return t('Hele økta', 'Full workout');
+    },
+    get text() {
+      return t('Hver øvelse med alle sets', 'Every exercise with all sets');
+    },
+  },
 ];
 
 export const CARD_SIZE: Record<CardFormat, { w: number; h: number }> = {
@@ -144,7 +176,9 @@ async function svgImage(el: ReactElement): Promise<HTMLImageElement> {
 let fontsReady: Promise<unknown> | null = null;
 function loadFonts() {
   fontsReady ??= Promise.all(
-    ['700 80px "Space Grotesk"', '500 40px "Space Grotesk"', '400 40px "Inter Variable"', '600 40px "Inter Variable"'].map((f) => document.fonts?.load(f)),
+    ['700 80px "Space Grotesk"', '500 40px "Space Grotesk"', '400 40px "Inter Variable"', '600 40px "Inter Variable"'].map((f) =>
+      document.fonts?.load(f),
+    ),
   ).catch(() => undefined);
   return fontsReady;
 }
@@ -274,7 +308,12 @@ function stats(ctx: Ctx, w: number, h: number, data: ShareData, top: number, bot
   ];
   if (data.heaviest) rows.push([t('Tyngste løft', 'Heaviest lift'), `${data.heaviest.exercise} · ${data.heaviest.text}`]);
   rows.push([t('Rekorder', 'Records'), data.prs.length ? `★ ${data.prs.length}` : '0', data.prs.length ? A.strong : undefined]);
-  if (data.volumeDiff !== null) rows.push([t('Volum mot forrige', 'Volume vs last time'), `${data.volumeDiff >= 0 ? '▲' : '▼'} ${num(Math.abs(data.volumeDiff), 0)} %`, data.volumeDiff >= 0 ? A.strong : C.muted]);
+  if (data.volumeDiff !== null)
+    rows.push([
+      t('Volum mot forrige', 'Volume vs last time'),
+      `${data.volumeDiff >= 0 ? '▲' : '▼'} ${num(Math.abs(data.volumeDiff), 0)} %`,
+      data.volumeDiff >= 0 ? A.strong : C.muted,
+    ]);
 
   const blockH = titleHeight(ctx, w, data.name, tSize, 2) + 56 + tileH + 50 + rows.length * rowH;
   let y = top + Math.max(0, (bottom - top - blockH) / 2);
@@ -459,7 +498,13 @@ function full(ctx: Ctx, w: number, h: number, data: ShareData, top: number, bott
   }
   if (shown < placed.length) {
     font(ctx, 600, 30, SANS);
-    draw(ctx, t(`+ ${placed.length - shown} øvelser til`, `+ ${placed.length - shown} more exercises`), PAD, bottom - totalsH - 10, C.muted);
+    draw(
+      ctx,
+      t(`+ ${placed.length - shown} øvelser til`, `+ ${placed.length - shown} more exercises`),
+      PAD,
+      bottom - totalsH - 10,
+      C.muted,
+    );
   }
   ctx.fillStyle = C.line;
   ctx.fillRect(PAD, bottom - totalsH + 4, w - PAD * 2, 2);
@@ -470,7 +515,12 @@ function full(ctx: Ctx, w: number, h: number, data: ShareData, top: number, bott
 }
 
 /** Tegner ett kort og returnerer canvasen. */
-export async function renderCard(data: ShareData, level: CardLevel, format: CardFormat, canvas = document.createElement('canvas')): Promise<HTMLCanvasElement> {
+export async function renderCard(
+  data: ShareData,
+  level: CardLevel,
+  format: CardFormat,
+  canvas = document.createElement('canvas'),
+): Promise<HTMLCanvasElement> {
   await loadFonts();
   const { w, h } = CARD_SIZE[format];
   canvas.width = w;
@@ -478,7 +528,9 @@ export async function renderCard(data: ShareData, level: CardLevel, format: Card
   const ctx = canvas.getContext('2d')!;
   A = currentAccent();
   await loadLogo();
-  const emblem = data.tier ? await svgImage(createElement(TierEmblem, { index: data.tier.index, size: 200, palette: { accent: A.accent, on: A.on } })) : null;
+  const emblem = data.tier
+    ? await svgImage(createElement(TierEmblem, { index: data.tier.index, size: 200, palette: { accent: A.accent, on: A.on } }))
+    : null;
   const body =
     level === 3 ? await svgImage(createElement(StaticBody, { levelOf: (g: MuscleGroup) => data.muscles[g] ?? 0, accent: A.accent })) : null;
 

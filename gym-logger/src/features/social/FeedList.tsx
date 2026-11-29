@@ -37,15 +37,30 @@ export function FeedList({ userId, onFindPeople }: { userId?: string; onFindPeop
     if (!userId && suggestions.length) {
       return (
         <div className="flex flex-col gap-3">
-          <EmptyState icon="users" title={t('Ingen økter ennå', 'No workouts yet')} text={t('Følg noen for å se øktene deres her.', 'Follow someone to see their workouts here.')} />
-          <SuggestionsCard people={suggestions.slice(0, 12)} title={t('Folk du kanskje kjenner', 'People you may know')} onSeeAll={onFindPeople} />
+          <EmptyState
+            icon="users"
+            title={t('Ingen økter ennå', 'No workouts yet')}
+            text={t('Følg noen for å se øktene deres her.', 'Follow someone to see their workouts here.')}
+          />
+          <SuggestionsCard
+            people={suggestions.slice(0, 12)}
+            title={t('Folk du kanskje kjenner', 'People you may know')}
+            onSeeAll={onFindPeople}
+          />
         </div>
       );
     }
     return userId ? (
       <p className="py-6 text-center text-sm text-muted">{t('Ingen delte økter ennå.', 'No shared workouts yet.')}</p>
     ) : (
-      <EmptyState icon="users" title={t('Ingen økter ennå', 'No workouts yet')} text={t('Øktene dine og til dem du følger vises her. Fullfør en økt, eller finn venner under Folk.', 'Your workouts and those of people you follow show up here. Finish a workout, or find friends under People.')}>
+      <EmptyState
+        icon="users"
+        title={t('Ingen økter ennå', 'No workouts yet')}
+        text={t(
+          'Øktene dine og til dem du følger vises her. Fullfør en økt, eller finn venner under Folk.',
+          'Your workouts and those of people you follow show up here. Finish a workout, or find friends under People.',
+        )}
+      >
         {onFindPeople && (
           <Button full variant="secondary" onClick={onFindPeople}>
             {t('Finn folk', 'Find people')}
@@ -65,7 +80,12 @@ export function FeedList({ userId, onFindPeople }: { userId?: string; onFindPeop
         const chunk = (i + 1) % EVERY === 0 ? suggestionChunk(suggestions, (i + 1) / EVERY - 1) : null;
         return (
           <Fragment key={`${item.activity.user_id}/${item.activity.id}`}>
-            <ActivityCard item={item} me={me} onReact={(emoji) => (me ? react(item, me, emoji) : Promise.resolve())} onRemoved={() => remove(item)} />
+            <ActivityCard
+              item={item}
+              me={me}
+              onReact={(emoji) => (me ? react(item, me, emoji) : Promise.resolve())}
+              onRemoved={() => remove(item)}
+            />
             {chunk && <SuggestionsCard people={chunk} onSeeAll={onFindPeople} />}
           </Fragment>
         );

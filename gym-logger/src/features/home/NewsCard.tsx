@@ -30,7 +30,9 @@ export function SocialsVideoSheet({ open, onClose, onTry }: { open: boolean; onC
               {t('Prøv Sosialt', 'Try Socials')}
             </Button>
           )}
-          <p className="text-center text-xs text-faint">{t('Du kan bytte når som helst under Profil → Kontotype.', 'You can switch any time under Profile → Account type.')}</p>
+          <p className="text-center text-xs text-faint">
+            {t('Du kan bytte når som helst under Profil → Kontotype.', 'You can switch any time under Profile → Account type.')}
+          </p>
         </div>
       )}
     </Sheet>
@@ -41,7 +43,10 @@ export function NewsCard() {
   const user = useUser();
   const social = useSocialMode();
   const navigate = useNavigate();
-  const seen = useLiveQuery(async () => ({ dismissed: !!(await db.kv.get(KEY)), watched: !!(await db.kv.get(WATCHED)) }), [], { dismissed: true, watched: false });
+  const seen = useLiveQuery(async () => ({ dismissed: !!(await db.kv.get(KEY)), watched: !!(await db.kv.get(WATCHED)) }), [], {
+    dismissed: true,
+    watched: false,
+  });
   const [video, setVideo] = useState(false);
   if (seen.dismissed) return null;
   const canUse = socialAvailable(user);

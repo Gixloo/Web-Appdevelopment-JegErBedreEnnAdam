@@ -55,7 +55,9 @@ export async function buildShareData(
       const kind = kindOf(we.exercise_id);
       const best = own
         .filter(countsAsWork)
-        .sort((a, b) => (kind === 'weight' ? estimate1RM(b.weight, b.reps) - estimate1RM(a.weight, a.reps) : b.weight - a.weight || b.reps - a.reps))[0];
+        .sort((a, b) =>
+          kind === 'weight' ? estimate1RM(b.weight, b.reps) - estimate1RM(a.weight, a.reps) : b.weight - a.weight || b.reps - a.reps,
+        )[0];
       return {
         name: exerciseName(exMap.get(we.exercise_id)),
         sets: own.map((s) => ({ text: formatSetShort(s, kindOf(s.exercise_id), unit), pr: prMap.has(s.id) })),
@@ -101,6 +103,9 @@ export async function buildShareData(
     heaviest: weighted ? { exercise: exerciseName(exMap.get(weighted.exercise_id)), text: formatSetShort(weighted, 'weight', unit) } : null,
     volumeDiff: prevVol > 0 ? ((vol - prevVol) / prevVol) * 100 : null,
     muscles,
-    tier: strength && strength.lifts.length ? { index: strength.tier.index, name: strength.tier.name, score: strength.score, progress: strength.progress } : null,
+    tier:
+      strength && strength.lifts.length
+        ? { index: strength.tier.index, name: strength.tier.name, score: strength.score, progress: strength.progress }
+        : null,
   };
 }

@@ -118,7 +118,13 @@ export async function fetchWhatsNew(): Promise<WhatsNew | null> {
 }
 
 /** Viser nyhetene. `seen` er siste versjon brukeren har sett nyheter for (alt nyere vises, høyst 3). */
-export function showWhatsNew(news: WhatsNew, update: () => void, later: () => void, mode: 'update' | 'info' = 'update', seen: string | null = null) {
+export function showWhatsNew(
+  news: WhatsNew,
+  update: () => void,
+  later: () => void,
+  mode: 'update' | 'info' = 'update',
+  seen: string | null = null,
+) {
   const releases = releasesSince(news, seen);
   current = { news, releases: releases.length ? releases : news.releases.slice(0, 1), update, later, mode };
   emit();
@@ -166,7 +172,12 @@ function WhatsNewScreen({ state }: { state: NonNullable<typeof current> }) {
   // (f.eks. 1.2 → 1.3.1), vises den likevel, så lenge den er blant versjonene som vises.
   const top = state.releases.find((r) => r.video || r.headline) ?? state.releases[0];
   return (
-    <div role="dialog" aria-modal="true" aria-labelledby="whats-new-title" className="pt-safe pb-safe fixed inset-0 z-[90] flex animate-fade flex-col bg-bg">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="whats-new-title"
+      className="pt-safe pb-safe fixed inset-0 z-[90] flex animate-fade flex-col bg-bg"
+    >
       <div className="mx-auto flex w-full max-w-xl min-h-0 flex-1 flex-col px-5">
         <div className={`flex flex-col items-center text-center ${top?.video ? 'pt-4' : 'pt-8'}`}>
           <Logo size={top?.video ? 32 : 56} name={false} />
@@ -192,12 +203,12 @@ function WhatsNewScreen({ state }: { state: NonNullable<typeof current> }) {
               )}
               <ul className="flex flex-col gap-3">
                 {r.items.map((i) => (
-                    <li key={i.nb} className="flex items-start gap-3 rounded-xl border border-line bg-surface px-3.5 py-3">
-                      <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-accent-soft text-accent-strong">
-                        <Icon name={i.icon ?? 'check'} size={18} />
-                      </span>
-                      <span className="pt-1.5 leading-snug">{t(i.nb, i.en)}</span>
-                    </li>
+                  <li key={i.nb} className="flex items-start gap-3 rounded-xl border border-line bg-surface px-3.5 py-3">
+                    <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-accent-soft text-accent-strong">
+                      <Icon name={i.icon ?? 'check'} size={18} />
+                    </span>
+                    <span className="pt-1.5 leading-snug">{t(i.nb, i.en)}</span>
+                  </li>
                 ))}
               </ul>
             </li>
@@ -205,7 +216,12 @@ function WhatsNewScreen({ state }: { state: NonNullable<typeof current> }) {
         </ul>
         <div className="flex flex-col gap-2 pt-2 pb-5">
           {state.mode === 'update' && (
-            <p className="mb-1 text-center text-xs text-muted">{t('Øktene dine er lagret. Oppdateringen tar et par sekunder.', 'Your workouts are saved. Updating takes a couple of seconds.')}</p>
+            <p className="mb-1 text-center text-xs text-muted">
+              {t(
+                'Øktene dine er lagret. Oppdateringen tar et par sekunder.',
+                'Your workouts are saved. Updating takes a couple of seconds.',
+              )}
+            </p>
           )}
           {state.mode === 'update' ? (
             <>

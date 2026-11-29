@@ -7,7 +7,13 @@ const TABS = new Set(['/', '/history', '/social', '/progress', '/profile', '/wor
 export type NavDirection = 'forward' | 'back' | 'fade';
 
 /** Retning for en navigasjon: tilbake (POP til lavere indeks), fram, eller fane-bytte. */
-export function navDirection(fromPath: string, toPath: string, type: 'POP' | 'PUSH' | 'REPLACE', fromIdx: number | null, toIdx: number | null): NavDirection {
+export function navDirection(
+  fromPath: string,
+  toPath: string,
+  type: 'POP' | 'PUSH' | 'REPLACE',
+  fromIdx: number | null,
+  toIdx: number | null,
+): NavDirection {
   if (TABS.has(fromPath) && TABS.has(toPath)) return 'fade';
   if (type === 'POP') return fromIdx !== null && toIdx !== null && toIdx > fromIdx ? 'forward' : 'back';
   if (type === 'REPLACE') return 'fade';

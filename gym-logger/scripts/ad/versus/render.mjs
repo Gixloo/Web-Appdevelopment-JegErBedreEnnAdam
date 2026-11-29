@@ -8,7 +8,11 @@ import { resolve } from 'node:path';
 
 const require = createRequire(import.meta.url);
 let pw;
-try { pw = require('playwright'); } catch { pw = require(execSync('npm root -g').toString().trim() + '/playwright'); }
+try {
+  pw = require('playwright');
+} catch {
+  pw = require(execSync('npm root -g').toString().trim() + '/playwright');
+}
 const [shotsDir, outDir] = process.argv.slice(2);
 if (!shotsDir || !outDir) throw new Error('Bruk: node scripts/ad/versus/render.mjs <skjermbilder> <ut-mappe> [--audio=fil]');
 const arg = (k) => process.argv.find((a) => a.startsWith(`--${k}=`))?.slice(k.length + 3);
@@ -50,5 +54,21 @@ const video = ['-framerate', String(FPS), '-i', `${frames}/%05d.jpg`];
 const enc = ['-c:v', 'libx264', '-preset', preview ? 'veryfast' : 'slow', '-crf', '18', '-pix_fmt', 'yuv420p', '-movflags', '+faststart'];
 ff([...video, ...enc, '-an', `${outDir}/repgrade-versus.mp4`]);
 const audio = arg('audio');
-if (audio) ff([...video, '-i', audio, '-map', '0:v', '-map', '1:a', ...enc, '-c:a', 'aac', '-b:a', '160k', '-shortest', `${outDir}/repgrade-versus-with-sound.mp4`]);
+if (audio)
+  ff([
+    ...video,
+    '-i',
+    audio,
+    '-map',
+    '0:v',
+    '-map',
+    '1:a',
+    ...enc,
+    '-c:a',
+    'aac',
+    '-b:a',
+    '160k',
+    '-shortest',
+    `${outDir}/repgrade-versus-with-sound.mp4`,
+  ]);
 console.log(`✓ ${outDir}/repgrade-versus.mp4${audio ? ' og repgrade-versus-with-sound.mp4' : ''}`);

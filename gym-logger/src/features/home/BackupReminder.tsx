@@ -12,15 +12,19 @@ const DISMISS_KEY = 'backup_reminder_dismissed_at';
 /** Påminnelse om backup for lokale kontoer: minst 5 økter og over 14 dager siden sist. */
 export function BackupReminder() {
   const user = useUser();
-  const show = useLiveQuery(async () => {
-    if (user.kind === 'cloud') return false;
-    const workouts = (await db.workouts.toArray()).filter((w) => !w.deleted && w.ended_at).length;
-    if (workouts < 5) return false;
-    const last = await lastBackupAt();
-    const dismissed = (await db.kv.get(DISMISS_KEY))?.value as string | undefined;
-    const since = (iso?: string | null) => (iso ? Date.now() - new Date(iso).getTime() : Infinity);
-    return since(last) > 14 * DAY && since(dismissed) > 14 * DAY;
-  }, [user.kind], false);
+  const show = useLiveQuery(
+    async () => {
+      if (user.kind === 'cloud') return false;
+      const workouts = (await db.workouts.toArray()).filter((w) => !w.deleted && w.ended_at).length;
+      if (workouts < 5) return false;
+      const last = await lastBackupAt();
+      const dismissed = (await db.kv.get(DISMISS_KEY))?.value as string | undefined;
+      const since = (iso?: string | null) => (iso ? Date.now() - new Date(iso).getTime() : Infinity);
+      return since(last) > 14 * DAY && since(dismissed) > 14 * DAY;
+    },
+    [user.kind],
+    false,
+  );
   if (!show) return null;
   return (
     <Card className="border-warn/30 p-3.5">

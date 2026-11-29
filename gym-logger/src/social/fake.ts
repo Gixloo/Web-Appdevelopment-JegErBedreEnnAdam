@@ -34,7 +34,18 @@ interface Store {
   badges: Badge[];
 }
 
-const empty = (): Store => ({ profiles: [], follows: [], blocks: [], reports: [], activities: [], reactions: [], challenges: [], members: [], notifications: [], badges: [] });
+const empty = (): Store => ({
+  profiles: [],
+  follows: [],
+  blocks: [],
+  reports: [],
+  activities: [],
+  reactions: [],
+  challenges: [],
+  members: [],
+  notifications: [],
+  badges: [],
+});
 
 export interface FakeStorage {
   load(): Store | null;
@@ -72,7 +83,11 @@ const fail = (nb: string, en: string): never => {
   throw new SocialError(t(nb, en));
 };
 
-export function createFakeSocial(uid: () => string | null, storage: FakeStorage = localStorageStore, clock: () => number = Date.now): SocialBackend {
+export function createFakeSocial(
+  uid: () => string | null,
+  storage: FakeStorage = localStorageStore,
+  clock: () => number = Date.now,
+): SocialBackend {
   const read = () => ({ ...empty(), ...(storage.load() ?? {}) });
   const tx = <T>(fn: (s: Store) => T): T => {
     const s = read();
@@ -85,30 +100,51 @@ export function createFakeSocial(uid: () => string | null, storage: FakeStorage 
   // ---- Reglene (speiler SQL-funksjonene) ----
   const prof = (s: Store, u: string) => s.profiles.find((p) => p.user_id === u);
   const hasSocial = (s: Store, u: string) => !!prof(s, u)?.active;
-  const isBlocked = (s: Store, a: string, b: string) => s.blocks.some((x) => (x.blocker === a && x.blocked === b) || (x.blocker === b && x.blocked === a));
-  const follows = (s: Store, a: string, b: string, status?: Follow['status']) => s.follows.some((f) => f.follower === a && f.followee === b && (!status || f.status === status));
+  const isBlocked = (s: Store, a: string, b: string) =>
+    s.blocks.some((x) => (x.blocker === a && x.blocked === b) || (x.blocker === b && x.blocked === a));
+  const follows = (s: Store, a: string, b: string, status?: Follow['status']) =>
+    s.follows.some((f) => f.follower === a && f.followee === b && (!status || f.status === status));
   const canSee = (s: Store, viewer: string, owner: string) => {
     if (viewer === owner) return true;
     const o = prof(s, owner);
-    return hasSocial(s, viewer) && !!o?.active && (o.visibility === 3 || follows(s, viewer, owner, 'accepted')) && !isBlocked(s, viewer, owner);
+    return (
+      hasSocial(s, viewer) && !!o?.active && (o.visibility === 3 || follows(s, viewer, owner, 'accepted')) && !isBlocked(s, viewer, owner)
+    );
   };
   const mutual = (s: Store, a: string, b: string) => follows(s, a, b, 'accepted') && follows(s, b, a, 'accepted');
   const canChallenge = (s: Store, a: string, b: string) =>
     a !== b && hasSocial(s, a) && hasSocial(s, b) && !isBlocked(s, a, b) && (mutual(s, a, b) || prof(s, b)?.visibility === 3);
-  const inChallenge = (s: Store, c: string, u: string) => s.challenges.some((x) => x.id === c && x.creator === u) || s.members.some((m) => m.challenge_id === c && m.user_id === u);
+  const inChallenge = (s: Store, c: string, u: string) =>
+    s.challenges.some((x) => x.id === c && x.creator === u) || s.members.some((m) => m.challenge_id === c && m.user_id === u);
   const notify = (s: Store, target: string, kind: SocialNotification['kind'], actor: string, payload: Record<string, unknown> = {}) => {
     if (target !== actor) s.notifications.push({ id: id(), user_id: target, kind, actor, payload, read_at: null, created_at: iso() });
   };
   // Kan `owner` foreslås for `viewer` (suggestable_for i 013)? Aktiv, 16+, ikke blokkert, åpen eller sagt ja.
   const suggestableFor = (s: Store, viewer: string, owner: string) => {
     const o = prof(s, owner);
-    return viewer !== owner && hasSocial(s, viewer) && !!o?.active && o.is_16_plus && (o.visibility === 3 || o.suggestable !== false) && !isBlocked(s, viewer, owner);
+    return (
+      viewer !== owner &&
+      hasSocial(s, viewer) &&
+      !!o?.active &&
+      o.is_16_plus &&
+      (o.visibility === 3 || o.suggestable !== false) &&
+      !isBlocked(s, viewer, owner)
+    );
   };
-  const lastActive = (s: Store, owner: string) => s.activities.filter((a) => a.user_id === owner).reduce((m, a) => (a.started_at > m ? a.started_at : m), '');
+  const lastActive = (s: Store, owner: string) =>
+    s.activities.filter((a) => a.user_id === owner).reduce((m, a) => (a.started_at > m ? a.started_at : m), '');
   const tierFor = (s: Store, viewer: string, p: SocialProfile) => (p.visibility >= 2 || canSee(s, viewer, p.user_id) ? p.tier_index : null);
-  const person = (p: SocialProfile): Person => ({ user_id: p.user_id, handle: p.handle, display_name: p.display_name, color: p.color, visibility: p.visibility });
+  const person = (p: SocialProfile): Person => ({
+    user_id: p.user_id,
+    handle: p.handle,
+    display_name: p.display_name,
+    color: p.color,
+    visibility: p.visibility,
+  });
   const profileVisible = (s: Store, viewer: string, p: SocialProfile) =>
-    p.user_id === viewer || canSee(s, viewer, p.user_id) || (p.active && p.visibility >= 2 && !isBlocked(s, viewer, p.user_id) && hasSocial(s, viewer));
+    p.user_id === viewer ||
+    canSee(s, viewer, p.user_id) ||
+    (p.active && p.visibility >= 2 && !isBlocked(s, viewer, p.user_id) && hasSocial(s, viewer));
 
   return {
     kind: 'fake',
@@ -120,9 +156,15 @@ export function createFakeSocial(uid: () => string | null, storage: FakeStorage 
     async saveProfile(input) {
       const u = me();
       const handle = input.handle.toLowerCase().trim();
-      if (!HANDLE.test(handle)) fail('Brukernavnet kan ha 3–20 tegn: små bokstaver, tall, _ og punktum.', 'Usernames are 3–20 characters: lowercase letters, numbers, _ and dots.');
-      if (input.visibility !== 1 && !input.is_16_plus) fail('Under 16 år kan du bare ha privat konto.', 'Under 16 you can only have a private account.');
-      if (nameProblem(handle, input.display_name)) fail('Navnet eller brukernavnet er ikke tillatt.', 'The name or username is not allowed.');
+      if (!HANDLE.test(handle))
+        fail(
+          'Brukernavnet kan ha 3–20 tegn: små bokstaver, tall, _ og punktum.',
+          'Usernames are 3–20 characters: lowercase letters, numbers, _ and dots.',
+        );
+      if (input.visibility !== 1 && !input.is_16_plus)
+        fail('Under 16 år kan du bare ha privat konto.', 'Under 16 you can only have a private account.');
+      if (nameProblem(handle, input.display_name))
+        fail('Navnet eller brukernavnet er ikke tillatt.', 'The name or username is not allowed.');
       return tx((s) => {
         if (s.profiles.some((p) => p.handle === handle && p.user_id !== u)) fail('Brukernavnet er tatt.', 'That username is taken.');
         const prev = prof(s, u);
@@ -207,9 +249,7 @@ export function createFakeSocial(uid: () => string | null, storage: FakeStorage 
       const u = me();
       const myFollowing = s.follows.filter((f) => f.follower === u && f.status === 'accepted').map((f) => f.followee);
       const mutuals = (o: string) =>
-        myFollowing
-          .filter((m) => follows(s, m, o, 'accepted') && prof(s, m)?.active)
-          .map((m) => prof(s, m)!.display_name);
+        myFollowing.filter((m) => follows(s, m, o, 'accepted') && prof(s, m)?.active).map((m) => prof(s, m)!.display_name);
       return s.profiles
         .filter((p) => suggestableFor(s, u, p.user_id) && !follows(s, u, p.user_id) && !follows(s, p.user_id, u, 'pending'))
         .map((p) => {
@@ -224,7 +264,13 @@ export function createFakeSocial(uid: () => string | null, storage: FakeStorage 
             a.p.display_name.localeCompare(b.p.display_name),
         )
         .slice(0, Math.min(Math.max(limit, 1), 100))
-        .map(({ p, m, names, fy }): Suggestion => ({ ...person(p), tier_index: tierFor(s, u, p), mutual_count: m, mutual_names: names.slice(0, 2), follows_you: fy }));
+        .map(({ p, m, names, fy }): Suggestion => ({
+          ...person(p),
+          tier_index: tierFor(s, u, p),
+          mutual_count: m,
+          mutual_names: names.slice(0, 2),
+          follows_you: fy,
+        }));
     },
     async followCounts(target) {
       const s = read();
@@ -241,12 +287,22 @@ export function createFakeSocial(uid: () => string | null, storage: FakeStorage 
       const s = read();
       const u = me();
       const related = (o: string) =>
-        follows(s, u, o) || follows(s, o, u) || s.members.some((a) => a.user_id === u && s.members.some((b) => b.challenge_id === a.challenge_id && b.user_id === o));
+        follows(s, u, o) ||
+        follows(s, o, u) ||
+        s.members.some((a) => a.user_id === u && s.members.some((b) => b.challenge_id === a.challenge_id && b.user_id === o));
       // De som har reagert på økter du kan se (så kudos-lista viser navn).
       const reacted = (o: string) => s.reactions.some((r) => r.user_id === o && canSee(s, u, r.activity_owner));
       return s.profiles
         .filter((p) => ids.includes(p.user_id) && p.active && !isBlocked(s, u, p.user_id))
-        .filter((p) => p.user_id === u || canSee(s, u, p.user_id) || p.visibility >= 2 || suggestableFor(s, u, p.user_id) || related(p.user_id) || reacted(p.user_id))
+        .filter(
+          (p) =>
+            p.user_id === u ||
+            canSee(s, u, p.user_id) ||
+            p.visibility >= 2 ||
+            suggestableFor(s, u, p.user_id) ||
+            related(p.user_id) ||
+            reacted(p.user_id),
+        )
         .map((p) => ({ ...person(p), tier_index: tierFor(s, u, p) }));
     },
 
@@ -311,7 +367,9 @@ export function createFakeSocial(uid: () => string | null, storage: FakeStorage 
 
     async blocked() {
       const u = me();
-      return read().blocks.filter((b) => b.blocker === u).map((b) => b.blocked);
+      return read()
+        .blocks.filter((b) => b.blocker === u)
+        .map((b) => b.blocked);
     },
     async block(target) {
       const u = me();
@@ -337,7 +395,10 @@ export function createFakeSocial(uid: () => string | null, storage: FakeStorage 
       tx((s) => {
         if (!prof(s, u)) fail('Lag en sosial profil først.', 'Create a social profile first.');
         const prev = s.activities.find((x) => x.user_id === u && x.id === a.id);
-        s.activities = [...s.activities.filter((x) => !(x.user_id === u && x.id === a.id)), { ...a, user_id: u, created_at: prev?.created_at ?? iso(), updated_at: iso() }];
+        s.activities = [
+          ...s.activities.filter((x) => !(x.user_id === u && x.id === a.id)),
+          { ...a, user_id: u, created_at: prev?.created_at ?? iso(), updated_at: iso() },
+        ];
       });
     },
     async unpublish(activityId) {
@@ -366,10 +427,13 @@ export function createFakeSocial(uid: () => string | null, storage: FakeStorage 
       tx((s) => {
         const rest = s.reactions.filter((r) => !(r.activity_owner === owner && r.activity_id === activityId && r.user_id === u));
         if (!emoji) return void (s.reactions = rest);
-        if (!canSee(s, u, owner) || !s.activities.some((a) => a.user_id === owner && a.id === activityId)) fail('Fant ikke økta.', 'Workout not found.');
+        if (!canSee(s, u, owner) || !s.activities.some((a) => a.user_id === owner && a.id === activityId))
+          fail('Fant ikke økta.', 'Workout not found.');
         const isNew = rest.length === s.reactions.length;
         s.reactions = [...rest, { activity_owner: owner, activity_id: activityId, user_id: u, emoji, created_at: iso() }];
-        const already = s.notifications.some((n) => n.user_id === owner && n.actor === u && n.kind === 'reaction' && n.payload.activity_id === activityId);
+        const already = s.notifications.some(
+          (n) => n.user_id === owner && n.actor === u && n.kind === 'reaction' && n.payload.activity_id === activityId,
+        );
         if (isNew && !already) notify(s, owner, 'reaction', u, { activity_id: activityId, emoji });
       });
     },
@@ -399,14 +463,17 @@ export function createFakeSocial(uid: () => string | null, storage: FakeStorage 
       const s = read();
       const u = me();
       const mine = prof(s, u);
-      if (!mine?.active || mine.visibility < 2) fail('Ledertavler krever synlighet «Ledertavler» eller «Åpen».', 'Leaderboards need the “Leaderboards” or “Open” setting.');
+      if (!mine?.active || mine.visibility < 2)
+        fail('Ledertavler krever synlighet «Ledertavler» eller «Åpen».', 'Leaderboards need the “Leaderboards” or “Open” setting.');
       const from = since ?? new Date(new Date(clock()).getFullYear(), new Date(clock()).getMonth(), 1).toISOString();
       const tierScore = (a: Activity) => a.data.tier?.score ?? null;
       const value = (p: SocialProfile): number | null => {
         if (board === 'level') return p.score;
         if (board === 'gain') {
           if (p.score === null) return null;
-          const own = s.activities.filter((a) => a.user_id === p.user_id && tierScore(a) !== null).sort((a, b) => a.started_at.localeCompare(b.started_at));
+          const own = s.activities
+            .filter((a) => a.user_id === p.user_id && tierScore(a) !== null)
+            .sort((a, b) => a.started_at.localeCompare(b.started_at));
           const before = own.filter((a) => a.started_at < from).pop();
           const first = own.find((a) => a.started_at >= from);
           const base = before ? tierScore(before) : first ? tierScore(first) : null;
@@ -417,7 +484,12 @@ export function createFakeSocial(uid: () => string | null, storage: FakeStorage 
       };
       const rows = s.profiles
         .filter((p) => p.active && p.visibility >= 2 && !isBlocked(s, u, p.user_id))
-        .filter((p) => scope === 'all' || p.user_id === u || (scope === 'tier' ? p.tier_index === mine!.tier_index : follows(s, u, p.user_id, 'accepted')))
+        .filter(
+          (p) =>
+            scope === 'all' ||
+            p.user_id === u ||
+            (scope === 'tier' ? p.tier_index === mine!.tier_index : follows(s, u, p.user_id, 'accepted')),
+        )
         .map((p) => ({ p, v: value(p) }))
         .filter((x): x is { p: SocialProfile; v: number } => x.v !== null && x.v > 0)
         .sort((a, b) => b.v - a.v || a.p.display_name.localeCompare(b.p.display_name));
@@ -449,13 +521,25 @@ export function createFakeSocial(uid: () => string | null, storage: FakeStorage 
         if (!(end > start) || end > start + 366 * 86_400_000) fail('Ugyldig periode.', 'Invalid period.');
         if ((c.kind === 'lift' || c.kind === 'goal') && !c.exercise_id) fail('Velg et løft.', 'Choose a lift.');
         if (c.kind === 'goal' && !(c.target && c.target > 0 && c.target <= 1000)) fail('Velg en målvekt.', 'Choose a target weight.');
-        if (c.kind === 'weekly' && !(c.target && c.target >= 1 && c.target <= 14)) fail('Velg antall økter per uke.', 'Choose workouts per week.');
+        if (c.kind === 'weekly' && !(c.target && c.target >= 1 && c.target <= 14))
+          fail('Velg antall økter per uke.', 'Choose workouts per week.');
         const title = c.title.trim();
         if (!title || title.length > 60) fail('Gi utfordringen et navn.', 'Give the challenge a name.');
         const invited = [...new Set(c.invitees)].filter((x) => canChallenge(s, u, x));
-        if (!invited.length) fail('Du kan bare utfordre gjensidige følgere og åpne kontoer.', 'You can only challenge mutual followers and open accounts.');
+        if (!invited.length)
+          fail('Du kan bare utfordre gjensidige følgere og åpne kontoer.', 'You can only challenge mutual followers and open accounts.');
         const cid = id();
-        s.challenges.push({ id: cid, creator: u, kind: c.kind, exercise_id: c.exercise_id ?? null, target: c.target ?? null, title, starts_at: c.starts_at, ends_at: c.ends_at, created_at: iso() });
+        s.challenges.push({
+          id: cid,
+          creator: u,
+          kind: c.kind,
+          exercise_id: c.exercise_id ?? null,
+          target: c.target ?? null,
+          title,
+          starts_at: c.starts_at,
+          ends_at: c.ends_at,
+          created_at: iso(),
+        });
         s.members.push({ challenge_id: cid, user_id: u, status: 'joined', invited_at: iso(), joined_at: iso() });
         for (const x of invited) {
           s.members.push({ challenge_id: cid, user_id: x, status: 'invited', invited_at: iso(), joined_at: null });
@@ -490,7 +574,8 @@ export function createFakeSocial(uid: () => string | null, storage: FakeStorage 
       if (!inChallenge(s, cid, u)) fail('Du er ikke med i denne utfordringen.', "You're not in this challenge.");
       const c = s.challenges.find((x) => x.id === cid)!;
       const joined = s.members.filter((m) => m.challenge_id === cid && m.status === 'joined').map((m) => m.user_id);
-      const inside = (owner: string) => s.activities.filter((a) => a.user_id === owner && a.started_at >= c.starts_at && a.started_at < c.ends_at);
+      const inside = (owner: string) =>
+        s.activities.filter((a) => a.user_id === owner && a.started_at >= c.starts_at && a.started_at < c.ends_at);
       // Tyngste vekt faktisk løftet (som heaviest() i 014): minst 1 rep, ikke oppvarming, ikke kroppsvekt.
       const lift = (a: Activity): number | undefined => {
         const ws = (a.data.exercises ?? [])
@@ -500,7 +585,10 @@ export function createFakeSocial(uid: () => string | null, storage: FakeStorage 
       };
       const reached = (owner: string): string | null => {
         if (c.kind !== 'goal') return null;
-        const hit = inside(owner).filter((a) => (lift(a) ?? 0) >= (c.target ?? Infinity)).map((a) => a.started_at).sort();
+        const hit = inside(owner)
+          .filter((a) => (lift(a) ?? 0) >= (c.target ?? Infinity))
+          .map((a) => a.started_at)
+          .sort();
         return hit[0] ?? null;
       };
       const value = (owner: string): number => {

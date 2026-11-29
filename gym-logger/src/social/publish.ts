@@ -26,7 +26,10 @@ async function candidates(since: string): Promise<Workout[]> {
 /** Endres når økta eller noen av settene endres (navn, tider, vekt, reps, sletting). */
 export async function signatures(since: string): Promise<Map<string, string>> {
   const ws = await candidates(since);
-  const sets = await db.sets.where('workout_id').anyOf(ws.map((w) => w.id)).toArray();
+  const sets = await db.sets
+    .where('workout_id')
+    .anyOf(ws.map((w) => w.id))
+    .toArray();
   const out = new Map<string, string>();
   for (const w of ws) {
     const own = sets.filter((s) => s.workout_id === w.id && !s.deleted && s.completed_at);

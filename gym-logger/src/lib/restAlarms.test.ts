@@ -9,8 +9,14 @@ const SECRETS: Record<string, string> = {
   SUPABASE_URL: 'https://x.supabase.co',
   SUPABASE_SERVICE_ROLE_KEY: 'service',
 };
-const req = (secret?: string) => new Request('https://f/rest-alarms', { method: 'POST', headers: secret ? { 'x-cron-secret': secret } : {} });
-const alarm = (user_id: string, endpoint: string | null = null): Alarm => ({ user_id, endpoint, title: 'Pausen er over', body: 'Benkpress – neste set' });
+const req = (secret?: string) =>
+  new Request('https://f/rest-alarms', { method: 'POST', headers: secret ? { 'x-cron-secret': secret } : {} });
+const alarm = (user_id: string, endpoint: string | null = null): Alarm => ({
+  user_id,
+  endpoint,
+  title: 'Pausen er over',
+  body: 'Benkpress – neste set',
+});
 const sub = (user_id: string, endpoint: string): Subscription => ({ user_id, endpoint, p256dh: 'p', auth: 'a' });
 
 function deps(over: Partial<Deps> = {}, env = SECRETS): Deps & { logs: unknown[][] } {
@@ -55,7 +61,11 @@ describe('rest-alarms', () => {
     const d = deps({
       takeDue: async () => ({ data: [alarm('u1', 'https://fcm.googleapis.com/a'), alarm('u2')], error: null }),
       subscriptions: async () => ({
-        data: [sub('u1', 'https://fcm.googleapis.com/a'), sub('u1', 'https://fcm.googleapis.com/b'), sub('u2', 'https://web.push.apple.com/c')],
+        data: [
+          sub('u1', 'https://fcm.googleapis.com/a'),
+          sub('u1', 'https://fcm.googleapis.com/b'),
+          sub('u2', 'https://web.push.apple.com/c'),
+        ],
         error: null,
       }),
     });

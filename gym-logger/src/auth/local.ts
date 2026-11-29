@@ -69,7 +69,12 @@ export function createLocalBackend(opts: { iterations?: number } = {}): AuthBack
     async signUp(name, email, password) {
       validateSignUp(name, email, password);
       if (await adb.accounts.where('email').equals(norm(email)).count()) {
-        throw new EmailTakenError(t('Det finnes allerede en konto med denne e-posten på denne enheten.', 'There is already an account with this email on this device.'));
+        throw new EmailTakenError(
+          t(
+            'Det finnes allerede en konto med denne e-posten på denne enheten.',
+            'There is already an account with this email on this device.',
+          ),
+        );
       }
       const acc: Account = {
         id: crypto.randomUUID(),
@@ -100,7 +105,10 @@ export function createLocalBackend(opts: { iterations?: number } = {}): AuthBack
       await verify(acc.email, oldPassword).catch(() => {
         throw new AuthError(t('Nåværende passord er feil.', 'Your current password is wrong.'));
       });
-      if (newPassword.length < MIN_PASSWORD) throw new AuthError(t(`Nytt passord må ha minst ${MIN_PASSWORD} tegn.`, `The new password must be at least ${MIN_PASSWORD} characters.`));
+      if (newPassword.length < MIN_PASSWORD)
+        throw new AuthError(
+          t(`Nytt passord må ha minst ${MIN_PASSWORD} tegn.`, `The new password must be at least ${MIN_PASSWORD} characters.`),
+        );
       await adb.accounts.put({ ...(await adb.accounts.get(acc.id))!, ...(await credentials(newPassword)) });
     },
 

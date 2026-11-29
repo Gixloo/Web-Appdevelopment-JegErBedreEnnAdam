@@ -53,8 +53,26 @@ const FIXTURES: Record<number, Record<string, object[]>> = {
     ],
     workout_exercises: [row('we1', { workout_id: 'w1', exercise_id: bench.id, position: 0, notes: '' })],
     sets: [
-      row('s1', { workout_exercise_id: 'we1', workout_id: 'w1', exercise_id: bench.id, position: 0, weight: 80, reps: 8, set_type: 'normal', completed_at: T }),
-      row('s2', { workout_exercise_id: 'we1', workout_id: 'w1', exercise_id: bench.id, position: 1, weight: 85, reps: 6, set_type: 'normal', completed_at: null }),
+      row('s1', {
+        workout_exercise_id: 'we1',
+        workout_id: 'w1',
+        exercise_id: bench.id,
+        position: 0,
+        weight: 80,
+        reps: 8,
+        set_type: 'normal',
+        completed_at: T,
+      }),
+      row('s2', {
+        workout_exercise_id: 'we1',
+        workout_id: 'w1',
+        exercise_id: bench.id,
+        position: 1,
+        weight: 85,
+        reps: 6,
+        set_type: 'normal',
+        completed_at: null,
+      }),
     ],
     profiles: [row('me', { name: 'Ola', unit: 'kg' })],
     bodyweights: [row('bw1', { date: '2025-03-01', weight: 82.5 })],
@@ -93,7 +111,16 @@ describe('oppgradering av lokal database', () => {
       await gym.open();
 
       // Alt brukeren laget er der, uendret
-      for (const t of ['routines', 'routine_exercises', 'workouts', 'workout_exercises', 'sets', 'profiles', 'bodyweights', 'kv'] as const) {
+      for (const t of [
+        'routines',
+        'routine_exercises',
+        'workouts',
+        'workout_exercises',
+        'sets',
+        'profiles',
+        'bodyweights',
+        'kv',
+      ] as const) {
         expect(await gym.table(t).toArray(), t).toEqual(FIXTURES[v][t]);
       }
       expect(await gym.exercises.get('ex-mine')).toEqual(FIXTURES[v].exercises[2]);

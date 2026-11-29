@@ -99,7 +99,9 @@ describe('lokal konto', () => {
     });
     adb.close();
     // Uten oppgradering (samme antall): passordet virker med 210 000 runder
-    expect((await createLocalBackend({ iterations: LEGACY_ITERATIONS }).signIn('gammel@eksempel.no', 'sterkt-passord')).id).toBe('legacy-1');
+    expect((await createLocalBackend({ iterations: LEGACY_ITERATIONS }).signIn('gammel@eksempel.no', 'sterkt-passord')).id).toBe(
+      'legacy-1',
+    );
     expect((await account('gammel@eksempel.no'))?.iterations).toBeUndefined();
     // Med flere runder enn før: hashen lages på nytt
     await createLocalBackend({ iterations: LEGACY_ITERATIONS + 1 }).signIn('gammel@eksempel.no', 'sterkt-passord');

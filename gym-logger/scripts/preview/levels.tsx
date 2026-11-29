@@ -17,18 +17,66 @@ openUserDb('preview-levels');
 const kase = q.get('case') ?? 'record';
 const tier = Number(q.get('tier') ?? 5);
 
-const lift = (score: number): LiftScore => ({ exerciseId: 'ex-benkpress', category: 'press' as never, e1rm: 100, score, tier: tierAt(Math.floor(score / 10)), nextTierKg: 110, capped: false, bodyweightLoad: false });
-const profile = (score: number): StrengthProfile => ({ score, tier: tierAt(Math.floor(score / 10)), progress: (score % 10) / 10, categories: {} as never, lifts: [], missing: [] });
+const lift = (score: number): LiftScore => ({
+  exerciseId: 'ex-benkpress',
+  category: 'press' as never,
+  e1rm: 100,
+  score,
+  tier: tierAt(Math.floor(score / 10)),
+  nextTierKg: 110,
+  capped: false,
+  bodyweightLoad: false,
+});
+const profile = (score: number): StrengthProfile => ({
+  score,
+  tier: tierAt(Math.floor(score / 10)),
+  progress: (score % 10) / 10,
+  categories: {} as never,
+  lifts: [],
+  missing: [],
+});
 
 const base = tier * 10;
 const ev: LevelEvent =
   kase === 'levelup'
-    ? { exerciseId: 'ex-kneboy', before: lift(base - 1), after: lift(base + 2), overallBefore: profile(base - 0.6), overallAfter: profile(base + 0.8), weight: 140, reps: 5 }
+    ? {
+        exerciseId: 'ex-kneboy',
+        before: lift(base - 1),
+        after: lift(base + 2),
+        overallBefore: profile(base - 0.6),
+        overallAfter: profile(base + 0.8),
+        weight: 140,
+        reps: 5,
+      }
     : kase === 'liftup'
-      ? { exerciseId: 'ex-benkpress', before: lift(base - 1.5), after: lift(base + 1.2), overallBefore: profile(base + 3), overallAfter: profile(base + 3.6), weight: 100, reps: 5 }
+      ? {
+          exerciseId: 'ex-benkpress',
+          before: lift(base - 1.5),
+          after: lift(base + 1.2),
+          overallBefore: profile(base + 3),
+          overallAfter: profile(base + 3.6),
+          weight: 100,
+          reps: 5,
+        }
       : kase === 'ranked'
-        ? { exerciseId: 'ex-markloft', before: null, after: lift(base + 4), overallBefore: profile(base + 2), overallAfter: profile(base + 3), weight: 160, reps: 3 }
-        : { exerciseId: 'ex-benkpress', before: lift(base + 3), after: lift(base + 5.5), overallBefore: profile(base + 4), overallAfter: profile(base + 4.5), weight: 102.5, reps: 4 };
+        ? {
+            exerciseId: 'ex-markloft',
+            before: null,
+            after: lift(base + 4),
+            overallBefore: profile(base + 2),
+            overallAfter: profile(base + 3),
+            weight: 160,
+            reps: 3,
+          }
+        : {
+            exerciseId: 'ex-benkpress',
+            before: lift(base + 3),
+            after: lift(base + 5.5),
+            overallBefore: profile(base + 4),
+            overallAfter: profile(base + 4.5),
+            weight: 102.5,
+            reps: 4,
+          };
 const label = { levelup: 'Knebøy', liftup: 'Benkpress', ranked: 'Markløft', record: 'Benkpress' }[kase] ?? 'Benkpress';
 
 createRoot(document.getElementById('root')!).render(
@@ -38,5 +86,14 @@ createRoot(document.getElementById('root')!).render(
     {kase === 'push' && <PushPromptView busy={false} error={null} onEnable={() => {}} onClose={() => {}} />}
   </MemoryRouter>,
 );
-if (kase === 'whatsnew') void fetchWhatsNew().then((n) => n && showWhatsNew(n, () => {}, () => {}));
+if (kase === 'whatsnew')
+  void fetchWhatsNew().then(
+    (n) =>
+      n &&
+      showWhatsNew(
+        n,
+        () => {},
+        () => {},
+      ),
+  );
 else if (kase !== 'push') setTimeout(() => showLevelEvent(ev, label, 82), 100);

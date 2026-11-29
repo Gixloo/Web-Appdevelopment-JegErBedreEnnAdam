@@ -2,7 +2,17 @@ import { describe, expect, it } from 'vitest';
 import { suggestionChunk, suggestionReason } from './suggestions';
 import type { Suggestion } from './types';
 
-const s = (over: Partial<Suggestion> = {}): Suggestion => ({ user_id: 'u', handle: 'u', display_name: 'U', color: '#34c56a', visibility: 1, mutual_count: 0, mutual_names: [], follows_you: false, ...over });
+const s = (over: Partial<Suggestion> = {}): Suggestion => ({
+  user_id: 'u',
+  handle: 'u',
+  display_name: 'U',
+  color: '#34c56a',
+  visibility: 1,
+  mutual_count: 0,
+  mutual_names: [],
+  follows_you: false,
+  ...over,
+});
 
 describe('forslag i feeden', () => {
   it('nye folk i hvert kort, til de er brukt opp', () => {

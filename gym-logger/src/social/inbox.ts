@@ -34,10 +34,11 @@ export function refreshInbox(): Promise<void> {
       const items = await b.notifications();
       const missing = [...new Set(items.map((n) => n.actor).filter((a): a is string => !!a))].filter((id) => !state.people.has(id));
       const people = new Map(state.people);
-      if (missing.length) for (const p of await b.people(missing)) {
-        people.set(p.user_id, p);
-        rememberPerson(p);
-      }
+      if (missing.length)
+        for (const p of await b.people(missing)) {
+          people.set(p.user_id, p);
+          rememberPerson(p);
+        }
       set({ items, people, unread: items.filter((n) => !n.read_at).length, loaded: true });
     } catch {
       /* uten nett: behold det vi har */
@@ -95,11 +96,24 @@ export function describe(n: SocialNotification, actor: Person | undefined): { te
     case 'new_follower':
       return { text: t(`${who} følger deg nå`, `${who} started following you`), to: profile };
     case 'reaction':
-      return { text: t(`${who} ga ${String(n.payload.emoji ?? '💪')} på økta di`, `${who} gave ${String(n.payload.emoji ?? '💪')} to your workout`), to: '/social', tab: 'feed' };
+      return {
+        text: t(
+          `${who} ga ${String(n.payload.emoji ?? '💪')} på økta di`,
+          `${who} gave ${String(n.payload.emoji ?? '💪')} to your workout`,
+        ),
+        to: '/social',
+        tab: 'feed',
+      };
     case 'challenge_invite':
-      return { text: t(`${who} utfordret deg: «${title}»`, `${who} challenged you: “${title}”`), to: `/challenge/${String(n.payload.challenge_id ?? '')}` };
+      return {
+        text: t(`${who} utfordret deg: «${title}»`, `${who} challenged you: “${title}”`),
+        to: `/challenge/${String(n.payload.challenge_id ?? '')}`,
+      };
     case 'challenge_joined':
-      return { text: t(`${who} ble med i «${title}»`, `${who} joined “${title}”`), to: `/challenge/${String(n.payload.challenge_id ?? '')}` };
+      return {
+        text: t(`${who} ble med i «${title}»`, `${who} joined “${title}”`),
+        to: `/challenge/${String(n.payload.challenge_id ?? '')}`,
+      };
     case 'badge': {
       const p = n.payload;
       const b = {
@@ -109,7 +123,11 @@ export function describe(n: SocialNotification, actor: Person | undefined): { te
         tier_index: typeof p.tier_index === 'number' ? p.tier_index : null,
         period: typeof p.period === 'string' ? p.period : null,
       };
-      return { text: t(`Nytt merke ${badgeIcon(b)} ${badgeText(b)}`, `New badge ${badgeIcon(b)} ${badgeText(b)}`), to: '/social', tab: 'feed' };
+      return {
+        text: t(`Nytt merke ${badgeIcon(b)} ${badgeText(b)}`, `New badge ${badgeIcon(b)} ${badgeText(b)}`),
+        to: '/social',
+        tab: 'feed',
+      };
     }
   }
 }

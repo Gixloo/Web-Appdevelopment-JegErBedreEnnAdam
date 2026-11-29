@@ -49,7 +49,7 @@ export function ProgressList() {
     const bw = (await db.bodyweights.toArray()).filter((b) => !b.deleted).sort((a, b) => (a.date < b.date ? 1 : -1))[0];
     return { sets, workouts, bw };
   }, []);
-  const sets = data?.sets ?? [];
+  const sets = useMemo(() => data?.sets ?? [], [data]);
 
   const [range, setRange] = useRange();
   const bounds = useMemo(() => rangeBounds(range), [range]);
@@ -79,7 +79,10 @@ export function ProgressList() {
       .sort((a, b) => (a.last < b.last ? 1 : -1));
   }, [inPeriod, exMap, group, unit]);
 
-  const groups = useMemo(() => [...new Set(sets.map((s) => exMap.get(s.exercise_id)?.muscle_group).filter(Boolean))] as string[], [sets, exMap]);
+  const groups = useMemo(
+    () => [...new Set(sets.map((s) => exMap.get(s.exercise_id)?.muscle_group).filter(Boolean))] as string[],
+    [sets, exMap],
+  );
 
   return (
     <Page title={t('Fremgang', 'Progress')}>
@@ -90,13 +93,24 @@ export function ProgressList() {
         </span>
         <span className="flex-1">
           <span className="block font-semibold">{t('Kroppsvekt', 'Bodyweight')}</span>
-          <span className="block text-sm text-muted">{data?.bw ? `${t('Sist', 'Last')}: ${num(toDisplay(data.bw.weight_kg, unit))} ${unit}, ${dateShort(data.bw.date)}` : t('Ikke logget ennå', 'Not logged yet')}</span>
+          <span className="block text-sm text-muted">
+            {data?.bw
+              ? `${t('Sist', 'Last')}: ${num(toDisplay(data.bw.weight_kg, unit))} ${unit}, ${dateShort(data.bw.date)}`
+              : t('Ikke logget ennå', 'Not logged yet')}
+          </span>
         </span>
         <Icon name="chevron" size={18} className="text-faint" />
       </Link>
 
       {data && sets.length === 0 ? (
-        <EmptyState icon="chart" title={t('Ingen data ennå', 'No data yet')} text={t('Når du har logget noen økter ser du grafer, rekorder og fordeling på muskelgrupper her.', 'Once you have logged a few workouts you will see charts, records and muscle group split here.')} />
+        <EmptyState
+          icon="chart"
+          title={t('Ingen data ennå', 'No data yet')}
+          text={t(
+            'Når du har logget noen økter ser du grafer, rekorder og fordeling på muskelgrupper her.',
+            'Once you have logged a few workouts you will see charts, records and muscle group split here.',
+          )}
+        />
       ) : (
         <>
           <div className="mb-3">
@@ -123,7 +137,9 @@ export function ProgressList() {
 
           {split.length > 0 && (
             <>
-              <SectionTitle>{t('Muskelgrupper', 'Muscle groups')} · {rangeLabel(range).toLowerCase()}</SectionTitle>
+              <SectionTitle>
+                {t('Muskelgrupper', 'Muscle groups')} · {rangeLabel(range).toLowerCase()}
+              </SectionTitle>
               <Card className="flex flex-col gap-2.5 p-3.5">
                 {split.map(([g, n]) => (
                   <div key={g} className="grid grid-cols-[6rem_1fr_2.5rem] items-center gap-3 text-sm">
@@ -132,18 +148,27 @@ export function ProgressList() {
                       {MUSCLE_LABEL[g]}
                     </span>
                     <span className="h-2.5 overflow-hidden rounded-full bg-line">
-                      <span className="block h-full rounded-full" style={{ width: `${(n / splitMax) * 100}%`, background: MUSCLE_COLOR[g] }} />
+                      <span
+                        className="block h-full rounded-full"
+                        style={{ width: `${(n / splitMax) * 100}%`, background: MUSCLE_COLOR[g] }}
+                      />
                     </span>
                     <span className="font-num text-right font-bold">{n}</span>
                   </div>
                 ))}
-                <p className="text-xs text-faint">{t('Antall arbeidssett per muskelgruppe.', 'Number of working sets per muscle group.')}</p>
+                <p className="text-xs text-faint">
+                  {t('Antall arbeidssett per muskelgruppe.', 'Number of working sets per muscle group.')}
+                </p>
               </Card>
             </>
           )}
 
-          <SectionTitle>{t('Øvelser', 'Exercises')} · {rangeLabel(range).toLowerCase()}</SectionTitle>
-          {rows.length === 0 && <p className="text-sm text-muted">{t('Ingen øvelser i denne perioden.', 'No exercises in this period.')}</p>}
+          <SectionTitle>
+            {t('Øvelser', 'Exercises')} · {rangeLabel(range).toLowerCase()}
+          </SectionTitle>
+          {rows.length === 0 && (
+            <p className="text-sm text-muted">{t('Ingen øvelser i denne perioden.', 'No exercises in this period.')}</p>
+          )}
           {groups.length > 1 && (
             <div className="-mx-4 mb-3 flex gap-2 overflow-x-auto px-4 pb-1">
               <Chip active={!group} onClick={() => setGroup(null)}>

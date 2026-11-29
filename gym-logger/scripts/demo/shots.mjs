@@ -10,10 +10,31 @@ const stills = process.argv[2] === '--stills';
 const out = stills ? 'public/demos' : (process.argv[2] ?? 'tests/demo-shots');
 const only = process.argv.slice(3);
 mkdirSync(out, { recursive: true });
-const slugs = only.length ? only : ['kneboy', 'frontboy', 'utfall', 'markloft', 'rumensk-markloft', 'benkpress', 'skrabenk', 'militaerpress', 'dips', 'stangroing', 'nedtrekk', 'pull-ups'];
+const slugs = only.length
+  ? only
+  : [
+      'kneboy',
+      'frontboy',
+      'utfall',
+      'markloft',
+      'rumensk-markloft',
+      'benkpress',
+      'skrabenk',
+      'militaerpress',
+      'dips',
+      'stangroing',
+      'nedtrekk',
+      'pull-ups',
+    ];
 const server = spawn('npx', ['vite', '--port', '5199', '--strictPort'], { stdio: 'ignore' });
 for (let i = 0; i < 100; i++) {
-  if (await fetch('http://localhost:5199/scripts/demo/preview.html').then((r) => r.ok, () => false)) break;
+  if (
+    await fetch('http://localhost:5199/scripts/demo/preview.html').then(
+      (r) => r.ok,
+      () => false,
+    )
+  )
+    break;
   await new Promise((r) => setTimeout(r, 200));
 }
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });

@@ -49,9 +49,21 @@ export default defineConfig({
         start_url: base,
         scope: base,
         categories: ['health', 'fitness', 'sports'],
-        shortcuts: [{ name: 'Start økt / Start workout', short_name: 'Start', url: `${base}#/workout`, icons: [{ src: 'icon-192.png', sizes: '192x192' }] }],
+        shortcuts: [
+          {
+            name: 'Start økt / Start workout',
+            short_name: 'Start',
+            url: `${base}#/workout`,
+            icons: [{ src: 'icon-192.png', sizes: '192x192' }],
+          },
+        ],
         screenshots: [
-          ...['home', 'workout', 'levelup', 'level'].map((n) => ({ src: `screenshots/${n}-nb.webp`, sizes: '540x919', type: 'image/webp', form_factor: 'narrow' })),
+          ...['home', 'workout', 'levelup', 'level'].map((n) => ({
+            src: `screenshots/${n}-nb.webp`,
+            sizes: '540x919',
+            type: 'image/webp',
+            form_factor: 'narrow',
+          })),
           { src: 'screenshots/share-nb.webp', sizes: '540x960', type: 'image/webp', form_factor: 'narrow' },
         ],
         icons: [
@@ -73,6 +85,6 @@ export default defineConfig({
   test: {
     environment: 'node',
     setupFiles: ['src/test-setup.ts'],
-    include: ['src/**/*.test.ts'],
+    include: ['src/**/*.test.{ts,tsx}'],
   },
 });

@@ -63,7 +63,9 @@ export function TierEmblem({ index, size = 48, palette }: { index: number; size?
   return (
     <svg width={size} height={size} viewBox="0 0 100 100" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
       <path d={HEX} style={{ fill: c.fill, stroke: c.line }} strokeWidth={3} strokeLinejoin="round" />
-      {index >= 3 && index < 6 && <path d={HEX_IN} fill="none" style={{ stroke: c.line }} strokeOpacity={0.5} strokeWidth={1.5} strokeLinejoin="round" />}
+      {index >= 3 && index < 6 && (
+        <path d={HEX_IN} fill="none" style={{ stroke: c.line }} strokeOpacity={0.5} strokeWidth={1.5} strokeLinejoin="round" />
+      )}
       {gold ? (
         <>
           <Laurel color={c.mark} />

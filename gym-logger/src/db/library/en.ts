@@ -13,5 +13,8 @@ export interface EnglishEntry {
 }
 
 export const EN: Record<string, EnglishEntry> = Object.fromEntries(
-  [...UPPER_EN, ...ARMS_EN, ...LOWER_EN, ...CORE_EN, ...EXTRA_EN].map(([slug, name, steps, tips, mistakes]) => [slug, { name, steps, tips, mistakes }]),
+  [...UPPER_EN, ...ARMS_EN, ...LOWER_EN, ...CORE_EN, ...EXTRA_EN].map(([slug, name, steps, tips, mistakes]) => [
+    slug,
+    { name, steps, tips, mistakes },
+  ]),
 );

@@ -9,7 +9,11 @@ import { resolve } from 'node:path';
 
 const require = createRequire(import.meta.url);
 let pw;
-try { pw = require('playwright'); } catch { pw = require(execSync('npm root -g').toString().trim() + '/playwright'); }
+try {
+  pw = require('playwright');
+} catch {
+  pw = require(execSync('npm root -g').toString().trim() + '/playwright');
+}
 
 const [shotsDir, outDir] = process.argv.slice(2);
 const preview = process.argv.includes('--preview');
@@ -52,11 +56,79 @@ const ff = (args) => {
 };
 const audio = 'scripts/ad/voiceover.mp3';
 const input = ['-framerate', String(FPS), '-i', `${frames}/%05d.jpg`, '-i', audio];
-ff([...input, '-c:v', 'libx264', '-preset', 'slow', '-crf', '20', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '160k', '-shortest', '-movflags', '+faststart', `${outDir}/socials-1080.mp4`]);
+ff([
+  ...input,
+  '-c:v',
+  'libx264',
+  '-preset',
+  'slow',
+  '-crf',
+  '20',
+  '-pix_fmt',
+  'yuv420p',
+  '-c:a',
+  'aac',
+  '-b:a',
+  '160k',
+  '-shortest',
+  '-movflags',
+  '+faststart',
+  `${outDir}/socials-1080.mp4`,
+]);
 if (!preview) {
   mkdirSync('public/ad', { recursive: true });
-  ff([...input, '-vf', 'scale=720:1280:flags=lanczos', '-c:v', 'libx264', '-preset', 'slow', '-crf', '26', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '96k', '-shortest', '-movflags', '+faststart', 'public/ad/socials.mp4']);
-  ff([...input, '-vf', 'scale=720:1280:flags=lanczos', '-c:v', 'libvpx-vp9', '-b:v', '0', '-crf', '38', '-row-mt', '1', '-deadline', 'good', '-cpu-used', '2', '-c:a', 'libopus', '-b:a', '80k', '-shortest', 'public/ad/socials.webm']);
-  ff(['-i', `${frames}/${String(Math.round(3.6 * FPS)).padStart(5, '0')}.jpg`, '-vf', 'scale=720:1280', '-q:v', '4', 'public/ad/socials-poster.jpg']);
+  ff([
+    ...input,
+    '-vf',
+    'scale=720:1280:flags=lanczos',
+    '-c:v',
+    'libx264',
+    '-preset',
+    'slow',
+    '-crf',
+    '26',
+    '-pix_fmt',
+    'yuv420p',
+    '-c:a',
+    'aac',
+    '-b:a',
+    '96k',
+    '-shortest',
+    '-movflags',
+    '+faststart',
+    'public/ad/socials.mp4',
+  ]);
+  ff([
+    ...input,
+    '-vf',
+    'scale=720:1280:flags=lanczos',
+    '-c:v',
+    'libvpx-vp9',
+    '-b:v',
+    '0',
+    '-crf',
+    '38',
+    '-row-mt',
+    '1',
+    '-deadline',
+    'good',
+    '-cpu-used',
+    '2',
+    '-c:a',
+    'libopus',
+    '-b:a',
+    '80k',
+    '-shortest',
+    'public/ad/socials.webm',
+  ]);
+  ff([
+    '-i',
+    `${frames}/${String(Math.round(3.6 * FPS)).padStart(5, '0')}.jpg`,
+    '-vf',
+    'scale=720:1280',
+    '-q:v',
+    '4',
+    'public/ad/socials-poster.jpg',
+  ]);
 }
 console.log(`\n✓ ${outDir}/socials-1080.mp4${preview ? ' (forhåndsvisning)' : ', public/ad/socials.mp4 og socials-poster.jpg'}`);

@@ -22,7 +22,11 @@ export function SuggestionsCard({ people, title, onSeeAll }: { people: Suggestio
       </div>
       <ul className="flex snap-x snap-mandatory gap-2.5 overflow-x-auto overscroll-x-contain px-4 pb-1 [scrollbar-width:none]">
         {people.map((p) => (
-          <li key={p.user_id} className="relative flex w-36 shrink-0 snap-start flex-col items-center rounded-xl border border-line bg-raised px-2.5 pt-4 pb-3 text-center" data-person={p.handle}>
+          <li
+            key={p.user_id}
+            className="relative flex w-36 shrink-0 snap-start flex-col items-center rounded-xl border border-line bg-raised px-2.5 pt-4 pb-3 text-center"
+            data-person={p.handle}
+          >
             <button
               type="button"
               aria-label={t(`Skjul ${p.display_name}`, `Hide ${p.display_name}`)}

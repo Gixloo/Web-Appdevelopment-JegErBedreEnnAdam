@@ -2,7 +2,13 @@ import { MUSCLE_LABEL, type MuscleGroup } from '../db/types';
 import { MUSCLE_COLOR } from '../lib/muscles';
 
 export function MuscleDot({ group, size = 8 }: { group: MuscleGroup; size?: number }) {
-  return <span aria-hidden="true" className="inline-block shrink-0 rounded-full" style={{ width: size, height: size, background: MUSCLE_COLOR[group] }} />;
+  return (
+    <span
+      aria-hidden="true"
+      className="inline-block shrink-0 rounded-full"
+      style={{ width: size, height: size, background: MUSCLE_COLOR[group] }}
+    />
+  );
 }
 
 /** Lite merke med muskelgruppens farge. `secondary` gir en dempet variant. */

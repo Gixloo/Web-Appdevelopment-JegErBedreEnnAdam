@@ -35,7 +35,12 @@ export function SuggestionsNotice() {
   };
 
   return (
-    <div role="dialog" aria-modal="true" aria-labelledby="sugg-notice-title" className="pt-safe pb-safe fixed inset-0 z-[80] flex animate-fade items-end justify-center bg-black/75 sm:items-center">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="sugg-notice-title"
+      className="pt-safe pb-safe fixed inset-0 z-[80] flex animate-fade items-end justify-center bg-black/75 sm:items-center"
+    >
       <div className="w-full max-w-xl animate-sheet rounded-t-2xl border-t border-line bg-surface px-5 pt-6 pb-6 sm:rounded-2xl">
         <span className="grid size-12 place-items-center rounded-xl bg-accent-soft text-accent">
           <Icon name="users" size={24} />
@@ -56,11 +61,17 @@ export function SuggestionsNotice() {
           </li>
           <li className="flex gap-2">
             <Icon name="check" size={18} className="mt-0.5 shrink-0 text-accent" />
-            {t('Øktene og nivået ditt er fortsatt skjult til du godtar en forespørsel.', 'Your workouts and level stay hidden until you accept a request.')}
+            {t(
+              'Øktene og nivået ditt er fortsatt skjult til du godtar en forespørsel.',
+              'Your workouts and level stay hidden until you accept a request.',
+            )}
           </li>
           <li className="flex gap-2">
             <Icon name="check" size={18} className="mt-0.5 shrink-0 text-accent" />
-            {t('Du kan slå det av når som helst under Profil → Vis meg i forslag.', 'You can turn it off any time under Profile → Show me in suggestions.')}
+            {t(
+              'Du kan slå det av når som helst under Profil → Vis meg i forslag.',
+              'You can turn it off any time under Profile → Show me in suggestions.',
+            )}
           </li>
         </ul>
         <div className="mt-5 flex flex-col gap-2">

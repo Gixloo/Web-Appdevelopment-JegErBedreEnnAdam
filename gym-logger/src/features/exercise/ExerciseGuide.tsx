@@ -15,11 +15,18 @@ export function ExerciseMeta({ exercise }: { exercise: Exercise }) {
   return (
     <div className="flex flex-wrap items-center gap-1.5">
       <MuscleTag group={exercise.muscle_group} />
-      {guide?.secondary.map((m) => <MuscleTag key={m} group={m} secondary />)}
+      {guide?.secondary.map((m) => (
+        <MuscleTag key={m} group={m} secondary />
+      ))}
       {isRanked(exercise.id) && (
-        <Link to="/level" className="inline-flex items-center gap-1 rounded-full border border-accent/40 bg-accent-soft px-2.5 py-1 text-xs font-medium text-accent-strong">
+        <Link
+          to="/level"
+          className="inline-flex items-center gap-1 rounded-full border border-accent/40 bg-accent-soft px-2.5 py-1 text-xs font-medium text-accent-strong"
+        >
           <Icon name="trophy" size={12} />
-          {isMachineRanked(exercise.id) ? t('Teller i styrkenivået (maks Sterk)', 'Counts towards your strength level (max Strong)') : t('Teller i styrkenivået', 'Counts towards your strength level')}
+          {isMachineRanked(exercise.id)
+            ? t('Teller i styrkenivået (maks Sterk)', 'Counts towards your strength level (max Strong)')
+            : t('Teller i styrkenivået', 'Counts towards your strength level')}
         </Link>
       )}
       <span className="rounded-full border border-line px-2.5 py-1 text-xs text-muted">{EQUIPMENT_LABEL[exercise.equipment]}</span>
@@ -43,7 +50,9 @@ function Block({ icon, title, tone, items, ordered }: { icon: IconName; title: s
         {items.map((t, i) => (
           <li key={i} className="flex gap-3">
             {ordered ? (
-              <span className="font-num grid size-6 shrink-0 place-items-center rounded-full bg-accent-soft text-xs font-bold text-accent-strong">{i + 1}</span>
+              <span className="font-num grid size-6 shrink-0 place-items-center rounded-full bg-accent-soft text-xs font-bold text-accent-strong">
+                {i + 1}
+              </span>
             ) : (
               <span className="mt-2 size-1.5 shrink-0 rounded-full bg-current opacity-60" aria-hidden="true" />
             )}
@@ -61,7 +70,10 @@ export function ExerciseGuide({ exercise, autoStartDemo = false }: { exercise: E
   if (!guide) {
     return (
       <p className="rounded-xl border border-line bg-raised p-4 text-sm text-muted">
-        {t('Dette er en egen øvelse, så den har ingen innebygd fremgangsmåte. Skriv dine egne stikkord under «Mine notater».', 'This is a custom exercise, so it has no built-in guide. Write your own notes under “My notes”.')}
+        {t(
+          'Dette er en egen øvelse, så den har ingen innebygd fremgangsmåte. Skriv dine egne stikkord under «Mine notater».',
+          'This is a custom exercise, so it has no built-in guide. Write your own notes under “My notes”.',
+        )}
       </p>
     );
   }

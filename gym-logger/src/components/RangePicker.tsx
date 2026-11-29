@@ -16,13 +16,21 @@ export function RangePicker({ value, onChange, years }: { value: Range; onChange
   return (
     <div className="flex items-center gap-1.5 overflow-x-auto" role="group" aria-label={t('Tidsrom', 'Time range')}>
       {(['7d', '30d', '12m'] as const).map((k) => (
-        <button key={k} type="button" aria-pressed={value.kind === k} className={chip(value.kind === k)} onClick={() => onChange({ kind: k })}>
+        <button
+          key={k}
+          type="button"
+          aria-pressed={value.kind === k}
+          className={chip(value.kind === k)}
+          onClick={() => onChange({ kind: k })}
+        >
           {k === '7d' ? t('7 d', '7 d') : k === '30d' ? t('30 d', '30 d') : t('12 mnd', '12 mo')}
         </button>
       ))}
       <label className={`relative inline-flex items-center ${chip(value.kind === 'year')}`}>
         <span>{value.kind === 'year' ? value.year : t('År', 'Year')}</span>
-        <span aria-hidden="true" className="ml-1 text-[10px]">▾</span>
+        <span aria-hidden="true" className="ml-1 text-[10px]">
+          ▾
+        </span>
         <select
           aria-label={t('Velg år', 'Choose year')}
           className="absolute inset-0 cursor-pointer opacity-0"

@@ -77,7 +77,11 @@ export function HistoryList() {
       {view === 'calendar' && workouts.length > 0 && (
         <div className="mb-4">
           <Calendar marked={new Set(workouts.map((w) => dayKey(w.started_at)))} selected={day} onSelect={setDay} />
-          {!day && <p className="mt-3 text-center text-sm text-muted">{t('Trykk på en markert dag for å se økta.', 'Tap a highlighted day to see the workout.')}</p>}
+          {!day && (
+            <p className="mt-3 text-center text-sm text-muted">
+              {t('Trykk på en markert dag for å se økta.', 'Tap a highlighted day to see the workout.')}
+            </p>
+          )}
         </div>
       )}
       {view === 'list' && workouts.length > 0 && (
@@ -93,9 +97,15 @@ export function HistoryList() {
           />
         </label>
       )}
-      {view === 'list' && query.trim() && shown.length === 0 && <p className="text-sm text-muted">{t('Ingen økter passer søket.', 'No workouts match your search.')}</p>}
+      {view === 'list' && query.trim() && shown.length === 0 && (
+        <p className="text-sm text-muted">{t('Ingen økter passer søket.', 'No workouts match your search.')}</p>
+      )}
       {workouts.length === 0 ? (
-        <EmptyState icon="history" title={t('Ingen økter ennå', 'No workouts yet')} text={t('Ferdige økter dukker opp her.', 'Finished workouts show up here.')} />
+        <EmptyState
+          icon="history"
+          title={t('Ingen økter ennå', 'No workouts yet')}
+          text={t('Ferdige økter dukker opp her.', 'Finished workouts show up here.')}
+        />
       ) : (
         groups.map((g, gi) => (
           <section key={g.month}>
@@ -103,9 +113,14 @@ export function HistoryList() {
             <ul className="flex flex-col gap-2">
               {g.items.map((w) => {
                 const sets = byWorkout.get(w.id) ?? [];
-                const exerciseIds = [...new Set([...sets].sort((a, b) => (a.completed_at! < b.completed_at! ? -1 : 1)).map((s) => s.exercise_id))];
+                const exerciseIds = [
+                  ...new Set([...sets].sort((a, b) => (a.completed_at! < b.completed_at! ? -1 : 1)).map((s) => s.exercise_id)),
+                ];
                 const exercises = exerciseIds.length;
-                const shown = exerciseIds.slice(0, 3).map((id) => exMap.get(id)).filter(Boolean);
+                const shown = exerciseIds
+                  .slice(0, 3)
+                  .map((id) => exMap.get(id))
+                  .filter(Boolean);
                 const prs = sets.filter((s) => prMap.has(s.id)).length;
                 return (
                   <li key={w.id}>
@@ -118,8 +133,9 @@ export function HistoryList() {
                           </div>
                           <div className="text-sm text-muted first-letter:uppercase">{dateLong(w.started_at)}</div>
                           <div className="tabular mt-1 text-sm text-faint">
-                            {durationShort(new Date(w.ended_at!).getTime() - new Date(w.started_at).getTime())} · {plural(exercises, t('øvelse', 'exercise'), t('øvelser', 'exercises'))} ·{' '}
-                            {plural(sets.length, 'set', 'sets')} · {num(toDisplay(volume(sets), unit), 0)} {unit}
+                            {durationShort(new Date(w.ended_at!).getTime() - new Date(w.started_at).getTime())} ·{' '}
+                            {plural(exercises, t('øvelse', 'exercise'), t('øvelser', 'exercises'))} · {plural(sets.length, 'set', 'sets')} ·{' '}
+                            {num(toDisplay(volume(sets), unit), 0)} {unit}
                           </div>
                           {shown.length > 0 && (
                             <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted">

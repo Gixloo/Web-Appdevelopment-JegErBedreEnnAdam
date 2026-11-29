@@ -38,7 +38,11 @@ export default function ExerciseDemo3D({ exercise }: { exercise: Exercise }) {
     const guide = guideFor(exercise.id);
     let scene: DemoScene;
     try {
-      scene = new DemoScene(canvas.current, move, { accent: currentAccent().accent, primary: exercise.muscle_group, secondary: guide?.secondary ?? [] });
+      scene = new DemoScene(canvas.current, move, {
+        accent: currentAccent().accent,
+        primary: exercise.muscle_group,
+        secondary: guide?.secondary ?? [],
+      });
     } catch {
       return;
     }

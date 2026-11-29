@@ -36,8 +36,14 @@ export function LevelNudge({ profile }: { profile: StrengthProfile }) {
       <Icon name="info" size={13} className="shrink-0 text-warn" />
       <span>
         {n.kind === 'dropped'
-          ? t(`${list} teller ikke lenger i nivået ditt. Tren igjen, eller marker at du ikke trener det →`, `${list} no longer count towards your level. Train again, or mark that you don't train it →`)
-          : t(`${list} slutter å telle om ${n.days} ${n.days === 1 ? 'dag' : 'dager'} →`, `${list} stops counting in ${n.days} ${n.days === 1 ? 'day' : 'days'} →`)}
+          ? t(
+              `${list} teller ikke lenger i nivået ditt. Tren igjen, eller marker at du ikke trener det →`,
+              `${list} no longer count towards your level. Train again, or mark that you don't train it →`,
+            )
+          : t(
+              `${list} slutter å telle om ${n.days} ${n.days === 1 ? 'dag' : 'dager'} →`,
+              `${list} stops counting in ${n.days} ${n.days === 1 ? 'day' : 'days'} →`,
+            )}
       </span>
     </Link>
   );

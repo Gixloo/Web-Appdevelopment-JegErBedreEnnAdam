@@ -119,7 +119,17 @@ const MAPPED: MuscleGroup[] = ['Bryst', 'Rygg', 'Skuldre', 'Biceps', 'Triceps', 
  * Kroppskart: hvilke muskelgrupper som er trent i perioden. Trykk på en del (eller knappene
  * under) for antall sets og når den sist ble trent.
  */
-export function BodyMap({ load, days, cardioSessions, period }: { load: Map<MuscleGroup, MuscleLoad>; days: number; cardioSessions: number; period?: string }) {
+export function BodyMap({
+  load,
+  days,
+  cardioSessions,
+  period,
+}: {
+  load: Map<MuscleGroup, MuscleLoad>;
+  days: number;
+  cardioSessions: number;
+  period?: string;
+}) {
   const when = (period ?? t(`siste ${days} dager`, `last ${days} days`)).toLowerCase();
   const [selected, setSelected] = useState<MuscleGroup | null>(null);
   const trained = MAPPED.filter((g) => (load.get(g)?.sets ?? 0) > 0);
@@ -202,7 +212,13 @@ export function BodyMap({ load, days, cardioSessions, period }: { load: Map<Musc
 /** Blander to hex-farger: `p` prosent av `a` inn i `b`. */
 function mixHex(a: string, b: string, p: number): string {
   const ch = (h: string, i: number) => parseInt(h.slice(1 + i * 2, 3 + i * 2), 16);
-  return `#${[0, 1, 2].map((i) => Math.round(ch(a, i) * (p / 100) + ch(b, i) * (1 - p / 100)).toString(16).padStart(2, '0')).join('')}`;
+  return `#${[0, 1, 2]
+    .map((i) =>
+      Math.round(ch(a, i) * (p / 100) + ch(b, i) * (1 - p / 100))
+        .toString(16)
+        .padStart(2, '0'),
+    )
+    .join('')}`;
 }
 
 /** Bredde/høyde-forholdet for StaticBody (brukes av delekortene). */

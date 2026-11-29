@@ -9,7 +9,18 @@ import assert from 'node:assert/strict';
 const require = createRequire(import.meta.url);
 const { chromium, devices } = require('playwright');
 const ROOT = 'dist-site';
-const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.webmanifest': 'application/manifest+json', '.woff2': 'font/woff2', '.woff': 'font/woff', '.json': 'application/json' };
+const TYPES = {
+  '.html': 'text/html',
+  '.js': 'text/javascript',
+  '.css': 'text/css',
+  '.png': 'image/png',
+  '.svg': 'image/svg+xml',
+  '.webp': 'image/webp',
+  '.webmanifest': 'application/manifest+json',
+  '.woff2': 'font/woff2',
+  '.woff': 'font/woff',
+  '.json': 'application/json',
+};
 
 const server = createServer(async (req, res) => {
   let path = join(ROOT, decodeURIComponent(new URL(req.url, 'http://x').pathname));
@@ -51,7 +62,10 @@ try {
   await page.waitForURL(BASE);
   await page.getByRole('heading', { name: /Se hvor sterk du faktisk er/ }).waitFor();
   // Rull gjennom siden så lazy-bilder lastes, og sjekk alle synlige bilder.
-  for (let y = 0; y < 8000; y += 600) { await page.mouse.wheel(0, 600); await page.waitForTimeout(80); }
+  for (let y = 0; y < 8000; y += 600) {
+    await page.mouse.wheel(0, 600);
+    await page.waitForTimeout(80);
+  }
   await page.waitForTimeout(500);
   for (const img of await page.locator('img:visible').all()) {
     assert.ok(await img.evaluate((i) => i.complete && i.naturalWidth > 0), `bildet lastet: ${await img.getAttribute('src')}`);
@@ -61,7 +75,11 @@ try {
   const css = await page.evaluate(() => [...document.styleSheets].flatMap((sh) => [...sh.cssRules].map((r) => r.cssText)).join(' '));
   const colours = [...css.matchAll(/#([0-9a-f]{6})\b/gi)].map((m) => m[1].toLowerCase());
   const grey = (h) => h.slice(0, 2) === h.slice(2, 4) && h.slice(2, 4) === h.slice(4, 6);
-  assert.deepEqual(colours.filter((h) => !grey(h)), [], 'bare gråtoner i nettsidens CSS');
+  assert.deepEqual(
+    colours.filter((h) => !grey(h)),
+    [],
+    'bare gråtoner i nettsidens CSS',
+  );
   assert.ok(!/rgb\((?!(\d+), \1, \1)/.test(css), 'ingen fargede rgb()-verdier');
   await page.getByText('Hvor lagres dataene mine?').click();
   await page.getByRole('link', { name: 'Les personvernerklæringen' }).click();
@@ -98,7 +116,10 @@ try {
   await dp.waitForURL(BASE + 'en/');
   await dp.getByRole('heading', { name: /See how strong you really are/ }).waitFor();
   assert.equal(await dp.locator('[data-lang-hint]').isVisible(), false, 'intet hint når språket stemmer');
-  assert.equal(await dp.locator('link[rel=canonical]').getAttribute('href'), await dp.evaluate(() => new URL('en/', document.querySelector('link[hreflang=nb]').href).href));
+  assert.equal(
+    await dp.locator('link[rel=canonical]').getAttribute('href'),
+    await dp.evaluate(() => new URL('en/', document.querySelector('link[hreflang=nb]').href).href),
+  );
   for (const img of await dp.locator('img:visible').all()) {
     assert.ok(await img.evaluate((i) => i.complete && i.naturalWidth > 0), `bildet lastet: ${await img.getAttribute('src')}`);
   }

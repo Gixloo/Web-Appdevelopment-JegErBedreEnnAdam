@@ -18,9 +18,15 @@ export function ImportBanner() {
     <div className="rounded-xl border border-line bg-surface px-3 py-2 text-sm">
       <div className="flex items-center gap-2">
         <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} className="min-w-0 flex-1 text-left text-muted">
-          <span className="text-ink">{t('Vil du importere data?', 'Want to import data?')}</span> {t('Hent inn øktene dine fra Hevy, Strong eller Lyfto', 'Bring your workouts over from Hevy, Strong or Lyfto')} {open ? '' : '→'}
+          <span className="text-ink">{t('Vil du importere data?', 'Want to import data?')}</span>{' '}
+          {t('Hent inn øktene dine fra Hevy, Strong eller Lyfto', 'Bring your workouts over from Hevy, Strong or Lyfto')} {open ? '' : '→'}
         </button>
-        <button type="button" aria-label={t('Skjul', 'Hide')} onClick={() => void markSeen()} className="grid size-7 shrink-0 place-items-center text-faint">
+        <button
+          type="button"
+          aria-label={t('Skjul', 'Hide')}
+          onClick={() => void markSeen()}
+          className="grid size-7 shrink-0 place-items-center text-faint"
+        >
           <Icon name="x" size={14} />
         </button>
       </div>

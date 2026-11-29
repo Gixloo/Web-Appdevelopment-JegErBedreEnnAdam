@@ -34,8 +34,26 @@ export function normalizeRoute(path: string): string {
 
 /** Grov enhet og nettleser, f.eks. «iOS Safari (app)». Ikke hele nettleserstrengen. */
 export function platformOf(ua: string, standalone: boolean): string {
-  const os = /iphone|ipad|ipod/i.test(ua) ? 'iOS' : /android/i.test(ua) ? 'Android' : /mac os/i.test(ua) ? 'macOS' : /windows/i.test(ua) ? 'Windows' : /linux/i.test(ua) ? 'Linux' : 'Annet';
-  const br = /edg\//i.test(ua) ? 'Edge' : /firefox|fxios/i.test(ua) ? 'Firefox' : /chrome|crios/i.test(ua) ? 'Chrome' : /safari/i.test(ua) ? 'Safari' : 'Annet';
+  const os = /iphone|ipad|ipod/i.test(ua)
+    ? 'iOS'
+    : /android/i.test(ua)
+      ? 'Android'
+      : /mac os/i.test(ua)
+        ? 'macOS'
+        : /windows/i.test(ua)
+          ? 'Windows'
+          : /linux/i.test(ua)
+            ? 'Linux'
+            : 'Annet';
+  const br = /edg\//i.test(ua)
+    ? 'Edge'
+    : /firefox|fxios/i.test(ua)
+      ? 'Firefox'
+      : /chrome|crios/i.test(ua)
+        ? 'Chrome'
+        : /safari/i.test(ua)
+          ? 'Safari'
+          : 'Annet';
   return `${os} ${br}${standalone ? ' (app)' : ''}`;
 }
 
@@ -58,22 +76,23 @@ export function createReporter(rpc: Rpc | null, env: () => { route: string; plat
     sent++;
     const stack = err instanceof Error && err.stack ? sanitize(err.stack).slice(0, 4096) : null;
     try {
-      void Promise.resolve(rpc('log_client_error', { app_version: e.version, message, stack, route: e.route, platform: e.platform, source })).catch(() => {});
+      void Promise.resolve(
+        rpc('log_client_error', { app_version: e.version, message, stack, route: e.route, platform: e.platform, source }),
+      ).catch(() => {});
     } catch {
       /* rapportering skal aldri lage nye feil */
     }
   };
 }
 
-const standalone = () => typeof window !== 'undefined' && (window.matchMedia?.('(display-mode: standalone)').matches || (navigator as { standalone?: boolean }).standalone === true);
+const standalone = () =>
+  typeof window !== 'undefined' &&
+  (window.matchMedia?.('(display-mode: standalone)').matches || (navigator as { standalone?: boolean }).standalone === true);
 
 /** Send en feil (no-op uten Supabase, f.eks. i lokal modus og i tester). */
-export const reportError = createReporter(
-  supabase ? (fn, args) => supabase!.rpc(fn, args) : null,
-  () => ({
-    route: typeof location === 'undefined' ? '/' : normalizeRoute(location.hash),
-    platform: typeof navigator === 'undefined' ? 'Annet' : platformOf(navigator.userAgent, !!standalone()),
-    online: typeof navigator === 'undefined' ? true : navigator.onLine,
-    version: typeof __APP_VERSION__ === 'undefined' ? '' : __APP_VERSION__,
-  }),
-);
+export const reportError = createReporter(supabase ? (fn, args) => supabase!.rpc(fn, args) : null, () => ({
+  route: typeof location === 'undefined' ? '/' : normalizeRoute(location.hash),
+  platform: typeof navigator === 'undefined' ? 'Annet' : platformOf(navigator.userAgent, !!standalone()),
+  online: typeof navigator === 'undefined' ? true : navigator.onLine,
+  version: typeof __APP_VERSION__ === 'undefined' ? '' : __APP_VERSION__,
+}));

@@ -19,7 +19,13 @@ type Check = 'idle' | 'checking' | 'free' | 'taken' | 'invalid' | 'reserved' | '
  * Lag eller endre den sosiale profilen: navn, @brukernavn, 16+ og synlighet.
  * `onSaved` får den lagrede profilen og forrige synlighet (til «Behold følgere?»).
  */
-export function SocialSetup({ existing, onSaved }: { existing?: SocialProfile | null; onSaved: (p: SocialProfile, before: Visibility | null) => void }) {
+export function SocialSetup({
+  existing,
+  onSaved,
+}: {
+  existing?: SocialProfile | null;
+  onSaved: (p: SocialProfile, before: Visibility | null) => void;
+}) {
   const user = useUser();
   const local = useLiveQuery(() => getProfile(user.id), [user.id]);
   const [name, setName] = useState(existing?.display_name ?? '');
@@ -102,8 +108,14 @@ export function SocialSetup({ existing, onSaved }: { existing?: SocialProfile | 
     checking: { text: t('Sjekker …', 'Checking …'), tone: 'text-faint' },
     free: { text: t('Ledig', 'Available'), tone: 'text-accent' },
     taken: { text: t('Opptatt. Prøv et annet.', 'Taken. Try another.'), tone: 'text-danger' },
-    invalid: { text: t('3–20 tegn: små bokstaver, tall, _ og punktum.', '3–20 characters: lowercase letters, numbers, _ and dots.'), tone: 'text-warn' },
-    reserved: { text: t('Det brukernavnet kan ikke brukes. Prøv et annet.', "That username can't be used. Try another."), tone: 'text-danger' },
+    invalid: {
+      text: t('3–20 tegn: små bokstaver, tall, _ og punktum.', '3–20 characters: lowercase letters, numbers, _ and dots.'),
+      tone: 'text-warn',
+    },
+    reserved: {
+      text: t('Det brukernavnet kan ikke brukes. Prøv et annet.', "That username can't be used. Try another."),
+      tone: 'text-danger',
+    },
     error: { text: t('Kunne ikke sjekke. Har du nett?', "Couldn't check. Are you online?"), tone: 'text-warn' },
   };
 
@@ -160,7 +172,11 @@ export function SocialSetup({ existing, onSaved }: { existing?: SocialProfile | 
             {t('Nei', 'No')}
           </Chip>
         </div>
-        {adult === false && <p className="text-xs text-faint">{t('Under 16 år kan du bare ha privat konto.', 'Under 16 you can only have a private account.')}</p>}
+        {adult === false && (
+          <p className="text-xs text-faint">
+            {t('Under 16 år kan du bare ha privat konto.', 'Under 16 you can only have a private account.')}
+          </p>
+        )}
       </fieldset>
 
       <div role="radiogroup" aria-label={t('Hvem kan se deg', 'Who can see you')} className="flex flex-col gap-2">
@@ -178,7 +194,9 @@ export function SocialSetup({ existing, onSaved }: { existing?: SocialProfile | 
               onClick={() => setVisibility(v)}
               className={`flex items-start gap-3 rounded-xl border p-3 text-left transition-colors disabled:opacity-40 ${on ? 'border-accent bg-accent-soft/40' : 'border-line bg-raised'}`}
             >
-              <span className={`mt-0.5 grid size-8 shrink-0 place-items-center rounded-lg ${on ? 'bg-accent text-on-accent' : 'bg-surface text-muted'}`}>
+              <span
+                className={`mt-0.5 grid size-8 shrink-0 place-items-center rounded-lg ${on ? 'bg-accent text-on-accent' : 'bg-surface text-muted'}`}
+              >
                 <Icon name={VISIBILITY_ICON[v]} size={16} />
               </span>
               <span className="min-w-0 flex-1">
@@ -193,12 +211,29 @@ export function SocialSetup({ existing, onSaved }: { existing?: SocialProfile | 
       </div>
 
       {!existing && (
-        <fieldset role="radiogroup" aria-label={t('Økter du allerede har logget', "Workouts you've already logged")} className="flex flex-col gap-2">
+        <fieldset
+          role="radiogroup"
+          aria-label={t('Økter du allerede har logget', "Workouts you've already logged")}
+          className="flex flex-col gap-2"
+        >
           <legend className="mb-1.5 text-sm text-muted">{t('Økter du allerede har logget', "Workouts you've already logged")}</legend>
-          {([
-            ['week', t('Del de siste 7 dagene', 'Share the last 7 days'), t('Øktene fra den siste uka vises i feeden med en gang.', "Your workouts from the past week show up in the feed right away.")],
-            ['none', t('Start fra null', 'Start from scratch'), t('Bare økter du fullfører fra nå av deles.', 'Only workouts you finish from now on are shared.')],
-          ] as const).map(([id, title, text]) => (
+          {(
+            [
+              [
+                'week',
+                t('Del de siste 7 dagene', 'Share the last 7 days'),
+                t(
+                  'Øktene fra den siste uka vises i feeden med en gang.',
+                  'Your workouts from the past week show up in the feed right away.',
+                ),
+              ],
+              [
+                'none',
+                t('Start fra null', 'Start from scratch'),
+                t('Bare økter du fullfører fra nå av deles.', 'Only workouts you finish from now on are shared.'),
+              ],
+            ] as const
+          ).map(([id, title, text]) => (
             <button
               key={id}
               type="button"

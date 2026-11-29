@@ -15,5 +15,7 @@ export function useSocialMode(): boolean {
 export async function setSocialMode(userId: string, on: boolean) {
   await saveProfile(userId, { social: on ? 1 : 0 });
   // Den falske varianten har ingen synk; den ekte følger profilen via synken.
-  await social()?.setActive(on).catch(() => {});
+  await social()
+    ?.setActive(on)
+    .catch(() => {});
 }

@@ -8,7 +8,11 @@ const slug = q.get('slug') ?? 'kneboy';
 const ex = BUILTIN_EXERCISES.find((e) => e.id === `ex-${slug}`)!;
 const move = moveFor(ex.id)!;
 const canvas = document.getElementById('c') as HTMLCanvasElement;
-const scene = new DemoScene(canvas, move, { accent: q.get('accent') ?? '#34c56a', primary: ex.muscle_group, secondary: guideFor(ex.id)?.secondary ?? [] });
+const scene = new DemoScene(canvas, move, {
+  accent: q.get('accent') ?? '#34c56a',
+  primary: ex.muscle_group,
+  secondary: guideFor(ex.id)?.secondary ?? [],
+});
 scene.resize(innerWidth, innerHeight);
 scene.pause();
 if (q.get('view')) scene.setView(q.get('view') as 'side');

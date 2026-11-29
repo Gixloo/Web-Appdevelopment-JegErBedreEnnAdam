@@ -19,7 +19,14 @@ export function LineTrend({ data, label, unit }: { data: { x: string; y: number 
           <XAxis dataKey="x" {...AXIS} minTickGap={16} />
           <YAxis {...AXIS} width={44} domain={['auto', 'auto']} />
           <Tooltip {...TOOLTIP} formatter={(v) => [`${Number(v).toLocaleString(locale(), { maximumFractionDigits: 1 })} ${unit}`, label]} />
-          <Line type="monotone" dataKey="y" stroke={currentAccent().accent} strokeWidth={2.5} dot={{ r: 3, fill: 'var(--color-accent, #34c56a)', strokeWidth: 0 }} activeDot={{ r: 5, fill: '#7dffaa' }} />
+          <Line
+            type="monotone"
+            dataKey="y"
+            stroke={currentAccent().accent}
+            strokeWidth={2.5}
+            dot={{ r: 3, fill: 'var(--color-accent, #34c56a)', strokeWidth: 0 }}
+            activeDot={{ r: 5, fill: '#7dffaa' }}
+          />
         </LineChart>
       </ResponsiveContainer>
     </div>
@@ -33,7 +40,11 @@ export function BarTrend({ data, label, unit }: { data: { x: string; y: number; 
         <BarChart data={data} margin={{ top: 8, right: 4, left: -8, bottom: 0 }}>
           <CartesianGrid stroke="#232a26" vertical={false} />
           <XAxis dataKey="x" {...AXIS} interval="preserveStartEnd" minTickGap={8} />
-          <YAxis {...AXIS} width={44} tickFormatter={(v) => (v >= 1000 ? `${(v / 1000).toLocaleString(locale(), { maximumFractionDigits: 1 })}k` : String(v))} />
+          <YAxis
+            {...AXIS}
+            width={44}
+            tickFormatter={(v) => (v >= 1000 ? `${(v / 1000).toLocaleString(locale(), { maximumFractionDigits: 1 })}k` : String(v))}
+          />
           <Tooltip {...TOOLTIP} formatter={(v) => [`${Number(v).toLocaleString(locale(), { maximumFractionDigits: 0 })} ${unit}`, label]} />
           <Bar dataKey="y" radius={[6, 6, 0, 0]} fill={currentAccent().accent} fillOpacity={0.85} />
         </BarChart>

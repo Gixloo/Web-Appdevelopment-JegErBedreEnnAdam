@@ -3,7 +3,11 @@
 import ts from 'typescript';
 import { describe, expect, it } from 'vitest';
 
-const sources = import.meta.glob<string>(['/src/**/*.{ts,tsx}', '!/src/**/*.test.{ts,tsx}'], { query: '?raw', import: 'default', eager: true });
+const sources = import.meta.glob<string>(['/src/**/*.{ts,tsx}', '!/src/**/*.test.{ts,tsx}'], {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+});
 
 /** Tomme språkargumenter i en fil: «fil:linje» per funn. */
 export function emptyTranslations(file: string, code: string): string[] {
@@ -29,7 +33,11 @@ export function emptyTranslations(file: string, code: string): string[] {
 
 describe('oversettelser', () => {
   it('finner tomme språk (selvtest)', () => {
-    expect(emptyTranslations('a.tsx', `t('Hei', ''); t('', 'Hi'); t('Hei', \`  \`); t('Hei', 'Hi'); x.t('a', ''); t(...par);`)).toEqual(['a.tsx:1', 'a.tsx:1', 'a.tsx:1']);
+    expect(emptyTranslations('a.tsx', `t('Hei', ''); t('', 'Hi'); t('Hei', \`  \`); t('Hei', 'Hi'); x.t('a', ''); t(...par);`)).toEqual([
+      'a.tsx:1',
+      'a.tsx:1',
+      'a.tsx:1',
+    ]);
     expect(emptyTranslations('b.ts', `t('Hei')`)).toEqual(['b.ts:1']);
   });
 

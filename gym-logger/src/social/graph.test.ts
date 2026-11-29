@@ -2,7 +2,13 @@ import { describe, expect, it } from 'vitest';
 import { relationTo, relations } from './graph';
 import type { Follow } from './types';
 
-const f = (follower: string, followee: string, status: Follow['status'], at: string): Follow => ({ follower, followee, status, created_at: at, accepted_at: null });
+const f = (follower: string, followee: string, status: Follow['status'], at: string): Follow => ({
+  follower,
+  followee,
+  status,
+  created_at: at,
+  accepted_at: null,
+});
 
 describe('følgelister', () => {
   const rows = [

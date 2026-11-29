@@ -25,7 +25,12 @@ const fetchNoDummyBearer: typeof fetch = (input, init) => {
 };
 
 const run = Math.random().toString(36).slice(2, 8);
-interface U { name: string; sb: SupabaseClient; s: SocialBackend; id: string }
+interface U {
+  name: string;
+  sb: SupabaseClient;
+  s: SocialBackend;
+  id: string;
+}
 const users: Record<string, U> = {};
 
 async function makeUser(name: string): Promise<U> {
@@ -41,13 +46,52 @@ async function makeUser(name: string): Promise<U> {
 }
 
 const profile = (u: U, visibility: Visibility, extra: { score?: number; lift_scores?: Record<string, number> } = {}) =>
-  u.s.saveProfile({ handle: `t${run}_${u.name.toLowerCase()}`, display_name: `Test ${u.name}`, color: '#34c56a', visibility, is_16_plus: visibility > 1, ...extra });
+  u.s.saveProfile({
+    handle: `t${run}_${u.name.toLowerCase()}`,
+    display_name: `Test ${u.name}`,
+    color: '#34c56a',
+    visibility,
+    is_16_plus: visibility > 1,
+    ...extra,
+  });
 
-const data = (volume_kg: number): ActivityData => ({ version: 1, duration_s: 3600, sets: 5, reps: 25, volume_kg, exercises: [], records: [], muscles: {}, lifts: {}, tier: null });
+const data = (volume_kg: number): ActivityData => ({
+  version: 1,
+  duration_s: 3600,
+  sets: 5,
+  reps: 25,
+  volume_kg,
+  exercises: [],
+  records: [],
+  muscles: {},
+  lifts: {},
+  tier: null,
+});
 /** Økt med ett tungt set (faktisk løftet `kg` × 1). Beregnet 1RM settes høyere: utfordringene skal bruke det faktiske løftet. */
-const lifted = (ex: string, kg: number): ActivityData => ({ ...data(1), lifts: { [ex]: kg + 15 },
-  exercises: [{ exercise_id: ex, name: ex, kind: 'weight', muscle_group: 'Bein', sets: [{ weight: kg + 40, reps: 1, set_type: 'warmup' }, { weight: kg, reps: 1, set_type: 'normal' }] }] });
-const publish = (u: U, id: string) => u.s.publish({ id, name: id, started_at: new Date(Date.now() - 7_200_000).toISOString(), ended_at: new Date(Date.now() - 3_600_000).toISOString(), data: data(1000) });
+const lifted = (ex: string, kg: number): ActivityData => ({
+  ...data(1),
+  lifts: { [ex]: kg + 15 },
+  exercises: [
+    {
+      exercise_id: ex,
+      name: ex,
+      kind: 'weight',
+      muscle_group: 'Bein',
+      sets: [
+        { weight: kg + 40, reps: 1, set_type: 'warmup' },
+        { weight: kg, reps: 1, set_type: 'normal' },
+      ],
+    },
+  ],
+});
+const publish = (u: U, id: string) =>
+  u.s.publish({
+    id,
+    name: id,
+    started_at: new Date(Date.now() - 7_200_000).toISOString(),
+    ended_at: new Date(Date.now() - 3_600_000).toISOString(),
+    data: data(1000),
+  });
 const sees = async (viewer: U, owner: U) => (await viewer.s.feed({ userId: owner.id })).length > 0;
 
 beforeAll(async () => {
@@ -77,8 +121,12 @@ afterAll(async () => {
 describe('staging: ekte Supabase', () => {
   it('profiler: unikt brukernavn og 16+-regelen håndheves av databasen', async () => {
     const { A, D } = users;
-    await expect(D.s.saveProfile({ handle: `t${run}_a`, display_name: 'Kopi', color: '#34c56a', visibility: 1, is_16_plus: false })).rejects.toThrow(/taken|tatt/i);
-    await expect(A.s.saveProfile({ handle: `t${run}_a`, display_name: 'A', color: '#34c56a', visibility: 3, is_16_plus: false })).rejects.toThrow(/16/);
+    await expect(
+      D.s.saveProfile({ handle: `t${run}_a`, display_name: 'Kopi', color: '#34c56a', visibility: 1, is_16_plus: false }),
+    ).rejects.toThrow(/taken|tatt/i);
+    await expect(
+      A.s.saveProfile({ handle: `t${run}_a`, display_name: 'A', color: '#34c56a', visibility: 3, is_16_plus: false }),
+    ).rejects.toThrow(/16/);
     expect(await D.s.handleAvailable(`t${run}_ledig`)).toBe(true);
     expect((await D.s.findByHandle(`@T${run}_A`))?.user_id).toBe(A.id);
   });
@@ -121,7 +169,9 @@ describe('staging: ekte Supabase', () => {
     const { A, D } = users;
     const r = await D.sb.from('follows').insert({ follower: D.id, followee: A.id, status: 'accepted' });
     expect(r.error?.message).toMatch(/permission denied/);
-    const r2 = await D.sb.from('activities').insert({ user_id: A.id, id: 'falsk', started_at: new Date().toISOString(), ended_at: new Date().toISOString(), data: {} });
+    const r2 = await D.sb
+      .from('activities')
+      .insert({ user_id: A.id, id: 'falsk', started_at: new Date().toISOString(), ended_at: new Date().toISOString(), data: {} });
     expect(r2.error?.message).toMatch(/row-level security/);
   });
 
@@ -160,7 +210,16 @@ describe('staging: ekte Supabase', () => {
     const since = new Date(Date.now() - 30 * 86_400_000).toISOString();
     expect((await B.s.leaderboard('gain', 'all', undefined, since)).find((r) => r.user_id === C.id)?.value).toBe(11);
     const from = new Date(Date.now() - 7 * 86_400_000).toISOString();
-    const p = await C.s.saveProfile({ handle: `t${run}_c`, display_name: 'Test C', color: '#34c56a', visibility: 3, is_16_plus: true, score: 71, lift_scores: { 'ex-benkpress': 70 }, share_from: from });
+    const p = await C.s.saveProfile({
+      handle: `t${run}_c`,
+      display_name: 'Test C',
+      color: '#34c56a',
+      visibility: 3,
+      is_16_plus: true,
+      score: 71,
+      lift_scores: { 'ex-benkpress': 70 },
+      share_from: from,
+    });
     expect(Date.parse(p.share_from!)).toBe(Date.parse(from));
   });
 
@@ -210,9 +269,20 @@ describe('staging: ekte Supabase', () => {
 
   it('utfordringer: åpne kontoer kan utfordres, stillingen regnes av serveren', async () => {
     const { A, C, D } = users;
-    const cid = await A.s.createChallenge({ kind: 'workouts', title: 'Staging', starts_at: new Date(Date.now() - 86_400_000).toISOString(), ends_at: new Date(Date.now() + 86_400_000).toISOString(), invitees: [C.id, D.id] });
+    const cid = await A.s.createChallenge({
+      kind: 'workouts',
+      title: 'Staging',
+      starts_at: new Date(Date.now() - 86_400_000).toISOString(),
+      ends_at: new Date(Date.now() + 86_400_000).toISOString(),
+      invitees: [C.id, D.id],
+    });
     const { members } = await A.s.challenges();
-    expect(members.filter((m) => m.challenge_id === cid).map((m) => m.user_id).sort()).toEqual([A.id, C.id].sort());
+    expect(
+      members
+        .filter((m) => m.challenge_id === cid)
+        .map((m) => m.user_id)
+        .sort(),
+    ).toEqual([A.id, C.id].sort());
     await C.s.respondChallenge(cid, true);
     const st = await A.s.standings(cid);
     expect(st.find((s) => s.user_id === A.id)?.value).toBe(1);
@@ -240,7 +310,9 @@ describe('staging: ekte Supabase', () => {
 
   it('navnefilter i databasen', async () => {
     const { D } = users;
-    await expect(D.s.saveProfile({ handle: 'repgrade_staff', display_name: 'X', color: '#34c56a', visibility: 1, is_16_plus: false })).rejects.toThrow(/tillatt|allowed/);
+    await expect(
+      D.s.saveProfile({ handle: 'repgrade_staff', display_name: 'X', color: '#34c56a', visibility: 1, is_16_plus: false }),
+    ).rejects.toThrow(/tillatt|allowed/);
     expect(await D.s.handleAvailable('admin')).toBe(false);
   });
 
@@ -248,7 +320,15 @@ describe('staging: ekte Supabase', () => {
     const { A, B, C } = users;
     const at = (h: number) => new Date(Date.now() - h * 3_600_000).toISOString();
     await A.s.publish({ id: 'A-goal', name: 'mål', started_at: at(2), ended_at: at(1), data: lifted('ex-benkpress', 105) });
-    const cid = await A.s.createChallenge({ kind: 'goal', title: 'Først til 100', exercise_id: 'ex-benkpress', target: 100, starts_at: at(24), ends_at: new Date(Date.now() + 86_400_000).toISOString(), invitees: [C.id] });
+    const cid = await A.s.createChallenge({
+      kind: 'goal',
+      title: 'Først til 100',
+      exercise_id: 'ex-benkpress',
+      target: 100,
+      starts_at: at(24),
+      ends_at: new Date(Date.now() + 86_400_000).toISOString(),
+      invitees: [C.id],
+    });
     const st = await A.s.standings(cid);
     expect(st[0]).toMatchObject({ user_id: A.id, rank: 1, value: 105 });
     expect(st[0].reached_at).toBeTruthy();
@@ -266,12 +346,48 @@ describe('staging: ekte Supabase', () => {
     const stamp = new Date().toISOString();
     const exId = `hevy-ex-staging${run}`;
     // A har allerede øvelsen i skyen
-    const r = await A.sb.from('exercises').upsert({ id: exId, user_id: A.id, name: 'Smith row', muscle_group: 'Rygg', equipment: 'Maskin', custom: 1, kind: 'weight', updated_at: stamp, deleted: 0 }, { onConflict: 'id' });
+    const r = await A.sb.from('exercises').upsert(
+      {
+        id: exId,
+        user_id: A.id,
+        name: 'Smith row',
+        muscle_group: 'Rygg',
+        equipment: 'Maskin',
+        custom: 1,
+        kind: 'weight',
+        updated_at: stamp,
+        deleted: 0,
+      },
+      { onConflict: 'id' },
+    );
     expect(r.error).toBeNull();
     // B har samme øvelse og et set lokalt, og synker
     openUserDb(`staging-${run}-B`);
-    await db.exercises.put({ id: exId, name: 'Smith row', muscle_group: 'Rygg', equipment: 'Maskin', custom: 1, kind: 'weight', updated_at: stamp, deleted: 0, dirty: 1 });
-    await db.sets.put({ id: `set-${run}`, workout_exercise_id: `we-${run}`, workout_id: `w-${run}`, exercise_id: exId, position: 0, weight: 60, reps: 8, set_type: 'normal', completed_at: stamp, updated_at: stamp, deleted: 0, dirty: 1 });
+    await db.exercises.put({
+      id: exId,
+      name: 'Smith row',
+      muscle_group: 'Rygg',
+      equipment: 'Maskin',
+      custom: 1,
+      kind: 'weight',
+      updated_at: stamp,
+      deleted: 0,
+      dirty: 1,
+    });
+    await db.sets.put({
+      id: `set-${run}`,
+      workout_exercise_id: `we-${run}`,
+      workout_id: `w-${run}`,
+      exercise_id: exId,
+      position: 0,
+      weight: 60,
+      reps: 8,
+      set_type: 'normal',
+      completed_at: stamp,
+      updated_at: stamp,
+      deleted: 0,
+      dirty: 1,
+    });
     expect(await pushWith(B.sb as unknown as Upserter, B.id)).toBe(1);
     const mine = ownId(exId, B.id);
     expect((await db.sets.get(`set-${run}`))?.exercise_id).toBe(mine);
@@ -286,7 +402,14 @@ describe('staging: ekte Supabase', () => {
     const at = (h: number) => new Date(Date.now() - h * 3_600_000).toISOString();
     await A.s.publish({ id: 'A-lift0', name: 'før', started_at: at(72), ended_at: at(71), data: lifted('ex-kneboy', 100) });
     await A.s.publish({ id: 'A-lift1', name: 'nå', started_at: at(2), ended_at: at(1), data: lifted('ex-kneboy', 112.5) });
-    const cid = await A.s.createChallenge({ kind: 'lift', title: 'Knebøy', exercise_id: 'ex-kneboy', starts_at: at(24), ends_at: new Date(Date.now() + 86_400_000).toISOString(), invitees: [C.id] });
+    const cid = await A.s.createChallenge({
+      kind: 'lift',
+      title: 'Knebøy',
+      exercise_id: 'ex-kneboy',
+      starts_at: at(24),
+      ends_at: new Date(Date.now() + 86_400_000).toISOString(),
+      invitees: [C.id],
+    });
     expect((await A.s.standings(cid)).find((s) => s.user_id === A.id)?.value).toBe(12.5);
     await A.s.leaveChallenge(cid);
   });

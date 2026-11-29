@@ -91,7 +91,12 @@ export function ActiveWorkout({ workout }: { workout: Workout }) {
             `Du endret økta i forhold til rutinen «${routineChange.routineName}». Vil du lagre endringene i rutinen, så er de med neste gang?`,
             `You changed this workout compared to the routine “${routineChange.routineName}”. Save the changes to the routine so they're there next time?`,
           ),
-          { title: t('Lagre i rutinen?', 'Save to the routine?'), confirmLabel: t('Lagre i rutinen', 'Save to routine'), cancelLabel: t('Bare denne gangen', 'Just this time'), danger: false },
+          {
+            title: t('Lagre i rutinen?', 'Save to the routine?'),
+            confirmLabel: t('Lagre i rutinen', 'Save to routine'),
+            cancelLabel: t('Bare denne gangen', 'Just this time'),
+            danger: false,
+          },
         );
         if (save) await updateRoutineFromWorkout(workout.id);
       }
@@ -133,20 +138,41 @@ export function ActiveWorkout({ workout }: { workout: Workout }) {
       }
     >
       <div className="mb-3 grid grid-cols-3 gap-2">
-        {longAgo ? <Stat label={t('Startet', 'Started')} value={dateShort(workout.started_at)} /> : <Stat label={t('Tid', 'Time')} value={duration(now - startMs)} />}
+        {longAgo ? (
+          <Stat label={t('Startet', 'Started')} value={dateShort(workout.started_at)} />
+        ) : (
+          <Stat label={t('Tid', 'Time')} value={duration(now - startMs)} />
+        )}
         <Stat label="Sets" value={`${doneSets.length}/${sets.length}`} />
         <Stat label={`${t('Volum', 'Volume')} (${unit})`} value={num(toDisplay(vol, unit), 0)} />
       </div>
-      <div className="mb-4 h-1.5 overflow-hidden rounded-full bg-line" role="progressbar" aria-label={t('Fremdrift i økta', 'Workout progress')} aria-valuenow={doneSets.length} aria-valuemax={sets.length}>
-        <div className="h-full rounded-full bg-accent transition-[width] duration-500" style={{ width: `${sets.length ? (doneSets.length / sets.length) * 100 : 0}%` }} />
+      <div
+        className="mb-4 h-1.5 overflow-hidden rounded-full bg-line"
+        role="progressbar"
+        aria-label={t('Fremdrift i økta', 'Workout progress')}
+        aria-valuenow={doneSets.length}
+        aria-valuemax={sets.length}
+      >
+        <div
+          className="h-full rounded-full bg-accent transition-[width] duration-500"
+          style={{ width: `${sets.length ? (doneSets.length / sets.length) * 100 : 0}%` }}
+        />
       </div>
 
       {wes.length === 0 ? (
-        <EmptyState icon="dumbbell" title={t('Tom økt', 'Empty workout')} text={t('Legg til den første øvelsen for å begynne å logge.', 'Add your first exercise to start logging.')} />
+        <EmptyState
+          icon="dumbbell"
+          title={t('Tom økt', 'Empty workout')}
+          text={t('Legg til den første øvelsen for å begynne å logge.', 'Add your first exercise to start logging.')}
+        />
       ) : (
         <div className="flex flex-col gap-3">
           {wes.length > 1 && (
-            <button type="button" onClick={() => setReordering(true)} className="-mb-1 ml-auto flex min-h-9 items-center gap-1.5 px-1 text-sm font-medium text-muted">
+            <button
+              type="button"
+              onClick={() => setReordering(true)}
+              className="-mb-1 ml-auto flex min-h-9 items-center gap-1.5 px-1 text-sm font-medium text-muted"
+            >
               <span aria-hidden="true">≡</span>
               {t('Endre rekkefølge', 'Reorder')}
             </button>
@@ -196,18 +222,40 @@ export function ActiveWorkout({ workout }: { workout: Workout }) {
           </label>
         )}
         {doneSets.length === 0 ? (
-          <p className="mb-4 text-muted">{t('Du har ikke huket av noen sets ennå. Hak av settene du har gjort, eller forkast økta.', 'You have not ticked off any sets yet. Tick off the sets you did, or discard the workout.')}</p>
+          <p className="mb-4 text-muted">
+            {t(
+              'Du har ikke huket av noen sets ennå. Hak av settene du har gjort, eller forkast økta.',
+              'You have not ticked off any sets yet. Tick off the sets you did, or discard the workout.',
+            )}
+          </p>
         ) : (
           <p className="mb-4 text-muted">
-            {plural(doneSets.length, 'set', 'sets')} {t('fullført. Sets som ikke er huket av blir fjernet.', 'done. Sets that are not ticked off will be removed.')}
+            {plural(doneSets.length, 'set', 'sets')}{' '}
+            {t('fullført. Sets som ikke er huket av blir fjernet.', 'done. Sets that are not ticked off will be removed.')}
           </p>
         )}
         {longAgo && (
           <div className="mb-4">
             <div className="mb-1.5 text-sm text-muted">
-              {t('Økta startet', 'The workout started')} {new Date(workout.started_at).toLocaleString(locale(), { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}. {t('Hvor lenge varte den?', 'How long did it last?')}
+              {t('Økta startet', 'The workout started')}{' '}
+              {new Date(workout.started_at).toLocaleString(locale(), {
+                weekday: 'short',
+                day: 'numeric',
+                month: 'short',
+                hour: '2-digit',
+                minute: '2-digit',
+              })}
+              . {t('Hvor lenge varte den?', 'How long did it last?')}
             </div>
-            <NumberStepper label={t('Varighet', 'Duration')} value={minutes} step={5} min={5} max={300} onChange={setDurationMin} format={(v) => durationShort(v * 60_000)} />
+            <NumberStepper
+              label={t('Varighet', 'Duration')}
+              value={minutes}
+              step={5}
+              min={5}
+              max={300}
+              onChange={setDurationMin}
+              format={(v) => durationShort(v * 60_000)}
+            />
           </div>
         )}
         <label className="mb-4 flex flex-col gap-1">

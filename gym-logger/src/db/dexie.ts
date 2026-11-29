@@ -1,15 +1,5 @@
 import Dexie, { type EntityTable } from 'dexie';
-import type {
-  Bodyweight,
-  Exercise,
-  KV,
-  Profile,
-  Routine,
-  RoutineExercise,
-  Workout,
-  WorkoutExercise,
-  WorkoutSet,
-} from './types';
+import type { Bodyweight, Exercise, KV, Profile, Routine, RoutineExercise, Workout, WorkoutExercise, WorkoutSet } from './types';
 import { BUILTIN_EXERCISES } from './exercises';
 
 /** Én database per konto, så dataene til ulike brukere på samme enhet holdes helt adskilt. */

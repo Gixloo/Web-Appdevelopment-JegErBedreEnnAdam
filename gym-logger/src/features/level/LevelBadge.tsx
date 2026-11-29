@@ -31,7 +31,10 @@ export function LevelBadge({ strength }: { strength: StrengthProfile }) {
           </span>
         </span>
         <span className="mt-1 block h-1.5 overflow-hidden rounded-full bg-raised">
-          <span className="block h-full rounded-full transition-[width] duration-700" style={{ width: `${progress * 100}%`, background: accent }} />
+          <span
+            className="block h-full rounded-full transition-[width] duration-700"
+            style={{ width: `${progress * 100}%`, background: accent }}
+          />
         </span>
       </span>
     </Link>

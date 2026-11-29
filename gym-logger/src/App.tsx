@@ -173,43 +173,43 @@ function SignedIn({ user }: { user: AuthUser }) {
       )}
       <PushPrompt />
       <PageTransition>
-      <Routes>
-        <Route path="/" element={<Home />} />
-        <Route path="/workout" element={<WorkoutTab />} />
-        <Route path="/history" element={<HistoryList />} />
-        <Route path="/history/:id" element={<WorkoutDetail />} />
-        <Route path="/social" element={<SocialPage />} />
-        <Route path="/u/:handle" element={<PersonPage />} />
-        <Route path="/challenge/:id" element={<ChallengePage />} />
-        <Route path="/inbox" element={<InboxPage />} />
-        <Route path="/summary/:id" element={<Summary />} />
-        <Route path="/routines" element={<RoutineList />} />
-        <Route path="/routines/new" element={<RoutineEditor />} />
-        <Route path="/routines/:id" element={<RoutineEditor />} />
-        <Route
-          path="/progress"
-          element={
-            <Suspense fallback={null}>
-              <ProgressList />
-            </Suspense>
-          }
-        />
-        <Route
-          path="/exercise/:exerciseId"
-          element={
-            <Suspense fallback={null}>
-              <ExerciseDetail />
-            </Suspense>
-          }
-        />
-        <Route path="/bodyweight" element={<BodyweightPage />} />
-        <Route path="/level" element={<LevelPage />} />
-        <Route path="/programs" element={<ProgramsPage />} />
-        <Route path="/privacy" element={<PrivacyPage />} />
-        <Route path="/profile" element={<ProfilePage />} />
-        <Route path="/profile/edit" element={<EditProfile />} />
-        <Route path="*" element={<Home />} />
-      </Routes>
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/workout" element={<WorkoutTab />} />
+          <Route path="/history" element={<HistoryList />} />
+          <Route path="/history/:id" element={<WorkoutDetail />} />
+          <Route path="/social" element={<SocialPage />} />
+          <Route path="/u/:handle" element={<PersonPage />} />
+          <Route path="/challenge/:id" element={<ChallengePage />} />
+          <Route path="/inbox" element={<InboxPage />} />
+          <Route path="/summary/:id" element={<Summary />} />
+          <Route path="/routines" element={<RoutineList />} />
+          <Route path="/routines/new" element={<RoutineEditor />} />
+          <Route path="/routines/:id" element={<RoutineEditor />} />
+          <Route
+            path="/progress"
+            element={
+              <Suspense fallback={null}>
+                <ProgressList />
+              </Suspense>
+            }
+          />
+          <Route
+            path="/exercise/:exerciseId"
+            element={
+              <Suspense fallback={null}>
+                <ExerciseDetail />
+              </Suspense>
+            }
+          />
+          <Route path="/bodyweight" element={<BodyweightPage />} />
+          <Route path="/level" element={<LevelPage />} />
+          <Route path="/programs" element={<ProgramsPage />} />
+          <Route path="/privacy" element={<PrivacyPage />} />
+          <Route path="/profile" element={<ProfilePage />} />
+          <Route path="/profile/edit" element={<EditProfile />} />
+          <Route path="*" element={<Home />} />
+        </Routes>
       </PageTransition>
       <div className="fixed inset-x-0 bottom-0 z-30">
         <ToastHost />

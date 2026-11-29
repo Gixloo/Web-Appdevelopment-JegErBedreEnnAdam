@@ -21,7 +21,14 @@ export function ColorPicker({ value, onChange, label }: { value: string; onChang
             className={`grid size-10 place-items-center rounded-full transition ${on ? 'ring-2 ring-ink ring-offset-2 ring-offset-bg' : ''}`}
             style={{ background: s.hex }}
           >
-            {on && <Icon name="check" size={18} strokeWidth={3} className={s.hex === '#e8e8e8' || s.hex === '#e8c547' ? 'text-black' : 'text-white'} />}
+            {on && (
+              <Icon
+                name="check"
+                size={18}
+                strokeWidth={3}
+                className={s.hex === '#e8e8e8' || s.hex === '#e8c547' ? 'text-black' : 'text-white'}
+              />
+            )}
           </button>
         );
       })}

@@ -137,7 +137,7 @@ export class DemoScene {
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: false });
     // Ytelse: maks 1,5× skarphet og ingen sanntidsskygger (en myk skygge-flekk under figuren i stedet).
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
-        this.renderer.outputColorSpace = THREE.SRGBColorSpace;
+    this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
 
     this.lights();
@@ -185,7 +185,10 @@ export class DemoScene {
       g.fillStyle = grad;
       g.fillRect(0, 0, 64, 64);
     }
-    this.shadow = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false }));
+    this.shadow = new THREE.Mesh(
+      new THREE.PlaneGeometry(1, 1),
+      new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false }),
+    );
     this.shadow.rotation.x = -Math.PI / 2;
     this.shadow.position.y = 0.002;
     this.shadow.scale.set(0.8, 0.55, 1);
@@ -369,7 +372,12 @@ export class DemoScene {
   }
 
   setView(view: Move['view']) {
-    const dir = view === 'side' ? new THREE.Vector3(1, 0.16, 0.14) : view === 'front' ? new THREE.Vector3(0.18, 0.2, 1) : new THREE.Vector3(0.8, 0.32, 0.62);
+    const dir =
+      view === 'side'
+        ? new THREE.Vector3(1, 0.16, 0.14)
+        : view === 'front'
+          ? new THREE.Vector3(0.18, 0.2, 1)
+          : new THREE.Vector3(0.8, 0.32, 0.62);
     // Litt lavere sikte, så figuren står høyere i bildet og teksten nederst ikke dekker føttene.
     const target = v(this.move.target).add(new THREE.Vector3(0, -0.12, 0));
     this.controls.target.copy(target);

@@ -24,8 +24,14 @@ export function TrainingCard() {
   const data = useLiveQuery(async () => {
     const profile = await getProfile(user.id);
     const latestBw = (await db.bodyweights.toArray()).filter((b) => !b.deleted).sort((a, b) => (a.date < b.date ? 1 : -1))[0];
-    const sources = new Set((await db.routines.toArray()).filter((r) => !r.deleted && r.source?.startsWith('program:')).map((r) => r.source!.slice(8)));
-    return { profile, bw: latestBw?.weight_kg ?? profile?.bodyweight_kg ?? null, programs: [...sources].map((id) => programById(id)?.name).filter(Boolean) };
+    const sources = new Set(
+      (await db.routines.toArray()).filter((r) => !r.deleted && r.source?.startsWith('program:')).map((r) => r.source!.slice(8)),
+    );
+    return {
+      profile,
+      bw: latestBw?.weight_kg ?? profile?.bodyweight_kg ?? null,
+      programs: [...sources].map((id) => programById(id)?.name).filter(Boolean),
+    };
   }, [user.id]);
   const p = data?.profile;
   if (!p) return null;
@@ -35,16 +41,37 @@ export function TrainingCard() {
     <>
       <Card className="divide-y divide-line overflow-hidden">
         <Row icon={GOAL_INFO[p.goal].icon} label={t('Mål', 'Goal')} value={GOAL_LABEL[p.goal]} onClick={() => setEditing('goal')} />
-        <Row icon="calendar" label={t('Økter per uke', 'Workouts per week')} value={String(p.weekly_target)} onClick={() => setEditing('days')} />
-        <Row icon="star" label={t('Erfaring', 'Experience')} value={EXPERIENCE_LABEL[p.experience]} onClick={() => setEditing('experience')} />
+        <Row
+          icon="calendar"
+          label={t('Økter per uke', 'Workouts per week')}
+          value={String(p.weekly_target)}
+          onClick={() => setEditing('days')}
+        />
+        <Row
+          icon="star"
+          label={t('Erfaring', 'Experience')}
+          value={EXPERIENCE_LABEL[p.experience]}
+          onClick={() => setEditing('experience')}
+        />
         <Row
           icon="user"
           label={t('Kjønn', 'Sex')}
           value={p.sex ? SEX_LABEL[p.sex] : t('Ikke valgt', 'Not set')}
           onClick={() => setEditing('sex')}
         />
-        <Row icon="scale" label={t('Kroppsvekt', 'Bodyweight')} value={data.bw ? `${num(toDisplay(data.bw, unit), 1)} ${unit}` : t('Ikke registrert', 'Not logged')} to="/bodyweight" />
-        <Row icon="list" label={t('Program', 'Program')} value={data.programs.length ? data.programs.join(', ') : t('Egne rutiner', 'Own routines')} to="/programs" action={t('Bytt', 'Change')} />
+        <Row
+          icon="scale"
+          label={t('Kroppsvekt', 'Bodyweight')}
+          value={data.bw ? `${num(toDisplay(data.bw, unit), 1)} ${unit}` : t('Ikke registrert', 'Not logged')}
+          to="/bodyweight"
+        />
+        <Row
+          icon="list"
+          label={t('Program', 'Program')}
+          value={data.programs.length ? data.programs.join(', ') : t('Egne rutiner', 'Own routines')}
+          to="/programs"
+          action={t('Bytt', 'Change')}
+        />
       </Card>
 
       <Sheet open={editing === 'goal'} onClose={() => setEditing(null)} title={t('Mål', 'Goal')}>
@@ -53,7 +80,10 @@ export function TrainingCard() {
             <button
               key={g}
               type="button"
-              onClick={() => { save({ goal: g }); setEditing(null); }}
+              onClick={() => {
+                save({ goal: g });
+                setEditing(null);
+              }}
               className={`flex items-start gap-3 rounded-xl border p-3 text-left ${p.goal === g ? 'border-accent bg-accent-soft/30' : 'border-line bg-raised'}`}
               aria-pressed={p.goal === g}
             >
@@ -65,7 +95,12 @@ export function TrainingCard() {
             </button>
           ))}
         </div>
-        <p className="mt-3 text-xs text-faint">{t('Endringen gjelder nye programmer. Rutinene du har beholdes som de er.', 'The change applies to new programs. Your current routines stay as they are.')}</p>
+        <p className="mt-3 text-xs text-faint">
+          {t(
+            'Endringen gjelder nye programmer. Rutinene du har beholdes som de er.',
+            'The change applies to new programs. Your current routines stay as they are.',
+          )}
+        </p>
       </Sheet>
 
       <Sheet open={editing === 'days'} onClose={() => setEditing(null)} title={t('Økter per uke', 'Workouts per week')}>
@@ -75,14 +110,21 @@ export function TrainingCard() {
               key={n}
               type="button"
               aria-pressed={p.weekly_target === n}
-              onClick={() => { save({ weekly_target: n }); setEditing(null); }}
+              onClick={() => {
+                save({ weekly_target: n });
+                setEditing(null);
+              }}
               className={`font-num aspect-square rounded-xl border text-xl font-bold ${p.weekly_target === n ? 'border-accent bg-accent text-on-accent' : 'border-line bg-raised'}`}
             >
               {n}
             </button>
           ))}
         </div>
-        <Link to={`/programs?days=${Math.min(6, Math.max(2, p.weekly_target))}`} className="mt-4 block text-center text-sm font-semibold text-accent" onClick={() => setEditing(null)}>
+        <Link
+          to={`/programs?days=${Math.min(6, Math.max(2, p.weekly_target))}`}
+          className="mt-4 block text-center text-sm font-semibold text-accent"
+          onClick={() => setEditing(null)}
+        >
           {t('Finn et program for dette antallet dager →', 'Find a program for this many days →')}
         </Link>
       </Sheet>
@@ -90,7 +132,14 @@ export function TrainingCard() {
       <Sheet open={editing === 'experience'} onClose={() => setEditing(null)} title={t('Erfaring', 'Experience')}>
         <div className="flex flex-wrap gap-2">
           {EXPERIENCE.map((e) => (
-            <Chip key={e} active={p.experience === e} onClick={() => { save({ experience: e }); setEditing(null); }}>
+            <Chip
+              key={e}
+              active={p.experience === e}
+              onClick={() => {
+                save({ experience: e });
+                setEditing(null);
+              }}
+            >
               {EXPERIENCE_LABEL[e]}
             </Chip>
           ))}
@@ -98,13 +147,33 @@ export function TrainingCard() {
       </Sheet>
 
       <Sheet open={editing === 'sex'} onClose={() => setEditing(null)} title={t('Kjønn', 'Sex')}>
-        <SexPicker value={p.sex ?? null} onChange={(sex) => { save({ sex }); setEditing(null); }} />
+        <SexPicker
+          value={p.sex ?? null}
+          onChange={(sex) => {
+            save({ sex });
+            setEditing(null);
+          }}
+        />
       </Sheet>
     </>
   );
 }
 
-function Row({ icon, label, value, onClick, to, action }: { icon: IconName; label: string; value: string; onClick?: () => void; to?: string; action?: string }) {
+function Row({
+  icon,
+  label,
+  value,
+  onClick,
+  to,
+  action,
+}: {
+  icon: IconName;
+  label: string;
+  value: string;
+  onClick?: () => void;
+  to?: string;
+  action?: string;
+}) {
   const inner = (
     <>
       <Icon name={icon} size={20} className="shrink-0 text-accent" />
@@ -112,7 +181,11 @@ function Row({ icon, label, value, onClick, to, action }: { icon: IconName; labe
         <span className="block text-sm text-muted">{label}</span>
         <span className="block truncate font-semibold">{value}</span>
       </span>
-      {action ? <span className="text-sm font-semibold text-accent">{action}</span> : <Icon name="chevron" size={18} className="text-faint" />}
+      {action ? (
+        <span className="text-sm font-semibold text-accent">{action}</span>
+      ) : (
+        <Icon name="chevron" size={18} className="text-faint" />
+      )}
     </>
   );
   const cls = 'flex w-full items-center gap-3 px-4 py-3 text-left active:bg-raised';

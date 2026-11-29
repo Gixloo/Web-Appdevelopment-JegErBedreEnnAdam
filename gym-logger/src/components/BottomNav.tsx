@@ -12,7 +12,9 @@ import { t } from '../i18n';
 // Sosial konto: Sosialt tar plassen til Historikk, og Historikk ligger under Fremgang.
 const left = (social: boolean): { to: string; label: string; icon: IconName }[] => [
   { to: '/', label: t('Hjem', 'Home'), icon: 'home' },
-  social ? { to: '/social', label: t('Sosialt', 'Social'), icon: 'users' } : { to: '/history', label: t('Historikk', 'History'), icon: 'history' },
+  social
+    ? { to: '/social', label: t('Sosialt', 'Social'), icon: 'users' }
+    : { to: '/history', label: t('Historikk', 'History'), icon: 'history' },
 ];
 const right = (): { to: string; label: string; icon: IconName }[] => [
   { to: '/progress', label: t('Fremgang', 'Progress'), icon: 'chart' },
@@ -32,7 +34,10 @@ function Tab({ to, label, icon, alsoActive, badge }: { to: string; label: string
         <span className="relative">
           <Icon name={icon} size={23} />
           {!!badge && (
-            <span className="absolute -top-1 -right-2 grid min-w-4 place-items-center rounded-full bg-accent px-1 text-[10px] leading-4 font-bold text-on-accent" aria-label={t(`${badge} nye varsler`, `${badge} new notifications`)}>
+            <span
+              className="absolute -top-1 -right-2 grid min-w-4 place-items-center rounded-full bg-accent px-1 text-[10px] leading-4 font-bold text-on-accent"
+              aria-label={t(`${badge} nye varsler`, `${badge} new notifications`)}
+            >
               {badge > 9 ? '9+' : badge}
             </span>
           )}
@@ -65,11 +70,17 @@ export function BottomNav() {
             aria-label={active ? t('Fortsett økt', 'Continue workout') : t('Start økt', 'Start workout')}
             className="-mt-5 mb-1 flex flex-col items-center gap-0.5"
           >
-            <span className={`grid size-13 place-items-center rounded-full bg-accent text-on-accent ring-4 ring-bg transition active:scale-95 ${active ? 'animate-pulse' : ''}`}>
+            <span
+              className={`grid size-13 place-items-center rounded-full bg-accent text-on-accent ring-4 ring-bg transition active:scale-95 ${active ? 'animate-pulse' : ''}`}
+            >
               <Icon name={active ? 'play' : 'plus'} size={24} strokeWidth={2.6} />
             </span>
             <span className="font-num text-[11px] font-semibold text-accent">
-              {active ? (isLongAgo(active.started_at, now) ? t('Økt', 'Workout') : duration(now - new Date(active.started_at).getTime())) : 'Start'}
+              {active
+                ? isLongAgo(active.started_at, now)
+                  ? t('Økt', 'Workout')
+                  : duration(now - new Date(active.started_at).getTime())
+                : 'Start'}
             </span>
           </button>
         </li>

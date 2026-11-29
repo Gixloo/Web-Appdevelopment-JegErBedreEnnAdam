@@ -28,10 +28,11 @@ export function useFeed(opts: { userId?: string } = {}) {
       try {
         const page = await b.feed({ before, limit: PAGE, userId: opts.userId });
         const missing = [...new Set(page.map((a) => a.user_id))].filter((id) => !people.current.has(id));
-        if (missing.length) for (const p of await b.people(missing)) {
-          people.current.set(p.user_id, p);
-          rememberPerson(p);
-        }
+        if (missing.length)
+          for (const p of await b.people(missing)) {
+            people.current.set(p.user_id, p);
+            rememberPerson(p);
+          }
         const reactions = await b.reactions(page.map((a) => ({ owner: a.user_id, id: a.id })));
         const next = page.map((activity) => ({
           activity,
@@ -66,7 +67,20 @@ export function useFeed(opts: { userId?: string } = {}) {
     const key = (i: FeedItem) => `${i.activity.user_id}/${i.activity.id}`;
     const apply = (reactions: Reaction[]) => setItems((prev) => prev.map((i) => (key(i) === key(item) ? { ...i, reactions } : i)));
     const others = item.reactions.filter((r) => r.user_id !== me);
-    apply(next ? [...others, { activity_owner: item.activity.user_id, activity_id: item.activity.id, user_id: me, emoji: next, created_at: new Date().toISOString() }] : others);
+    apply(
+      next
+        ? [
+            ...others,
+            {
+              activity_owner: item.activity.user_id,
+              activity_id: item.activity.id,
+              user_id: me,
+              emoji: next,
+              created_at: new Date().toISOString(),
+            },
+          ]
+        : others,
+    );
     try {
       await b.react(item.activity.user_id, item.activity.id, next);
     } catch (e) {

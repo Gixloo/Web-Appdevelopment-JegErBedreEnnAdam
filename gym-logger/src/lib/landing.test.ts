@@ -4,13 +4,22 @@ import template from '../../landing/index.html?raw';
 import { keepLanguage, LANDING_PAGES, renderLanding } from '../../scripts/landing.mjs';
 
 const SITE = 'https://repgrade.app/';
-const page = (lang: 'nb' | 'en') => renderLanding(template, LANDING_PAGES.find((p) => p.lang === lang)!, SITE, '/');
+const page = (lang: 'nb' | 'en') =>
+  renderLanding(
+    template,
+    LANDING_PAGES.find((p) => p.lang === lang)!,
+    SITE,
+    '/',
+  );
 
 describe('landingsside per språk', () => {
   it('beholder bare sitt eget språk', () => {
-    expect(keepLanguage('<p><span data-nb>Hei</span><span data-en>Hi</span></p><img data-en src="en.webp" /><img data-nb src="nb.webp" />', 'nb')).toBe(
-      '<p>Hei</p><img src="nb.webp" />',
-    );
+    expect(
+      keepLanguage(
+        '<p><span data-nb>Hei</span><span data-en>Hi</span></p><img data-en src="en.webp" /><img data-nb src="nb.webp" />',
+        'nb',
+      ),
+    ).toBe('<p>Hei</p><img src="nb.webp" />');
     expect(() => keepLanguage('<span data-nb>a <span>b</span></span>', 'nb')).toThrow(/Nestet/);
     expect(() => keepLanguage('<div data-nb>a</div>', 'nb')).toThrow(/Uventet/);
   });

@@ -9,7 +9,11 @@ import { t } from '../../i18n';
 /** Hentes etter at synligheten er lagret: ble kontoen strengere enn Åpen, og har den følgere du ikke følger tilbake? */
 export async function followersToReview(p: SocialProfile, before: Visibility | null): Promise<Person[]> {
   if (before !== 3 || p.visibility === 3) return [];
-  return (await social()?.followersNotFollowedBack().catch(() => [])) ?? [];
+  return (
+    (await social()
+      ?.followersNotFollowedBack()
+      .catch(() => [])) ?? []
+  );
 }
 
 /** «24 personer følger deg som du ikke følger tilbake. Vil du beholde dem?» Behold alle, fjern alle eller velg selv. */
@@ -24,7 +28,9 @@ export function KeepFollowersSheet({ people, onClose }: { people: Person[]; onCl
     setBusy(true);
     try {
       const removed = (await social()?.removeFollowers(ids)) ?? 0;
-      showToast(t(`${removed} ${removed === 1 ? 'følger' : 'følgere'} fjernet`, `${removed} ${removed === 1 ? 'follower' : 'followers'} removed`));
+      showToast(
+        t(`${removed} ${removed === 1 ? 'følger' : 'følgere'} fjernet`, `${removed} ${removed === 1 ? 'follower' : 'followers'} removed`),
+      );
       onClose();
     } catch (e) {
       showToast(errorText(e));
@@ -45,8 +51,14 @@ export function KeepFollowersSheet({ people, onClose }: { people: Person[]; onCl
     <Sheet open={n > 0} onClose={onClose} title={t('Behold følgerne?', 'Keep your followers?')} tall={picking}>
       <p className="mb-4 text-muted">
         {n === 1
-          ? t('1 person følger deg som du ikke følger tilbake. Vil du beholde personen som følger?', '1 person follows you that you don’t follow back. Do you want to keep them as a follower?')
-          : t(`${n} personer følger deg som du ikke følger tilbake. Vil du beholde dem som følgere?`, `${n} people follow you that you don’t follow back. Do you want to keep them as followers?`)}
+          ? t(
+              '1 person følger deg som du ikke følger tilbake. Vil du beholde personen som følger?',
+              '1 person follows you that you don’t follow back. Do you want to keep them as a follower?',
+            )
+          : t(
+              `${n} personer følger deg som du ikke følger tilbake. Vil du beholde dem som følgere?`,
+              `${n} people follow you that you don’t follow back. Do you want to keep them as followers?`,
+            )}
       </p>
       {picking ? (
         <>
@@ -60,7 +72,13 @@ export function KeepFollowersSheet({ people, onClose }: { people: Person[]; onCl
                     <span className="block truncate font-medium">{p.display_name}</span>
                     <span className="block truncate text-sm text-faint">@{p.handle}</span>
                   </span>
-                  <input type="checkbox" className="size-5 accent-[var(--color-accent)]" checked={remove.has(p.user_id)} onChange={() => toggle(p.user_id)} aria-label={t(`Fjern ${p.display_name}`, `Remove ${p.display_name}`)} />
+                  <input
+                    type="checkbox"
+                    className="size-5 accent-[var(--color-accent)]"
+                    checked={remove.has(p.user_id)}
+                    onChange={() => toggle(p.user_id)}
+                    aria-label={t(`Fjern ${p.display_name}`, `Remove ${p.display_name}`)}
+                  />
                 </label>
               </li>
             ))}
