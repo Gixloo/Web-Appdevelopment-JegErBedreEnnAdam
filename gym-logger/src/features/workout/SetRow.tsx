@@ -58,8 +58,9 @@ function NumField({
       data-field={field}
       inputMode={decimal ? 'decimal' : 'numeric'}
       enterKeyHint={field === 'weight' ? 'next' : 'done'}
-      className={`font-num h-10 w-full min-w-0 rounded-xl border text-center text-lg font-bold outline-none transition-colors placeholder:text-sm placeholder:font-medium placeholder:text-faint focus:border-accent focus:bg-bg ${
-        done ? 'border-transparent bg-mark-soft/50 text-mark-strong' : 'border-line bg-raised'
+      // Dagbokfelt: en strek under tallet i stedet for en boks. Ledger field: an underline instead of a box.
+      className={`font-num h-11 w-full min-w-0 rounded-none border-0 border-b-2 bg-transparent text-center text-xl font-bold outline-none transition-colors placeholder:text-sm placeholder:font-medium placeholder:text-pencil focus:border-accent ${
+        done ? 'border-mark/60 text-mark-strong' : 'border-line'
       }`}
       value={text}
       placeholder={placeholder}
@@ -209,7 +210,7 @@ export function SetRow({
         </button>
         <button
           type="button"
-          className="font-num truncate text-left text-sm text-faint active:text-muted"
+          className="font-num truncate text-left text-sm text-pencil active:text-muted"
           aria-label={previous ? `${t('Bruk forrige', 'Use previous')}: ${prevLabel}` : t('Ingen forrige', 'No previous')}
           onClick={() =>
             previous && void updateSet(set.id, { weight: previous.weight, reps: previous.reps, distance_km: previous.distance_km ?? null })
