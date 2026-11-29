@@ -2,7 +2,8 @@ import { Logo } from '../../components/Logo';
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../auth/AuthProvider';
-import { AuthError, EmailTakenError } from '../../auth/types';
+import { AuthError, EmailTakenError, NotConfirmedError } from '../../auth/types';
+import { confirmLanding } from '../../auth/cloud';
 import { Button, IconButton, inputClass } from '../../components/ui';
 import { PasswordField } from '../../components/widgets';
 import { Icon } from '../../components/Icon';
@@ -193,12 +194,27 @@ export function Login() {
   const [email, setEmail] = useState(from.email ?? '');
   const [password, setPassword] = useState('');
   const [reset, setReset] = useState<'idle' | 'sent'>('idle');
-  // Les markøren én gang og fjern den fra adressen, så den ikke henger igjen etter utlogging.
-  const [confirmed] = useState(isConfirmedLanding);
+  // Les markøren én gang og fjern den (og Supabase sine nøkler/feil) fra adressen, så den ikke henger igjen.
+  const [landing] = useState(() => (isConfirmedLanding() ? LANDING : null));
   useEffect(() => {
-    if (confirmed) history.replaceState(history.state, '', location.pathname + location.hash);
-  }, [confirmed]);
-  const { busy, error, onSubmit } = useSubmit(() => signIn(email, password));
+    if (landing) history.replaceState(history.state, '', `${location.pathname}#/login`);
+  }, [landing]);
+  // E-posten er ikke bekreftet (lenken feilet, eller innlogging før bekreftelse): tilby å sende en ny
+  const [needsConfirm, setNeedsConfirm] = useState(landing === 'failed');
+  const [resent, setResent] = useState<string | null>(null);
+  const { busy, error, onSubmit } = useSubmit(async () => {
+    try {
+      await signIn(email, password);
+    } catch (e) {
+      if (e instanceof NotConfirmedError) setNeedsConfirm(true);
+      throw e;
+    }
+  });
+  const resend = useSubmit(async () => {
+    if (!email.trim()) throw new AuthError(t('Skriv inn e-posten din først.', 'Enter your email first.'));
+    await backend.resendConfirmation!(email);
+    setResent(email.trim());
+  });
   const forgot = useSubmit(async () => {
     if (!email.trim()) throw new AuthError(t('Skriv inn e-posten din først.', 'Enter your email first.'));
     await backend.resetPassword!(email);
@@ -218,8 +234,28 @@ export function Login() {
           <input id="login-email" className={inputClass} type="email" inputMode="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" required />
         </label>
         <PasswordField id="login-password" label={t('Passord', 'Password')} value={password} onChange={setPassword} autoComplete="current-password" />
-        <ErrorText error={error ?? forgot.error} />
-        {confirmed && (
+        <ErrorText error={needsConfirm || resent ? (resend.error ?? forgot.error) : (error ?? forgot.error ?? resend.error)} />
+        {needsConfirm && backend.resendConfirmation && !resent && (
+          <div role="alert" className="rounded-xl border border-warn/40 bg-warn/10 p-3.5" data-needs-confirm>
+            <p className="font-semibold">
+              {landing === 'failed'
+                ? t('Bekreftelseslenken er utløpt eller allerede brukt.', 'This confirmation link has expired or was already used.')
+                : t('E-posten din er ikke bekreftet ennå.', "Your email isn't confirmed yet.")}
+            </p>
+            <p className="mt-0.5 text-sm text-muted">
+              {t('Skriv inn e-posten over, så sender vi en ny lenke. Bruk den nyeste e-posten.', "Enter your email above and we'll send a new link. Use the newest email.")}
+            </p>
+            <Button className="mt-3 min-h-10 px-4 text-sm" disabled={resend.busy} onClick={(e) => void resend.onSubmit(e as unknown as FormEvent)}>
+              {resend.busy ? t('Sender …', 'Sending …') : t('Send ny bekreftelse', 'Send new confirmation email')}
+            </Button>
+          </div>
+        )}
+        {resent && (
+          <p role="status" className="rounded-xl bg-accent-soft/40 px-3 py-2.5 text-sm text-accent-strong">
+            {t(`Ny bekreftelse sendt til ${resent}. Trykk på lenken i den nyeste e-posten.`, `New confirmation sent to ${resent}. Tap the link in the newest email.`)}
+          </p>
+        )}
+        {landing === 'ok' && (
           <p role="status" className="rounded-xl bg-accent-soft/40 px-3 py-2.5 text-sm text-accent-strong">
             {t('E-posten er bekreftet. Logg inn for å starte.', 'Your email is confirmed. Log in to get started.')}
           </p>
@@ -250,6 +286,9 @@ export function Login() {
     </Shell>
   );
 }
+
+// Resultatet av bekreftelseslenken, lest én gang når appen starter (før ruteren endrer adressen).
+const LANDING = typeof location === 'undefined' ? null : confirmLanding(location.href);
 
 /** True når brukeren kommer fra lenken i bekreftelses-e-posten. */
 export function isConfirmedLanding() {

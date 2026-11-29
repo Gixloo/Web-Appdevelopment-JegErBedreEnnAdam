@@ -17,6 +17,8 @@ export interface AuthBackend {
   changePassword(oldPassword: string, newPassword: string): Promise<void>;
   deleteAccount(password: string): Promise<void>;
   resetPassword?(email: string): Promise<void>;
+  /** Send bekreftelses-e-posten på nytt (lenken var utløpt/brukt, eller e-posten kom aldri). */
+  resendConfirmation?(email: string): Promise<void>;
   /** Varsler ved endringer som skjer utenfor appen (f.eks. utløpt sesjon). */
   subscribe?(cb: () => void): () => void;
 }
@@ -25,6 +27,8 @@ export interface AuthBackend {
 export class AuthError extends Error {}
 /** Det finnes allerede en konto med e-posten (skjemaet viser «Logg inn» og «Glemt passord?»). */
 export class EmailTakenError extends AuthError {}
+/** Kontoen finnes, men e-posten er ikke bekreftet ennå (innloggingen viser «Send bekreftelsen på nytt»). */
+export class NotConfirmedError extends AuthError {}
 
 export const MIN_PASSWORD = 8;
 
