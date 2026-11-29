@@ -272,12 +272,13 @@ export function SetRow({
                 : `${t('Fullfør set', 'Complete set')} ${label}`
           }
           aria-pressed={done}
-          className={`grid h-10 w-[3.25rem] place-items-center rounded-xl transition ${
+          // Et rundt «stempel»: tomt med blyantring, fylt i brukerens farge når settet er gjort. A round stamp.
+          className={`mx-auto grid size-11 place-items-center rounded-full transition ${
             done
-              ? 'animate-pop bg-mark text-on-mark'
+              ? 'animate-stamp bg-mark text-on-mark'
               : timingFrom !== null
-                ? 'animate-pulse border border-accent bg-accent-soft text-accent-strong'
-                : 'border border-line bg-raised text-faint active:bg-line'
+                ? 'animate-pulse border-2 border-accent text-accent-strong'
+                : 'border-2 border-line text-faint active:bg-raised'
           }`}
           onClick={() => void onCheck()}
         >

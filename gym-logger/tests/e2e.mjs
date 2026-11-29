@@ -205,6 +205,8 @@ try {
   await levelUp().getByRole('button', { name: 'Fortsett' }).click();
   await levelUp().waitFor({ state: 'detached' });
   // 3D-knappen på Knebøy-kortet åpner demoen direkte
+  // 3D-demoen ligger under ··· (roligere øvelseshode)
+  await btn('Valg for øvelse').first().click();
   await btn('3D-demo av Knebøy').click();
   await dialog().locator('[data-demo3d="kneboy"] canvas').waitFor();
   await dialog().getByRole('button', { name: 'Lukk' }).last().click();
@@ -246,6 +248,7 @@ try {
   assert.equal(await locked(), false, 'scrolling virker tilbake i økta');
   await page.getByRole('timer').waitFor();
   await logSet(2, 100, 5);
+  await btn('Valg for øvelse').first().click();
   await btn('Platekalkulator').first().click();
   await dialog().getByText('25 + 15').waitFor();
   await shot('platekalkulator');
@@ -1626,6 +1629,7 @@ try {
   await btn('Lagre og velg').click();
   await btn('Legg til (1)').click();
   await page.getByRole('heading', { name: 'Sledgehammer' }).waitFor();
+  await btn('Valg for øvelse').last().click();
   await btn('Slik gjør du').last().click();
   await page.getByText('Dette er en egen øvelse').waitFor();
   await btn('Rekorder og grafer').click();

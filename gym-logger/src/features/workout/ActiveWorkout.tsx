@@ -17,7 +17,7 @@ import {
   setWorkoutNotes,
   workoutExercises,
 } from '../../db/repo';
-import { Button, EmptyState, NumberStepper, Page, Sheet, Stat, inputClass } from '../../components/ui';
+import { Button, EmptyState, NumberStepper, Page, Sheet, inputClass } from '../../components/ui';
 import { ExerciseCard } from './ExerciseCard';
 import { ReorderSheet } from './ReorderSheet';
 import { ExercisePicker, useExerciseMap } from './ExercisePicker';
@@ -137,14 +137,20 @@ export function ActiveWorkout({ workout }: { workout: Workout }) {
         </Button>
       }
     >
-      <div className="mb-3 grid grid-cols-3 gap-2">
-        {longAgo ? (
-          <Stat label={t('Startet', 'Started')} value={dateShort(workout.started_at)} />
-        ) : (
-          <Stat label={t('Tid', 'Time')} value={duration(now - startMs)} />
-        )}
-        <Stat label="Sets" value={`${doneSets.length}/${sets.length}`} />
-        <Stat label={`${t('Volum', 'Volume')} (${unit})`} value={num(toDisplay(vol, unit), 0)} />
+      {/* Tre tall på én linje, som øverst på en loggside. Three figures in one ruled row. */}
+      <div className="mb-3 grid grid-cols-3 divide-x divide-line border-b border-line">
+        {(
+          [
+            longAgo ? [t('Startet', 'Started'), dateShort(workout.started_at)] : [t('Tid', 'Time'), duration(now - startMs)],
+            ['Sets', `${doneSets.length}/${sets.length}`],
+            [`${t('Volum', 'Volume')} (${unit})`, num(toDisplay(vol, unit), 0)],
+          ] as const
+        ).map(([label, value]) => (
+          <div key={label} className="px-2 py-2.5 first:pl-0">
+            <div className="font-num text-xl font-semibold">{value}</div>
+            <div className="text-xs text-muted">{label}</div>
+          </div>
+        ))}
       </div>
       <div
         className="mb-4 h-1.5 overflow-hidden rounded-full bg-line"
