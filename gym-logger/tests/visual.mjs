@@ -243,6 +243,12 @@ try {
   const src = await sheet.getByRole('img', { name: /Delekort: Stanga/ }).getAttribute('src');
   await writeFile(join(CURRENT, 'share-spine.png'), Buffer.from(src.split(',')[1], 'base64'));
   shots.push('share-spine');
+
+  // Oppsummering med stempelet (første demoøkt)
+  await page.goto(`${BASE}#/summary/w-vis-1`);
+  await page.locator('[data-stamp]').waitFor();
+  await page.waitForTimeout(600);
+  await shot('summary');
   await ctx.close();
 
   // ---------- Sammenlign med baseline ----------

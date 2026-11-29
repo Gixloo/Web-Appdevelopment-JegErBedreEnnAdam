@@ -60,10 +60,16 @@ export function BarbellSpine() {
         <ul className="relative flex items-center gap-1.5" style={{ height: big + 26 }}>
           {/* Stanga: en tynn strek gjennom midten av skivene */}
           <span aria-hidden="true" className="absolute inset-x-0 h-0.5 bg-line" style={{ top: big / 2 - 1 }} />
-          {plates.map((p) => {
+          {plates.map((p, i) => {
             const d = Math.round(big * p.size);
+            const newest = i === plates.length - 1;
             return (
-              <li key={p.id} className="relative flex shrink-0 flex-col items-center" style={{ width: Math.max(d, 30) }}>
+              // Skivene glir inn på stanga én etter én (nyeste sist). Plates slide onto the bar one by one.
+              <li
+                key={p.id}
+                className="relative flex shrink-0 animate-plate flex-col items-center"
+                style={{ width: Math.max(d, 30), animationDelay: `${Math.min(i, 20) * 35}ms` }}
+              >
                 <button
                   type="button"
                   onClick={() => navigate(`/history/${p.id}`)}
@@ -72,7 +78,7 @@ export function BarbellSpine() {
                   style={{ height: big }}
                 >
                   <span
-                    className={`grid place-items-center rounded-full border-2 bg-raised ${p.pr ? 'border-mark' : 'border-line'}`}
+                    className={`grid place-items-center rounded-full border-2 bg-raised ${p.pr ? 'border-mark' : 'border-line'} ${newest ? 'outline-2 outline-offset-2 outline-ink/50' : ''}`}
                     style={{ width: d, height: d }}
                   >
                     {/* Hullet i skiva / the plate's centre hole */}

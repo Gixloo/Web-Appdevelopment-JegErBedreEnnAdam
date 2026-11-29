@@ -1,10 +1,11 @@
 import { Logo } from '../../components/Logo';
+import { Stamp } from '../../components/Stamp';
 import { Suspense, lazy, useMemo, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Navigate, useNavigate, useParams } from 'react-router-dom';
 import { db } from '../../db/dexie';
 import { renameWorkout, setsForWorkout, workoutExercises } from '../../db/repo';
-import { Button, Card, PRBadge, SectionTitle, Sheet, Stat, inputClass } from '../../components/ui';
+import { Button, Card, PRBadge, SectionTitle, Sheet, inputClass } from '../../components/ui';
 import { Icon } from '../../components/Icon';
 import { useExerciseMap } from '../workout/ExercisePicker';
 import { usePRMap } from '../../lib/prs';
@@ -76,37 +77,43 @@ export function Summary() {
 
   return (
     <div className="pt-safe mx-auto w-full max-w-xl px-4 pb-44">
-      <section className="flex flex-col items-start pt-10 pb-6">
-        <p className="flex items-center gap-2 text-sm font-semibold text-muted">
-          <span className="grid size-6 animate-pop place-items-center rounded-full bg-accent text-on-accent">
-            <Icon name="check" size={14} strokeWidth={3} />
-          </span>
-          {t('Økt fullført', 'Workout complete')}
-        </p>
-        <button
-          type="button"
-          onClick={() => {
-            setTitle(workout.name);
-            setRenaming(true);
-          }}
-          className="mt-2 flex items-center gap-2 text-left"
-          aria-label={`${t('Endre tittel', 'Change title')}: ${workout.name}`}
-        >
-          <h1 className="text-3xl font-bold tracking-tight">{workout.name}</h1>
-          <Icon name="edit" size={18} className="text-faint" />
-        </button>
-        {prSets.length > 0 && <p className="mt-1 text-accent-strong">{prText(prSets.length)}</p>}
+      <section className="flex items-start gap-3 pt-10 pb-6">
+        <div className="min-w-0 flex-1">
+          <p className="text-sm font-semibold text-muted">{t('Økt fullført', 'Workout complete')}</p>
+          <button
+            type="button"
+            onClick={() => {
+              setTitle(workout.name);
+              setRenaming(true);
+            }}
+            className="mt-2 flex items-center gap-2 text-left"
+            aria-label={`${t('Endre tittel', 'Change title')}: ${workout.name}`}
+          >
+            <h1 className="text-3xl font-bold tracking-tight">{workout.name}</h1>
+            <Icon name="edit" size={18} className="text-faint" />
+          </button>
+          {prSets.length > 0 && <p className="mt-1 text-mark-strong">{prText(prSets.length)}</p>}
+        </div>
+        {/* Stempelet i loggboka. The logbook stamp. */}
+        <Stamp date={workout.started_at} prs={prSets.length} />
       </section>
 
-      <div className="grid grid-cols-3 gap-2">
-        <Stat label={t('Varighet', 'Duration')} value={durationShort(minutes)} />
-        <Stat label="Sets" value={String(sets.length)} />
-        <Stat label={`${t('Volum', 'Volume')} (${unit})`} value={num(toDisplay(vol, unit), 0)} />
+      <div className="grid grid-cols-3 divide-x divide-line border-y border-line">
+        {(
+          [
+            [t('Varighet', 'Duration'), durationShort(minutes)],
+            ['Sets', String(sets.length)],
+            [`${t('Volum', 'Volume')} (${unit})`, num(toDisplay(vol, unit), 0)],
+          ] as const
+        ).map(([label, value]) => (
+          <div key={label} className="px-2 py-3 first:pl-0">
+            <div className="font-num text-2xl">{value}</div>
+            <div className="text-xs text-muted">{label}</div>
+          </div>
+        ))}
       </div>
       {diff !== null && (
-        <p
-          className={`mt-3 rounded-xl px-4 py-3 text-center font-medium ${diff >= 0 ? 'bg-accent-soft/40 text-accent-strong' : 'bg-raised text-muted'}`}
-        >
+        <p className={`mt-2 text-sm ${diff >= 0 ? 'text-ink' : 'text-pencil'}`}>
           {diff >= 0 ? '▲' : '▼'} {num(Math.abs(diff), 0)} % {t('volum mot forrige gang', 'volume vs. last time')}
         </p>
       )}

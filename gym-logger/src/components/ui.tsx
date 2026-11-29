@@ -100,10 +100,18 @@ export function Page({
 export function EmptyState({ icon, title, text, children }: { icon: IconName; title: string; text?: string; children?: ReactNode }) {
   return (
     <div className="flex flex-col items-center px-6 py-12 text-center">
-      <div className="relative mb-4 grid size-16 place-items-center">
-        <div className="relative grid size-16 place-items-center rounded-full bg-raised text-muted">
-          <Icon name={icon} size={34} strokeWidth={1.6} />
-        </div>
+      {/* Strektegning av en tom stang, med ikonet midt på. Line drawing of an empty bar, icon in the middle. */}
+      <div className="relative mb-4 text-pencil" aria-hidden="true">
+        <svg width="168" height="56" viewBox="0 0 168 56" fill="none" stroke="currentColor" strokeWidth="1.5">
+          <line x1="4" y1="28" x2="164" y2="28" />
+          <rect x="18" y="10" width="10" height="36" rx="2" />
+          <rect x="30" y="16" width="7" height="24" rx="2" />
+          <rect x="131" y="16" width="7" height="24" rx="2" />
+          <rect x="140" y="10" width="10" height="36" rx="2" />
+        </svg>
+        <span className="absolute top-1/2 left-1/2 grid size-11 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border border-line bg-bg text-muted">
+          <Icon name={icon} size={22} strokeWidth={1.6} />
+        </span>
       </div>
       <h2 className="text-lg font-semibold">{title}</h2>
       {text && <p className="mt-1 max-w-xs text-muted">{text}</p>}
