@@ -202,9 +202,13 @@ for (const lang of ['nb', 'en']) {
   await page.getByText(T('Denne uka', 'This week')).waitFor();
   const later = btn(T('Senere', 'Later'));
   if (await later.count()) await later.click();
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.waitForTimeout(400);
   await sharp(page, join(tmp, `home-${lang}.png`));
 
   await page.getByRole('link', { name: T(/^Styrkenivå:/, /^Strength level:/) }).click();
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.waitForTimeout(400);
   await sharp(page, join(tmp, `level-${lang}.png`));
   await btn(T('Tilbake', 'Back')).click();
 
