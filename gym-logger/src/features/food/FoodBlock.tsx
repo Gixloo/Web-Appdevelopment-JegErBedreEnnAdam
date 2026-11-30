@@ -5,6 +5,7 @@ import { useSetting } from '../../lib/settings';
 import { toDateInput } from '../../lib/format';
 import { t } from '../../i18n';
 import { DaySummary } from './DaySummary';
+import { useFoodGoal } from './goal';
 
 /**
  * Kalorier i dag på Hjem. Vises bare når kaloridagboka er slått på.
@@ -12,7 +13,7 @@ import { DaySummary } from './DaySummary';
  */
 export function FoodBlock() {
   const navigate = useNavigate();
-  const goal = useSetting('foodGoal');
+  const goal = useFoodGoal();
   const on = useSetting('calories');
   const today = toDateInput(new Date());
   const data = useLiveQuery(async () => ({ entries: await foodForDay(today) }), [today]);

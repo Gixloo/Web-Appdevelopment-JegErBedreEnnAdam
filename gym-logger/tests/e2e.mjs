@@ -161,6 +161,18 @@ try {
   await page.getByRole('alert').filter({ hasText: 'minst 8 tegn' }).waitFor();
   await page.getByLabel('Passord (minst 8 tegn)').fill('Sterkt-passord-2026');
   await shot('lag-konto');
+  // Vilkårene kan leses fra registreringen. The terms can be read from sign-up.
+  await page.getByRole('link', { name: 'vilkårene' }).click();
+  await page.getByRole('heading', { name: 'Helse, trening og kosthold' }).waitFor();
+  await page.getByText(/RepGrade gir ikke medisinske råd/).waitFor();
+  await shot('vilkar');
+  await btn('Tilbake').click();
+  await page.getByLabel('Passord (minst 8 tegn)').waitFor();
+  if (!(await page.getByLabel('Passord (minst 8 tegn)').inputValue())) {
+    await page.getByLabel('Navn').fill('Ola');
+    await page.getByLabel('E-post').fill('ola@eksempel.no');
+    await page.getByLabel('Passord (minst 8 tegn)').fill('Sterkt-passord-2026');
+  }
   await page.locator('form').getByRole('button', { name: 'Lag konto' }).click();
   await page.getByText(/^Hei, Ola$/).waitFor();
 
@@ -1525,16 +1537,26 @@ try {
   await page.evaluate(async () => {
     for (const d of await indexedDB.databases()) {
       if (!d.name?.startsWith('gym-')) continue;
-      await new Promise((resolve, reject) => {
+      // Løses alltid (også for databaser uten kv), så testen aldri henger. Always settles, so the test never hangs.
+      await new Promise((resolve) => {
         const req = indexedDB.open(d.name);
-        req.onerror = reject;
+        req.onerror = () => resolve();
+        req.onblocked = () => resolve();
         req.onsuccess = () => {
-          const tx = req.result.transaction('kv', 'readwrite');
+          const conn = req.result;
+          if (!conn.objectStoreNames.contains('kv')) {
+            conn.close();
+            return resolve();
+          }
+          const tx = conn.transaction('kv', 'readwrite');
           tx.objectStore('kv').delete('calories');
-          tx.oncomplete = () => {
-            req.result.close();
-            resolve();
-          };
+          tx.oncomplete =
+            tx.onerror =
+            tx.onabort =
+              () => {
+                conn.close();
+                resolve();
+              };
         };
       });
     }
@@ -1544,6 +1566,22 @@ try {
   await shot('kalorier-sporsmal');
   await btn('Ja, bruk kaloridagbok').click();
   await page.getByRole('heading', { name: 'Kalorier', exact: true }).waitFor();
+  // Rett inn i målet: smart mål ut fra kroppen og målet ditt. Straight into the goal: a smart goal.
+  const goal = page.locator('[data-goal-sheet]');
+  await goal.getByRole('radio', { name: 'Regn ut for meg', checked: true }).waitFor();
+  await goal.getByRole('radio', { name: 'Bli slankere' }).click();
+  await goal.getByLabel('Vekt (kg)').fill('80');
+  await goal.getByLabel('Høyde (cm)').fill('180');
+  await goal.getByLabel('Fødselsår').fill('1990');
+  await goal.getByRole('button', { name: 'Mann', exact: true }).click();
+  await goal
+    .locator('[data-goal-result]')
+    .getByText(/160\s*g protein/)
+    .waitFor(); // 80 kg × 2,0 g/kg ved underskudd
+  await shot('kalorier-smart-mal');
+  await goal.getByRole('button', { name: 'Bruk dette målet' }).click();
+  await page.getByText(/Smart mål: bli slankere/).waitFor();
+  await page.getByRole('progressbar', { name: 'Kalorier i dag' }).waitFor();
   // Start har nå «Kalorier», som åpner kaloridagboka
   await page.getByRole('navigation').getByRole('link', { name: 'Hjem' }).click();
   await page.locator('[data-home-food]').waitFor();
@@ -1563,7 +1601,9 @@ try {
   await shot('kalorier-egendefinert');
   await dialog().getByRole('button', { name: 'Legg til', exact: true }).click();
   await page.getByRole('region', { name: 'Frokost' }).getByText('Havregrøt').waitFor();
+  // Mine egne mål i stedet. Own goals instead.
   await btn('Mål for kalorier').click();
+  await dialog().getByRole('radio', { name: 'Mine egne mål' }).click();
   await dialog().getByLabel('kcal').fill('2500');
   await dialog().getByLabel('Protein (g)').fill('150');
   await shot('kalorier-mal');

@@ -40,6 +40,7 @@ import { BodyweightPage } from './features/bodyweight/BodyweightPage';
 import { LevelPage } from './features/level/LevelPage';
 import { ProgramsPage } from './features/routines/ProgramsPage';
 import { PrivacyPage } from './features/legal/PrivacyPage';
+import { TermsPage } from './features/legal/TermsPage';
 import { SocialPage } from './features/social/SocialPage';
 import { bindSocialUser, socialAvailable } from './social';
 import { resetMySocial } from './social/store';
@@ -126,6 +127,7 @@ function Gate() {
         <Route path="/login" element={<Login />} />
         <Route path="/signup" element={<SignUp />} />
         <Route path="/privacy" element={<PrivacyPage />} />
+        <Route path="/terms" element={<TermsPage />} />
         <Route path="/u/:handle" element={<InviteLanding />} />
         <Route path="*" element={<WelcomeOrConfirmed />} />
       </Routes>
@@ -220,6 +222,7 @@ function SignedIn({ user }: { user: AuthUser }) {
           <Route path="/level" element={<LevelPage />} />
           <Route path="/programs" element={<ProgramsPage />} />
           <Route path="/privacy" element={<PrivacyPage />} />
+          <Route path="/terms" element={<TermsPage />} />
           <Route path="/profile" element={<ProfilePage />} />
           <Route path="/profile/edit" element={<EditProfile />} />
           <Route path="*" element={<Home />} />

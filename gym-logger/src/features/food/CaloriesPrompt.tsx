@@ -32,7 +32,7 @@ export function CaloriesPrompt() {
 
   const choose = async (on: boolean) => {
     await setSetting('calories', on);
-    if (on) navigate('/food');
+    if (on) navigate('/food?setup=1');
   };
 
   return (

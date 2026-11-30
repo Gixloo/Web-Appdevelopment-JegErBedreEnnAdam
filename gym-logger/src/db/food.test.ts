@@ -1,7 +1,7 @@
 import 'fake-indexeddb/auto';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { db, openUserDb } from './dexie';
-import { addFood, deleteFood, foodForDay, mealFor, recentFoods, restore, suggestedGoal, totals, updateFood } from './repo';
+import { addFood, deleteFood, foodForDay, mealFor, recentFoods, restore, totals, updateFood } from './repo';
 import { cloudPayload } from './consent';
 
 let n = 0;
@@ -54,12 +54,10 @@ describe('kaloridagbok', () => {
     expect(cloudPayload('food_entries', row, true)).toEqual(row);
   });
 
-  it('suggests a meal from the clock and goals from bodyweight', () => {
+  it('suggests a meal from the clock', () => {
     expect(mealFor(new Date(2026, 10, 30, 7))).toBe('breakfast');
     expect(mealFor(new Date(2026, 10, 30, 12))).toBe('lunch');
     expect(mealFor(new Date(2026, 10, 30, 18))).toBe('dinner');
     expect(mealFor(new Date(2026, 10, 30, 22))).toBe('snack');
-    expect(suggestedGoal(80)).toEqual({ kcal: 2650, protein: 144 });
-    expect(suggestedGoal(null)).toBeNull();
   });
 });

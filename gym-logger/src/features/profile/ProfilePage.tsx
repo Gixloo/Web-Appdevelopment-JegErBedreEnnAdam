@@ -84,6 +84,9 @@ export function ProfilePage() {
         <Link to="/privacy" className="underline">
           {t('Personvern', 'Privacy')}
         </Link>
+        <Link to="/terms" className="underline">
+          {t('Vilkår', 'Terms')}
+        </Link>
       </div>
     </Page>
   );

@@ -93,12 +93,3 @@ export function mealFor(d: Date): Meal {
   if (h >= 16 && h < 20) return 'dinner';
   return 'snack';
 }
-
-/**
- * Forslag til mål ut fra kroppsvekt: protein 1,8 g/kg (anbefalt område for styrketrening er 1,6–2,2),
- * og et grovt vedlikeholdsanslag på 33 kcal/kg. Bare et utgangspunkt; brukeren justerer selv.
- */
-export function suggestedGoal(bodyweightKg: number | null | undefined): { kcal: number; protein: number } | null {
-  if (!bodyweightKg || bodyweightKg < 30 || bodyweightKg > 300) return null;
-  return { kcal: Math.round((bodyweightKg * 33) / 50) * 50, protein: Math.round(bodyweightKg * 1.8) };
-}
