@@ -35,7 +35,7 @@ export function RoutinesSection() {
   };
 
   return (
-    <section aria-labelledby="routines-title">
+    <section className="home-block" aria-labelledby="routines-title">
       <div className="mb-2 flex items-baseline justify-between gap-3">
         <h2 id="routines-title" className="text-xs font-semibold tracking-[0.08em] text-muted uppercase">
           {t('Dine rutiner', 'Your routines')}
@@ -61,7 +61,7 @@ export function RoutinesSection() {
         </Link>
       ) : (
         // En enkel liste: navn, antall øvelser og «Start». A plain list.
-        <ul className="divide-y divide-rule border-t border-line" aria-label={t('Rutiner', 'Routines')}>
+        <ul className="divide-y divide-rule" aria-label={t('Rutiner', 'Routines')}>
           {data.routines.map(({ r, count }) => (
             <li key={r.id} className="flex items-center gap-3 py-3">
               <Link to={`/routines/${r.id}`} className="min-w-0 flex-1">

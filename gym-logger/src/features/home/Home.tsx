@@ -85,7 +85,7 @@ export function Home() {
         </div>
       </header>
 
-      <main className="flex flex-col gap-4 px-4 pt-5 pb-44">
+      <main className="flex flex-col gap-3 px-4 pt-5 pb-44">
         {/* Bare én beskjed om gangen (den viktigste først). Neste vises når den er lukket. */}
         <div className="home-notices flex flex-col empty:hidden" data-home-notices>
           <DomainBanner />
@@ -127,11 +127,7 @@ export function Home() {
         )}
 
         {active && (
-          <button
-            type="button"
-            onClick={() => navigate('/workout')}
-            className="flex items-center gap-3 border-y border-line py-4 text-left"
-          >
+          <button type="button" onClick={() => navigate('/workout')} className="home-block flex items-center gap-3 text-left">
             <span className="grid size-11 place-items-center rounded-full border-2 border-mark text-mark">
               <Icon name="play" />
             </span>
@@ -147,7 +143,7 @@ export function Home() {
 
         {!active && data?.next && (
           // Neste økt: hovedsaken på siden, med øvelsene som linjer i loggen. The main thing on the page.
-          <section className="border-t border-line pt-4" aria-labelledby="next-workout">
+          <section className="home-block" aria-labelledby="next-workout">
             <div className="text-xs font-semibold tracking-[0.08em] text-muted uppercase">{t('Neste økt', 'Next workout')}</div>
             <h2 id="next-workout" className="mt-1 text-2xl font-bold">
               {data.next.name}
@@ -184,7 +180,7 @@ export function Home() {
         )}
 
         {/* Uka som én linje: tre tall og sju dager. The week as one ruled line: three figures and seven days. */}
-        <section className="border-t border-line pt-3" aria-labelledby="week-title">
+        <section className="home-block" aria-labelledby="week-title">
           <h2 id="week-title" className="text-xs font-semibold tracking-[0.08em] text-muted uppercase">
             {t('Denne uka', 'This week')}
           </h2>

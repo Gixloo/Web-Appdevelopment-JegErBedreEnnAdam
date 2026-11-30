@@ -59,7 +59,7 @@ export function NewsCard() {
   return (
     <div>
       {/* Én linje: nytt, hva og «Se filmen». One quiet line. */}
-      <section aria-labelledby="socials-news" className="flex items-center gap-3 border-y border-line py-3">
+      <section aria-labelledby="socials-news" className="home-block flex items-center gap-3 py-3">
         <div className="min-w-0 flex-1">
           <p className="text-xs text-pencil">{t('Nytt', 'New')}</p>
           <h2 id="socials-news" className="truncate">
