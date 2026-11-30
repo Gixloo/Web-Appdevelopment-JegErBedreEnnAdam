@@ -3,8 +3,9 @@ name: RepGrade → checks
 # Typesjekk, enhetstester, bygg og databasetester. Kjøres på pull requests og på pushes til andre grener enn
 # standardgrenen, og brukes av publiseringen (gym-logger-pages.yml) før noe går ut til brukerne.
 on:
+  # Alle pull requests, uansett hvilke filer de endrer: «app» og «db» er påkrevde sjekker i reglene for
+  # standardgrenen, så de må alltid rapportere. All pull requests: app and db are required checks.
   pull_request:
-    paths: ['gym-logger/**', '.github/workflows/gym-logger-*.yml']
   push:
     branches-ignore: ['gh-pages']
     paths: ['gym-logger/**', '.github/workflows/gym-logger-*.yml']
