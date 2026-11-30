@@ -1,5 +1,7 @@
 # RepGrade
 
+> **Ikke endre kode på main.** Jobb på en gren fra `developing` og send pull request dit. Se [CONTRIBUTING.md](../CONTRIBUTING.md). / **Do not change code on main.** Work on a branch from `developing` and open pull requests there.
+
 *Tidligere «Gym Logger». Mappen i repoet heter fortsatt `gym-logger/`, og databasen og gamle backupfiler fungerer som før.*
 
 Treningsapp (PWA) for gymmen: velg øvelse, logg sets, reps og vekt, og følg fremgangen. Svart og grønt design, norsk og engelsk, virker uten nett.

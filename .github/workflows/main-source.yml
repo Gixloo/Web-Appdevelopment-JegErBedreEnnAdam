@@ -1,0 +1,27 @@
+name: RepGrade → main only from developing
+
+# Main (standardgrenen) skal bare få testede endringer fra «developing», eller «stable» i nødstilfeller.
+# Gjør denne sjekken («source») påkrevd i reglene for main, så kan ingen annen gren flettes inn der.
+# Main only accepts pull requests from developing (or stable in an emergency). Make the «source» check required.
+on:
+  pull_request:
+
+permissions: {}
+
+jobs:
+  source:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check where the pull request comes from
+        env:
+          BASE: ${{ github.base_ref }}
+          HEAD: ${{ github.head_ref }}
+          SAME_REPO: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
+          DEFAULT: ${{ github.event.repository.default_branch }}
+        run: |
+          if [ "$BASE" != "$DEFAULT" ]; then echo "Not into main: OK"; exit 0; fi
+          if [ "$SAME_REPO" = "true" ] && { [ "$HEAD" = "developing" ] || [ "$HEAD" = "stable" ]; }; then
+            echo "Into main from $HEAD: OK"; exit 0
+          fi
+          echo "::error::Main only takes pull requests from 'developing' (or 'stable' in an emergency). Open this one against 'developing' instead."
+          exit 1
