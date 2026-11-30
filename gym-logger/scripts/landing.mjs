@@ -11,7 +11,7 @@ export const LANDING_PAGES = [
       'RepGrade er en gratis treningsdagbok for styrketrening. Logg sets, få et styrkenivå basert på ekte løft, og behold kontrollen over dine egne data. Ingen reklame, data lagret i EU.',
     ogDescription: 'Logg sets, se hvor sterk du er i ekte løft, og behold kontrollen over dataene dine. Gratis og uten reklame.',
     jsonDescription:
-      'Treningsdagbok for styrketrening: logg sets, se forrige økt, følg styrken over tid og se 3D-demoer av de store løftene.',
+      'Treningsdagbok for styrketrening: logg sets, se forrige økt, følg styrken over tid, se 3D-demoer av de store løftene, og bruk en valgfri kaloridagbok.',
     navLabel: 'Hovedmeny',
     // Hintet vises på den norske siden for dem som vil ha engelsk
     otherHint: 'This page is also in English →',
@@ -25,7 +25,7 @@ export const LANDING_PAGES = [
       'RepGrade is a free training log for strength training. Log your sets, get a strength level based on real lifts, and stay in control of your own data. No ads, data stored in the EU.',
     ogDescription: 'Log your sets, see how strong you are in real lifts, and stay in control of your data. Free and ad-free.',
     jsonDescription:
-      'Training log for strength training: log sets, see your last session, follow your strength over time and view 3D demos of the big lifts.',
+      'Training log for strength training: log sets, see your last session, follow your strength over time, view 3D demos of the big lifts and use an optional calorie diary.',
     navLabel: 'Main menu',
     otherHint: 'Denne siden finnes også på norsk →',
   },
