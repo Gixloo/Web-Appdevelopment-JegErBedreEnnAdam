@@ -9,3 +9,6 @@ supabase/setup.sql
 *.md
 *.html
 scripts/ad/**/*.html
+
+# Generert av scripts/make-foods.mjs
+src/data/matvaretabellen.json

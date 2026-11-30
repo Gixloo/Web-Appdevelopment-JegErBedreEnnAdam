@@ -12,8 +12,8 @@
     },
     {
       "icon": "flame",
-      "nb": "Kaloridagbok: trykk Start og velg «Kalorier» for å logge mat med kalorier og protein. Sett et dagsmål, og se dagen på Hjem",
-      "en": "Calorie diary: tap Start and choose “Calories” to log food with calories and protein. Set a daily goal and see your day on Home"
+      "nb": "Kaloridagbok: trykk Start og velg «Kalorier». Søk blant 2100 matvarer fra Matvaretabellen, eller ferdigvarer og strekkoder i Open Food Facts, velg mengde, og se dagen mot målet ditt på Hjem",
+      "en": "Calorie diary: tap Start and choose “Calories”. Search 2,100 foods from Matvaretabellen, or packaged food and barcodes in Open Food Facts, pick an amount and see your day against your goal on Home"
     },
     {
       "icon": "list",

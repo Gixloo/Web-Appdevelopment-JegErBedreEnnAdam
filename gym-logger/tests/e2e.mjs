@@ -1561,8 +1561,61 @@ try {
   await btn('Forrige dag').click();
   await page.getByText('Ingenting logget denne dagen ennå.').waitFor();
   await btn('Neste dag').click();
+  // Søk: Matvaretabellen på telefonen, Open Food Facts (her falsk) bare når du ber om det
+  let offCalls = 0;
+  await page.route('https://search.openfoodfacts.org/**', (route) => {
+    offCalls++;
+    return route.fulfill({
+      contentType: 'application/json',
+      headers: { 'access-control-allow-origin': '*' },
+      body: JSON.stringify({
+        hits: [
+          {
+            code: '7039010019804',
+            product_name: 'Grandiosa Original',
+            brands: ['xx:orkla'],
+            serving_quantity: 300,
+            nutriments: { 'energy-kcal_100g': 239, proteins_100g: 9 },
+          },
+        ],
+      }),
+    });
+  });
+  await btn('Legg til mat').click();
+  await dialog().getByLabel('Søk etter mat').fill('havregryn');
+  await dialog()
+    .getByRole('list', { name: 'Matvaretabellen' })
+    .getByRole('button', { name: /^Havregryn\s*369 kcal/ })
+    .click();
+  await dialog().getByRole('button', { name: '1 desiliter (40 g)' }).click();
+  assert.equal(await dialog().getByLabel('kcal', { exact: true }).inputValue(), '148', '40 g havregryn = 148 kcal');
+  assert.equal(await dialog().getByLabel('Hva spiste du?').inputValue(), 'Havregryn, 40 g');
+  await shot('kalorier-sok');
+  await dialog().getByRole('button', { name: 'Fjern valgt matvare' }).click();
+  await dialog().getByLabel('Søk etter mat').fill('grandiosa');
+  assert.equal(offCalls, 0, 'ingenting sendes til Open Food Facts før du ber om det');
+  await dialog().getByRole('button', { name: 'Søk i Open Food Facts (ferdigvarer)' }).click();
+  await dialog()
+    .getByRole('list', { name: 'Open Food Facts' })
+    .getByRole('button', { name: /Grandiosa Original/ })
+    .click();
+  assert.equal(await dialog().getByLabel('kcal', { exact: true }).inputValue(), '717', 'én porsjon (300 g) Grandiosa');
+  assert.equal(offCalls, 1);
+  await dialog().getByRole('button', { name: 'Fjern valgt matvare' }).click();
+  await dialog().getByLabel('Søk etter mat').fill('havregryn');
+  await dialog()
+    .getByRole('list', { name: 'Matvaretabellen' })
+    .getByRole('button', { name: /^Havregryn\s*369 kcal/ })
+    .click();
+  await dialog().getByLabel('Mengde i gram').fill('60');
+  await dialog().getByRole('button', { name: 'Legg til', exact: true }).click();
+  await page
+    .locator('main section')
+    .getByRole('button', { name: /^Havregryn, 60 g/ })
+    .waitFor();
+  await page.unroute('https://search.openfoodfacts.org/**');
   await page.getByRole('navigation').getByRole('link', { name: 'Hjem' }).click();
-  await page.locator('[data-home-food]').getByText(/^700/).waitFor();
+  await page.locator('[data-home-food]').getByText(/^921/).waitFor(); // 700 + 221
   await page.getByRole('navigation').getByRole('link', { name: 'Profil' }).click();
   await page.getByText('Medlem siden').waitFor();
   // Tilbake til 3 økter i uka, som resten av testen forventer.

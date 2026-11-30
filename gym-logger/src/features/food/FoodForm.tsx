@@ -6,6 +6,7 @@ import { Button, Chip, inputClass } from '../../components/ui';
 import { num, parseNum } from '../../lib/format';
 import { buzz } from '../../lib/haptics';
 import { t } from '../../i18n';
+import { FoodSearch, type Picked } from './FoodSearch';
 
 export const mealName = (m: Meal) =>
   ({
@@ -33,7 +34,17 @@ export function FoodForm({ date, entry, onDone }: { date: string; entry?: FoodEn
   const [meal, setMeal] = useState<Meal>(entry?.meal ?? mealFor(new Date()));
   const ok = name.trim().length > 0 && kcal.trim().length > 0 && parseNum(kcal) >= 0;
 
-  const fill = (f: FoodEntry) => {
+  // Ny nøkkel etter lagring nullstiller søket. A new key after saving resets the search.
+  const [round, setRound] = useState(0);
+  const fromSearch = (p: Picked | null) => {
+    setName(p?.name ?? '');
+    setKcal(p ? str(p.kcal) : '');
+    setProtein(str(p?.protein));
+    setCarbs(str(p?.carbs));
+    setFat(str(p?.fat));
+  };
+
+  const fill = (f: Pick<FoodEntry, 'name' | 'kcal' | 'protein' | 'carbs' | 'fat'>) => {
     setName(f.name);
     setKcal(str(f.kcal));
     setProtein(str(f.protein));
@@ -53,6 +64,7 @@ export function FoodForm({ date, entry, onDone }: { date: string; entry?: FoodEn
       setProtein('');
       setCarbs('');
       setFat('');
+      setRound((n) => n + 1);
     }
     onDone?.();
   };
@@ -65,6 +77,7 @@ export function FoodForm({ date, entry, onDone }: { date: string; entry?: FoodEn
         void save();
       }}
     >
+      {!entry && <FoodSearch key={round} onPick={fromSearch} />}
       {recent.length > 0 && (
         <div>
           <span className="mb-1.5 block text-xs font-semibold tracking-[0.08em] text-muted uppercase">
