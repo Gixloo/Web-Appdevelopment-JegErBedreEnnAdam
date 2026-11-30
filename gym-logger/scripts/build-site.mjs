@@ -31,6 +31,8 @@ for (const page of LANDING_PAGES) {
   mkdirSync(`${out}/${page.dir}`, { recursive: true });
   writeFileSync(`${out}/${page.dir}index.html`, renderLanding(template, page, siteUrl, siteBase));
 }
+// RepGrade-404-side (GitHub Pages viser 404.html i roten for ukjente adresser). Branded 404 page.
+writeFileSync(`${out}/404.html`, readFileSync('landing/404.html', 'utf8').replaceAll('%BASE%', siteBase));
 // Bekreftelsesfil for Google Search Console (googleXXXX.html) ligger i landing/.
 for (const f of readdirSync('landing')) if (/^google[0-9a-f]+\.html$/.test(f)) cpSync(`landing/${f}`, `${out}/${f}`);
 // Sitemap og robots for søkemotorer. (robots.txt virker bare i roten av et domene, altså med eget domene.)
