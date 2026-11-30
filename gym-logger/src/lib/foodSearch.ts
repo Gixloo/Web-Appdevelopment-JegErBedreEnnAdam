@@ -135,6 +135,18 @@ export function offItem(p: OffProduct, en = getLang() === 'en'): FoodItem | null
 
 export const isBarcode = (q: string) => /^\d{8,14}$/.test(q.replace(/\s/g, ''));
 
+/**
+ * Gyldig strekkode (EAN-8, UPC-A, EAN-13, GTIN-14): riktig lengde og kontrollsiffer. Brukes på kameraskanning,
+ * så en feillest kode ikke slås opp. Valid barcode with a correct check digit.
+ */
+export function isValidGtin(code: string): boolean {
+  if (!/^(\d{8}|\d{12}|\d{13}|\d{14})$/.test(code)) return false;
+  const digits = code.split('').map(Number);
+  const check = digits.pop()!;
+  const sum = digits.reverse().reduce((acc, d, i) => acc + d * (i % 2 === 0 ? 3 : 1), 0);
+  return (10 - (sum % 10)) % 10 === check;
+}
+
 /** Søk i Open Food Facts (navn, merke eller strekkode). Kaster ved nettverksfeil. */
 export async function searchOff(query: string, fetcher: typeof fetch = fetch): Promise<FoodItem[]> {
   const q = query.trim();

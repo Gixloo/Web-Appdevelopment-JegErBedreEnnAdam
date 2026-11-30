@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { forGrams, isBarcode, loadMvt, offItem, searchMvt, searchOff, type MvtRow } from './foodSearch';
+import { forGrams, isBarcode, isValidGtin, loadMvt, offItem, searchMvt, searchOff, type MvtRow } from './foodSearch';
 
 const rows: MvtRow[] = [
   ['1', 'Banankake', 'Cake, with banana', 309, 5.7, 45.6, 11.2, [['porsjon', 'portion', 80]]],
@@ -78,5 +78,17 @@ describe('Open Food Facts', () => {
     expect(isBarcode('7039 0100 19804')).toBe(true);
     expect((await searchOff('7039010019804', fake))[0].name).toBe('Grandiosa');
     expect(calls[1]).toContain('world.openfoodfacts.org/api/v2/product/7039010019804.json');
+  });
+});
+
+describe('strekkoder fra kameraet', () => {
+  it('accepts real barcodes and rejects misreads', () => {
+    expect(isValidGtin('7039010019804')).toBe(true); // Grandiosa (EAN-13)
+    expect(isValidGtin('7038010009457')).toBe(true);
+    expect(isValidGtin('96385074')).toBe(true); // EAN-8
+    expect(isValidGtin('036000291452')).toBe(true); // UPC-A
+    expect(isValidGtin('7039010019805')).toBe(false); // feil kontrollsiffer
+    expect(isValidGtin('12345')).toBe(false);
+    expect(isValidGtin('70390100198O4')).toBe(false);
   });
 });
