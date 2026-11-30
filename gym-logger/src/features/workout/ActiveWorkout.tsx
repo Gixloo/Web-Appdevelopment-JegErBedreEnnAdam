@@ -117,7 +117,6 @@ export function ActiveWorkout({ workout }: { workout: Workout }) {
 
   return (
     <Page
-      brand
       title={
         <label className="flex min-w-0 items-center gap-1.5">
           <input
@@ -163,16 +162,6 @@ export function ActiveWorkout({ workout }: { workout: Workout }) {
         />
       ) : (
         <div className="flex flex-col gap-3">
-          {wes.length > 1 && (
-            <button
-              type="button"
-              onClick={() => setReordering(true)}
-              className="-mb-1 ml-auto flex min-h-9 items-center gap-1.5 px-1 text-sm font-medium text-muted"
-            >
-              <span aria-hidden="true">≡</span>
-              {t('Endre rekkefølge', 'Reorder')}
-            </button>
-          )}
           {wes.map((we, i) => (
             <ExerciseCard
               key={we.id}
@@ -189,9 +178,18 @@ export function ActiveWorkout({ workout }: { workout: Workout }) {
         </div>
       )}
 
-      <Button full icon="plus" variant="secondary" className="mt-4 min-h-14 border-accent/50 text-accent" onClick={() => setPicker(true)}>
-        {t('Legg til øvelse', 'Add exercise')}
-      </Button>
+      {/* Legg til og endre rekkefølge som to stille tekstknapper nederst. Two quiet text buttons at the bottom. */}
+      <div className="mt-4 flex items-center justify-between border-t border-line pt-3">
+        <button type="button" className="flex min-h-11 items-center gap-1.5 font-medium" onClick={() => setPicker(true)}>
+          <Icon name="plus" size={18} />
+          {t('Legg til øvelse', 'Add exercise')}
+        </button>
+        {wes.length > 1 && (
+          <button type="button" onClick={() => setReordering(true)} className="min-h-11 text-sm text-muted underline underline-offset-4">
+            {t('Endre rekkefølge', 'Reorder')}
+          </button>
+        )}
+      </div>
 
       <ReorderSheet open={reordering} onClose={() => setReordering(false)} workoutId={workout.id} wes={wes} exMap={exMap} />
 
