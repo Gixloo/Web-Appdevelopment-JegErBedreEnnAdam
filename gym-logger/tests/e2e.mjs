@@ -1665,8 +1665,12 @@ try {
     .getByRole('button', { name: /^Havregryn\s*369 kcal/ })
     .click();
   await dialog().getByRole('button', { name: '1 desiliter (40 g)' }).click();
-  assert.equal(await dialog().getByLabel('kcal', { exact: true }).inputValue(), '148', '40 g havregryn = 148 kcal');
-  assert.equal(await dialog().getByLabel('Hva spiste du?').inputValue(), 'Havregryn, 40 g');
+  // Valgt matvare: mengden regner ut kalorier (feltene for egen mat er skjult). Picked food: the amount sets the calories.
+  await dialog()
+    .locator('[data-food-picked]')
+    .getByText(/^148 kcal$/)
+    .waitFor(); // 40 g havregryn
+  assert.equal(await dialog().getByLabel('Hva spiste du?').count(), 0, 'feltene for egen mat er skjult når en matvare er valgt');
   await shot('kalorier-sok');
   await dialog().getByRole('button', { name: 'Fjern valgt matvare' }).click();
   await dialog().getByLabel('Søk etter mat').fill('grandiosa');
@@ -1678,7 +1682,10 @@ try {
     .getByRole('list', { name: 'Open Food Facts' })
     .getByRole('button', { name: /Grandiosa Original/ })
     .click();
-  assert.equal(await dialog().getByLabel('kcal', { exact: true }).inputValue(), '717', 'én porsjon (300 g) Grandiosa');
+  await dialog()
+    .locator('[data-food-picked]')
+    .getByText(/^717 kcal$/)
+    .waitFor(); // én porsjon (300 g) Grandiosa
   assert.equal(offCalls, 1);
   await dialog().getByRole('button', { name: 'Fjern valgt matvare' }).click();
   await dialog().getByLabel('Søk etter mat').fill('havregryn');
