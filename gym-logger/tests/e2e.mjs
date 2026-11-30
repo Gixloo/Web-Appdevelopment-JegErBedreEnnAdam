@@ -1897,6 +1897,7 @@ try {
   await ebtn('Continue').click();
   await ep.getByRole('radio', { name: /^3/ }).click();
   await ebtn('Continue').click();
+  await ebtn('No, just training').click();
   await ebtn('Continue').click();
   await ep.getByRole('radio', { name: /^Full body A\/B / }).click();
   await ebtn('Start training').click();
