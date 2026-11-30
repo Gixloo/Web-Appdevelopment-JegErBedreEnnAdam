@@ -77,7 +77,7 @@ async function signUp(name, email, password) {
   await page.getByText(new RegExp(`^Hei, ${name}$`)).waitFor();
 }
 
-async function onboard({ goal, perWeek, sex, program }, shots = false) {
+async function onboard({ goal, perWeek, sex, program, calories = false }, shots = false) {
   if (shots) await shot('oppstart-navn');
   await btn('Fortsett').click();
   await page.getByRole('radio', { name: new RegExp(goal) }).click();
@@ -86,6 +86,7 @@ async function onboard({ goal, perWeek, sex, program }, shots = false) {
   await page.getByRole('radio', { name: new RegExp(`^${perWeek}`) }).click();
   await btn('Fortsett').click();
   if (sex) await btn(sex, { exact: true }).click();
+  await btn(calories ? 'Ja, tell kalorier' : 'Nei, bare trening').click();
   if (shots) await shot('oppstart-om-deg');
   await btn('Fortsett').click();
   await page
@@ -1513,22 +1514,54 @@ try {
   await page.reload();
   await page.getByRole('heading', { name: 'Dine rutiner' }).waitFor();
   await shot('hjem-rutiner');
-  // 8c. Kalorier: Start-arket har både økt og kalorier; logg mat, sett mål, se dagboka og Hjem
+  // 8c. Kalorier er valgfritt. Hovedbrukeren sa nei i oppstarten: ingen kalorier under Start eller på Hjem.
   await page.getByRole('navigation').getByRole('button', { name: 'Start økt' }).click();
-  await dialog().getByRole('tab', { name: 'Kalorier' }).click();
+  await dialog().getByRole('button', { name: 'Tom økt' }).waitFor();
+  assert.equal(await page.locator('[data-start-choice]').count(), 0, 'Start viser ikke kalorier når det er av');
+  await dialog().getByRole('button', { name: 'Lukk' }).last().click();
+  await page.getByRole('dialog').waitFor({ state: 'detached' });
+  assert.equal(await page.locator('[data-home-food]').count(), 0, 'Hjem viser ikke kalorier når det er av');
+  // Som en bruker fra før 2.0 (ikke spurt): spørsmålet kommer én gang. Like an existing user who was never asked.
+  await page.evaluate(async () => {
+    for (const d of await indexedDB.databases()) {
+      if (!d.name?.startsWith('gym-')) continue;
+      await new Promise((resolve, reject) => {
+        const req = indexedDB.open(d.name);
+        req.onerror = reject;
+        req.onsuccess = () => {
+          const tx = req.result.transaction('kv', 'readwrite');
+          tx.objectStore('kv').delete('calories');
+          tx.oncomplete = () => {
+            req.result.close();
+            resolve();
+          };
+        };
+      });
+    }
+  });
+  await page.reload();
+  await page.getByRole('heading', { name: 'Vil du telle kalorier?' }).waitFor();
+  await shot('kalorier-sporsmal');
+  await btn('Ja, bruk kaloridagbok').click();
+  await page.getByRole('heading', { name: 'Kalorier', exact: true }).waitFor();
+  // Start har nå «Kalorier», som åpner kaloridagboka
+  await page.getByRole('navigation').getByRole('link', { name: 'Hjem' }).click();
+  await page.locator('[data-home-food]').waitFor();
+  await page.getByRole('navigation').getByRole('button', { name: 'Start økt' }).click();
+  await shot('start-kalorier');
+  await dialog().locator('[data-start-choice]').getByRole('button', { name: 'Kalorier' }).click();
+  await page.getByRole('heading', { name: 'Kalorier', exact: true }).waitFor();
+  // Søk er hovedveien; «Egendefinert» for egen mat
+  await btn('Legg til mat').click();
+  await dialog().getByLabel('Søk etter mat').waitFor();
+  assert.equal(await dialog().getByLabel('Hva spiste du?').count(), 0, 'feltene for egen mat er skjult bak «Egendefinert»');
+  await dialog().getByRole('button', { name: 'Egendefinert' }).click();
   await dialog().getByLabel('Hva spiste du?').fill('Havregrøt');
   await dialog().getByLabel('kcal').fill('350');
   await dialog().getByLabel('Protein (g)').fill('12');
   await dialog().getByRole('radio', { name: 'Frokost' }).click();
+  await shot('kalorier-egendefinert');
   await dialog().getByRole('button', { name: 'Legg til', exact: true }).click();
-  await page.getByText('Lagt til i kaloridagboka').waitFor();
-  await dialog().locator('[data-food-summary]').getByText(/^350/).waitFor();
-  await shot('start-kalorier');
-  await dialog().getByRole('tab', { name: 'Økt' }).click();
-  await dialog().getByRole('button', { name: 'Tom økt' }).waitFor();
-  await dialog().getByRole('tab', { name: 'Kalorier' }).click();
-  await btn('Åpne kaloridagboka').click();
-  await page.getByRole('heading', { name: 'Kalorier', exact: true }).waitFor();
   await page.getByRole('region', { name: 'Frokost' }).getByText('Havregrøt').waitFor();
   await btn('Mål for kalorier').click();
   await dialog().getByLabel('kcal').fill('2500');

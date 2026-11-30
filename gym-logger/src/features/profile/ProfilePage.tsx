@@ -58,6 +58,9 @@ export function ProfilePage() {
       <SectionTitle>RepGrade Coach</SectionTitle>
       <CoachSection />
 
+      <SectionTitle>{t('Kalorier', 'Calories')}</SectionTitle>
+      <CaloriesSection />
+
       <div className="mt-4 empty:hidden">
         <InstallHint />
       </div>
@@ -332,6 +335,28 @@ function CoachSection() {
           'Coach sets up your program from your goal, days per week and experience, and builds each workout for you: heavier when you are ready, lighter when you stall, and new accessory exercises every 5 weeks. You always see what changed and can undo it. Today’s workout shows on Home.',
         )}
       </p>
+    </div>
+  );
+}
+
+/** Kaloridagboka av og på (lokal innstilling). Turn the calorie diary on and off. */
+function CaloriesSection() {
+  const on = useSetting('calories');
+  const navigate = useNavigate();
+  return (
+    <div data-calories-setting>
+      <Toggle label={t('Bruk kaloridagbok', 'Use calorie diary')} checked={on === true} onChange={(v) => void setSetting('calories', v)} />
+      <p className="pb-2 text-sm text-pencil">
+        {t(
+          'Logg mat med søk i Matvaretabellen og Open Food Facts, sett et mål for dagen, og se kaloriene på Hjem og under Start. Av: alt om kalorier skjules, men det du har logget blir liggende.',
+          'Log food by searching Matvaretabellen and Open Food Facts, set a daily goal, and see your calories on Home and under Start. Off: everything about calories is hidden, but what you logged is kept.',
+        )}
+      </p>
+      {on === true && (
+        <button type="button" className="pb-2 text-sm underline underline-offset-4" onClick={() => navigate('/food')}>
+          {t('Åpne kaloridagboka', 'Open calorie diary')}
+        </button>
+      )}
     </div>
   );
 }

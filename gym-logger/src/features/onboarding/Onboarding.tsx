@@ -37,6 +37,8 @@ export function Onboarding({ user }: { user: AuthUser }) {
   const [bodyweight, setBodyweight] = useState('');
   const [sex, setSex] = useState<Sex | null>(null);
   const [consent, setConsent] = useState(false);
+  // Kaloridagbok: må velges ja eller nei i steg 3. Calorie diary: yes or no, chosen in step 3.
+  const [calories, setCalories] = useState<boolean | null>(null);
   const [legacy, setLegacy] = useState(0);
   const [moveLegacy, setMoveLegacy] = useState(true);
   // Valgt program; null = følg anbefalingen til brukeren velger selv.
@@ -50,6 +52,7 @@ export function Onboarding({ user }: { user: AuthUser }) {
   const finish = async () => {
     setBusy(true);
     await setSetting('unit', unit);
+    await setSetting('calories', calories === true);
     if (legacy > 0 && moveLegacy) await importLegacy(db);
     await db.kv.put({ key: IMPORT_OFFER_KEY, value: now() });
     if (program !== 'none') await applyProgram(program, goal);
@@ -72,7 +75,7 @@ export function Onboarding({ user }: { user: AuthUser }) {
   };
 
   const program = picked ?? (goal === 'own' ? 'none' : recommendedProgramId(perWeek, experience, goal));
-  const canNext = step !== 0 || name.trim().length > 0;
+  const canNext = (step !== 0 || name.trim().length > 0) && (step !== 3 || calories !== null);
 
   return (
     <div className="pt-safe pb-safe mx-auto flex min-h-full max-w-xl flex-col px-5">
@@ -211,6 +214,21 @@ export function Onboarding({ user }: { user: AuthUser }) {
               />
             </label>
             <SexPicker value={sex} onChange={setSex} />
+            <h3 className="mt-6 mb-1 text-sm font-semibold text-muted">{t('Vil du telle kalorier?', 'Do you want to count calories?')}</h3>
+            <p className="mb-2 text-sm text-faint">
+              {t(
+                'En kaloridagbok med søk i Matvaretabellen og Open Food Facts. Du kan endre det senere under Profil.',
+                'A calorie diary with search in Matvaretabellen and Open Food Facts. You can change this later under Profile.',
+              )}
+            </p>
+            <div className="flex gap-2" role="radiogroup" aria-label={t('Kaloridagbok', 'Calorie diary')}>
+              <Chip active={calories === true} onClick={() => setCalories(true)}>
+                {t('Ja, tell kalorier', 'Yes, count calories')}
+              </Chip>
+              <Chip active={calories === false} onClick={() => setCalories(false)}>
+                {t('Nei, bare trening', 'No, just training')}
+              </Chip>
+            </div>
             {user.kind === 'cloud' && <HealthConsent checked={consent} onChange={setConsent} />}
           </Step>
         )}

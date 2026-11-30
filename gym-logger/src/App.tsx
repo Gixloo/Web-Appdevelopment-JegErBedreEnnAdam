@@ -51,6 +51,7 @@ import { ChallengePage } from './features/social/ChallengePage';
 import { InboxPage } from './features/social/InboxPage';
 import { InboxPoller, resetInbox } from './social/inbox';
 import { AccountTypePrompt } from './features/social/AccountTypePrompt';
+import { CaloriesPrompt } from './features/food/CaloriesPrompt';
 import { SuggestionsNotice } from './features/social/SuggestionsNotice';
 import { StrengthSync } from './social/StrengthSync';
 import { ActivitySync } from './social/ActivitySync';
@@ -167,6 +168,7 @@ function SignedIn({ user }: { user: AuthUser }) {
     <>
       <AfterUpdateNews />
       <AccountTypePrompt />
+      <CaloriesPrompt />
       {socialMode && socialAvailable(user) && (
         <>
           <StrengthSync />

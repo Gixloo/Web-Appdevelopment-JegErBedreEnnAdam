@@ -10,31 +10,16 @@ import { exerciseName } from '../../lib/exerciseName';
 import { dateShort, fromDateTimeInputs, toDateInput } from '../../lib/format';
 import { buzz } from '../../lib/haptics';
 import { useSetting } from '../../lib/settings';
-import { foodForDay, totals } from '../../db/repo';
 import type { Routine, RoutineExercise, Workout } from '../../db/types';
-import { showToast } from '../../components/toast';
-import { DaySummary } from '../food/DaySummary';
-import { FoodForm } from '../food/FoodForm';
 import { t } from '../../i18n';
 
-type Tab = 'workout' | 'food';
 let open = false;
-let tab: Tab = 'workout';
 const listeners = new Set<() => void>();
-const emit = () => listeners.forEach((l) => l());
 const set = (v: boolean) => {
   open = v;
-  emit();
+  listeners.forEach((l) => l());
 };
-const setTab = (v: Tab) => {
-  tab = v;
-  emit();
-};
-/** Åpner Start-arket, på økt (standard) eller kalorier. Opens the Start sheet on workouts or calories. */
-export const openStartSheet = (on: Tab = 'workout') => {
-  tab = on;
-  set(true);
-};
+export const openStartSheet = () => set(true);
 
 interface StartData {
   routines: { r: Routine; items: RoutineExercise[] }[];
@@ -51,13 +36,7 @@ export function StartSheet() {
     },
     () => open,
   );
-  const current = useSyncExternalStore(
-    (l) => {
-      listeners.add(l);
-      return () => listeners.delete(l);
-    },
-    () => tab,
-  );
+  const calories = useSetting('calories');
   const navigate = useNavigate();
   const exMap = useExerciseMap();
   const data: StartData | undefined = useLiveQuery(async () => {
@@ -76,57 +55,28 @@ export function StartSheet() {
 
   return (
     <Sheet open={isOpen} onClose={() => set(false)} title={t('Start', 'Start')}>
-      {/* Start: økt eller kalorier. Start: a workout or calories. */}
-      <div
-        role="tablist"
-        aria-label={t('Hva vil du logge?', 'What do you want to log?')}
-        className="mb-4 grid grid-cols-2 rounded-xl border border-line p-1"
-      >
-        {(
-          [
-            ['workout', t('Økt', 'Workout'), 'dumbbell'],
-            ['food', t('Kalorier', 'Calories'), 'flame'],
-          ] as const
-        ).map(([id, label, icon]) => (
+      {/* Start: økt, eller kalorier (åpner kaloridagboka) for dem som har slått det på. */}
+      {calories === true && (
+        <div className="mb-4 grid grid-cols-2 rounded-xl border border-line p-1" data-start-choice>
+          <span className="flex min-h-10 items-center justify-center gap-2 rounded-lg bg-ink font-semibold text-bg" aria-current="true">
+            <Icon name="dumbbell" size={18} />
+            {t('Økt', 'Workout')}
+          </span>
           <button
-            key={id}
             type="button"
-            role="tab"
-            aria-selected={current === id}
-            onClick={() => setTab(id)}
-            className={`flex min-h-10 items-center justify-center gap-2 rounded-lg font-semibold ${current === id ? 'bg-ink text-bg' : 'text-muted'}`}
+            onClick={() => {
+              set(false);
+              navigate('/food');
+            }}
+            className="flex min-h-10 items-center justify-center gap-2 rounded-lg font-semibold text-muted active:bg-raised"
           >
-            <Icon name={icon} size={18} />
-            {label}
+            <Icon name="flame" size={18} />
+            {t('Kalorier', 'Calories')}
           </button>
-        ))}
-      </div>
-      {current === 'food' ? (
-        <FoodTab
-          onOpenDiary={() => {
-            set(false);
-            navigate('/food');
-          }}
-        />
-      ) : (
-        <WorkoutTab data={data} exMap={exMap} go={go} close={() => set(false)} />
+        </div>
       )}
+      <WorkoutTab data={data} exMap={exMap} go={go} close={() => set(false)} />
     </Sheet>
-  );
-}
-
-function FoodTab({ onOpenDiary }: { onOpenDiary: () => void }) {
-  const today = toDateInput(new Date());
-  const goal = useSetting('foodGoal');
-  const entries = useLiveQuery(() => foodForDay(today), [today], []);
-  return (
-    <div className="flex flex-col gap-4" data-start-food>
-      <DaySummary sum={totals(entries)} goal={goal} />
-      <FoodForm date={today} onDone={() => showToast(t('Lagt til i kaloridagboka', 'Added to your calorie diary'))} />
-      <button type="button" className="py-2 text-center font-medium text-accent" onClick={onOpenDiary}>
-        {t('Åpne kaloridagboka', 'Open calorie diary')}
-      </button>
-    </div>
   );
 }
 

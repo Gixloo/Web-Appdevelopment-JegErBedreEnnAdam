@@ -35,6 +35,8 @@ export interface Settings {
   coachUndo: string[];
   /** Mål i kaloridagboka (kcal og gram protein per dag). null = ikke satt. */
   foodGoal: { kcal: number; protein: number | null } | null;
+  /** Kaloridagbok på eller av. null = ikke spurt ennå (spørres i oppstarten, eller én gang for eksisterende brukere). */
+  calories: boolean | null;
 }
 
 export const DEFAULTS: Settings = {
@@ -56,6 +58,7 @@ export const DEFAULTS: Settings = {
   coach: null,
   coachUndo: [],
   foodGoal: null,
+  calories: null,
 };
 
 export async function toggleFavorite(exerciseId: string) {

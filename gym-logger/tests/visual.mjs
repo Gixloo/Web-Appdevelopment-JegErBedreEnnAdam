@@ -97,7 +97,7 @@ function demoBackup() {
       updated_at: iso(FIXED - d * DAY),
       deleted: 0,
     });
-  return { app: 'repgrade', version: 2, exported_at: iso(FIXED), tables, kv: [] };
+  return { app: 'repgrade', version: 2, exported_at: iso(FIXED), tables, kv: [{ key: 'calories', value: false }] };
 }
 
 const browser = await chromium.launch();

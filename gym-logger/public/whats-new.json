@@ -12,8 +12,8 @@
     },
     {
       "icon": "flame",
-      "nb": "Kaloridagbok: trykk Start og velg «Kalorier». Søk blant 2100 matvarer fra Matvaretabellen, eller ferdigvarer og strekkoder i Open Food Facts, velg mengde, og se dagen mot målet ditt på Hjem",
-      "en": "Calorie diary: tap Start and choose “Calories”. Search 2,100 foods from Matvaretabellen, or packaged food and barcodes in Open Food Facts, pick an amount and see your day against your goal on Home"
+      "nb": "Kaloridagbok (valgfritt): søk blant 2100 matvarer fra Matvaretabellen eller ferdigvarer i Open Food Facts, eller legg inn din egen. Slå av og på under Profil → Kalorier",
+      "en": "Calorie diary (optional): search 2,100 foods from Matvaretabellen or packaged food in Open Food Facts, or add your own. Turn it on or off under Profile → Calories"
     },
     {
       "icon": "list",
