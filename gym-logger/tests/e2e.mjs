@@ -1468,6 +1468,7 @@ try {
   await ppl.getByRole('button', { name: /^Push \/ Pull \/ Bein ×2/ }).click();
   await ppl.getByRole('heading', { name: 'Push B', exact: true }).waitFor();
   await btn('Mappevalg: Beindager', { exact: true }).click();
+  await shot('rutiner-mappevalg');
   await btn('Gi nytt navn').click();
   await page.getByLabel('Navn på mappen').fill('Bein');
   await btn('Lagre').click();
@@ -1532,6 +1533,7 @@ try {
   await btn('Mål for kalorier').click();
   await dialog().getByLabel('kcal').fill('2500');
   await dialog().getByLabel('Protein (g)').fill('150');
+  await shot('kalorier-mal');
   await btn('Lagre mål').click();
   await page.getByRole('progressbar', { name: 'Kalorier i dag' }).waitFor();
   await btn('Legg til mat').click();
@@ -1583,6 +1585,8 @@ try {
   });
   await btn('Legg til mat').click();
   await dialog().getByLabel('Søk etter mat').fill('havregryn');
+  await dialog().getByRole('list', { name: 'Matvaretabellen' }).waitFor();
+  await shot('kalorier-matvaretabellen');
   await dialog()
     .getByRole('list', { name: 'Matvaretabellen' })
     .getByRole('button', { name: /^Havregryn\s*369 kcal/ })
@@ -1595,6 +1599,8 @@ try {
   await dialog().getByLabel('Søk etter mat').fill('grandiosa');
   assert.equal(offCalls, 0, 'ingenting sendes til Open Food Facts før du ber om det');
   await dialog().getByRole('button', { name: 'Søk i Open Food Facts (ferdigvarer)' }).click();
+  await dialog().getByRole('list', { name: 'Open Food Facts' }).waitFor();
+  await shot('kalorier-open-food-facts');
   await dialog()
     .getByRole('list', { name: 'Open Food Facts' })
     .getByRole('button', { name: /Grandiosa Original/ })
@@ -1616,6 +1622,8 @@ try {
   await page.unroute('https://search.openfoodfacts.org/**');
   await page.getByRole('navigation').getByRole('link', { name: 'Hjem' }).click();
   await page.locator('[data-home-food]').getByText(/^921/).waitFor(); // 700 + 221
+  await page.locator('[data-home-food]').evaluate((el) => el.scrollIntoView({ block: 'center' }));
+  await shot('hjem-kalorier');
   await page.getByRole('navigation').getByRole('link', { name: 'Profil' }).click();
   await page.getByText('Medlem siden').waitFor();
   // Tilbake til 3 økter i uka, som resten av testen forventer.
