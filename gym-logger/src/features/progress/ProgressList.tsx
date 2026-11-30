@@ -1,8 +1,8 @@
 import { useMemo, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { db } from '../../db/dexie';
-import { Chip, EmptyState, Page, SectionTitle } from '../../components/ui';
+import { Chip, EmptyState, Page } from '../../components/ui';
 import { BarTrend } from '../../components/charts';
 import { Icon } from '../../components/Icon';
 import { useExerciseMap } from '../workout/ExercisePicker';
@@ -15,11 +15,14 @@ import { kindOf } from '../../lib/kinds';
 import { type ExerciseKind, type WorkoutSet } from '../../db/types';
 import { exerciseName } from '../../lib/exerciseName';
 import { t } from '../../i18n';
+import { isRanked } from '../../lib/strength';
 import { ProgressTabs } from './ProgressTabs';
 import { BodyAndRecords } from './BodyAndRecords';
 import { BarbellSpine } from './BarbellSpine';
 
 type View = 'volume' | 'workouts';
+/** Fanene på Fremgang. The tabs on Progress. */
+type Tab = 'overview' | 'main' | 'all';
 
 /** Nøkkeltallet som vises per øvelse i lista, tilpasset øvelsestypen. */
 function bestFor(kind: ExerciseKind, list: WorkoutSet[], unit: 'kg' | 'lbs') {
@@ -42,6 +45,10 @@ export function ProgressList() {
   const exMap = useExerciseMap();
   const [group, setGroup] = useState<string | null>(null);
   const [view, setView] = useState<View>('volume');
+  // Fanen ligger i adressen (?vis=hoved), så «Tilbake» fra en øvelse kommer til samme fane.
+  const [params, setParams] = useSearchParams();
+  const tab: Tab = params.get('vis') === 'hoved' ? 'main' : params.get('vis') === 'alle' ? 'all' : 'overview';
+  const setTab = (v: Tab) => setParams(v === 'overview' ? {} : { vis: v === 'main' ? 'hoved' : 'alle' }, { replace: true });
   const data = useLiveQuery(async () => {
     const sets = (await db.sets.toArray()).filter((s) => !s.deleted && countsAsWork(s));
     const workouts = await db.workouts.toArray();
@@ -72,9 +79,9 @@ export function ProgressList() {
         sessions: new Set(list.map((s) => s.workout_id)).size,
         best: bestFor(kindOf(id), list, unit),
       }))
-      .filter((r) => r.exercise && (!group || r.exercise.muscle_group === group))
+      .filter((r) => r.exercise && (tab === 'main' ? isRanked(r.id) : !group || r.exercise.muscle_group === group))
       .sort((a, b) => (a.last < b.last ? 1 : -1));
-  }, [inPeriod, exMap, group, unit]);
+  }, [inPeriod, exMap, group, unit, tab]);
 
   const groups = useMemo(
     () => [...new Set(sets.map((s) => exMap.get(s.exercise_id)?.muscle_group).filter(Boolean))] as string[],
@@ -84,18 +91,47 @@ export function ProgressList() {
   return (
     <Page title={t('Fremgang', 'Progress')}>
       <ProgressTabs />
-      <BarbellSpine />
-      <Link to="/bodyweight" className="mb-4 flex items-center gap-3 border-y border-line py-3 active:bg-raised">
-        <span className="flex-1">
-          <span className="block">{t('Kroppsvekt', 'Bodyweight')}</span>
-          <span className="block text-sm text-pencil">
-            {data?.bw
-              ? `${t('Sist', 'Last')}: ${num(toDisplay(data.bw.weight_kg, unit))} ${unit}, ${dateShort(data.bw.date)}`
-              : t('Ikke logget ennå', 'Not logged yet')}
-          </span>
-        </span>
-        <Icon name="chevron" size={18} className="text-faint" />
-      </Link>
+      <div
+        role="tablist"
+        aria-label={t('Vis', 'Show')}
+        className="mb-4 grid grid-cols-3 rounded-xl border border-line p-1"
+        data-progress-tabs
+      >
+        {(
+          [
+            ['overview', t('Oversikt', 'Overview')],
+            ['main', t('Hovedløft', 'Main lifts')],
+            ['all', t('Alle øvelser', 'All exercises')],
+          ] as const
+        ).map(([id, label]) => (
+          <button
+            key={id}
+            type="button"
+            role="tab"
+            aria-selected={tab === id}
+            onClick={() => setTab(id)}
+            className={`min-h-10 rounded-lg text-sm font-semibold ${tab === id ? 'bg-ink text-bg' : 'text-muted'}`}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+      {tab === 'overview' && (
+        <>
+          <BarbellSpine />
+          <Link to="/bodyweight" className="mb-4 flex items-center gap-3 border-y border-line py-3 active:bg-raised">
+            <span className="flex-1">
+              <span className="block">{t('Kroppsvekt', 'Bodyweight')}</span>
+              <span className="block text-sm text-pencil">
+                {data?.bw
+                  ? `${t('Sist', 'Last')}: ${num(toDisplay(data.bw.weight_kg, unit))} ${unit}, ${dateShort(data.bw.date)}`
+                  : t('Ikke logget ennå', 'Not logged yet')}
+              </span>
+            </span>
+            <Icon name="chevron" size={18} className="text-faint" />
+          </Link>
+        </>
+      )}
 
       {data && sets.length === 0 ? (
         <EmptyState
@@ -114,7 +150,7 @@ export function ProgressList() {
           <div>
             <div className="mb-2 flex items-center justify-between gap-2">
               <h2 className="text-sm text-muted">{rangeLabel(range)}</h2>
-              <div className="flex gap-1.5">
+              <div className={`flex gap-1.5 ${tab === 'overview' ? '' : 'hidden'}`}>
                 <Chip active={view === 'volume'} onClick={() => setView('volume')}>
                   {t('Volum', 'Volume')}
                 </Chip>
@@ -123,53 +159,68 @@ export function ProgressList() {
                 </Chip>
               </div>
             </div>
-            <BarTrend
-              data={series.map((w) => ({ x: w.x, y: view === 'volume' ? Math.round(toDisplay(w.volume, unit)) : w.workouts }))}
-              label={view === 'volume' ? `${t('Volum', 'Volume')} ${perBucket}` : `${t('Økter', 'Workouts')} ${perBucket}`}
-              unit={view === 'volume' ? unit : t('økter', 'workouts')}
-            />
+            {tab === 'overview' && (
+              <BarTrend
+                data={series.map((w) => ({ x: w.x, y: view === 'volume' ? Math.round(toDisplay(w.volume, unit)) : w.workouts }))}
+                label={view === 'volume' ? `${t('Volum', 'Volume')} ${perBucket}` : `${t('Økter', 'Workouts')} ${perBucket}`}
+                unit={view === 'volume' ? unit : t('økter', 'workouts')}
+              />
+            )}
           </div>
 
-          <BodyAndRecords range={range} />
+          {tab === 'overview' && <BodyAndRecords range={range} />}
 
-          <SectionTitle>
-            {t('Øvelser', 'Exercises')} · {rangeLabel(range).toLowerCase()}
-          </SectionTitle>
-          {rows.length === 0 && (
-            <p className="text-sm text-muted">{t('Ingen øvelser i denne perioden.', 'No exercises in this period.')}</p>
-          )}
-          {groups.length > 1 && (
-            <div className="-mx-4 mb-3 flex gap-2 overflow-x-auto px-4 pb-1">
-              <Chip active={!group} onClick={() => setGroup(null)}>
-                {t('Alle', 'All')}
-              </Chip>
-              {groups.map((g) => (
-                <Chip key={g} active={group === g} onClick={() => setGroup(group === g ? null : g)}>
-                  {g}
-                </Chip>
-              ))}
-            </div>
-          )}
-          <ul className="divide-y divide-rule">
-            {rows.map((r) => (
-              <li key={r.id}>
-                <button type="button" className="w-full text-left" onClick={() => navigate(`/exercise/${r.id}`)}>
-                  <div className="flex items-center gap-3 py-3">
-                    <div className="min-w-0 flex-1">
-                      <div className="truncate">{exerciseName(r.exercise)}</div>
-                      <div className="text-sm text-pencil">
-                        {plural(r.sessions, t('økt', 'workout'), t('økter', 'workouts'))} · {t('sist', 'last')} {dateShort(r.last)}
+          {tab !== 'overview' && (
+            <>
+              {tab === 'main' && (
+                <p className="mb-2 text-sm text-pencil">
+                  {t(
+                    'Løftene som teller i styrkenivået ditt, med beste beregnede 1RM i perioden.',
+                    'The lifts that count toward your strength level, with your best estimated 1RM in the period.',
+                  )}
+                </p>
+              )}
+              {rows.length === 0 && (
+                <p className="text-sm text-muted">
+                  {tab === 'main'
+                    ? t('Ingen hovedløft i denne perioden. Prøv et lengre tidsrom.', 'No main lifts in this period. Try a longer range.')
+                    : t('Ingen øvelser i denne perioden.', 'No exercises in this period.')}
+                </p>
+              )}
+              {tab === 'all' && groups.length > 1 && (
+                <div className="-mx-4 mb-3 flex gap-2 overflow-x-auto px-4 pb-1">
+                  <Chip active={!group} onClick={() => setGroup(null)}>
+                    {t('Alle', 'All')}
+                  </Chip>
+                  {groups.map((g) => (
+                    <Chip key={g} active={group === g} onClick={() => setGroup(group === g ? null : g)}>
+                      {g}
+                    </Chip>
+                  ))}
+                </div>
+              )}
+              <ul className="divide-y divide-rule">
+                {rows.map((r) => (
+                  <li key={r.id}>
+                    <button type="button" className="w-full text-left" onClick={() => navigate(`/exercise/${r.id}`)}>
+                      <div className="flex items-center gap-3 py-3">
+                        <div className="min-w-0 flex-1">
+                          <div className="truncate">{exerciseName(r.exercise)}</div>
+                          <div className="text-sm text-pencil">
+                            {plural(r.sessions, t('økt', 'workout'), t('økter', 'workouts'))} · {t('sist', 'last')} {dateShort(r.last)}
+                          </div>
+                        </div>
+                        <div className="text-right">
+                          <div className="font-num text-lg">{r.best.value}</div>
+                          <div className="text-[11px] text-pencil">{r.best.label}</div>
+                        </div>
                       </div>
-                    </div>
-                    <div className="text-right">
-                      <div className="font-num text-lg">{r.best.value}</div>
-                      <div className="text-[11px] text-pencil">{r.best.label}</div>
-                    </div>
-                  </div>
-                </button>
-              </li>
-            ))}
-          </ul>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
         </>
       )}
     </Page>

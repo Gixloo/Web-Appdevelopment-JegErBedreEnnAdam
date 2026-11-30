@@ -5,7 +5,9 @@ import {
   alternativesFor,
   coachPlan,
   coachProgram,
+  coachProgramPlan,
   nextDayIndex,
+  orderedDays,
   progress,
   rotatedExercise,
   weeksSince,
@@ -35,6 +37,40 @@ describe('RepGrade Coach', () => {
     expect(nextDayIndex(p, [])).toBe(0);
     expect(nextDayIndex(p, [w('a', p.routines[0].name, 1), w('b', p.routines[1].name, 3), w('x', 'Egen økt', 4)])).toBe(2);
     expect(nextDayIndex(p, [w('a', p.routines[p.routines.length - 1].name, 1)])).toBe(0);
+  });
+
+  it('følger brukerens rekkefølge på dagene, og et valgt neste dag til den er gjort', () => {
+    const p = programById('ul4')!;
+    const [a, b, c, d] = p.routines.map((r) => r.name);
+    const order = [c, a, d, b];
+    expect(orderedDays(p, order).map((r) => r.name)).toEqual(order);
+    // Ukjente navn hoppes over, manglende dager legges bakerst
+    expect(orderedDays(p, ['Finnes ikke', d]).map((r) => r.name)).toEqual([d, a, b, c]);
+    // Etter c kommer a i brukerens rekkefølge
+    expect(nextDayIndex(p, [w('1', c, 1)], order)).toBe(1);
+    // Valgt neste dag gjelder til en økt med det navnet er ferdig etter valget
+    const choice = { day: b, at: '2026-03-02T00:00:00.000Z' };
+    expect(nextDayIndex(p, [w('1', c, 1)], order, choice)).toBe(3);
+    expect(nextDayIndex(p, [w('1', c, 1), w('2', b, 3)], order, choice)).toBe(0); // b er gjort: etter b kommer c
+  });
+
+  it('viser planen for alle dagene, med neste markert', () => {
+    const profile = { goal: 'hypertrophy' as const, weekly_target: 4, experience: 'intermediate' as const };
+    const all = coachProgramPlan({
+      profile,
+      since: '2026-03-01T00:00:00.000Z',
+      today: new Date('2026-03-05'),
+      workouts: [],
+      sets: [],
+      library: lib,
+    });
+    expect(all.days).toHaveLength(4);
+    expect(all.nextIndex).toBe(0);
+    expect(all.days.every((d) => d.exercises.length > 0)).toBe(true);
+    expect(
+      coachPlan({ profile, since: '2026-03-01T00:00:00.000Z', today: new Date('2026-03-05'), workouts: [], sets: [], library: lib })
+        .dayName,
+    ).toBe(all.days[0].dayName);
   });
 
   it('ny øvelse: ingen vekt, du velger selv', () => {

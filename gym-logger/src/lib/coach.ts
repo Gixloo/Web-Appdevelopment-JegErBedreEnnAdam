@@ -80,9 +80,36 @@ export function coachProgram(p: CoachProfile): Program {
   return programById(id)!;
 }
 
-/** Hvilken dag i programmet som står for tur: dagen etter siste ferdige økt med et av dagnavnene. */
-export function nextDayIndex(program: Program, workouts: CoachWorkout[]): number {
-  const names = program.routines.map((d) => d.name);
+/**
+ * Programdagene i brukerens rekkefølge. Ukjente navn i `order` hoppes over, og dager som mangler legges bakerst,
+ * så rekkefølgen tåler at programmet endres. Program days in the user's order.
+ */
+export function orderedDays(program: Program, order?: string[] | null): Program['routines'] {
+  const days = [...program.routines];
+  if (!order?.length) return days;
+  const pos = (name: string) => {
+    const i = order.indexOf(name);
+    return i < 0 ? order.length + days.findIndex((d) => d.name === name) : i;
+  };
+  return days.sort((a, b) => pos(a.name) - pos(b.name));
+}
+
+/** Brukerens valg av neste dag: gjelder til en økt med det navnet er fullført etter at valget ble gjort. */
+export interface NextChoice {
+  day: string;
+  at: string;
+}
+
+/**
+ * Hvilken dag som står for tur (indeks i `days`): brukerens valg hvis det fortsatt gjelder, ellers dagen etter
+ * siste ferdige økt med et av dagnavnene. Which day is next: the user's pick while it still applies, else the day after the last one.
+ */
+export function nextDayIndex(program: Program, workouts: CoachWorkout[], order?: string[] | null, choice?: NextChoice | null): number {
+  const names = orderedDays(program, order).map((d) => d.name);
+  if (choice && names.includes(choice.day)) {
+    const done = workouts.some((w) => w.ended_at && w.name === choice.day && w.started_at > choice.at);
+    if (!done) return names.indexOf(choice.day);
+  }
   const last = workouts.filter((w) => w.ended_at && names.includes(w.name)).sort((a, b) => (a.started_at < b.started_at ? 1 : -1))[0];
   if (!last) return 0;
   return (names.indexOf(last.name) + 1) % names.length;
@@ -165,19 +192,41 @@ export function progress(
   return { weight: top, reps, change: reps > minReps ? { kind: 'more-reps', from: minReps } : null };
 }
 
-/** Dagens økt fra Coach. */
-export function coachPlan(input: {
+export interface CoachInput {
   profile: CoachProfile;
   since: string;
   today: Date;
   workouts: CoachWorkout[];
   sets: CoachSet[];
   library: Exercise[];
-}): CoachPlan {
+  /** Brukerens rekkefølge på dagene (dagnavn). The user's order of days. */
+  order?: string[] | null;
+  /** Brukerens valg av neste dag. The user's pick of the next day. */
+  next?: NextChoice | null;
+}
+
+/** Dagens økt fra Coach. */
+export function coachPlan(input: CoachInput): CoachPlan {
+  const program = coachProgram(input.profile);
+  return planForDay(input, program, nextDayIndex(program, input.workouts, input.order, input.next));
+}
+
+/** Hele programmet: planen for hver dag i brukerens rekkefølge, og hvilken som står for tur. The whole program. */
+export function coachProgramPlan(input: CoachInput): { programId: string; programName: string; nextIndex: number; days: CoachPlan[] } {
+  const program = coachProgram(input.profile);
+  const days = orderedDays(program, input.order);
+  return {
+    programId: program.id,
+    programName: program.name,
+    nextIndex: nextDayIndex(program, input.workouts, input.order, input.next),
+    days: days.map((_, i) => planForDay(input, program, i)),
+  };
+}
+
+/** Planen for én dag (indeks i brukerens rekkefølge). The plan for one day. */
+function planForDay(input: CoachInput, program: Program, dayIndex: number): CoachPlan {
   const { profile, since, today, workouts, sets, library } = input;
-  const program = coachProgram(profile);
-  const dayIndex = nextDayIndex(program, workouts);
-  const day = program.routines[dayIndex];
+  const day = orderedDays(program, input.order)[dayIndex];
   const block = Math.floor(weeksSince(since, today) / ROTATION_WEEKS);
   const taken = day.exercises.map(([id]) => id);
   const exercises: PlannedExercise[] = day.exercises.map(([baseId, accessory]) => {

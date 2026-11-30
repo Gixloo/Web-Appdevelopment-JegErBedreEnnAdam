@@ -448,16 +448,29 @@ try {
   await page.getByText('Denne uka').waitFor();
   await shot('hjem-med-data');
 
+  // 5b1. Gjenta en tidligere økt (ikke bare forrige)
+  await btn('Start økt').click();
+  await dialog()
+    .getByRole('button', { name: /Gjenta en tidligere økt/ })
+    .click();
+  await dialog().locator('[data-repeat-earlier] li button').first().waitFor();
+  assert.ok((await dialog().locator('[data-repeat-earlier] li button').count()) >= 1, 'tidligere økter listes');
+  await shot('gjenta-tidligere');
+  await dialog().getByRole('button', { name: 'Lukk' }).last().click();
+  await page.getByRole('dialog').waitFor({ state: 'detached' });
+
   // 5b2. Nivåmerket på Hjem og nivåsiden
   await page.getByRole('link', { name: /^Styrkenivå: / }).click();
   await page.getByRole('heading', { name: 'Styrkenivå' }).waitFor();
-  await page.getByText('Olympia', { exact: true }).waitFor();
   await page.getByText(/Tren (press|trekk).*-løft/).waitFor();
+  // Ryddig side: nivå, én forklaring, press/trekk/bein, løftene. Stigen og utregningen er foldet sammen.
+  await page.locator('[data-level-explain]').waitFor();
+  await page.locator('[data-categories]').getByText('Bein').waitFor();
   const levelHeads = await page.locator('main h2').allTextContents(); // tekstinnholdet, ikke visningen (overskriftene vises med versaler)
-  assert.ok(
-    levelHeads.indexOf('Dine løft') >= 0 && levelHeads.indexOf('Dine løft') < levelHeads.indexOf('Kategorier'),
-    `løftene står over kategoriene (${levelHeads.join(' | ')})`,
-  );
+  assert.ok(levelHeads.includes('Dine løft'), `løftene vises (${levelHeads.join(' | ')})`);
+  assert.equal(await page.getByText('Olympia', { exact: true }).isVisible(), false, 'nivåstigen er foldet sammen');
+  await page.getByText('Alle nivåene').click();
+  await page.getByText('Olympia', { exact: true }).waitFor();
   await page
     .getByText(/Klarer du .* blir du/)
     .first()
@@ -788,8 +801,12 @@ try {
       await page.locator(`[data-activity="${act.id}"]`).waitFor();
       const z = page.locator('[data-activity="z1"]');
       await z.getByText('Zara push').waitFor();
-      await z.getByText('62,5 × 8').waitFor();
-      await z.getByText('W', { exact: true }).waitFor();
+      // Kort visning: én linje per øvelse; alle sett (med oppvarming W) bak «Se alle settene»
+      await z
+        .locator('[data-compact-workout]')
+        .getByText(/sett · 62,5 × 8/)
+        .waitFor();
+      assert.equal(await z.getByText('W', { exact: true }).count(), 0, 'settene er skjult i kort visning');
       assert.ok(
         (await page
           .locator(`[data-activity="${act.id}"]`)
@@ -798,12 +815,16 @@ try {
         'nyeste øverst',
       );
       await shot('feed');
-      // Kudos: trykk 🔥 på Zaras økt, trykk igjen fjerner
+      await z.getByRole('button', { name: 'Se alle settene' }).click();
+      await z.getByText('W', { exact: true }).waitFor();
+      await z.getByRole('button', { name: 'Vis kort' }).click();
+      // Kudos: «Reager» åpner valgene; trykk 🔥, så igjen for å fjerne
+      await z.getByRole('button', { name: 'Reager' }).click();
       await z.getByRole('button', { name: '🔥 0' }).click();
-      await z.getByRole('button', { name: '🔥 1', pressed: true }).waitFor();
+      await z.getByRole('button', { name: 'Reagert' }).waitFor();
       assert.equal((await fakeStore()).reactions.length, 1, 'reaksjonen er lagret');
       // Se hvem som reagerte
-      await z.getByRole('button', { name: '1 reaksjon · se hvem' }).click();
+      await z.getByRole('button', { name: /reaksjoner, se hvem/ }).click();
       const who = page.getByRole('list', { name: 'Hvem som reagerte' });
       await who.locator('[data-person="ola.lofter"]').waitFor();
       await who.getByLabel('🔥').waitFor();
@@ -813,11 +834,14 @@ try {
         (await fakeStore()).notifications.some((n) => n.user_id === 'zara-id' && n.kind === 'reaction'),
         'Zara får varsel',
       );
+      await z.getByRole('button', { name: 'Reagert' }).click();
       await z.getByRole('button', { name: '💪 0' }).click();
+      await z.getByRole('button', { name: 'Reagert' }).click();
       await z.getByRole('button', { name: '💪 1', pressed: true }).waitFor();
       assert.equal((await fakeStore()).reactions[0].emoji, '💪', 'bytter reaksjon');
       await z.getByRole('button', { name: '💪 1' }).click();
-      await z.getByRole('button', { name: '💪 0', pressed: false }).waitFor();
+      await z.getByRole('button', { name: 'Reager' }).waitFor();
+      for (let i = 0; i < 20 && (await fakeStore()).reactions.length > 0; i++) await page.waitForTimeout(150);
       assert.equal((await fakeStore()).reactions.length, 0, 'reaksjonen er fjernet');
       // Egen økt: fjern fra feeden
       await page.locator(`[data-activity="${act.id}"]`).getByRole('button', { name: 'Valg for økta' }).click();
@@ -1342,6 +1366,13 @@ try {
   await page.getByRole('heading', { name: 'Siste 12 måneder', exact: true }).waitFor();
   await shot('fremgang');
   await btn('30 d').click();
+  // Hovedløft og alle øvelser er egne faner
+  await page.getByRole('tab', { name: 'Hovedløft' }).click();
+  await page.getByText('Løftene som teller i styrkenivået ditt').waitFor();
+  await btn(/Knebøy/).waitFor();
+  assert.equal(await btn(/Lateral raise|Sidehev/).count(), 0, 'bare hovedløft under Hovedløft');
+  await shot('fremgang-hovedloft');
+  await page.getByRole('tab', { name: 'Alle øvelser' }).click();
   await btn(/Knebøy/).click();
   await page.getByRole('img', { name: /Graf/ }).waitFor();
   await page.getByText('Prosent av 1RM').waitFor();
@@ -1382,6 +1413,9 @@ try {
 
   // 8. Kroppsvekt
   await page.goBack();
+  // Tilbake på samme fane (Alle øvelser); kroppsvekt ligger under Oversikt
+  await page.getByRole('tab', { name: 'Alle øvelser', selected: true }).waitFor();
+  await page.getByRole('tab', { name: 'Oversikt' }).click();
   await page.getByRole('link', { name: /Kroppsvekt/ }).click();
   await page.getByPlaceholder('Vekt i dag (kg)').fill('82,5');
   await btn('Logg').click();
@@ -1851,6 +1885,28 @@ try {
   await page.getByRole('navigation').getByRole('link', { name: 'Hjem' }).click();
   await page.locator('[data-coach]').waitFor();
   await shot('coach-hjem');
+  // Coach-siden: hele planen, endre rekkefølgen og velg neste dag
+  const coachDay = (await page.locator('[data-coach] h2').innerText()).trim();
+  await btn('Se hele planen').click();
+  await page.getByRole('heading', { name: 'RepGrade Coach' }).waitFor();
+  const days = page.locator('[data-coach-day]');
+  await days.first().waitFor();
+  assert.ok((await days.count()) >= 2, 'alle dagene i programmet vises');
+  const dayNames = async () => days.evaluateAll((els) => els.map((e) => e.getAttribute('data-coach-day')));
+  const coachDays = await dayNames();
+  // Dagen på Hjem er merket «Står for tur» her også
+  await page.locator(`[data-coach-day="${coachDay}"]`).getByText('Står for tur').waitFor();
+  await btn(`Flytt ned: ${coachDays[0]}`).click();
+  await page.waitForFunction((n) => document.querySelector('[data-coach-day]')?.getAttribute('data-coach-day') === n, coachDays[1]);
+  assert.deepEqual((await dayNames()).slice(0, 2), [coachDays[1], coachDays[0]], 'rekkefølgen er endret');
+  await shot('coach-plan');
+  const other = coachDays.find((d) => d !== coachDay);
+  await page.locator(`[data-coach-day="${other}"]`).getByRole('button', { name: 'Gjør til neste' }).click();
+  await page.locator(`[data-coach-day="${other}"]`).getByText('Står for tur').waitFor();
+  await btn('Tilbakestill rekkefølgen').click();
+  await page.waitForFunction((n) => document.querySelector('[data-coach-day]')?.getAttribute('data-coach-day') === n, coachDays[0]);
+  await btn('Tilbake').click();
+  await page.locator('[data-coach] h2').getByText(other, { exact: true }).waitFor(); // valgt neste dag vises på Hjem
   await btn('Start med Coach').click();
   await page.locator('[data-set-row]').nth(3).waitFor(); // Coach-økta har sett fra programmet
   await btn('Avslutt').click();
