@@ -41,6 +41,7 @@ import { LevelPage } from './features/level/LevelPage';
 import { ProgramsPage } from './features/routines/ProgramsPage';
 import { PrivacyPage } from './features/legal/PrivacyPage';
 import { TermsPage } from './features/legal/TermsPage';
+import { CoachPage } from './features/coach/CoachPage';
 import { SocialPage } from './features/social/SocialPage';
 import { bindSocialUser, socialAvailable } from './social';
 import { resetMySocial } from './social/store';
@@ -220,6 +221,7 @@ function SignedIn({ user }: { user: AuthUser }) {
             }
           />
           <Route path="/level" element={<LevelPage />} />
+          <Route path="/coach" element={<CoachPage />} />
           <Route path="/programs" element={<ProgramsPage />} />
           <Route path="/privacy" element={<PrivacyPage />} />
           <Route path="/terms" element={<TermsPage />} />

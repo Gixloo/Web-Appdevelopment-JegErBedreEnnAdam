@@ -60,53 +60,43 @@ export function LevelPage() {
             </p>
           </div>
         )}
-        <a
-          href="#levels"
-          onClick={(e) => {
-            e.preventDefault();
-            document.getElementById('levels')?.scrollIntoView({ behavior: 'smooth' });
-          }}
-          className="mt-3 text-xs font-medium text-accent"
-        >
-          {t('Slik fungerer nivåene ↓', 'How the levels work ↓')}
-        </a>
+        <p className="mt-3 max-w-xs text-sm text-pencil" data-level-explain>
+          {t(
+            'Nivået er snittet av ditt beste løft i press, trekk og bein, målt mot kroppsvekten din.',
+            'Your level is the average of your best lift in push, pull and legs, measured against your bodyweight.',
+          )}
+        </p>
       </div>
 
+      <div className="mt-4 grid grid-cols-3 gap-2" data-categories>
+        {CATEGORIES.map((c) => {
+          const score = s.categories[c];
+          const tier = tierFor(score);
+          const none = s.missing.includes(c);
+          return (
+            <div key={c} className="rounded-xl border border-line p-2.5 text-center">
+              <div className="text-xs font-semibold tracking-[0.06em] text-muted uppercase">{CATEGORY_LABEL[c]}</div>
+              <div className="mt-1 truncate text-sm font-semibold" style={none ? undefined : { color: tierAccent(tier.index) }}>
+                {none ? t('Ikke logget', 'Not logged') : tier.name}
+              </div>
+              <div className="mt-1.5 h-1 overflow-hidden rounded-full bg-raised">
+                <div className="h-full rounded-full" style={{ width: `${none ? 0 : score}%`, background: tierAccent(tier.index) }} />
+              </div>
+            </div>
+          );
+        })}
+      </div>
       <div className="mt-4">
         <DumbbellCheck />
       </div>
       <LiftSections lifts={s.lifts} bw={bw} unit={unit} names={(id) => exerciseName(exMap.get(id))} />
 
-      <SectionTitle>{t('Kategorier', 'Categories')}</SectionTitle>
-      <Card className="flex flex-col gap-3 p-3.5">
-        {CATEGORIES.map((c) => {
-          const score = s.categories[c];
-          const tier = tierFor(score);
-          return (
-            <div key={c}>
-              <div className="flex items-baseline justify-between gap-3 text-sm">
-                <span className="min-w-0">
-                  <span className="font-semibold">{CATEGORY_LABEL[c]}</span>{' '}
-                  <span className="text-xs text-faint">{CATEGORY_LIFTS[c]()}</span>
-                </span>
-                <span className="shrink-0 whitespace-nowrap text-muted">
-                  {s.missing.includes(c) ? t('Ikke logget', 'Not logged') : `${tier.name} · ${num(score, 0)}`}
-                </span>
-              </div>
-              <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-raised">
-                <div className="h-full rounded-full" style={{ width: `${score}%`, background: tierAccent(tier.index) }} />
-              </div>
-            </div>
-          );
-        })}
-      </Card>
-
       <div className="mt-4 flex flex-col gap-2">
         {s.missing.length > 0 && (
           <Note>
             {t(
-              `Tren ${s.missing.map((c) => CATEGORY_LABEL[c].toLowerCase()).join(' og ')}-løft (se listen under) for å låse opp full rangering. En kategori uten løft de siste ${ACTIVE_DAYS} dagene teller som 0.`,
-              `Train ${s.missing.map((c) => CATEGORY_LABEL[c].toLowerCase()).join(' and ')} lifts (see the list below) to unlock your full rank. A category with no lift in the last ${ACTIVE_DAYS} days counts as 0.`,
+              `Tren ${s.missing.map((c) => CATEGORY_LABEL[c].toLowerCase()).join(' og ')}-løft (se «Slik regnes det» nederst) for å låse opp full rangering. En kategori uten løft de siste ${ACTIVE_DAYS} dagene teller som 0.`,
+              `Train ${s.missing.map((c) => CATEGORY_LABEL[c].toLowerCase()).join(' and ')} lifts (see “How it works” at the bottom) to unlock your full rank. A category with no lift in the last ${ACTIVE_DAYS} days counts as 0.`,
             )}
           </Note>
         )}
@@ -131,51 +121,56 @@ export function LevelPage() {
         )}
       </div>
 
-      <div id="levels" className="scroll-mt-16" />
-      <SectionTitle>{t('Nivåene', 'The levels')}</SectionTitle>
-      <Card className="divide-y divide-line">
-        {Array.from({ length: TIER_COUNT }, (_, i) => TIER_COUNT - 1 - i).map((i) => {
-          const tier = tierAt(i);
-          const current = i === s.tier.index;
-          const reached = i <= s.tier.index;
-          return (
-            <div
-              key={i}
-              aria-current={current ? 'true' : undefined}
-              className={`flex items-center gap-3 px-4 py-2.5 ${current ? 'bg-accent-soft/30' : ''} ${reached ? '' : 'opacity-45'}`}
-            >
-              <TierEmblem index={i} size={32} />
-              <span className="flex-1 font-semibold" style={current ? { color: tierAccent(i) } : undefined}>
-                {tier.name}
-              </span>
-              <span className="font-num text-xs text-faint">{i === TIER_COUNT - 1 ? `${tier.min}+` : `${tier.min}–${tier.min + 9}`}</span>
-              {current && <span className="text-xs font-semibold text-accent">{t('Du', 'You')}</span>}
-            </div>
-          );
-        })}
-      </Card>
-
-      <SectionTitle>{t('Slik regnes det', 'How it works')}</SectionTitle>
-      <Card className="flex flex-col gap-2 p-3.5 text-sm text-muted">
-        <p>
-          {t(
-            'Vi tar ditt beste beregnede 1RM (fra sets med 1–10 reps) i nøkkelløft og deler på kroppsvekten. Det sammenlignes med vanlige styrkestandarder og gir 0–100 poeng per løft.',
-            'We take your best estimated 1RM (from sets of 1–10 reps) in key lifts and divide it by your bodyweight. That is compared with common strength standards and gives 0–100 points per lift.',
-          )}
-        </p>
-        <p>
-          {t(
-            'Nivået er snittet av det beste løftet i press, trekk og bein, så en balansert kropp kommer høyest. For pull-ups teller kroppsvekten med.',
-            'Your level is the average of your best lift in push, pull and legs, so a balanced body ranks highest. For pull-ups your bodyweight counts too.',
-          )}
-        </p>
-        <p>
-          {t(
-            `Disse løftene teller: se listen under Kategorier, og øvelsene er merket med «Nivå» i appen. Alt annet logges som vanlig, men gir ikke nivå. Et løft må være trent de siste ${ACTIVE_DAYS} dagene for å telle; ellers vises det grått. Olympia krever nær verdensklasse i alle tre kategoriene.`,
-            `These lifts count: see the list under Categories; the exercises are marked “Level” in the app. Everything else is logged as usual but gives no level. A lift must be trained in the last ${ACTIVE_DAYS} days to count; otherwise it is shown in grey. Olympia needs close to world-class strength in all three categories.`,
-          )}
-        </p>
-      </Card>
+      <Fold title={t('Alle nivåene', 'All the levels')}>
+        <Card className="divide-y divide-line">
+          {Array.from({ length: TIER_COUNT }, (_, i) => TIER_COUNT - 1 - i).map((i) => {
+            const tier = tierAt(i);
+            const current = i === s.tier.index;
+            const reached = i <= s.tier.index;
+            return (
+              <div
+                key={i}
+                aria-current={current ? 'true' : undefined}
+                className={`flex items-center gap-3 px-4 py-2.5 ${current ? 'bg-accent-soft/30' : ''} ${reached ? '' : 'opacity-45'}`}
+              >
+                <TierEmblem index={i} size={32} />
+                <span className="flex-1 font-semibold" style={current ? { color: tierAccent(i) } : undefined}>
+                  {tier.name}
+                </span>
+                <span className="font-num text-xs text-faint">{i === TIER_COUNT - 1 ? `${tier.min}+` : `${tier.min}–${tier.min + 9}`}</span>
+                {current && <span className="text-xs font-semibold text-accent">{t('Du', 'You')}</span>}
+              </div>
+            );
+          })}
+        </Card>
+      </Fold>
+      <Fold title={t('Slik regnes det', 'How it works')}>
+        <Card className="flex flex-col gap-2 p-3.5 text-sm text-muted">
+          <p>
+            {t(
+              'Vi tar ditt beste beregnede 1RM (fra sets med 1–10 reps) i nøkkelløft og deler på kroppsvekten. Det sammenlignes med vanlige styrkestandarder og gir 0–100 poeng per løft.',
+              'We take your best estimated 1RM (from sets of 1–10 reps) in key lifts and divide it by your bodyweight. That is compared with common strength standards and gives 0–100 points per lift.',
+            )}
+          </p>
+          <p>
+            {t(
+              'Nivået er snittet av det beste løftet i press, trekk og bein, så en balansert kropp kommer høyest. For pull-ups teller kroppsvekten med.',
+              'Your level is the average of your best lift in push, pull and legs, so a balanced body ranks highest. For pull-ups your bodyweight counts too.',
+            )}
+          </p>
+          <p>
+            {t(
+              `Disse løftene teller, og er merket med «Nivå» i appen. Alt annet logges som vanlig, men gir ikke nivå. Et løft må være trent de siste ${ACTIVE_DAYS} dagene for å telle; ellers vises det grått. Olympia krever nær verdensklasse i alle tre kategoriene.`,
+              `These lifts count, and are marked “Level” in the app. Everything else is logged as usual but gives no level. A lift must be trained in the last ${ACTIVE_DAYS} days to count; otherwise it is shown in grey. Olympia needs close to world-class strength in all three categories.`,
+            )}
+          </p>
+          {CATEGORIES.map((c) => (
+            <p key={c}>
+              <span className="font-semibold text-ink">{CATEGORY_LABEL[c]}:</span> {CATEGORY_LIFTS[c]()}
+            </p>
+          ))}
+        </Card>
+      </Fold>
     </Page>
   );
 }
@@ -194,6 +189,21 @@ const CATEGORY_LIFTS: Record<Category, () => string> = {
       'squat, deadlift, sumo and trap bar deadlift, Romanian deadlift, Bulgarian split squat, leg press, hack squat, leg extension',
     ),
 };
+
+/** Sammenfoldet seksjon. A folded section. */
+function Fold({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <details className="group mt-5 border-t border-line pt-3">
+      <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between text-xs font-semibold tracking-[0.08em] text-muted uppercase">
+        {title}
+        <span aria-hidden="true" className="transition-transform group-open:rotate-90">
+          ›
+        </span>
+      </summary>
+      <div className="mt-2">{children}</div>
+    </details>
+  );
+}
 
 function Note({ children }: { children: React.ReactNode }) {
   return <p className="rounded-xl border border-line bg-raised px-4 py-3 text-sm text-muted">{children}</p>;
@@ -247,73 +257,77 @@ function LiftSections({ lifts, bw, unit, names }: { lifts: Lift[]; bw: number; u
         </>
       )}
 
-      {machines.length > 0 && (
-        <>
-          <SectionTitle>{t('Maskinløft · maks Sterk', 'Machine lifts · max Strong')}</SectionTitle>
-          <p className="mb-2 text-xs text-muted" data-machine-note>
-            {t(
-              'Maskiner gir høyst nivået Sterk, fordi vekten på stabelen varierer mye fra gym til gym. Vil du høyere, teller hovedløftet fullt ut: knebøy for beinpress, hack squat og beinspark, og pull-ups for nedtrekk.',
-              'Machines give at most the Strong level, because stack weights vary a lot between gyms. To go higher, the main lift counts in full: squat for leg press, hack squat and leg extension, and pull-ups for lat pulldown.',
-            )}
-          </p>
-          <Card className="divide-y divide-line" data-machine-lifts>
-            {machines.map((l) => row(l))}
-          </Card>
-        </>
-      )}
+      {machines.length + inactive.length + gone.length > 0 && (
+        <Fold title={`${t('Flere løft', 'More lifts')} (${machines.length + inactive.length + gone.length})`}>
+          {machines.length > 0 && (
+            <>
+              <SectionTitle>{t('Maskinløft · maks Sterk', 'Machine lifts · max Strong')}</SectionTitle>
+              <p className="mb-2 text-xs text-muted" data-machine-note>
+                {t(
+                  'Maskiner gir høyst nivået Sterk, fordi vekten på stabelen varierer mye fra gym til gym. Vil du høyere, teller hovedløftet fullt ut: knebøy for beinpress, hack squat og beinspark, og pull-ups for nedtrekk.',
+                  'Machines give at most the Strong level, because stack weights vary a lot between gyms. To go higher, the main lift counts in full: squat for leg press, hack squat and leg extension, and pull-ups for lat pulldown.',
+                )}
+              </p>
+              <Card className="divide-y divide-line" data-machine-lifts>
+                {machines.map((l) => row(l))}
+              </Card>
+            </>
+          )}
 
-      {inactive.length > 0 && (
-        <>
-          <SectionTitle>
-            {t(`Teller ikke nå · ikke trent på ${ACTIVE_DAYS} dager`, `Not counting now · not trained in ${ACTIVE_DAYS} days`)}
-          </SectionTitle>
-          <Card className="divide-y divide-line" data-inactive-lifts>
-            {inactive.map((l) =>
-              row(
-                l,
-                <button
-                  type="button"
-                  className="mt-1.5 text-xs font-semibold text-accent"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    setRetired(l.exerciseId, true);
-                  }}
-                >
-                  {t('Jeg trener ikke dette lenger', 'I don’t train this anymore')}
-                </button>,
-              ),
-            )}
-          </Card>
-        </>
-      )}
+          {inactive.length > 0 && (
+            <>
+              <SectionTitle>
+                {t(`Teller ikke nå · ikke trent på ${ACTIVE_DAYS} dager`, `Not counting now · not trained in ${ACTIVE_DAYS} days`)}
+              </SectionTitle>
+              <Card className="divide-y divide-line" data-inactive-lifts>
+                {inactive.map((l) =>
+                  row(
+                    l,
+                    <button
+                      type="button"
+                      className="mt-1.5 text-xs font-semibold text-accent"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        setRetired(l.exerciseId, true);
+                      }}
+                    >
+                      {t('Jeg trener ikke dette lenger', 'I don’t train this anymore')}
+                    </button>,
+                  ),
+                )}
+              </Card>
+            </>
+          )}
 
-      {gone.length > 0 && (
-        <>
-          <SectionTitle>{t('Trener ikke lenger', 'No longer training')}</SectionTitle>
-          <p className="mb-2 rounded-xl border border-warn/40 bg-warn/10 px-3 py-2 text-xs text-ink" data-retired-note>
-            {t(
-              'Du får ikke påminnelser om disse, men nivået ditt påvirkes fortsatt: de teller ikke, så har du ingen andre løft i samme kategori, teller den kategorien som 0 og trekker nivået ned. Trener du løftet igjen, teller det med en gang.',
-              'You will not get reminders about these, but your level is still affected: they do not count, so if you have no other lift in the same category, that category counts as 0 and pulls your level down. Train the lift again and it counts right away.',
-            )}
-          </p>
-          <Card className="divide-y divide-line" data-retired-lifts>
-            {gone.map((l) =>
-              row(
-                l,
-                <button
-                  type="button"
-                  className="mt-1.5 text-xs font-semibold text-accent"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    setRetired(l.exerciseId, false);
-                  }}
-                >
-                  {t('Angre: jeg trener dette', 'Undo: I train this')}
-                </button>,
-              ),
-            )}
-          </Card>
-        </>
+          {gone.length > 0 && (
+            <>
+              <SectionTitle>{t('Trener ikke lenger', 'No longer training')}</SectionTitle>
+              <p className="mb-2 rounded-xl border border-warn/40 bg-warn/10 px-3 py-2 text-xs text-ink" data-retired-note>
+                {t(
+                  'Du får ikke påminnelser om disse, men nivået ditt påvirkes fortsatt: de teller ikke, så har du ingen andre løft i samme kategori, teller den kategorien som 0 og trekker nivået ned. Trener du løftet igjen, teller det med en gang.',
+                  'You will not get reminders about these, but your level is still affected: they do not count, so if you have no other lift in the same category, that category counts as 0 and pulls your level down. Train the lift again and it counts right away.',
+                )}
+              </p>
+              <Card className="divide-y divide-line" data-retired-lifts>
+                {gone.map((l) =>
+                  row(
+                    l,
+                    <button
+                      type="button"
+                      className="mt-1.5 text-xs font-semibold text-accent"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        setRetired(l.exerciseId, false);
+                      }}
+                    >
+                      {t('Angre: jeg trener dette', 'Undo: I train this')}
+                    </button>,
+                  ),
+                )}
+              </Card>
+            </>
+          )}
+        </Fold>
       )}
     </>
   );
