@@ -173,11 +173,14 @@ try {
   await page.evaluate(() => {
     Object.defineProperty(navigator, 'share', { value: undefined, configurable: true });
   });
-  await btn('Del RepGrade med en venn').click();
+  // Delingen ligger under Profil (Hjem viser bare dagen)
+  await page.getByRole('navigation').getByRole('link', { name: 'Profil' }).click();
+  await btn('Del RepGrade').click();
   await page
     .getByText(/Lenken er kopiert|http/)
     .first()
     .waitFor();
+  await page.getByRole('navigation').getByRole('link', { name: 'Hjem' }).click();
   assert.equal(await page.getByText('Vil du importere data?').count(), 0, 'nye brukere fikk tilbudet i oppstarten, ikke banner');
 
   // 4. Første økt fra rutine, med platekalkulator
@@ -430,7 +433,7 @@ try {
   await share.getByRole('button', { name: 'Lukk' }).last().click();
   await share.waitFor({ state: 'detached' });
   await btn('Ferdig').click();
-  await page.getByText('Siste rekorder').waitFor();
+  await page.getByText('Denne uka').waitFor();
   await shot('hjem-med-data');
 
   // 5b2. Nivåmerket på Hjem og nivåsiden
@@ -449,6 +452,8 @@ try {
     .waitFor();
   await shot('styrkeniva');
   await btn('Tilbake').click();
+  // Siste rekorder og kroppskartet ligger under Fremgang
+  await page.getByRole('navigation').getByRole('link', { name: 'Fremgang' }).click();
   await page.getByText('Siste rekorder').waitFor();
 
   // 5c. Kroppskartet: knebøy farger beina, brystet er ikke trent
@@ -1690,8 +1695,7 @@ try {
   await ebtn('Continue').click();
   await ep.getByRole('radio', { name: /^Full body A\/B / }).click();
   await ebtn('Start training').click();
-  await ep.getByText('Muscles trained').waitFor();
-  await ep.getByRole('img', { name: 'No muscle groups trained in this period.' }).waitFor();
+  await ep.getByText('This week').waitFor();
   await ebtn('Start Full body A').click();
   await ep.getByText('Squat').first().waitFor();
   await ep.getByLabel('Weight set 1 (kg)').first().fill('80');
@@ -1711,6 +1715,8 @@ try {
     .waitFor();
   await ep.getByRole('dialog', { name: 'Share workout' }).getByRole('button', { name: 'Close' }).last().click();
   await ebtn('Done').click();
+  // Kroppskartet ligger under Progress
+  await ep.getByRole('navigation').getByRole('link', { name: 'Progress' }).click();
   await ep.getByRole('img', { name: /^Trained: .*legs/ }).waitFor();
   await ep.waitForTimeout(350);
   await ep
@@ -1768,7 +1774,7 @@ try {
   await ep.getByRole('button', { name: /^Design/ }).click();
   await ep.getByRole('radio', { name: 'Norsk' }).click();
   await ep.getByRole('navigation').getByRole('link', { name: 'Hjem' }).click();
-  await ep.getByText('Trent kropp').waitFor();
+  await ep.getByText('Denne uka').waitFor();
   await en.close();
 
   assert.deepEqual(errors, [], 'ingen JS-feil');

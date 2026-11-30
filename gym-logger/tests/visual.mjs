@@ -179,7 +179,7 @@ try {
   };
 
   await nav('Hjem').click();
-  await page.getByText('Trent kropp').waitFor();
+  await page.getByText('Denne uka').waitFor();
   await dismiss();
   await shot('home');
 

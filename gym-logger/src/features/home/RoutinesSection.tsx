@@ -37,10 +37,10 @@ export function RoutinesSection() {
   return (
     <section aria-labelledby="routines-title">
       <div className="mb-2 flex items-baseline justify-between gap-3">
-        <h2 id="routines-title" className="px-1 text-[15px] font-semibold text-ink">
+        <h2 id="routines-title" className="text-xs font-semibold tracking-[0.08em] text-muted uppercase">
           {t('Dine rutiner', 'Your routines')}
         </h2>
-        <div className="flex gap-4 text-sm font-medium text-accent">
+        <div className="flex gap-4 text-sm text-muted">
           <Link to="/programs">{t('Finn et program', 'Find a program')}</Link>
           {data.routines.length > 0 && <Link to="/routines">{t('Se alle', 'See all')}</Link>}
         </div>
@@ -60,26 +60,26 @@ export function RoutinesSection() {
           <Icon name="chevron" size={18} className="text-faint" />
         </Link>
       ) : (
-        <ul className="-mx-4 flex snap-x scroll-px-4 gap-3 overflow-x-auto px-4 pb-1" aria-label={t('Rutiner', 'Routines')}>
+        // En enkel liste: navn, antall øvelser og «Start». A plain list.
+        <ul className="divide-y divide-rule border-t border-line" aria-label={t('Rutiner', 'Routines')}>
           {data.routines.map(({ r, count }) => (
-            <li key={r.id} className="w-44 shrink-0 snap-start">
-              <div className={`card flex h-full flex-col p-4 ${r.id === data.nextId ? 'border-accent/60' : ''}`}>
-                {r.id === data.nextId && <span className="mb-1 text-[11px] font-semibold text-muted">{t('Står for tur', 'Up next')}</span>}
-                <Link to={`/routines/${r.id}`} className="line-clamp-2 text-base leading-tight font-semibold">
-                  {r.name}
-                </Link>
-                <span className="mt-1 text-sm text-muted">{t(`${count} øvelser`, `${count} exercises`)}</span>
-                <button
-                  type="button"
-                  disabled={!count}
-                  onClick={() => void start(r.id)}
-                  aria-label={`${t('Start rutinen', 'Start the routine')} ${r.name}`}
-                  className="mt-auto flex min-h-10 items-center justify-center gap-1.5 rounded-xl bg-raised pt-0 text-sm font-semibold text-accent disabled:opacity-40"
-                  style={{ marginTop: 12 }}
-                >
-                  <Icon name="play" size={16} /> {t('Start', 'Start')}
-                </button>
-              </div>
+            <li key={r.id} className="flex items-center gap-3 py-3">
+              <Link to={`/routines/${r.id}`} className="min-w-0 flex-1">
+                <span className="block truncate">{r.name}</span>
+                <span className="block text-sm text-pencil">
+                  {t(`${count} øvelser`, `${count} exercises`)}
+                  {r.id === data.nextId ? ` · ${t('står for tur', 'up next')}` : ''}
+                </span>
+              </Link>
+              <button
+                type="button"
+                disabled={!count}
+                onClick={() => void start(r.id)}
+                aria-label={`${t('Start rutinen', 'Start the routine')} ${r.name}`}
+                className="min-h-11 px-2 text-sm font-semibold underline underline-offset-4 disabled:opacity-40"
+              >
+                {t('Start', 'Start')}
+              </button>
             </li>
           ))}
         </ul>

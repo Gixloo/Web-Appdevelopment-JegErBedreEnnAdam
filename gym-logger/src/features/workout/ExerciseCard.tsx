@@ -26,7 +26,6 @@ import { stepFor, suggestNext, warmupSets } from '../../lib/progression';
 import { kindColumns } from '../../lib/kinds';
 import { ActionList, Button, Card, IconButton, NumberStepper, Sheet } from '../../components/ui';
 import { PlateCalculator } from '../../components/PlateCalculator';
-import { MuscleDot } from '../../components/MuscleTag';
 import { SwipeToDelete } from '../../components/SwipeToDelete';
 import { SET_TYPE_COLOR, setTypeSoft } from '../../lib/setTypes';
 import { SUSPICIOUS_KG, perHand, perHandColumn, perHandHint, type PerHand } from '../../lib/perHand';
@@ -36,7 +35,6 @@ import { SET_GRID, SetRow } from './SetRow';
 import { ExercisePicker } from './ExercisePicker';
 import { ExerciseInfoSheet } from '../exercise/ExerciseInfoSheet';
 import { hasDemo } from '../exercise/demo3d';
-import { RankedBadge } from '../level/RankedBadge';
 import { startRest } from './restTimer';
 import { duration, fromDisplay, num, toDisplay } from '../../lib/format';
 import { setSetting, useSetting } from '../../lib/settings';
@@ -148,9 +146,7 @@ export function ExerciseCard({
           aria-label={`${exerciseName(exercise)}: ${t('rekorder, grafer og historikk', 'records, charts and history')}`}
         >
           <h2 className="flex items-center gap-2 truncate text-base font-bold text-accent">
-            {exercise && <MuscleDot group={exercise.muscle_group} size={9} />}
             <span className="truncate">{exerciseName(exercise)}</span>
-            <RankedBadge exerciseId={we.exercise_id} />
           </h2>
           <p className="tabular text-xs text-faint">
             {doneCount}/{sorted.length} sets

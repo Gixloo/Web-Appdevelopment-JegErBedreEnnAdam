@@ -137,30 +137,20 @@ export function ActiveWorkout({ workout }: { workout: Workout }) {
         </Button>
       }
     >
-      {/* Tre tall på én linje, som øverst på en loggside. Three figures in one ruled row. */}
-      <div className="mb-3 grid grid-cols-3 divide-x divide-line border-b border-line">
-        {(
-          [
-            longAgo ? [t('Startet', 'Started'), dateShort(workout.started_at)] : [t('Tid', 'Time'), duration(now - startMs)],
-            ['Sets', `${doneSets.length}/${sets.length}`],
-            [`${t('Volum', 'Volume')} (${unit})`, num(toDisplay(vol, unit), 0)],
-          ] as const
-        ).map(([label, value]) => (
-          <div key={label} className="px-2 py-2.5 first:pl-0">
-            <div className="font-num text-xl font-semibold">{value}</div>
-            <div className="text-xs text-muted">{label}</div>
-          </div>
-        ))}
-      </div>
+      {/* Én stille linje: tid, sett og volum, med en hårfin fremdriftsstrek. One quiet line plus a hairline progress. */}
+      <p className="tabular text-sm text-pencil">
+        {longAgo ? dateShort(workout.started_at) : duration(now - startMs)} · {doneSets.length}/{sets.length} sets ·{' '}
+        {num(toDisplay(vol, unit), 0)} {unit}
+      </p>
       <div
-        className="mb-4 h-1.5 overflow-hidden rounded-full bg-line"
+        className="mt-2 mb-4 h-px bg-line"
         role="progressbar"
         aria-label={t('Fremdrift i økta', 'Workout progress')}
         aria-valuenow={doneSets.length}
         aria-valuemax={sets.length}
       >
         <div
-          className="h-full rounded-full bg-accent transition-[width] duration-500"
+          className="h-px bg-ink transition-[width] duration-500"
           style={{ width: `${sets.length ? (doneSets.length / sets.length) * 100 : 0}%` }}
         />
       </div>

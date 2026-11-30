@@ -2,23 +2,21 @@ import { useMemo, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Link, useNavigate } from 'react-router-dom';
 import { db } from '../../db/dexie';
-import { Card, Chip, EmptyState, Page, SectionTitle } from '../../components/ui';
+import { Chip, EmptyState, Page, SectionTitle } from '../../components/ui';
 import { BarTrend } from '../../components/charts';
 import { Icon } from '../../components/Icon';
 import { useExerciseMap } from '../workout/ExercisePicker';
 import { useSetting } from '../../lib/settings';
 import { best1RM, countsAsWork } from '../../lib/calc';
-import { muscleSplit } from '../../lib/stats';
 import { RangePicker, useRange } from '../../components/RangePicker';
 import { inRange, periodSeries, rangeBounds, rangeLabel, yearsWithData } from '../../lib/range';
 import { dateShort, duration, num, plural, toDisplay } from '../../lib/format';
 import { kindOf } from '../../lib/kinds';
-import { MUSCLE_COLOR } from '../../lib/muscles';
-import { MuscleDot } from '../../components/MuscleTag';
-import { MUSCLE_LABEL, type ExerciseKind, type WorkoutSet } from '../../db/types';
+import { type ExerciseKind, type WorkoutSet } from '../../db/types';
 import { exerciseName } from '../../lib/exerciseName';
 import { t } from '../../i18n';
 import { ProgressTabs } from './ProgressTabs';
+import { BodyAndRecords } from './BodyAndRecords';
 import { BarbellSpine } from './BarbellSpine';
 
 type View = 'volume' | 'workouts';
@@ -56,10 +54,8 @@ export function ProgressList() {
   const bounds = useMemo(() => rangeBounds(range), [range]);
   const years = useMemo(() => yearsWithData((data?.workouts ?? []).map((w) => w.started_at)), [data]);
   const series = useMemo(() => (data ? periodSeries(data.workouts, data.sets, range) : []), [data, range]);
-  const split = useMemo(() => muscleSplit(sets, exMap, bounds), [sets, exMap, bounds]);
   const inPeriod = useMemo(() => sets.filter((s) => inRange(s.completed_at, bounds)), [sets, bounds]);
   const perBucket = bounds.bucket === 'day' ? t('per dag', 'per day') : t('per måned', 'per month');
-  const splitMax = split[0]?.[1] ?? 1;
 
   const rows = useMemo(() => {
     const by = new Map<string, WorkoutSet[]>();
@@ -89,13 +85,10 @@ export function ProgressList() {
     <Page title={t('Fremgang', 'Progress')}>
       <ProgressTabs />
       <BarbellSpine />
-      <Link to="/bodyweight" className="card mb-4 flex items-center gap-3 p-4 active:bg-raised">
-        <span className="grid size-10 place-items-center rounded-xl bg-raised text-accent">
-          <Icon name="scale" size={20} />
-        </span>
+      <Link to="/bodyweight" className="mb-4 flex items-center gap-3 border-y border-line py-3 active:bg-raised">
         <span className="flex-1">
-          <span className="block font-semibold">{t('Kroppsvekt', 'Bodyweight')}</span>
-          <span className="block text-sm text-muted">
+          <span className="block">{t('Kroppsvekt', 'Bodyweight')}</span>
+          <span className="block text-sm text-pencil">
             {data?.bw
               ? `${t('Sist', 'Last')}: ${num(toDisplay(data.bw.weight_kg, unit))} ${unit}, ${dateShort(data.bw.date)}`
               : t('Ikke logget ennå', 'Not logged yet')}
@@ -118,9 +111,9 @@ export function ProgressList() {
           <div className="mb-3">
             <RangePicker value={range} onChange={setRange} years={years} />
           </div>
-          <Card className="p-3.5">
+          <div>
             <div className="mb-2 flex items-center justify-between gap-2">
-              <h2 className="font-semibold">{rangeLabel(range)}</h2>
+              <h2 className="text-sm text-muted">{rangeLabel(range)}</h2>
               <div className="flex gap-1.5">
                 <Chip active={view === 'volume'} onClick={() => setView('volume')}>
                   {t('Volum', 'Volume')}
@@ -135,35 +128,9 @@ export function ProgressList() {
               label={view === 'volume' ? `${t('Volum', 'Volume')} ${perBucket}` : `${t('Økter', 'Workouts')} ${perBucket}`}
               unit={view === 'volume' ? unit : t('økter', 'workouts')}
             />
-          </Card>
+          </div>
 
-          {split.length > 0 && (
-            <>
-              <SectionTitle>
-                {t('Muskelgrupper', 'Muscle groups')} · {rangeLabel(range).toLowerCase()}
-              </SectionTitle>
-              <Card className="flex flex-col gap-2.5 p-3.5">
-                {split.map(([g, n]) => (
-                  <div key={g} className="grid grid-cols-[6rem_1fr_2.5rem] items-center gap-3 text-sm">
-                    <span className="flex items-center gap-2 text-muted">
-                      <MuscleDot group={g} />
-                      {MUSCLE_LABEL[g]}
-                    </span>
-                    <span className="h-2.5 overflow-hidden rounded-full bg-line">
-                      <span
-                        className="block h-full rounded-full"
-                        style={{ width: `${(n / splitMax) * 100}%`, background: MUSCLE_COLOR[g] }}
-                      />
-                    </span>
-                    <span className="font-num text-right font-bold">{n}</span>
-                  </div>
-                ))}
-                <p className="text-xs text-faint">
-                  {t('Antall arbeidssett per muskelgruppe.', 'Number of working sets per muscle group.')}
-                </p>
-              </Card>
-            </>
-          )}
+          <BodyAndRecords range={range} />
 
           <SectionTitle>
             {t('Øvelser', 'Exercises')} · {rangeLabel(range).toLowerCase()}
@@ -183,24 +150,22 @@ export function ProgressList() {
               ))}
             </div>
           )}
-          <ul className="flex flex-col gap-2">
+          <ul className="divide-y divide-rule">
             {rows.map((r) => (
               <li key={r.id}>
                 <button type="button" className="w-full text-left" onClick={() => navigate(`/exercise/${r.id}`)}>
-                  <Card className="flex items-center gap-3 p-3.5">
-                    <MuscleDot group={r.exercise!.muscle_group} size={10} />
+                  <div className="flex items-center gap-3 py-3">
                     <div className="min-w-0 flex-1">
-                      <div className="truncate font-semibold">{exerciseName(r.exercise)}</div>
-                      <div className="text-sm text-muted">
+                      <div className="truncate">{exerciseName(r.exercise)}</div>
+                      <div className="text-sm text-pencil">
                         {plural(r.sessions, t('økt', 'workout'), t('økter', 'workouts'))} · {t('sist', 'last')} {dateShort(r.last)}
                       </div>
                     </div>
                     <div className="text-right">
-                      <div className="font-num text-xl font-bold text-accent">{r.best.value}</div>
-                      <div className="text-[11px] text-faint">{r.best.label}</div>
+                      <div className="font-num text-lg">{r.best.value}</div>
+                      <div className="text-[11px] text-pencil">{r.best.label}</div>
                     </div>
-                    <Icon name="chevron" size={18} className="text-faint" />
-                  </Card>
+                  </div>
                 </button>
               </li>
             ))}

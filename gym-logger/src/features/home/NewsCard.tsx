@@ -4,7 +4,6 @@ import { useNavigate } from 'react-router-dom';
 import { db } from '../../db/dexie';
 import { useUser } from '../../auth/AuthProvider';
 import { Button, Sheet } from '../../components/ui';
-import { Icon } from '../../components/Icon';
 import { AdVideo } from '../../components/AdVideo';
 import { setSocialMode, useSocialMode } from '../../lib/socialMode';
 import { socialAvailable } from '../../social';
@@ -56,52 +55,26 @@ export function NewsCard() {
     void db.kv.put({ key: WATCHED, value: new Date().toISOString() });
   };
   const tryIt = () => void (social ? Promise.resolve() : setSocialMode(user.id, true)).then(() => navigate('/social'));
-  const base = import.meta.env.BASE_URL;
 
   return (
     <div>
-      <section aria-labelledby="socials-news" className="card relative overflow-hidden border-accent/40">
-        <div className="flex gap-3.5 p-3.5">
-          <button
-            type="button"
-            onClick={watch}
-            aria-label={t('Se filmen om Sosialt', 'Watch the Socials video')}
-            className="relative w-24 shrink-0 overflow-hidden rounded-lg border border-line bg-raised"
-            style={{ aspectRatio: '9 / 16' }}
-          >
-            <img src={`${base}ad/socials-poster.jpg`} alt="" className="block h-full w-full object-cover" />
-            <span className="absolute inset-0 grid place-items-center bg-black/25">
-              <span className="grid size-11 place-items-center rounded-full bg-accent text-on-accent shadow-lg">
-                <Icon name="play" size={20} />
-              </span>
-            </span>
-          </button>
-          <div className="min-w-0 flex-1">
-            <div className="flex items-center gap-2">
-              <span className="rounded-full bg-accent px-2 py-0.5 text-[10px] font-bold text-on-accent uppercase">{t('Nytt', 'New')}</span>
-            </div>
-            <h2 id="socials-news" className="mt-1.5 text-lg leading-tight font-bold">
-              {t('Sosialt er her', 'Socials is here')}
-            </h2>
-            <p className="mt-1 text-sm text-muted">
-              {t(
-                'Følg venner, se hele øktene deres, klatre på ledertavler, utfordre hverandre og vinn merker. Kroppsvekten din deles aldri.',
-                'Follow friends, see their full workouts, climb the leaderboards, challenge each other and win badges. Your bodyweight is never shared.',
-              )}
-            </p>
-            <div className="mt-3 flex flex-wrap items-center gap-2">
-              <Button icon="play" className="min-h-10 px-4 text-sm" onClick={watch}>
-                {t('Se filmen', 'Watch video')}
-              </Button>
-              {/* «Skjul» først etter at filmen er åpnet. */}
-              {seen.watched && (
-                <button type="button" onClick={close} className="min-h-9 rounded-lg px-2.5 text-xs font-medium text-faint active:bg-raised">
-                  {t('Skjul', 'Dismiss')}
-                </button>
-              )}
-            </div>
-          </div>
+      {/* Én linje: nytt, hva og «Se filmen». One quiet line. */}
+      <section aria-labelledby="socials-news" className="flex items-center gap-3 border-y border-line py-3">
+        <div className="min-w-0 flex-1">
+          <p className="text-xs text-pencil">{t('Nytt', 'New')}</p>
+          <h2 id="socials-news" className="truncate">
+            {t('Sosialt er her', 'Socials is here')}
+          </h2>
         </div>
+        <button type="button" onClick={watch} className="min-h-11 px-1 text-sm font-semibold underline underline-offset-4">
+          {t('Se filmen', 'Watch video')}
+        </button>
+        {/* «Skjul» først etter at filmen er åpnet. */}
+        {seen.watched && (
+          <button type="button" onClick={close} className="min-h-11 px-1 text-sm text-pencil">
+            {t('Skjul', 'Dismiss')}
+          </button>
+        )}
       </section>
       <SocialsVideoSheet open={video} onClose={() => setVideo(false)} onTry={social || !canUse ? undefined : tryIt} />
     </div>

@@ -1,6 +1,5 @@
 import { accentPalette } from '../lib/theme';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Icon } from './Icon';
 import { passwordStrength } from '../auth/crypto';
 import { inputClass } from './ui';
 import { t } from '../i18n';
@@ -84,19 +83,13 @@ export function WeekStrip({ trained, today }: { trained: boolean[]; today: numbe
     <ol className="grid grid-cols-7 gap-1.5" aria-label={t('Treningsdager denne uka', 'Training days this week')}>
       {days().map((d, i) => (
         <li key={i} className="flex flex-col items-center gap-1.5">
-          <span className={`text-[11px] font-semibold ${i === today ? 'text-ink' : 'text-faint'}`}>{d}</span>
+          {/* Bokstav og en prikk i brukerens farge for treningsdager. Letter, and a dot for trained days. */}
+          <span className={`text-xs ${i === today ? 'font-semibold text-ink underline underline-offset-4' : 'text-faint'}`}>{d}</span>
           <span
-            className={`grid size-8 place-items-center rounded-full border ${
-              trained[i]
-                ? 'border-accent bg-accent text-on-accent'
-                : i === today
-                  ? 'border-accent/60 text-accent'
-                  : 'border-line text-transparent'
-            }`}
+            className={`size-1.5 rounded-full ${trained[i] ? 'bg-mark' : 'bg-transparent'}`}
+            role="img"
             aria-label={trained[i] ? t('Trent', 'Trained') : i === today ? t('I dag', 'Today') : t('Ikke trent', 'Not trained')}
-          >
-            <Icon name="check" size={14} strokeWidth={3.5} />
-          </span>
+          />
         </li>
       ))}
     </ol>

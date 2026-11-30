@@ -176,19 +176,15 @@ function Row({
 }) {
   const inner = (
     <>
-      <Icon name={icon} size={20} className="shrink-0 text-accent" />
-      <span className="min-w-0 flex-1">
-        <span className="block text-sm text-muted">{label}</span>
-        <span className="block truncate font-semibold">{value}</span>
+      {/* Én linje: navn til venstre, verdi til høyre. One line: label left, value right. */}
+      <span className="shrink-0 text-muted" data-icon={icon}>
+        {label}
       </span>
-      {action ? (
-        <span className="text-sm font-semibold text-accent">{action}</span>
-      ) : (
-        <Icon name="chevron" size={18} className="text-faint" />
-      )}
+      <span className="min-w-0 flex-1 truncate text-right">{value}</span>
+      {action && <span className="text-sm underline underline-offset-4">{action}</span>}
     </>
   );
-  const cls = 'flex w-full items-center gap-3 px-4 py-3 text-left active:bg-raised';
+  const cls = 'flex w-full items-center gap-3 py-3 text-left active:bg-raised';
   return to ? (
     <Link to={to} className={cls}>
       {inner}

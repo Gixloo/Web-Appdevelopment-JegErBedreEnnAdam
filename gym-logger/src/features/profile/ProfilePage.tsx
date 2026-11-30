@@ -1,10 +1,9 @@
 import { ColorPicker } from '../../components/ColorPicker';
 import { applyAccent } from '../../lib/theme';
 import { Logo } from '../../components/Logo';
-import { useMemo, useState, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Link, useNavigate } from 'react-router-dom';
-import { db } from '../../db/dexie';
 import { getProfile, saveProfile } from '../../db/repo';
 import { ImportButton, ImportHelp } from '../import/ImportButton';
 import { disableRestPush, enableRestPush, lastPushError, pushStatus, pushStatusText, sendTestAlarm } from '../../lib/push';
@@ -15,13 +14,9 @@ import { GOAL_LABEL } from '../../db/types';
 import { useAuth, useUser } from '../../auth/AuthProvider';
 import { AuthError } from '../../auth/types';
 import { setSetting, useSetting } from '../../lib/settings';
-import { lifetime, longestStreak } from '../../lib/stats';
-import { RangePicker, useRange } from '../../components/RangePicker';
-import { inRange, rangeBounds, rangeLabel, yearsWithData } from '../../lib/range';
-import { usePRMap } from '../../lib/prs';
-import { dateShort, duration, num, toDisplay } from '../../lib/format';
+import { dateShort, duration, num } from '../../lib/format';
 import { Button, Card, Chip, NumberStepper, Page, SectionTitle, Sheet, inputClass } from '../../components/ui';
-import { Avatar, PasswordField } from '../../components/widgets';
+import { PasswordField } from '../../components/widgets';
 import { Icon, type IconName } from '../../components/Icon';
 import { askConfirm } from '../../components/confirm';
 import { InstallHint } from './InstallHint';
@@ -38,60 +33,23 @@ const ALL_PLATES = [25, 20, 15, 10, 5, 2.5, 1.25];
 export function ProfilePage() {
   const user = useUser();
   const navigate = useNavigate();
-  const unit = useSetting('unit');
   const profile = useLiveQuery(() => getProfile(user.id), [user.id]);
-  const prMap = usePRMap();
-  const data = useLiveQuery(async () => ({ workouts: await db.workouts.toArray(), sets: await db.sets.toArray() }), []);
-  const [range, setRange] = useRange();
-  const stats = useMemo(() => {
-    if (!data) return null;
-    // Tallene gjelder valgt tidsrom (samme valg som grafene ellers i appen).
-    const b = rangeBounds(range);
-    const workouts = data.workouts.filter((w) => inRange(w.started_at, b));
-    const ids = new Set(workouts.map((w) => w.id));
-    const sets = data.sets.filter((s) => ids.has(s.workout_id));
-    const records = sets.filter((s) => prMap.has(s.id)).length;
-    return {
-      ...lifetime(workouts, sets),
-      records,
-      longest: longestStreak(workouts, profile?.weekly_target ?? 3),
-      years: yearsWithData(data.workouts.map((w) => w.started_at)),
-    };
-  }, [data, profile?.weekly_target, range, prMap]);
 
   const since = new Date(profile?.created_at ?? user.created_at).toLocaleDateString(locale(), { month: 'long', year: 'numeric' });
-  const tonnes = stats ? toDisplay(stats.volume, unit) / 1000 : 0;
 
   return (
     <Page title={t('Profil', 'Profile')}>
-      <section className="flex flex-col items-center pt-2 pb-6 text-center">
-        <Avatar name={profile?.name || user.name} color={profile?.color ?? '#34c66b'} size={88} />
-        <h2 className="mt-4 text-2xl font-bold">{profile?.name || user.name}</h2>
-        <p className="mt-1 text-muted">
-          {profile ? GOAL_LABEL[profile.goal] : ''} · {profile?.weekly_target ?? 3} {t('økter i uka', 'workouts a week')}
-        </p>
-        <p className="mt-0.5 text-sm text-faint">
+      {/* Bare navn og en linje om deg. Just your name and one line. */}
+      <section className="pt-1 pb-2">
+        <h2 className="text-2xl font-bold">{profile?.name || user.name}</h2>
+        <p className="mt-1 text-sm text-muted">
+          {profile ? GOAL_LABEL[profile.goal] : ''} · {profile?.weekly_target ?? 3} {t('økter i uka', 'workouts a week')} ·{' '}
           {t('Medlem siden', 'Member since')} {since}
         </p>
-        <Button variant="secondary" icon="edit" className="mt-4 min-h-10 px-4" onClick={() => navigate('/profile/edit')}>
+        <button type="button" className="mt-2 text-sm underline underline-offset-4" onClick={() => navigate('/profile/edit')}>
           {t('Rediger profil', 'Edit profile')}
-        </Button>
+        </button>
       </section>
-
-      <div className="mb-2">
-        <RangePicker value={range} onChange={setRange} years={stats?.years ?? [new Date().getFullYear()]} />
-      </div>
-      {/* Fire tall på én linje, skilt med tynne streker. Four figures in one ruled row. */}
-      <div className="grid grid-cols-4 divide-x divide-line border-y border-line" aria-label={rangeLabel(range)}>
-        <BigStat icon="dumbbell" label={t('Økter', 'Workouts')} value={num(stats?.workouts ?? 0, 0)} />
-        <BigStat
-          icon="scale"
-          label={`${t('Tonn løftet', 'Tonnes lifted')}${unit === 'lbs' ? ' (1000 lbs)' : ''}`}
-          value={num(tonnes, tonnes < 10 ? 1 : 0)}
-        />
-        <BigStat icon="trophy" label={t('Rekorder', 'Records')} value={num(stats?.records ?? 0, 0)} />
-        <BigStat icon="flame" label={t('Lengste streak (uker)', 'Longest streak (weeks)')} value={num(stats?.longest ?? 0, 0)} />
-      </div>
 
       <SectionTitle>{t('Treningen din', 'Your training')}</SectionTitle>
       <TrainingCard />
@@ -124,15 +82,6 @@ export function ProfilePage() {
   );
 }
 
-function BigStat({ icon, label, value }: { icon: IconName; label: string; value: string }) {
-  return (
-    <div className="min-w-0 px-2 py-3 first:pl-0" data-icon={icon}>
-      <div className="font-num text-2xl font-bold">{value}</div>
-      <div className="mt-0.5 text-[11px] leading-tight text-muted">{label}</div>
-    </div>
-  );
-}
-
 function Row({
   icon,
   title,
@@ -147,10 +96,14 @@ function Row({
   danger?: boolean;
 }) {
   return (
-    <button type="button" onClick={onClick} className="flex min-h-14 w-full items-center gap-3 px-4 py-2 text-left active:bg-raised">
-      <Icon name={icon} size={20} className={danger ? 'text-danger' : 'text-muted'} />
+    <button
+      type="button"
+      onClick={onClick}
+      className="flex min-h-14 w-full items-center gap-3 py-2 text-left active:bg-raised"
+      data-icon={icon}
+    >
       <span className="flex-1">
-        <span className={`block font-medium ${danger ? 'text-danger' : ''}`}>{title}</span>
+        <span className={`block ${danger ? 'text-danger' : ''}`}>{title}</span>
         {sub && <span className="block text-sm text-muted">{sub}</span>}
       </span>
       <Icon name="chevron" size={18} className="text-faint" />

@@ -1,26 +1,18 @@
-import { Logo } from '../../components/Logo';
 import { useMemo, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { useUser } from '../../auth/AuthProvider';
 import { db } from '../../db/dexie';
 import { getActiveWorkout, getProfile, nextRoutine, routineItems, startWorkout } from '../../db/repo';
-import { Button, Card, IconButton, PRBadge, SectionTitle } from '../../components/ui';
-import { BodyMap } from '../../components/BodyMap';
-import { shareApp } from '../../lib/shareApp';
-import { RangePicker, useRange } from '../../components/RangePicker';
-import { inRange, rangeBounds, rangeLabel, yearsWithData } from '../../lib/range';
-import { guideFor } from '../../db/library';
-import { Avatar, WeekStrip } from '../../components/widgets';
+import { Button, Card } from '../../components/ui';
+import { WeekStrip } from '../../components/widgets';
 import { Icon } from '../../components/Icon';
 import { useExerciseMap } from '../workout/ExercisePicker';
 import { openStartSheet } from '../workout/StartSheet';
 import { useNow } from '../workout/restTimer';
-import { usePRMap } from '../../lib/prs';
 import { useSetting } from '../../lib/settings';
-import { muscleLoad, thisWeekCount, trainedDaysThisWeek, weekStreak, weeklySeries } from '../../lib/stats';
+import { thisWeekCount, trainedDaysThisWeek, weekStreak, weeklySeries } from '../../lib/stats';
 import { dateShort, duration, isLongAgo, num, toDisplay } from '../../lib/format';
-import { PR_LABEL } from '../../lib/calc';
 import { InstallHint } from '../profile/InstallHint';
 import { BackupReminder } from './BackupReminder';
 import { DomainBanner } from './DomainBanner';
@@ -30,11 +22,10 @@ import { ProgramsBanner } from './ProgramsBanner';
 import { ImportBanner } from './ImportBanner';
 import { RoutinesSection } from './RoutinesSection';
 import { exerciseName } from '../../lib/exerciseName';
-import { formatSetShort, kindOf } from '../../lib/kinds';
+import { kindOf } from '../../lib/kinds';
 import { locale, t } from '../../i18n';
 import { useStrength } from '../../lib/strengthLive';
 import { LevelBadge } from '../level/LevelBadge';
-import { LevelNudge } from '../level/LevelNudge';
 
 function greeting(d = new Date()) {
   const h = d.getHours();
@@ -49,7 +40,6 @@ export function Home() {
   const navigate = useNavigate();
   const unit = useSetting('unit');
   const exMap = useExerciseMap();
-  const prMap = usePRMap();
   const profile = useLiveQuery(() => getProfile(user.id), [user.id]);
   const active = useLiveQuery(() => getActiveWorkout(), []);
   const now = useNow(1000, !!active);
@@ -66,61 +56,32 @@ export function Home() {
     if (!data) return null;
     const today = (new Date().getDay() + 6) % 7;
     const week = weeklySeries(data.workouts, data.sets, 1)[0];
-    const recentPRs = data.sets
-      .filter((s) => prMap.has(s.id))
-      .sort((a, b) => (a.completed_at! < b.completed_at! ? 1 : -1))
-      .slice(0, 3);
     return {
       count: thisWeekCount(data.workouts),
       days: trainedDaysThisWeek(data.workouts),
       today,
       streak: weekStreak(data.workouts, target),
       volume: week.volume,
-      recentPRs,
     };
-  }, [data, prMap, target]);
-
-  const [range, setRange] = useRange();
-  const body = useMemo(() => {
-    if (!data) return null;
-    const b = rangeBounds(range);
-    const load = muscleLoad(data.sets, exMap, (id) => guideFor(id)?.secondary ?? [], b);
-    const cardio = new Set(
-      data.sets
-        .filter((s) => inRange(s.completed_at, b) && exMap.get(s.exercise_id)?.muscle_group === 'Kondisjon')
-        .map((s) => s.workout_id),
-    ).size;
-    return { load, cardio, days: b.days, years: yearsWithData(data.workouts.map((w) => w.started_at)) };
-  }, [data, exMap, range]);
+  }, [data, target]);
 
   const strength = useStrength();
   const first = (profile?.name || user.name).split(' ')[0];
 
   return (
     <div className="mx-auto w-full max-w-xl">
+      {/* Bare dagen: dato, hilsen og nivå som én tekstlinje. Just the day: date, greeting and level. */}
       <header className="pt-safe px-5">
-        <div className="flex items-center gap-3 pt-5">
-          <div className="min-w-0 flex-1">
-            <Logo size={16} anchor className="mb-1 text-xs text-faint" />
-            {/* Dagens side: datoen er tittelen, hilsenen står under. Today's page: the date is the title. */}
-            <h1 className="truncate text-[1.75rem] leading-tight font-bold tracking-tight first-letter:uppercase">
-              {new Date().toLocaleDateString(locale(), { weekday: 'long', day: 'numeric', month: 'long' })}
-            </h1>
-            <p className="text-sm text-muted">
+        <div className="pt-6">
+          <h1 className="text-[1.75rem] leading-tight font-bold tracking-tight first-letter:uppercase">
+            {new Date().toLocaleDateString(locale(), { weekday: 'long', day: 'numeric', month: 'long' })}
+          </h1>
+          <div className="mt-0.5 flex flex-wrap items-baseline gap-x-2 text-sm text-muted">
+            <p>
               {greeting()}, {first}
             </p>
             {strength && <LevelBadge strength={strength.profile} />}
-            {strength && <LevelNudge profile={strength.profile} />}
           </div>
-          <IconButton
-            icon="share"
-            label={t('Del RepGrade med en venn', 'Share RepGrade with a friend')}
-            className="-mr-1 text-muted"
-            onClick={() => void shareApp()}
-          />
-          <Link to="/profile" aria-label={t('Profil', 'Profile')}>
-            <Avatar name={profile?.name || user.name} color={profile?.color ?? '#34c56a'} size={44} />
-          </Link>
         </div>
       </header>
 
@@ -267,43 +228,6 @@ export function Home() {
         )}
 
         <RoutinesSection />
-
-        {body && (
-          <section aria-labelledby="body-map-title">
-            <Card className="p-5">
-              <h2 id="body-map-title" className="mb-2 text-[15px] font-semibold text-ink">
-                {t('Trent kropp', 'Muscles trained')}
-              </h2>
-              <div className="mb-3">
-                <RangePicker value={range} onChange={setRange} years={body.years} />
-              </div>
-              <BodyMap load={body.load} days={body.days} cardioSessions={body.cardio} period={rangeLabel(range)} />
-            </Card>
-          </section>
-        )}
-
-        {stats && stats.recentPRs.length > 0 && (
-          <section>
-            <SectionTitle>{t('Siste rekorder', 'Latest records')}</SectionTitle>
-            <Card className="divide-y divide-line">
-              {stats.recentPRs.map((s) => (
-                <Link key={s.id} to={`/exercise/${s.exercise_id}`} className="flex items-center gap-3 p-4">
-                  <span className="grid size-10 place-items-center rounded-xl bg-accent-soft/50 text-accent">
-                    <Icon name="trophy" size={20} />
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate font-semibold">{exerciseName(exMap.get(s.exercise_id))}</span>
-                    <span className="block text-sm text-muted">{dateShort(s.completed_at!)}</span>
-                  </span>
-                  <span className="text-right">
-                    <span className="font-num block font-bold">{formatSetShort(s, kindOf(s.exercise_id), unit)}</span>
-                    <PRBadge label={PR_LABEL[prMap.get(s.id)![0]]} />
-                  </span>
-                </Link>
-              ))}
-            </Card>
-          </section>
-        )}
       </main>
       <PushOnboard workoutActive={!!active} eligible={!!data?.workouts.some((w) => !w.deleted && w.ended_at)} />
     </div>
