@@ -25,6 +25,8 @@ import { kindOf } from '../../lib/kinds';
 import { locale, t } from '../../i18n';
 import { useStrength } from '../../lib/strengthLive';
 import { LevelBadge } from '../level/LevelBadge';
+import { CoachBlock } from '../coach/CoachBlock';
+import { useCoachPlan } from '../coach/useCoach';
 
 function greeting(d = new Date()) {
   const h = d.getHours();
@@ -65,6 +67,7 @@ export function Home() {
   }, [data, target]);
 
   const strength = useStrength();
+  const coachPlan = useCoachPlan();
   const first = (profile?.name || user.name).split(' ')[0];
 
   return (
@@ -139,7 +142,10 @@ export function Home() {
           </button>
         )}
 
-        {!active && data?.next && (
+        {/* RepGrade Coach (når slått på) lager dagens økt i stedet for neste rutine. Coach replaces the next routine. */}
+        {!active && coachPlan && <CoachBlock plan={coachPlan} />}
+
+        {!active && !coachPlan && data?.next && (
           // Neste økt: hovedsaken på siden, med øvelsene som linjer i loggen. The main thing on the page.
           <section className="home-block" aria-labelledby="next-workout">
             <div className="text-xs font-semibold tracking-[0.08em] text-muted uppercase">{t('Neste økt', 'Next workout')}</div>
@@ -215,7 +221,7 @@ export function Home() {
           )}
         </section>
 
-        {!active && !data?.next && (
+        {!active && !coachPlan && !data?.next && (
           <Button full icon="plus" className="min-h-14 text-lg" onClick={openStartSheet}>
             {t('Start økt', 'Start workout')}
           </Button>

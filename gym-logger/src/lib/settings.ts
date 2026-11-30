@@ -29,6 +29,10 @@ export interface Settings {
   favorites: string[];
   /** Økter brukeren ikke vil dele i den sosiale feeden. */
   socialUnshared: string[];
+  /** RepGrade Coach er slått på (fra når, for variasjon hver 5. uke). null = av. */
+  coach: { since: string } | null;
+  /** Coach-endringer brukeren har angret for neste økt («dag:øvelse»). Tømmes når økta startes. */
+  coachUndo: string[];
 }
 
 export const DEFAULTS: Settings = {
@@ -47,6 +51,8 @@ export const DEFAULTS: Settings = {
   keepAwake: true,
   favorites: [],
   socialUnshared: [],
+  coach: null,
+  coachUndo: [],
 };
 
 export async function toggleFavorite(exerciseId: string) {

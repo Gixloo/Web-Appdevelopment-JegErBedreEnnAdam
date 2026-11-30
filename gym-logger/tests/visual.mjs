@@ -192,6 +192,17 @@ try {
   await dismiss();
   await shot('profile');
 
+  // RepGrade Coach på Hjem (slås av igjen etterpå, så resten av bildene er som før)
+  await page.getByRole('switch', { name: 'Bruk RepGrade Coach' }).click();
+  await page.getByRole('switch', { name: 'Bruk RepGrade Coach', checked: true }).waitFor();
+  await nav('Hjem').click();
+  await page.locator('[data-coach]').waitFor();
+  await page.locator('[data-coach]').scrollIntoViewIfNeeded();
+  await shot('home-coach');
+  await nav('Profil').click();
+  await page.getByRole('switch', { name: 'Bruk RepGrade Coach' }).click();
+  await page.getByRole('switch', { name: 'Bruk RepGrade Coach', checked: false }).waitFor();
+
   await nav('Hjem').click();
   await page.getByRole('link', { name: /^Styrkenivå:/ }).click();
   await shot('level');

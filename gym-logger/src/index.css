@@ -441,3 +441,10 @@ select {
   border-top: 0;
   padding-top: 0;
 }
+/* Ingen boks i boksen: beskjedens egen ramme fjernes inne i blokken. No box inside the block. */
+.home-notices > * {
+  border: 0 !important;
+  background: transparent !important;
+  padding: 0 !important;
+  margin: 0 !important;
+}

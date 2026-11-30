@@ -20,7 +20,9 @@ import {
   setExerciseRest,
   swapWorkoutExercise,
   updateSet,
+  workoutExercises,
 } from '../../db/repo';
+import { alternativesFor } from '../../lib/coach';
 import type { PRKind } from '../../lib/calc';
 import { stepFor, suggestNext, warmupSets } from '../../lib/progression';
 import { kindColumns } from '../../lib/kinds';
@@ -63,6 +65,7 @@ export function ExerciseCard({
   currentSetId?: string;
 }) {
   const barWeight = useSetting('barWeight');
+  const coach = useSetting('coach');
   const plates = useSetting('plates');
   const kind: ExerciseKind = exercise?.kind ?? 'weight';
   const previous = useLiveQuery(
@@ -337,6 +340,26 @@ export function ExerciseCard({
                     onClick: () => {
                       setMenu(false);
                       openPlates();
+                    },
+                  },
+                ]
+              : []),
+            // RepGrade Coach: bytt til den nærmeste lignende øvelsen (f.eks. når utstyret er opptatt).
+            ...(coach && exercise
+              ? [
+                  {
+                    label: t('Bytt for meg (Coach)', 'Swap for me (Coach)'),
+                    icon: 'swap' as const,
+                    onClick: async () => {
+                      setMenu(false);
+                      const taken = (await workoutExercises(we.workout_id)).map((x) => x.exercise_id);
+                      const alt = alternativesFor(exercise, await db.exercises.toArray(), taken)[0];
+                      if (!alt) {
+                        showToast(t('Fant ingen lignende øvelse', 'No similar exercise found'));
+                        return;
+                      }
+                      await swapWorkoutExercise(we.id, alt.id);
+                      showToast(t(`Byttet til ${exerciseName(alt)}`, `Swapped to ${exerciseName(alt)}`));
                     },
                   },
                 ]

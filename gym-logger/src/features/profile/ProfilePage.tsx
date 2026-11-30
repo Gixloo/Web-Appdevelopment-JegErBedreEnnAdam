@@ -27,6 +27,7 @@ import { LanguageToggle } from '../../components/LanguageToggle';
 import { locale, t, useLang } from '../../i18n';
 import { SWATCHES } from '../../lib/theme';
 import { shareApp } from '../../lib/shareApp';
+import { disableCoach, enableCoach } from '../coach/actions';
 
 const ALL_PLATES = [25, 20, 15, 10, 5, 2.5, 1.25];
 
@@ -53,6 +54,9 @@ export function ProfilePage() {
 
       <SectionTitle>{t('Treningen din', 'Your training')}</SectionTitle>
       <TrainingCard />
+
+      <SectionTitle>RepGrade Coach</SectionTitle>
+      <CoachSection />
 
       <div className="mt-4 empty:hidden">
         <InstallHint />
@@ -312,6 +316,26 @@ function DeleteSheet({ open, onClose, onSubmit }: { open: boolean; onClose: () =
   );
 }
 
+/** Slå RepGrade Coach av og på. Turn RepGrade Coach on and off. */
+function CoachSection() {
+  const coach = useSetting('coach');
+  return (
+    <div data-coach-setting>
+      <Toggle
+        label={t('Bruk RepGrade Coach', 'Use RepGrade Coach')}
+        checked={!!coach}
+        onChange={(v) => void (v ? enableCoach() : disableCoach())}
+      />
+      <p className="pb-2 text-sm text-pencil">
+        {t(
+          'Coach setter opp programmet ut fra mål, dager i uka og erfaring, og lager hver økt for deg: tyngre når du klarer det, lettere når du står fast, og nye tilbehørsøvelser hver 5. uke. Du ser alltid hva som er endret, og kan angre. Dagens økt vises øverst på Hjem.',
+          'Coach sets up your program from your goal, days per week and experience, and builds each workout for you: heavier when you are ready, lighter when you stall, and new accessory exercises every 5 weeks. You always see what changed and can undo it. Today’s workout shows on Home.',
+        )}
+      </p>
+    </div>
+  );
+}
+
 function Toggle({ label, checked, onChange }: { label: string; checked: boolean; onChange: (v: boolean) => void }) {
   return (
     <button
@@ -323,7 +347,9 @@ function Toggle({ label, checked, onChange }: { label: string; checked: boolean;
     >
       <span>{label}</span>
       <span className={`relative h-7 w-12 rounded-full transition-colors ${checked ? 'bg-accent' : 'bg-line'}`}>
-        <span className={`absolute top-0.5 size-6 rounded-full bg-ink shadow transition-all ${checked ? 'left-[22px]' : 'left-0.5'}`} />
+        <span
+          className={`absolute top-0.5 size-6 rounded-full shadow transition-all ${checked ? 'left-[22px] bg-bg' : 'left-0.5 bg-ink'}`}
+        />
       </span>
     </button>
   );

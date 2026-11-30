@@ -1303,33 +1303,24 @@ try {
   await page.reload();
   await page.getByRole('navigation').first().waitFor();
   await page.waitForTimeout(800);
-  assert.equal(await page.getByRole('dialog').getByRole('heading', { name: 'Sosialt er her' }).count(), 0, 'ingen nyheter på ny telefon');
-  // Oppdatert fra 1.2.0: nyhetene for versjonene siden (opptil 3) vises, gruppert per versjon
-  await page.evaluate(() => localStorage.setItem('repgrade-seen-version', '1.2.0'));
+  assert.equal(await page.getByRole('dialog').getByRole('heading', { name: 'RepGrade 2.0' }).count(), 0, 'ingen nyheter på ny telefon');
+  // Oppdatert fra 1.3.0: nyhetene for versjonene siden (opptil 3) vises, gruppert per versjon, med 2.0 som overskrift
+  await page.evaluate(() => localStorage.setItem('repgrade-seen-version', '1.3.0'));
   await page.reload();
-  // 1.3: Sosialt er overskriften, og reklamefilmen spilles uten lyd til man trykker
-  await page.getByRole('dialog').getByRole('heading', { name: 'Sosialt er her' }).waitFor();
-  await page.getByText('Versjon 1.3.0').waitFor();
+  await page.getByRole('dialog').getByRole('heading', { name: 'RepGrade 2.0' }).waitFor();
+  await page.getByText('Versjon 2.0.0').waitFor();
   await page.getByText('Versjon 1.4.0').waitFor();
-  const adVideo = page.getByRole('dialog').locator('video');
-  await page.waitForFunction(
-    () => {
-      const v = document.querySelector('[role=dialog] video');
-      return v && v.readyState >= 2 && v.currentTime > 0.2;
-    },
-    null,
-    { timeout: 15000 },
-  );
-  assert.equal(await adVideo.evaluate((v) => v.muted), true, 'starter uten lyd');
+  await page
+    .getByRole('dialog')
+    .getByText(/RepGrade Coach/)
+    .first()
+    .waitFor();
   await shot('nytt-etter-oppdatering');
-  await page.getByRole('dialog').getByRole('button', { name: 'Trykk for lyd' }).click();
-  assert.equal(await adVideo.evaluate((v) => v.muted), false, 'lyd etter trykk');
-  assert.ok(await adVideo.evaluate((v) => v.controls), 'kontroller etter trykk');
   await page.getByRole('dialog').getByRole('button', { name: 'Fortsett' }).click();
   await page.reload();
   await page.getByRole('navigation').first().waitFor();
   await page.waitForTimeout(800);
-  assert.equal(await page.getByRole('dialog').getByRole('heading', { name: 'Sosialt er her' }).count(), 0, 'nyhetene vises bare én gang');
+  assert.equal(await page.getByRole('dialog').getByRole('heading', { name: 'RepGrade 2.0' }).count(), 0, 'nyhetene vises bare én gang');
 
   // 7. Fremgang og øvelse
   await page.getByRole('navigation').getByRole('link', { name: 'Fremgang' }).click();
@@ -1628,6 +1619,20 @@ try {
   await page.getByRole('navigation').getByRole('button', { name: 'Fortsett økt' }).click();
   await finish();
   await btn('Ferdig').click();
+
+  // 10b. RepGrade Coach: slås på under Profil, lager dagens økt øverst på Hjem og starter den med vekter
+  await page.getByRole('navigation').getByRole('link', { name: 'Profil' }).click();
+  await page.getByRole('switch', { name: 'Bruk RepGrade Coach' }).click();
+  await page.getByRole('switch', { name: 'Bruk RepGrade Coach', checked: true }).waitFor();
+  await page.getByRole('navigation').getByRole('link', { name: 'Hjem' }).click();
+  await page.locator('[data-coach]').waitFor();
+  await shot('coach-hjem');
+  await btn('Start med Coach').click();
+  await page.locator('[data-set-row]').nth(3).waitFor(); // Coach-økta har sett fra programmet
+  await btn('Avslutt').click();
+  await btn('Forkast økt').click();
+  await page.getByRole('navigation').getByRole('link', { name: 'Profil' }).click();
+  await page.getByRole('switch', { name: 'Bruk RepGrade Coach' }).click();
 
   // 11. Konto nr. 2 ser ingen data fra konto 1
   await page.getByRole('navigation').getByRole('link', { name: 'Profil' }).click();

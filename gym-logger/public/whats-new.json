@@ -1,33 +1,67 @@
 {
-  "version": "1.4.0",
+  "version": "2.0.0",
+  "headline": {
+    "nb": "RepGrade 2.0",
+    "en": "RepGrade 2.0"
+  },
   "items": [
     {
+      "icon": "sparkle",
+      "nb": "RepGrade Coach: slå det på under Profil, så lager Coach økta for deg – tyngre når du er klar, lettere når du står fast, og nye tilbehørsøvelser hver 5. uke. Du ser alltid hva som er endret, og kan angre",
+      "en": "RepGrade Coach: turn it on under Profile and Coach builds your workout – heavier when you are ready, lighter when you stall, and new accessory exercises every 5 weeks. You always see what changed and can undo it"
+    },
+    {
+      "icon": "book",
+      "nb": "Ny, rolig design: svart og hvitt som en treningsdagbok, og din farge bare på rekorder og fullførte sett",
+      "en": "A new, calm design: black and white like a training log, with your colour only on records and completed sets"
+    },
+    {
+      "icon": "check",
+      "nb": "Logg med én tommel: «Ferdig»-knappen nederst fullfører neste sett og starter pausen",
+      "en": "Log with one thumb: the “Done” button at the bottom completes the next set and starts your rest"
+    },
+    {
+      "icon": "chart",
+      "nb": "Stanga under Fremgang: øktene dine som vektskiver – større skive er mer volum, ring er rekord. Kan også deles",
+      "en": "The bar under Progress: your workouts as weight plates – a bigger plate is more volume, a ring is a record. You can share it too"
+    },
+    {
       "icon": "trophy",
-      "nb": "Utfordringer bruker nå vekten du faktisk løftet – ikke beregnet 1RM. «Først til 80 kg» betyr 80 kg på stanga",
-      "en": "Challenges now use the weight you actually lifted – not an estimated 1RM. “First to 80 kg” means 80 kg on the bar"
-    },
-    {
-      "icon": "users",
-      "nb": "«Oppdag folk» i feeden: forslag til folk å følge, med felles venner først",
-      "en": "“Discover people” in the feed: suggestions of people to follow, with mutual friends first"
-    },
-    {
-      "icon": "search",
-      "nb": "Finn venner på navn, også private kontoer. De ser bare navnet ditt til du godtar dem – og du kan slå av forslag under Profil",
-      "en": "Find friends by name, private accounts too. They only see your name until you accept them – and you can turn off suggestions under Profile"
-    },
-    {
-      "icon": "history",
-      "nb": "Se hvem som har reagert på en økt, og antall følgere på profiler",
-      "en": "See who reacted to a workout, and follower counts on profiles"
-    },
-    {
-      "icon": "target",
-      "nb": "Invitasjoner til utfordringer vises i sin helhet, med Bli med og Avslå",
-      "en": "Challenge invitations show in full, with Join and Decline"
+      "nb": "Et stempel når økta er fullført, og Hjem viser bare det som gjelder i dag",
+      "en": "A stamp when your workout is done, and Home shows only what matters today"
     }
   ],
   "history": [
+    {
+      "version": "1.4.0",
+      "items": [
+        {
+          "icon": "trophy",
+          "nb": "Utfordringer bruker nå vekten du faktisk løftet – ikke beregnet 1RM. «Først til 80 kg» betyr 80 kg på stanga",
+          "en": "Challenges now use the weight you actually lifted – not an estimated 1RM. “First to 80 kg” means 80 kg on the bar"
+        },
+        {
+          "icon": "users",
+          "nb": "«Oppdag folk» i feeden: forslag til folk å følge, med felles venner først",
+          "en": "“Discover people” in the feed: suggestions of people to follow, with mutual friends first"
+        },
+        {
+          "icon": "search",
+          "nb": "Finn venner på navn, også private kontoer. De ser bare navnet ditt til du godtar dem – og du kan slå av forslag under Profil",
+          "en": "Find friends by name, private accounts too. They only see your name until you accept them – and you can turn off suggestions under Profile"
+        },
+        {
+          "icon": "history",
+          "nb": "Se hvem som har reagert på en økt, og antall følgere på profiler",
+          "en": "See who reacted to a workout, and follower counts on profiles"
+        },
+        {
+          "icon": "target",
+          "nb": "Invitasjoner til utfordringer vises i sin helhet, med Bli med og Avslå",
+          "en": "Challenge invitations show in full, with Join and Decline"
+        }
+      ]
+    },
     {
       "version": "1.3.1",
       "items": [
