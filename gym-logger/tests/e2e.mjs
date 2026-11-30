@@ -1449,6 +1449,35 @@ try {
   assert.equal(await firstRoutine(), 'Pull');
   await page.getByRole('listitem').first().getByText('Står for tur').waitFor();
   assert.equal(await page.getByRole('heading', { name: 'Fullkropp A', exact: true }).count(), 0, 'gamle startrutiner er erstattet');
+  // 8b. Mapper: programmet havner i en mappe; flytt en rutine til en ny mappe, fold sammen, gi nytt navn og fjern
+  const ppl = page.locator('section[data-folder="Push / Pull / Bein ×2"]');
+  await ppl.getByRole('heading', { name: 'Push B', exact: true }).waitFor();
+  await btn('Flytt til mappe: Bein B', { exact: true }).click();
+  await btn('Ny mappe …').click();
+  await page.getByLabel('Navn på mappen').fill('Beindager');
+  await btn('Lagre').click();
+  const legs = page.locator('section[data-folder="Beindager"]');
+  await legs.getByRole('heading', { name: 'Bein B', exact: true }).waitFor();
+  assert.equal(await ppl.getByRole('heading', { name: 'Bein B', exact: true }).count(), 0, 'Bein B er flyttet ut av programmappen');
+  await shot('rutiner-mapper');
+  await ppl.getByRole('button', { name: /^Push \/ Pull \/ Bein ×2/ }).click();
+  await ppl.getByRole('heading', { name: 'Push B', exact: true }).waitFor({ state: 'detached' });
+  await page.reload();
+  await page.locator('section[data-folder="Beindager"]').waitFor();
+  assert.equal(await ppl.getByRole('heading', { name: 'Push B', exact: true }).count(), 0, 'sammenfoldet mappe huskes');
+  await ppl.getByRole('button', { name: /^Push \/ Pull \/ Bein ×2/ }).click();
+  await ppl.getByRole('heading', { name: 'Push B', exact: true }).waitFor();
+  await btn('Mappevalg: Beindager', { exact: true }).click();
+  await btn('Gi nytt navn').click();
+  await page.getByLabel('Navn på mappen').fill('Bein');
+  await btn('Lagre').click();
+  await page.locator('section[data-folder="Bein"]').getByRole('heading', { name: 'Bein B', exact: true }).waitFor();
+  await btn('Mappevalg: Bein', { exact: true }).click();
+  await btn('Fjern mappen').click();
+  await dialog().getByRole('button', { name: 'Fjern mappen' }).click();
+  await page.getByRole('heading', { name: 'Uten mappe' }).or(page.getByText('Uten mappe', { exact: true })).waitFor();
+  await page.getByRole('heading', { name: 'Bein B', exact: true }).waitFor();
+  assert.equal(await page.locator('section[data-folder="Bein"]').count(), 0, 'mappen er fjernet, rutinen beholdt');
   await page.getByRole('navigation').getByRole('link', { name: 'Hjem' }).click();
   await page.getByRole('heading', { name: 'Dine rutiner' }).waitFor();
   // Nytt domene: «Vi er live på repgrade.app» én gang; gammel github.io-adresse: «Vi har flyttet» med backup (lokal konto)

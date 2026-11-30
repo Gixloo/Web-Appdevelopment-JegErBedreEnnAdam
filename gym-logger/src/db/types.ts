@@ -145,6 +145,8 @@ export interface Routine extends Row {
   source?: string | null;
   /** Plass i rekkefølgen (lavest først). Mangler på eldre rutiner: sorteres etter navn bakerst. */
   position?: number | null;
+  /** Mappen rutinen ligger i (maks 40 tegn). null/mangler = ingen mappe. */
+  folder?: string | null;
 }
 
 export interface RoutineExercise extends Row {

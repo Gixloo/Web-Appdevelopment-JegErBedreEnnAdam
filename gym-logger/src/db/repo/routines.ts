@@ -29,12 +29,55 @@ export async function sortedRoutines(): Promise<Routine[]> {
   return list.sort((a, b) => (a.position ?? 1e9) - (b.position ?? 1e9) || a.name.localeCompare(b.name, 'nb'));
 }
 
-/** Flytter en rutine ett steg opp (-1) eller ned (1). Gir alle rutinene faste plasser. */
+export const FOLDER_MAX = 40;
+
+/** Rydder et mappenavn: trimmes og kortes ned. Tomt blir null (ingen mappe). */
+export function cleanFolder(name: string | null | undefined): string | null {
+  const s = (name ?? '').replace(/\s+/g, ' ').trim().slice(0, FOLDER_MAX).trim();
+  return s || null;
+}
+
+/** Mappene i bruk, i den rekkefølgen de først dukker opp i rutinelista. */
+export function folderNames(routines: Pick<Routine, 'folder'>[]): string[] {
+  return [...new Set(routines.map((r) => r.folder).filter((f): f is string => !!f))];
+}
+
+/** Legger en rutine i en mappe (null = ut av mappen). */
+export async function setRoutineFolder(id: string, folder: string | null): Promise<void> {
+  const r = await db.routines.get(id);
+  if (!r) return;
+  const next = cleanFolder(folder);
+  if ((r.folder ?? null) !== next) await db.routines.put(touched({ ...r, folder: next }));
+}
+
+/** Gir mappen et nytt navn. Finnes navnet fra før, slås mappene sammen. */
+export async function renameFolder(from: string, to: string): Promise<void> {
+  const next = cleanFolder(to);
+  if (!next || next === from) return;
+  await db.transaction('rw', db.routines, async () => {
+    for (const r of alive(await db.routines.toArray())) if (r.folder === from) await db.routines.put(touched({ ...r, folder: next }));
+  });
+}
+
+/** Fjerner mappen. Rutinene i den beholdes, uten mappe. */
+export async function deleteFolder(name: string): Promise<void> {
+  await db.transaction('rw', db.routines, async () => {
+    for (const r of alive(await db.routines.toArray())) if (r.folder === name) await db.routines.put(touched({ ...r, folder: null }));
+  });
+}
+
+/**
+ * Flytter en rutine ett steg opp (-1) eller ned (1), forbi neste rutine i samme mappe.
+ * Gir alle rutinene faste plasser.
+ */
 export async function moveRoutine(id: string, dir: -1 | 1): Promise<void> {
   const list = await sortedRoutines();
   const i = list.findIndex((r) => r.id === id);
-  const j = i + dir;
-  if (i < 0 || j < 0 || j >= list.length) return;
+  if (i < 0) return;
+  const folder = list[i].folder ?? null;
+  let j = i + dir;
+  while (j >= 0 && j < list.length && (list[j].folder ?? null) !== folder) j += dir;
+  if (j < 0 || j >= list.length) return;
   [list[i], list[j]] = [list[j], list[i]];
   await db.transaction('rw', db.routines, async () => {
     for (const [pos, r] of list.entries()) if (r.position !== pos) await db.routines.put(touched({ ...r, position: pos }));
@@ -42,7 +85,7 @@ export async function moveRoutine(id: string, dir: -1 | 1): Promise<void> {
 }
 
 export async function saveRoutine(
-  routine: { id?: string; name: string; notes: string; source?: string | null },
+  routine: { id?: string; name: string; notes: string; source?: string | null; folder?: string | null },
   items: RoutineDraftItem[],
 ): Promise<string> {
   const id = routine.id ?? uuid();
@@ -58,6 +101,8 @@ export async function saveRoutine(
         name: routine.name,
         notes: routine.notes,
         source: routine.source ?? null,
+        // Mappen beholdes ved redigering (fra prev), med mindre en ny er oppgitt.
+        ...(routine.folder !== undefined ? { folder: cleanFolder(routine.folder) } : {}),
         position,
         updated_at: '',
         dirty: 1,
@@ -154,7 +199,10 @@ export async function duplicateRoutine(id: string): Promise<string> {
     target_reps,
     rest_seconds,
   }));
-  return saveRoutine({ name: `${r?.name ?? t('Rutine', 'Routine')} ${t('(kopi)', '(copy)')}`, notes: r?.notes ?? '' }, items);
+  return saveRoutine(
+    { name: `${r?.name ?? t('Rutine', 'Routine')} ${t('(kopi)', '(copy)')}`, notes: r?.notes ?? '', folder: r?.folder ?? null },
+    items,
+  );
 }
 
 // ---------- Startrutiner ----------
@@ -199,7 +247,7 @@ export async function applyProgram(programId: string, goal: Goal, mode: 'add' | 
   const scheme = schemeFor(goal);
   for (const r of program.routines) {
     await saveRoutine(
-      { name: r.name, notes: '', source: `program:${program.id}` },
+      { name: r.name, notes: '', source: `program:${program.id}`, folder: program.name },
       r.exercises.map(([exercise_id, accessory]) => ({
         exercise_id,
         target_sets: accessory ? 3 : scheme.sets,
