@@ -4,6 +4,7 @@ import { inputClass } from '../../components/ui';
 import { Icon } from '../../components/Icon';
 import { num, parseNum } from '../../lib/format';
 import { t } from '../../i18n';
+import { BarcodeScanner } from './BarcodeScanner';
 
 export interface Picked {
   name: string;
@@ -52,10 +53,11 @@ export function FoodSearch({ onPick }: { onPick: (p: Picked | null) => void }) {
     apply(item, g);
   };
 
-  const searchOnline = async () => {
+  const [scanning, setScanning] = useState(false);
+  const searchOnline = async (term = q) => {
     setState('loading');
     try {
-      setOnline({ q, items: await searchOff(q) });
+      setOnline({ q: term, items: await searchOff(term) });
       setState('idle');
     } catch {
       setState('error');
@@ -127,17 +129,36 @@ export function FoodSearch({ onPick }: { onPick: (p: Picked | null) => void }) {
 
   return (
     <div data-food-search>
-      <div className="relative">
-        <Icon name="search" size={18} className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-faint" />
-        <input
-          type="search"
-          className={`${inputClass} pl-10`}
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder={t('Søk etter mat eller strekkode', 'Search food or barcode')}
-          aria-label={t('Søk etter mat', 'Search food')}
-        />
+      <div className="flex gap-2">
+        <div className="relative flex-1">
+          <Icon name="search" size={18} className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-faint" />
+          <input
+            type="search"
+            className={`${inputClass} pl-10`}
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder={t('Søk etter mat eller strekkode', 'Search food or barcode')}
+            aria-label={t('Søk etter mat', 'Search food')}
+          />
+        </div>
+        <button
+          type="button"
+          onClick={() => setScanning(true)}
+          aria-label={t('Skann strekkode', 'Scan barcode')}
+          className="grid min-h-11 w-12 shrink-0 place-items-center rounded-xl border border-line bg-raised text-ink active:scale-[0.97]"
+        >
+          <Icon name="scan" size={22} />
+        </button>
       </div>
+      <BarcodeScanner
+        open={scanning}
+        onClose={() => setScanning(false)}
+        onCode={(code) => {
+          setScanning(false);
+          setQuery(code);
+          void searchOnline(code);
+        }}
+      />
       {q.length >= 2 && (
         <div className="mt-2">
           {local.length > 0 && (
