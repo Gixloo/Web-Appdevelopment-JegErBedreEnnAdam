@@ -1475,7 +1475,10 @@ try {
   await btn('Mappevalg: Bein', { exact: true }).click();
   await btn('Fjern mappen').click();
   await dialog().getByRole('button', { name: 'Fjern mappen' }).click();
-  await page.getByRole('heading', { name: 'Uten mappe' }).or(page.getByText('Uten mappe', { exact: true })).waitFor();
+  await page
+    .getByRole('heading', { name: 'Uten mappe' })
+    .or(page.getByText('Uten mappe', { exact: true }))
+    .waitFor();
   await page.getByRole('heading', { name: 'Bein B', exact: true }).waitFor();
   assert.equal(await page.locator('section[data-folder="Bein"]').count(), 0, 'mappen er fjernet, rutinen beholdt');
   await page.getByRole('navigation').getByRole('link', { name: 'Hjem' }).click();
@@ -1532,16 +1535,24 @@ try {
   await btn('Lagre mål').click();
   await page.getByRole('progressbar', { name: 'Kalorier i dag' }).waitFor();
   await btn('Legg til mat').click();
-  await dialog().getByRole('button', { name: /^Havregrøt · 350/ }).click();
+  await dialog()
+    .getByRole('button', { name: /^Havregrøt · 350/ })
+    .click();
   assert.equal(await dialog().getByLabel('kcal').inputValue(), '350', 'tidligere mat fyller inn skjemaet');
   await dialog().getByRole('radio', { name: 'Middag' }).click();
   await dialog().getByRole('button', { name: 'Legg til', exact: true }).click();
   await page.getByRole('region', { name: 'Middag' }).getByText('Havregrøt').waitFor();
   await page.locator('[data-food-summary]').getByText(/^700/).waitFor();
-  await page.locator('[data-food-summary]').getByText(/1\s?800 igjen/).waitFor();
+  await page
+    .locator('[data-food-summary]')
+    .getByText(/1\s?800 igjen/)
+    .waitFor();
   await shot('kaloridagbok');
   // Slett og angre
-  await page.getByRole('region', { name: 'Middag' }).getByRole('button', { name: /Havregrøt/ }).click();
+  await page
+    .getByRole('region', { name: 'Middag' })
+    .getByRole('button', { name: /Havregrøt/ })
+    .click();
   await dialog().getByRole('button', { name: 'Slett' }).click();
   await page.getByRole('region', { name: 'Middag' }).waitFor({ state: 'detached' });
   await btn('Angre').click();
