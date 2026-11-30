@@ -417,13 +417,11 @@ function Group({
         type="button"
         aria-expanded={open}
         onClick={onToggle}
-        className="flex min-h-14 w-full items-center gap-3 px-3.5 py-2 text-left active:bg-raised"
+        className="flex min-h-14 w-full items-center gap-3 py-2 text-left active:bg-raised"
+        data-icon={icon}
       >
-        <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-raised text-muted">
-          <Icon name={icon} size={18} />
-        </span>
         <span className="min-w-0 flex-1">
-          <span className="block font-medium">{title}</span>
+          <span className="block">{title}</span>
           {summary && <span className="block truncate text-xs text-faint">{summary}</span>}
         </span>
         <Icon name="down" size={18} className={`shrink-0 text-faint transition-transform ${open ? 'rotate-180' : ''}`} />
@@ -559,11 +557,8 @@ function SettingsSection() {
       <button
         type="button"
         onClick={() => void shareApp()}
-        className="flex min-h-14 w-full items-center gap-3 px-3.5 py-2 text-left active:bg-raised"
+        className="flex min-h-14 w-full items-center gap-3 py-2 text-left active:bg-raised"
       >
-        <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-accent-soft text-accent-strong">
-          <Icon name="share" size={18} />
-        </span>
         <span className="min-w-0 flex-1">
           <span className="block font-medium">{t('Del RepGrade', 'Share RepGrade')}</span>
           <span className="block truncate text-xs text-faint">

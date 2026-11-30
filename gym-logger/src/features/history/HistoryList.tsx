@@ -3,12 +3,11 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { useNavigate } from 'react-router-dom';
 import { db } from '../../db/dexie';
 import type { Workout, WorkoutSet } from '../../db/types';
-import { Card, Chip, EmptyState, Page, PRBadge, SectionTitle } from '../../components/ui';
+import { Chip, EmptyState, Page, SectionTitle } from '../../components/ui';
 import { Calendar, dayKey } from '../../components/Calendar';
 import { Icon } from '../../components/Icon';
-import { MuscleDot } from '../../components/MuscleTag';
 import { useExerciseMap } from '../workout/ExercisePicker';
-import { exerciseName, searchNames } from '../../lib/exerciseName';
+import { searchNames } from '../../lib/exerciseName';
 import { matchesSearch } from '../../lib/search';
 import { useSetting } from '../../lib/settings';
 import { usePRMap } from '../../lib/prs';
@@ -107,50 +106,32 @@ export function HistoryList() {
           text={t('Ferdige økter dukker opp her.', 'Finished workouts show up here.')}
         />
       ) : (
-        groups.map((g, gi) => (
+        groups.map((g) => (
           <section key={g.month}>
-            {gi === 0 ? <h2 className="mb-2 text-[15px] font-semibold text-ink">{g.month}</h2> : <SectionTitle>{g.month}</SectionTitle>}
-            <ul className="flex flex-col gap-2">
+            <SectionTitle>{g.month}</SectionTitle>
+            <ul className="divide-y divide-rule border-t border-line">
               {g.items.map((w) => {
                 const sets = byWorkout.get(w.id) ?? [];
                 const exerciseIds = [
                   ...new Set([...sets].sort((a, b) => (a.completed_at! < b.completed_at! ? -1 : 1)).map((s) => s.exercise_id)),
                 ];
                 const exercises = exerciseIds.length;
-                const shown = exerciseIds
-                  .slice(0, 3)
-                  .map((id) => exMap.get(id))
-                  .filter(Boolean);
                 const prs = sets.filter((s) => prMap.has(s.id)).length;
                 return (
                   <li key={w.id}>
                     <button type="button" className="w-full text-left" onClick={() => navigate(`/history/${w.id}`)}>
-                      <Card className="flex items-center gap-3 p-3.5">
-                        <div className="min-w-0 flex-1">
-                          <div className="flex items-center gap-2">
-                            <span className="truncate font-semibold">{w.name}</span>
-                            {prs > 0 && <PRBadge label={`${prs} PR`} />}
-                          </div>
-                          <div className="text-sm text-muted first-letter:uppercase">{dateLong(w.started_at)}</div>
-                          <div className="tabular mt-1 text-sm text-faint">
-                            {durationShort(new Date(w.ended_at!).getTime() - new Date(w.started_at).getTime())} ·{' '}
-                            {plural(exercises, t('øvelse', 'exercise'), t('øvelser', 'exercises'))} · {plural(sets.length, 'set', 'sets')} ·{' '}
-                            {num(toDisplay(volume(sets), unit), 0)} {unit}
-                          </div>
-                          {shown.length > 0 && (
-                            <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted">
-                              {shown.map((e) => (
-                                <span key={e!.id} className="inline-flex items-center gap-1.5">
-                                  <MuscleDot group={e!.muscle_group} />
-                                  {exerciseName(e)}
-                                </span>
-                              ))}
-                              {exercises > 3 && <span className="text-faint">+{exercises - 3}</span>}
-                            </div>
-                          )}
+                      {/* Én post i dagboka: navn, dato og én linje tall. One diary entry. */}
+                      <div className="py-3">
+                        <div className="flex items-baseline gap-2">
+                          <span className="truncate">{w.name}</span>
+                          {prs > 0 && <span className="text-sm text-mark-strong">· {prs} PR</span>}
                         </div>
-                        <Icon name="chevron" className="text-faint" />
-                      </Card>
+                        <div className="tabular text-sm text-pencil first-letter:uppercase">
+                          {dateLong(w.started_at)} · {durationShort(new Date(w.ended_at!).getTime() - new Date(w.started_at).getTime())} ·{' '}
+                          {plural(exercises, t('øvelse', 'exercise'), t('øvelser', 'exercises'))} · {num(toDisplay(volume(sets), unit), 0)}{' '}
+                          {unit}
+                        </div>
+                      </div>
                     </button>
                   </li>
                 );

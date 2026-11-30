@@ -327,20 +327,19 @@ function LiftRow({ l, bw, unit, name, extra }: { l: Lift; bw: number; unit: 'kg'
   const progress = l.capped ? 1 : nextT ? Math.max(0, Math.min(1, (l.score - l.tier.min) / 10)) : 1;
   return (
     <div className={l.active ? '' : 'opacity-50 grayscale'} data-lift-active={l.active ? '1' : '0'}>
-      <Link to={`/exercise/${l.exerciseId}`} className="flex items-center gap-3 px-3.5 py-3 active:bg-raised">
-        <TierEmblem index={l.tier.index} size={40} />
+      <Link to={`/exercise/${l.exerciseId}`} className="flex items-center gap-3 py-3 active:bg-raised">
         <div className="min-w-0 flex-1">
           <div className="flex items-baseline justify-between gap-2">
-            <span className="truncate font-semibold">{name}</span>
-            <span className="shrink-0 text-sm font-semibold" style={{ color }}>
+            <span className="truncate">{name}</span>
+            <span className="shrink-0 text-sm" style={{ color }}>
               {l.tier.name}
               {l.capped && <span className="ml-1 text-[10px] font-semibold text-faint">· {t('tak', 'cap')}</span>}
             </span>
           </div>
-          <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-raised">
-            <div className="h-full rounded-full" style={{ width: `${progress * 100}%`, background: color }} />
+          <div className="mt-1.5 h-px bg-line">
+            <div className="h-px" style={{ width: `${progress * 100}%`, background: color }} />
           </div>
-          <div className="mt-1 text-xs text-muted">
+          <div className="mt-1 text-xs text-pencil">
             {!l.active
               ? t(
                   `Sist trent for over ${ACTIVE_DAYS} dager siden, teller ikke nå. Tren det igjen, så teller det med en gang.`,
