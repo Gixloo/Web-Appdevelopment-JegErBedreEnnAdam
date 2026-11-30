@@ -1,47 +1,77 @@
 {
-  "version": "2.0.0",
+  "version": "2.1.0",
   "headline": {
-    "nb": "RepGrade 2.0",
-    "en": "RepGrade 2.0"
+    "nb": "RepGrade 2.1",
+    "en": "RepGrade 2.1"
   },
   "items": [
     {
-      "icon": "sparkle",
-      "nb": "RepGrade Coach: slå det på under Profil, så lager Coach økta for deg – tyngre når du er klar, lettere når du står fast, og nye tilbehørsøvelser hver 5. uke. Du ser alltid hva som er endret, og kan angre",
-      "en": "RepGrade Coach: turn it on under Profile and Coach builds your workout – heavier when you are ready, lighter when you stall, and new accessory exercises every 5 weeks. You always see what changed and can undo it"
-    },
-    {
-      "icon": "flame",
-      "nb": "Kaloridagbok (valgfritt): søk blant 2100 matvarer fra Matvaretabellen eller ferdigvarer i Open Food Facts. Et smart mål regnes ut fra vekt, høyde, alder og trening, enten du vil bli slankere, holde vekten eller bygge – eller sett dine egne mål",
-      "en": "Calorie diary (optional): search 2,100 foods from Matvaretabellen or packaged food in Open Food Facts. A smart goal is worked out from your weight, height, age and training, whether you want to get leaner, maintain or bulk – or set your own goals"
+      "icon": "scan",
+      "nb": "Strekkodeskanner: trykk på skanneknappen ved matsøket og hold kameraet mot strekkoden, så finner appen varen og næringsinnholdet. Bildet blir på telefonen",
+      "en": "Barcode scanner: tap the scan button next to food search and point your camera at the barcode, and the app finds the product and its nutrition. The image stays on your phone"
     },
     {
       "icon": "list",
-      "nb": "Mapper for rutiner: trykk «Mappe» på en rutine for å samle dem, f.eks. «Vinter 2026». Programmer havner i egen mappe automatisk",
-      "en": "Routine folders: tap “Folder” on a routine to group them, e.g. “Winter 2026”. Programs get their own folder automatically"
+      "nb": "RepGrade Coach har fått egen side: se hele planen, endre rekkefølgen på dagene, velg neste økt eller start en hvilken som helst dag",
+      "en": "RepGrade Coach has its own page: see the whole plan, reorder the days, pick the next workout or start any day"
     },
     {
-      "icon": "book",
-      "nb": "Ny, rolig design: svart og hvitt som en treningsdagbok, og din farge bare på rekorder og fullførte sett",
-      "en": "A new, calm design: black and white like a training log, with your colour only on records and completed sets"
-    },
-    {
-      "icon": "check",
-      "nb": "Logg med én tommel: «Ferdig»-knappen nederst fullfører neste sett og starter pausen",
-      "en": "Log with one thumb: the “Done” button at the bottom completes the next set and starts your rest"
+      "icon": "users",
+      "nb": "Ryddigere feed: én linje per øvelse, alle sett ved trykk, og én «Reager»-knapp",
+      "en": "A calmer feed: one line per exercise, all sets on tap, and a single “React” button"
     },
     {
       "icon": "chart",
-      "nb": "Stanga under Fremgang: øktene dine som vektskiver – større skive er mer volum, ring er rekord. Kan også deles",
-      "en": "The bar under Progress: your workouts as weight plates – a bigger plate is more volume, a ring is a record. You can share it too"
+      "nb": "Fremgang har faner: Oversikt, Hovedløft og Alle øvelser",
+      "en": "Progress has tabs: Overview, Main lifts and All exercises"
     },
     {
       "icon": "trophy",
-      "nb": "Et stempel når økta er fullført, og Hjem viser bare det som gjelder i dag",
-      "en": "A stamp when your workout is done, and Home shows only what matters today"
+      "nb": "Enklere styrkenivå-side, og «Gjenta en tidligere økt» under Start",
+      "en": "A simpler strength level page, and “Repeat an earlier workout” under Start"
     }
   ],
   "history": [
+    {
+      "version": "2.0.0",
+      "items": [
+        {
+          "icon": "sparkle",
+          "nb": "RepGrade Coach: slå det på under Profil, så lager Coach økta for deg – tyngre når du er klar, lettere når du står fast, og nye tilbehørsøvelser hver 5. uke. Du ser alltid hva som er endret, og kan angre",
+          "en": "RepGrade Coach: turn it on under Profile and Coach builds your workout – heavier when you are ready, lighter when you stall, and new accessory exercises every 5 weeks. You always see what changed and can undo it"
+        },
+        {
+          "icon": "flame",
+          "nb": "Kaloridagbok (valgfritt): søk blant 2100 matvarer fra Matvaretabellen eller ferdigvarer i Open Food Facts. Et smart mål regnes ut fra vekt, høyde, alder og trening, enten du vil bli slankere, holde vekten eller bygge – eller sett dine egne mål",
+          "en": "Calorie diary (optional): search 2,100 foods from Matvaretabellen or packaged food in Open Food Facts. A smart goal is worked out from your weight, height, age and training, whether you want to get leaner, maintain or bulk – or set your own goals"
+        },
+        {
+          "icon": "list",
+          "nb": "Mapper for rutiner: trykk «Mappe» på en rutine for å samle dem, f.eks. «Vinter 2026». Programmer havner i egen mappe automatisk",
+          "en": "Routine folders: tap “Folder” on a routine to group them, e.g. “Winter 2026”. Programs get their own folder automatically"
+        },
+        {
+          "icon": "book",
+          "nb": "Ny, rolig design: svart og hvitt som en treningsdagbok, og din farge bare på rekorder og fullførte sett",
+          "en": "A new, calm design: black and white like a training log, with your colour only on records and completed sets"
+        },
+        {
+          "icon": "check",
+          "nb": "Logg med én tommel: «Ferdig»-knappen nederst fullfører neste sett og starter pausen",
+          "en": "Log with one thumb: the “Done” button at the bottom completes the next set and starts your rest"
+        },
+        {
+          "icon": "chart",
+          "nb": "Stanga under Fremgang: øktene dine som vektskiver – større skive er mer volum, ring er rekord. Kan også deles",
+          "en": "The bar under Progress: your workouts as weight plates – a bigger plate is more volume, a ring is a record. You can share it too"
+        },
+        {
+          "icon": "trophy",
+          "nb": "Et stempel når økta er fullført, og Hjem viser bare det som gjelder i dag",
+          "en": "A stamp when your workout is done, and Home shows only what matters today"
+        }
+      ]
+    },
     {
       "version": "1.4.0",
       "items": [

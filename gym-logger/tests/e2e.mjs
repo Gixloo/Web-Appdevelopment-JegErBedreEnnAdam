@@ -1340,11 +1340,11 @@ try {
   await page.reload();
   await page.getByRole('navigation').first().waitFor();
   await page.waitForTimeout(800);
-  assert.equal(await page.getByRole('dialog').getByRole('heading', { name: 'RepGrade 2.0' }).count(), 0, 'ingen nyheter på ny telefon');
+  assert.equal(await page.getByRole('dialog').getByRole('heading', { name: 'RepGrade 2.1' }).count(), 0, 'ingen nyheter på ny telefon');
   // Oppdatert fra 1.3.0: nyhetene for versjonene siden (opptil 3) vises, gruppert per versjon, med 2.0 som overskrift
   await page.evaluate(() => localStorage.setItem('repgrade-seen-version', '1.3.0'));
   await page.reload();
-  await page.getByRole('dialog').getByRole('heading', { name: 'RepGrade 2.0' }).waitFor();
+  await page.getByRole('dialog').getByRole('heading', { name: 'RepGrade 2.1' }).waitFor();
   await page.getByText('Versjon 2.0.0').waitFor();
   await page.getByText('Versjon 1.4.0').waitFor();
   await page
@@ -1357,7 +1357,7 @@ try {
   await page.reload();
   await page.getByRole('navigation').first().waitFor();
   await page.waitForTimeout(800);
-  assert.equal(await page.getByRole('dialog').getByRole('heading', { name: 'RepGrade 2.0' }).count(), 0, 'nyhetene vises bare én gang');
+  assert.equal(await page.getByRole('dialog').getByRole('heading', { name: 'RepGrade 2.1' }).count(), 0, 'nyhetene vises bare én gang');
 
   // 7. Fremgang og øvelse
   await page.getByRole('navigation').getByRole('link', { name: 'Fremgang' }).click();
@@ -1733,6 +1733,62 @@ try {
     .locator('main section')
     .getByRole('button', { name: /^Havregryn, 60 g/ })
     .waitFor();
+  // Strekkodeskanner: falskt kamera og falsk strekkodeleser (som i Chrome på Android), og falskt oppslag i Open Food Facts
+  await page.route('https://world.openfoodfacts.org/api/v2/product/**', (route) =>
+    route.fulfill({
+      contentType: 'application/json',
+      headers: { 'access-control-allow-origin': '*' },
+      body: JSON.stringify({
+        code: '7039010019804',
+        product: {
+          product_name: 'Grandiosa Original',
+          brands: ['xx:orkla'],
+          serving_quantity: 300,
+          nutriments: { 'energy-kcal_100g': 239 },
+        },
+      }),
+    }),
+  );
+  await page.evaluate(() => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 320;
+    canvas.height = 240;
+    const ctx = canvas.getContext('2d');
+    // Et lerret som tegnes hele tiden, så «kameraet» sender bilder. A canvas redrawn constantly, so the fake camera sends frames.
+    let x = 0;
+    setInterval(() => {
+      ctx.fillStyle = `rgb(${(x += 7) % 255}, 40, 40)`;
+      ctx.fillRect(0, 0, 320, 240);
+    }, 50);
+    navigator.mediaDevices.getUserMedia = async () => canvas.captureStream(10);
+    let calls = 0;
+    window.BarcodeDetector = class {
+      static async getSupportedFormats() {
+        return ['ean_13', 'ean_8', 'upc_a', 'upc_e'];
+      }
+      async detect() {
+        // Først en feillest kode (feil kontrollsiffer, skal ignoreres), så den riktige
+        calls++;
+        return calls < 3 ? [] : calls === 3 ? [{ rawValue: '7039010019805' }] : [{ rawValue: '7039010019804' }];
+      }
+    };
+  });
+  await btn('Legg til mat').click();
+  await dialog().getByRole('button', { name: 'Skann strekkode' }).click();
+  await page.locator('[data-barcode-scanner]').waitFor();
+  await page.locator('[data-barcode-scanner]').waitFor({ state: 'detached' });
+  assert.equal(await dialog().getByLabel('Søk etter mat').inputValue(), '7039010019804', 'koden fra kameraet står i søket');
+  await dialog()
+    .getByRole('list', { name: 'Open Food Facts' })
+    .getByRole('button', { name: /Grandiosa Original/ })
+    .click();
+  await dialog()
+    .locator('[data-food-picked]')
+    .getByText(/^717 kcal$/)
+    .waitFor();
+  await shot('kalorier-strekkode');
+  await dialog().getByRole('button', { name: 'Lukk' }).last().click();
+  await page.unroute('https://world.openfoodfacts.org/api/v2/product/**');
   await page.unroute('https://search.openfoodfacts.org/**');
   await page.getByRole('navigation').getByRole('link', { name: 'Hjem' }).click();
   await page.locator('[data-home-food]').getByText(/^921/).waitFor(); // 700 + 221

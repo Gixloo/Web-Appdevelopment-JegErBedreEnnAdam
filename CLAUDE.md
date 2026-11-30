@@ -9,6 +9,13 @@
   Never merge a pull request unless Adam asks for it in the conversation. Never merge `developing` into main unless Adam explicitly asks after testing.
 - Er du på main når økta starter: bytt til en ny gren fra `developing` før du endrer noe.
   If the session starts on main, switch to a new branch from `developing` before changing anything.
+- **Hver oppdatering som brukerne merker, skal ha nytt versjonsnummer og «Nytt i denne versjonen».** I samme pull request:
+  øk `version` i `gym-logger/package.json` (og `package-lock.json`), og oppdater `gym-logger/public/whats-new.json`:
+  ny `version` og `headline`, korte punkter på norsk og engelsk (`nb`/`en`, valgfritt `icon`), og flytt forrige versjon inn i `history`.
+  Ny funksjon = ny minor-versjon (2.1.0 → 2.2.0); bare feilrettinger = patch (2.1.0 → 2.1.1).
+  **Every user-visible update gets a new version number and a "What's new" entry** in the same pull request: bump `version`
+  in `gym-logger/package.json` (and the lock file), and update `gym-logger/public/whats-new.json` (new version and headline,
+  short `nb`/`en` points, previous version moved into `history`). New feature = minor bump; fixes only = patch bump.
 
 Resten av reglene for kode, database og personvern står i `CONTRIBUTING.md` og `gym-logger/README.md`.
 The other rules for code, database and privacy are in `CONTRIBUTING.md` and `gym-logger/README.md`.

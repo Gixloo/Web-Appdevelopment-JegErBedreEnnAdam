@@ -42,6 +42,8 @@ RepGrade is owned by Adam Sommernes and a co-owner. Only Adam merges changes; ev
   Real people use the app. Don't break local data or sync; new fields need a migration first.
 - Databaseendringer: ny nummerert fil i `gym-logger/supabase/migrations/`, så `node scripts/make-setup-sql.mjs`. Aldri endre en migrasjon som er kjørt. Adam kjører migrasjoner i produksjon.
   Database changes: a new numbered migration file, never edit an applied one. Adam runs migrations in production.
+- Endringer brukerne merker: øk versjonen i `gym-logger/package.json` og skriv punktene i `gym-logger/public/whats-new.json` («Nytt i denne versjonen»), på norsk og engelsk.
+  User-visible changes: bump the version in `gym-logger/package.json` and add the points to `gym-logger/public/whats-new.json`, in Norwegian and English.
 - Tekst i appen på norsk og engelsk med `t('norsk', 'English')`. Commit-meldinger på engelsk.
   App text in Norwegian and English with `t()`. Commit messages in English.
 - Aldri legg nøkler eller passord i koden. Ikke send treningsdata, kroppsvekt eller kosthold til feilrapporter eller analyse.

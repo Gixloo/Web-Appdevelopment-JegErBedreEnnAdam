@@ -171,6 +171,10 @@ const NB: Section[] = [
           ansvarlig for det de mottar; se personvernerklæringen deres på openfoodfacts.org.
         </li>
         <li>
+          <b>Strekkodeskanneren</b> bruker kameraet bare mens skannevinduet er åpent. Bildet behandles på telefonen og blir verken lagret
+          eller sendt noe sted; bare tallet i strekkoden brukes, til oppslaget i Open Food Facts.
+        </li>
+        <li>
           <b>Smart kalorimål</b> regnes ut på telefonen fra vekt, høyde, fødselsår, kjønn, treningsdager og hverdagsaktivitet. Det er et
           anslag, ikke medisinske råd.
         </li>
@@ -234,8 +238,8 @@ const NB: Section[] = [
     h: 'Endringer',
     body: (
       <p>
-        Ved vesentlige endringer oppdaterer vi denne siden og datoen under. Sist oppdatert: 30. november 2026 (kaloridagbok, Open Food Facts
-        og smart kalorimål). Se også{' '}
+        Ved vesentlige endringer oppdaterer vi denne siden og datoen under. Sist oppdatert: 30. november 2026 (kaloridagbok, Open Food
+        Facts, smart kalorimål og strekkodeskanner). Se også{' '}
         <a className="font-semibold text-accent underline" href="#/terms">
           vilkårene for bruk
         </a>
@@ -394,6 +398,10 @@ const EN: Section[] = [
           responsible for what it receives; see their privacy policy at openfoodfacts.org.
         </li>
         <li>
+          <b>The barcode scanner</b> only uses the camera while the scan window is open. The image is processed on your phone and is neither
+          stored nor sent anywhere; only the number in the barcode is used, for the Open Food Facts lookup.
+        </li>
+        <li>
           <b>The smart calorie goal</b> is worked out on your phone from your weight, height, year of birth, sex, training days and everyday
           activity. It is an estimate, not medical advice.
         </li>
@@ -458,7 +466,7 @@ const EN: Section[] = [
     body: (
       <p>
         If we make significant changes, we update this page and the date below. Last updated: 30 November 2026 (calorie diary, Open Food
-        Facts and smart calorie goal). See also the{' '}
+        Facts, smart calorie goal and barcode scanner). See also the{' '}
         <a className="font-semibold text-accent underline" href="#/terms">
           terms of use
         </a>
