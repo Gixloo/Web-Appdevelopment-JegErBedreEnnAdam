@@ -181,3 +181,36 @@ describe('beskjeder til gamle app-versjoner', () => {
     expect(isServerNotice('workouts', 'notice-moved-abc')).toBe(false);
   });
 });
+
+describe('kaloridagboka før migrasjon 021', () => {
+  it('skips the food table while it is missing in Supabase, and keeps the rows unsynced', async () => {
+    await db.profiles.put({ ...base, id: ME, health_consent_at: stamp } as never);
+    await db.food_entries.put({
+      ...base,
+      id: 'f1',
+      date: '2026-11-30',
+      meal: 'snack',
+      name: 'Banan',
+      kcal: 105,
+      protein: null,
+      carbs: null,
+      fat: null,
+    });
+    await db.bodyweights.put({ ...base, id: 'bw1', date: stamp, weight_kg: 80 });
+    const sent: string[] = [];
+    const client: Upserter = {
+      from: (t: string) => ({
+        upsert: async () => {
+          if (t === 'food_entries')
+            return { error: { code: 'PGRST205', message: "Could not find the table 'public.food_entries' in the schema cache" } };
+          sent.push(t);
+          return { error: null };
+        },
+      }),
+    };
+    await pushWith(client, ME);
+    expect(sent).toContain('bodyweights');
+    expect((await db.food_entries.get('f1'))?.dirty).toBe(1);
+    expect((await db.bodyweights.get('bw1'))?.dirty).toBe(0);
+  });
+});

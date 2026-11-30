@@ -20,7 +20,7 @@ export function PlateCalculator({ targetKg, barKg, plates }: { targetKg: number;
   return (
     <div>
       <div
-        className="card relative flex h-32 items-center overflow-hidden rounded-xl px-3"
+        className="card relative flex h-32 items-center overflow-hidden px-3"
         role="img"
         aria-label={`${t('Hver side', 'Each side')}: ${r.perSide.length ? r.perSide.map((p) => `${num(p, 2)} kg`).join(', ') : t('ingen skiver', 'no plates')}`}
       >

@@ -1,6 +1,5 @@
 import { accentPalette } from '../lib/theme';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Icon } from './Icon';
 import { passwordStrength } from '../auth/crypto';
 import { inputClass } from './ui';
 import { t } from '../i18n';
@@ -61,8 +60,14 @@ export function Avatar({ name, color, size = 48 }: { name: string; color: string
   const p = accentPalette(color);
   return (
     <div
-      className="font-num grid shrink-0 place-items-center rounded-full font-bold"
-      style={{ width: size, height: size, background: p.accent, color: p.on, fontSize: size * 0.38 }}
+      // Blekk med en ring i brukerens farge. Ink with a ring in the user's colour.
+      className="font-num grid shrink-0 place-items-center rounded-full bg-raised font-bold text-ink"
+      style={{
+        width: size,
+        height: size,
+        boxShadow: `inset 0 0 0 ${Math.max(2, Math.round(size / 24))}px ${p.accent}`,
+        fontSize: size * 0.38,
+      }}
       aria-hidden="true"
     >
       {initials(name)}
@@ -78,19 +83,13 @@ export function WeekStrip({ trained, today }: { trained: boolean[]; today: numbe
     <ol className="grid grid-cols-7 gap-1.5" aria-label={t('Treningsdager denne uka', 'Training days this week')}>
       {days().map((d, i) => (
         <li key={i} className="flex flex-col items-center gap-1.5">
-          <span className={`text-[11px] font-semibold ${i === today ? 'text-ink' : 'text-faint'}`}>{d}</span>
+          {/* Bokstav og en prikk i brukerens farge for treningsdager. Letter, and a dot for trained days. */}
+          <span className={`text-xs ${i === today ? 'font-semibold text-ink underline underline-offset-4' : 'text-faint'}`}>{d}</span>
           <span
-            className={`grid size-8 place-items-center rounded-full border ${
-              trained[i]
-                ? 'border-accent bg-accent text-on-accent'
-                : i === today
-                  ? 'border-accent/60 text-accent'
-                  : 'border-line text-transparent'
-            }`}
+            className={`size-1.5 rounded-full ${trained[i] ? 'bg-mark' : 'bg-transparent'}`}
+            role="img"
             aria-label={trained[i] ? t('Trent', 'Trained') : i === today ? t('I dag', 'Today') : t('Ikke trent', 'Not trained')}
-          >
-            <Icon name="check" size={14} strokeWidth={3.5} />
-          </span>
+          />
         </li>
       ))}
     </ol>

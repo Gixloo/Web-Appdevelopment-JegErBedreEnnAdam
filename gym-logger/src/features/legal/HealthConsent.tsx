@@ -17,8 +17,8 @@ export function HealthConsent({ checked, onChange }: { checked: boolean; onChang
         />
         <span className="text-sm">
           {t(
-            'Jeg samtykker til at kroppsvekt, høyde, fødselsår og kjønn lagres i skyen for å beregne styrkenivået og synke mellom enheter.',
-            'I consent to my bodyweight, height, year of birth and sex being stored in the cloud to calculate my strength level and sync between devices.',
+            'Jeg samtykker til at kroppsvekt, høyde, fødselsår, kjønn og kaloridagboka (hvis jeg bruker den) lagres i skyen for å beregne styrkenivå og kalorimål og synke mellom enheter.',
+            'I consent to my bodyweight, height, year of birth, sex and calorie diary (if I use it) being stored in the cloud to calculate my strength level and calorie goal and sync between devices.',
           )}
         </span>
       </label>

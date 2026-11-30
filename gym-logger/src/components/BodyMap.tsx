@@ -41,7 +41,7 @@ const SKIN = { body: '#232326', muscle: '#38383d', neutral: '#2d2d31' };
 const MIX = [0, 34, 56, 78, 100];
 
 /** Fyllfarge for et nivå 0–4 med aksentfargen som CSS-variabel (appen). */
-const FILL = MIX.map((p) => (p ? `color-mix(in srgb, var(--color-accent) ${p}%, ${SKIN.muscle})` : SKIN.muscle));
+const FILL = MIX.map((p) => (p ? `color-mix(in srgb, var(--color-mark) ${p}%, ${SKIN.muscle})` : SKIN.muscle));
 
 function BodySvg({
   view,
@@ -160,7 +160,7 @@ export function BodyMap({
               aria-pressed={selected === g}
               onClick={() => toggle(g)}
               className={`inline-flex min-h-8 items-center gap-1.5 rounded-full border px-2.5 text-xs font-medium transition ${
-                selected === g ? 'border-ink text-ink' : level ? 'border-accent/40 text-accent-strong' : 'border-line text-faint'
+                selected === g ? 'border-ink text-ink' : level ? 'border-mark/40 text-mark-strong' : 'border-line text-faint'
               }`}
             >
               <span className="size-2 rounded-full" style={{ background: level ? FILL[level] : 'var(--color-line)' }} />

@@ -100,7 +100,7 @@ export default function ShareSheet({ workoutId, onClose }: { workoutId: string; 
             </div>
           </div>
 
-          <div className="grid grid-cols-4 gap-1.5" role="tablist" aria-label={t('Korttype', 'Card type')}>
+          <div className="grid grid-cols-5 gap-1.5" role="tablist" aria-label={t('Korttype', 'Card type')}>
             {CARD_LEVELS.map((c) => (
               <button
                 key={c.level}

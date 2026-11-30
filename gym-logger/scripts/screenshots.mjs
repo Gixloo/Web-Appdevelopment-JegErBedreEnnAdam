@@ -13,6 +13,8 @@ const { chromium, devices } = require('playwright');
 const PORT = 4191;
 const BASE = `http://localhost:${PORT}/`;
 const server = spawn('node_modules/.bin/vite', ['preview', '--port', String(PORT), '--strictPort'], { stdio: 'pipe' });
+// Stopp serveren også når skriptet feiler, så porten ikke blir opptatt.
+process.on('exit', () => server.kill());
 await new Promise((res) => server.stdout.on('data', (d) => d.toString().includes('Local') && res()));
 
 // ---------- Demodata: fire uker med fullkroppsøkter som går jevnt oppover ----------
@@ -22,9 +24,43 @@ const id = (() => {
   let n = 0;
   return (p) => `${p}-demo-${++n}`;
 })();
-function demoBackup() {
+// Bare noen av bildene: ONLY=food node scripts/screenshots.mjs  (navn: home, level, workout, levelup, share, food)
+const ONLY = (process.env.ONLY ?? '').split(',').filter(Boolean);
+const want = (name) => !ONLY.length || ONLY.includes(name);
+
+/** Lokal dato «YYYY-MM-DD» (kaloridagboka bruker lokal dato). */
+const localDay = (t) => {
+  const d = new Date(t);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+};
+
+function demoBackup(lang) {
   const now = Date.now();
-  const tables = { workouts: [], workout_exercises: [], sets: [], bodyweights: [] };
+  const tables = { workouts: [], workout_exercises: [], sets: [], bodyweights: [], food_entries: [] };
+  // Dagens mat i kaloridagboka. Today's food in the calorie diary.
+  const nb = lang === 'nb';
+  const food = [
+    ['breakfast', nb ? 'Havregryn, 60 g' : 'Rolled oats, 60 g', 221, 8.5, 34.3, 4],
+    ['breakfast', nb ? 'Melk, lett, 2 dl' : 'Milk, semi-skimmed, 2 dl', 92, 7, 9.4, 3],
+    ['lunch', nb ? 'Kyllingsalat' : 'Chicken salad', 480, 42, 18, 24],
+    ['snack', nb ? 'Skyr naturell, 170 g' : 'Plain skyr, 170 g', 107, 18.7, 6.8, 0.3],
+    ['dinner', nb ? 'Laks, bakt, 150 g' : 'Salmon, baked, 150 g', 330, 33, 0, 22],
+    ['dinner', nb ? 'Poteter, kokt, 200 g' : 'Potatoes, boiled, 200 g', 156, 3.8, 32, 0.4],
+  ];
+  food.forEach(([meal, name, kcal, protein, carbs, fat], i) =>
+    tables.food_entries.push({
+      id: id('f'),
+      date: localDay(now),
+      meal,
+      name,
+      kcal,
+      protein,
+      carbs,
+      fat,
+      updated_at: iso(now - (food.length - i) * 3600_000),
+      deleted: 0,
+    }),
+  );
   const A = [
     ['ex-kneboy', 90, 5],
     ['ex-benkpress', 72.5, 5],
@@ -93,7 +129,7 @@ function demoBackup() {
       updated_at: iso(now - d * DAY),
       deleted: 0,
     });
-  return { app: 'repgrade', version: 2, exported_at: iso(now), tables, kv: [] };
+  return { app: 'repgrade', version: 2, exported_at: iso(now), tables, kv: [{ key: 'foodGoal', value: { kcal: 2600, protein: 145 } }] };
 }
 
 const sharp = async (page, name) => {
@@ -103,8 +139,8 @@ const sharp = async (page, name) => {
 
 const browser = await chromium.launch();
 const tmp = await mkdtemp(join(tmpdir(), 'shots-'));
-const backupPath = join(tmp, 'demo.json');
-await writeFile(backupPath, JSON.stringify(demoBackup()));
+const backupPath = (lang) => join(tmp, `demo-${lang}.json`);
+for (const lang of ['nb', 'en']) await writeFile(backupPath(lang), JSON.stringify(demoBackup(lang)));
 const out = [];
 
 for (const lang of ['nb', 'en']) {
@@ -133,6 +169,7 @@ for (const lang of ['nb', 'en']) {
   await btn(T('Fortsett', 'Continue')).click();
   await page.locator('#ob-bodyweight').fill('80');
   await btn(T('Mann', 'Male'), { exact: true }).click();
+  await btn(T('Ja, tell kalorier', 'Yes, count calories')).click();
   await btn(T('Fortsett', 'Continue')).click();
   await page.getByRole('radio', { name: T(/^Fullkropp A\/B /, /^Full body A\/B /) }).click();
   await btn(T('Start å trene', 'Start training')).click();
@@ -142,15 +179,27 @@ for (const lang of ['nb', 'en']) {
     .getByRole('navigation')
     .getByRole('link', { name: T('Profil', 'Profile') })
     .click();
-  await page.getByLabel(T('Velg backupfil', 'Choose backup file')).setInputFiles(backupPath);
-  await btn(T('Slå sammen', 'Merge')).click();
-  await page.getByText(T(/Gjenopprettet/, /Restored/)).waitFor();
+  await btn(T(/^Data og backup/, /^Data and backup/)).click();
+  await page.getByLabel(T('Velg fil å importere', 'Choose file to import')).setInputFiles(backupPath(lang));
+  await btn(T('Importer', 'Import'), { exact: true }).click();
+  await page.getByText(T(/Ferdig!/, /Done!/)).waitFor();
 
+  if (want('food')) {
+    // Kaloridagboka med dagens mat og mål. The calorie diary with today's food and goal.
+    await page.goto(`${BASE}#/food`);
+    await page.locator('[data-food-summary]').waitFor();
+    await sharp(page, join(tmp, `food-${lang}.png`));
+  }
+  if (ONLY.length && !ONLY.some((n) => n !== 'food')) {
+    await ctx.close();
+    out.push(lang);
+    continue;
+  }
   await page
     .getByRole('navigation')
     .getByRole('link', { name: T('Hjem', 'Home') })
     .click();
-  await page.getByText(T('Trent kropp', 'Muscles trained')).waitFor();
+  await page.getByText(T('Denne uka', 'This week')).waitFor();
   const later = btn(T('Senere', 'Later'));
   if (await later.count()) await later.click();
   await sharp(page, join(tmp, `home-${lang}.png`));
@@ -208,7 +257,7 @@ for (const lang of ['nb', 'en']) {
 const conv = await (await browser.newContext()).newPage();
 await mkdir('public/screenshots', { recursive: true });
 for (const lang of out) {
-  for (const name of ['home', 'level', 'workout', 'levelup', 'share']) {
+  for (const name of ['home', 'level', 'workout', 'levelup', 'share', 'food'].filter(want)) {
     const png = (await readFile(join(tmp, `${name}-${lang}.png`))).toString('base64');
     const webp = await conv.evaluate(
       async ({ png, w }) => {

@@ -20,7 +20,7 @@ export function WorkoutTab() {
           title={t('Ingen økt i gang', 'No workout in progress')}
           text={t('Start en tom økt eller en av rutinene dine.', 'Start an empty workout or one of your routines.')}
         >
-          <Button full icon="plus" onClick={openStartSheet}>
+          <Button full icon="plus" onClick={() => openStartSheet()}>
             {t('Start økt', 'Start workout')}
           </Button>
         </EmptyState>

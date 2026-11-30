@@ -4,7 +4,7 @@ import type { SetType } from '../db/types';
 export const SET_TYPE_COLOR: Record<SetType, string> = {
   normal: 'var(--color-accent)',
   warmup: 'var(--color-warn)',
-  drop: '#38bdf8',
+  drop: 'var(--color-muted)',
   failure: 'var(--color-danger)',
 };
 

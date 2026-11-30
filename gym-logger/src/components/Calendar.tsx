@@ -30,7 +30,7 @@ export function Calendar({
   const count = cells.filter((d) => d && marked.has(key(d))).length;
 
   return (
-    <div className="card rounded-xl p-3">
+    <div className="card p-3">
       <div className="mb-2 flex items-center">
         <IconButton
           icon="back"

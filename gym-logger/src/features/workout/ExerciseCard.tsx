@@ -20,13 +20,14 @@ import {
   setExerciseRest,
   swapWorkoutExercise,
   updateSet,
+  workoutExercises,
 } from '../../db/repo';
+import { alternativesFor } from '../../lib/coach';
 import type { PRKind } from '../../lib/calc';
 import { stepFor, suggestNext, warmupSets } from '../../lib/progression';
 import { kindColumns } from '../../lib/kinds';
 import { ActionList, Button, Card, IconButton, NumberStepper, Sheet } from '../../components/ui';
 import { PlateCalculator } from '../../components/PlateCalculator';
-import { MuscleDot } from '../../components/MuscleTag';
 import { SwipeToDelete } from '../../components/SwipeToDelete';
 import { SET_TYPE_COLOR, setTypeSoft } from '../../lib/setTypes';
 import { SUSPICIOUS_KG, perHand, perHandColumn, perHandHint, type PerHand } from '../../lib/perHand';
@@ -35,8 +36,7 @@ import { Icon } from '../../components/Icon';
 import { SET_GRID, SetRow } from './SetRow';
 import { ExercisePicker } from './ExercisePicker';
 import { ExerciseInfoSheet } from '../exercise/ExerciseInfoSheet';
-import { Demo3DBadge, hasDemo } from '../exercise/demo3d';
-import { RankedBadge } from '../level/RankedBadge';
+import { hasDemo } from '../exercise/demo3d';
 import { startRest } from './restTimer';
 import { duration, fromDisplay, num, toDisplay } from '../../lib/format';
 import { setSetting, useSetting } from '../../lib/settings';
@@ -65,6 +65,7 @@ export function ExerciseCard({
   currentSetId?: string;
 }) {
   const barWeight = useSetting('barWeight');
+  const coach = useSetting('coach');
   const plates = useSetting('plates');
   const kind: ExerciseKind = exercise?.kind ?? 'weight';
   const previous = useLiveQuery(
@@ -148,38 +149,15 @@ export function ExerciseCard({
           aria-label={`${exerciseName(exercise)}: ${t('rekorder, grafer og historikk', 'records, charts and history')}`}
         >
           <h2 className="flex items-center gap-2 truncate text-base font-bold text-accent">
-            {exercise && <MuscleDot group={exercise.muscle_group} size={9} />}
             <span className="truncate">{exerciseName(exercise)}</span>
-            <RankedBadge exerciseId={we.exercise_id} />
           </h2>
-          <p className="font-num text-xs text-faint">
+          <p className="tabular text-xs text-faint">
             {doneCount}/{sorted.length} sets
             {we.target_reps ? ` · ${t('mål', 'goal')} ${workSetCount} × ${we.target_reps}` : ''}
             {!isWeight ? ` · ${KIND_LABEL[kind]}` : ''} · {t('hvile', 'rest')} {duration(we.rest_seconds * 1000)}
           </p>
         </button>
-        {exercise && hasDemo(exercise) && (
-          <button
-            type="button"
-            aria-label={t(`3D-demo av ${exerciseName(exercise)}`, `3D demo of ${exerciseName(exercise)}`)}
-            onClick={() => {
-              setDemo(true);
-              setInfo(true);
-            }}
-            className="grid size-10 shrink-0 place-items-center rounded-lg active:bg-raised"
-          >
-            <Demo3DBadge className="px-2 py-0.5 text-[11px]" />
-          </button>
-        )}
-        <IconButton
-          icon="info"
-          label={t('Slik gjør du', 'How to')}
-          onClick={() => {
-            setDemo(false);
-            setInfo(true);
-          }}
-        />
-        {barbell && <IconButton icon="plates" label={t('Platekalkulator', 'Plate calculator')} onClick={openPlates} />}
+        {/* Roligere hode: 3D-demo, slik gjør du og platekalkulatoren ligger under ···. Calmer header. */}
         <IconButton icon="more" label={t('Valg for øvelse', 'Exercise options')} onClick={() => setMenu(true)} />
       </div>
 
@@ -225,16 +203,17 @@ export function ExerciseCard({
         <button
           type="button"
           onClick={() => void applyWeightToPending(we.id, suggestion)}
-          className="mb-2 flex w-full items-center gap-2 rounded-xl border border-accent/40 bg-accent-soft/30 px-3 py-2 text-left text-sm active:bg-accent-soft/50"
+          // Blyantlinje, ikke boks: forslaget er en notis i margen. A pencil note, not a box.
+          className="mb-1.5 flex w-full items-center gap-2 py-1 pl-1 text-left text-sm text-pencil active:text-muted"
         >
-          <Icon name="up" size={16} className="shrink-0 text-accent" />
+          <Icon name="up" size={15} className="shrink-0" />
           <span className="flex-1">
             {t('Du klarte målet sist. Forslag:', 'You hit the goal last time. Suggestion:')}{' '}
-            <span className="font-num font-bold text-accent-strong">
+            <span className="font-num text-ink">
               {num(toDisplay(suggestion, unit))} {unit}
             </span>
           </span>
-          <span className="font-semibold text-accent">{t('Bruk', 'Use')}</span>
+          <span className="font-semibold text-ink underline decoration-line underline-offset-4">{t('Bruk', 'Use')}</span>
         </button>
       )}
 
@@ -331,14 +310,60 @@ export function ExerciseCard({
                   },
                 ]
               : []),
+            ...(exercise && hasDemo(exercise)
+              ? [
+                  {
+                    label: t(`3D-demo av ${exerciseName(exercise)}`, `3D demo of ${exerciseName(exercise)}`),
+                    icon: 'play' as const,
+                    onClick: () => {
+                      setMenu(false);
+                      setDemo(true);
+                      setInfo(true);
+                    },
+                  },
+                ]
+              : []),
             {
               label: t('Slik gjør du', 'How to'),
               icon: 'book',
               onClick: () => {
                 setMenu(false);
+                setDemo(false);
                 setInfo(true);
               },
             },
+            ...(barbell
+              ? [
+                  {
+                    label: t('Platekalkulator', 'Plate calculator'),
+                    icon: 'plates' as const,
+                    onClick: () => {
+                      setMenu(false);
+                      openPlates();
+                    },
+                  },
+                ]
+              : []),
+            // RepGrade Coach: bytt til den nærmeste lignende øvelsen (f.eks. når utstyret er opptatt).
+            ...(coach && exercise
+              ? [
+                  {
+                    label: t('Bytt for meg (Coach)', 'Swap for me (Coach)'),
+                    icon: 'swap' as const,
+                    onClick: async () => {
+                      setMenu(false);
+                      const taken = (await workoutExercises(we.workout_id)).map((x) => x.exercise_id);
+                      const alt = alternativesFor(exercise, await db.exercises.toArray(), taken)[0];
+                      if (!alt) {
+                        showToast(t('Fant ingen lignende øvelse', 'No similar exercise found'));
+                        return;
+                      }
+                      await swapWorkoutExercise(we.id, alt.id);
+                      showToast(t(`Byttet til ${exerciseName(alt)}`, `Swapped to ${exerciseName(alt)}`));
+                    },
+                  },
+                ]
+              : []),
             {
               label: t('Bytt øvelse', 'Swap exercise'),
               icon: 'swap',

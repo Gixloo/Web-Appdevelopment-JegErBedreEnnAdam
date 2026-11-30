@@ -64,15 +64,11 @@ function Option({
       aria-checked={checked}
       disabled={disabled}
       onClick={onSelect}
-      className={`flex min-h-14 w-full items-center gap-3 rounded-lg px-2.5 py-2 text-left transition-colors disabled:opacity-50 ${checked ? 'bg-raised' : 'active:bg-raised'}`}
+      className="flex min-h-14 w-full items-center gap-3 py-2 text-left transition-colors active:bg-raised disabled:opacity-50"
+      data-icon={icon}
     >
-      <span
-        className={`grid size-9 shrink-0 place-items-center rounded-lg ${checked ? 'bg-accent-soft text-accent-strong' : 'bg-raised text-muted'}`}
-      >
-        <Icon name={icon} size={18} />
-      </span>
       <span className="min-w-0 flex-1">
-        <span className="block font-medium">{title}</span>
+        <span className="block">{title}</span>
         <span className="block text-xs text-faint">{text}</span>
       </span>
       <span

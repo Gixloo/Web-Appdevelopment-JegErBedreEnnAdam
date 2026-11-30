@@ -57,7 +57,7 @@ export function IconButton({
 }
 
 export function Card({ children, className = '' }: { children: ReactNode; className?: string }) {
-  return <div className={`card rounded-xl ${className}`}>{children}</div>;
+  return <div className={`card ${className}`}>{children}</div>;
 }
 
 /** Sidehode med valgfri tilbakeknapp og handlinger til høyre. */
@@ -84,15 +84,15 @@ export function Page({
           {brand ? (
             <div className="min-w-0 flex-1">
               <Logo size={11} className="text-[10px] leading-none text-faint" />
-              <h1 className="truncate text-lg font-bold">{title}</h1>
+              <h1 className="truncate text-xl font-bold">{title}</h1>
             </div>
           ) : (
-            <h1 className="min-w-0 flex-1 truncate text-lg font-bold">{title}</h1>
+            <h1 className="min-w-0 flex-1 truncate py-1 text-[1.75rem] leading-tight font-bold tracking-tight">{title}</h1>
           )}
           {actions}
         </div>
       </header>
-      <main className="px-3.5 pt-3 pb-36">{children}</main>
+      <main className="px-3.5 pt-3 pb-[calc(var(--dock-h,9rem)+1.5rem)]">{children}</main>
     </div>
   );
 }
@@ -100,10 +100,18 @@ export function Page({
 export function EmptyState({ icon, title, text, children }: { icon: IconName; title: string; text?: string; children?: ReactNode }) {
   return (
     <div className="flex flex-col items-center px-6 py-12 text-center">
-      <div className="relative mb-4 grid size-16 place-items-center">
-        <div className="relative grid size-16 place-items-center rounded-full bg-raised text-muted">
-          <Icon name={icon} size={34} strokeWidth={1.6} />
-        </div>
+      {/* Strektegning av en tom stang, med ikonet midt på. Line drawing of an empty bar, icon in the middle. */}
+      <div className="relative mb-4 text-pencil" aria-hidden="true">
+        <svg width="168" height="56" viewBox="0 0 168 56" fill="none" stroke="currentColor" strokeWidth="1.5">
+          <line x1="4" y1="28" x2="164" y2="28" />
+          <rect x="18" y="10" width="10" height="36" rx="2" />
+          <rect x="30" y="16" width="7" height="24" rx="2" />
+          <rect x="131" y="16" width="7" height="24" rx="2" />
+          <rect x="140" y="10" width="10" height="36" rx="2" />
+        </svg>
+        <span className="absolute top-1/2 left-1/2 grid size-11 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border border-line bg-bg text-muted">
+          <Icon name={icon} size={22} strokeWidth={1.6} />
+        </span>
       </div>
       <h2 className="text-lg font-semibold">{title}</h2>
       {text && <p className="mt-1 max-w-xs text-muted">{text}</p>}
@@ -296,7 +304,7 @@ export function Chip({ active, children, onClick }: { active?: boolean; children
 
 export function PRBadge({ label }: { label?: string }) {
   return (
-    <span className="inline-flex items-center gap-1 rounded-full bg-accent-soft px-2 py-0.5 text-xs font-semibold text-accent-strong">
+    <span className="inline-flex items-center gap-1 rounded-full bg-mark-soft px-2 py-0.5 text-xs font-semibold text-mark-strong">
       <Icon name="trophy" size={13} />
       {label ?? 'PR'}
     </span>
@@ -304,13 +312,14 @@ export function PRBadge({ label }: { label?: string }) {
 }
 
 export function SectionTitle({ children }: { children: ReactNode }) {
-  return <h2 className="mt-6 mb-2 text-sm font-semibold text-ink">{children}</h2>;
+  // Seksjonsoverskrift som i en trykt logg: små versaler med luft. Section heading: small caps-style label.
+  return <h2 className="mt-7 mb-2 text-xs font-semibold tracking-[0.08em] text-muted uppercase">{children}</h2>;
 }
 
 /** Liten nøkkeltall-boks. */
 export function Stat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="card rounded-xl py-2 text-center">
+    <div className="card py-2 text-center">
       <div className="font-num text-lg font-bold">{value}</div>
       <div className="text-xs text-muted">{label}</div>
     </div>

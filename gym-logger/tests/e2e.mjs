@@ -77,7 +77,7 @@ async function signUp(name, email, password) {
   await page.getByText(new RegExp(`^Hei, ${name}$`)).waitFor();
 }
 
-async function onboard({ goal, perWeek, sex, program }, shots = false) {
+async function onboard({ goal, perWeek, sex, program, calories = false }, shots = false) {
   if (shots) await shot('oppstart-navn');
   await btn('Fortsett').click();
   await page.getByRole('radio', { name: new RegExp(goal) }).click();
@@ -86,6 +86,7 @@ async function onboard({ goal, perWeek, sex, program }, shots = false) {
   await page.getByRole('radio', { name: new RegExp(`^${perWeek}`) }).click();
   await btn('Fortsett').click();
   if (sex) await btn(sex, { exact: true }).click();
+  await btn(calories ? 'Ja, tell kalorier' : 'Nei, bare trening').click();
   if (shots) await shot('oppstart-om-deg');
   await btn('Fortsett').click();
   await page
@@ -160,6 +161,18 @@ try {
   await page.getByRole('alert').filter({ hasText: 'minst 8 tegn' }).waitFor();
   await page.getByLabel('Passord (minst 8 tegn)').fill('Sterkt-passord-2026');
   await shot('lag-konto');
+  // Vilkårene kan leses fra registreringen. The terms can be read from sign-up.
+  await page.getByRole('link', { name: 'vilkårene' }).click();
+  await page.getByRole('heading', { name: 'Helse, trening og kosthold' }).waitFor();
+  await page.getByText(/RepGrade gir ikke medisinske råd/).waitFor();
+  await shot('vilkar');
+  await btn('Tilbake').click();
+  await page.getByLabel('Passord (minst 8 tegn)').waitFor();
+  if (!(await page.getByLabel('Passord (minst 8 tegn)').inputValue())) {
+    await page.getByLabel('Navn').fill('Ola');
+    await page.getByLabel('E-post').fill('ola@eksempel.no');
+    await page.getByLabel('Passord (minst 8 tegn)').fill('Sterkt-passord-2026');
+  }
   await page.locator('form').getByRole('button', { name: 'Lag konto' }).click();
   await page.getByText(/^Hei, Ola$/).waitFor();
 
@@ -173,11 +186,14 @@ try {
   await page.evaluate(() => {
     Object.defineProperty(navigator, 'share', { value: undefined, configurable: true });
   });
-  await btn('Del RepGrade med en venn').click();
+  // Delingen ligger under Profil (Hjem viser bare dagen)
+  await page.getByRole('navigation').getByRole('link', { name: 'Profil' }).click();
+  await btn('Del RepGrade').click();
   await page
     .getByText(/Lenken er kopiert|http/)
     .first()
     .waitFor();
+  await page.getByRole('navigation').getByRole('link', { name: 'Hjem' }).click();
   assert.equal(await page.getByText('Vil du importere data?').count(), 0, 'nye brukere fikk tilbudet i oppstarten, ikke banner');
 
   // 4. Første økt fra rutine, med platekalkulator
@@ -205,6 +221,8 @@ try {
   await levelUp().getByRole('button', { name: 'Fortsett' }).click();
   await levelUp().waitFor({ state: 'detached' });
   // 3D-knappen på Knebøy-kortet åpner demoen direkte
+  // 3D-demoen ligger under ··· (roligere øvelseshode)
+  await btn('Valg for øvelse').first().click();
   await btn('3D-demo av Knebøy').click();
   await dialog().locator('[data-demo3d="kneboy"] canvas').waitFor();
   await dialog().getByRole('button', { name: 'Lukk' }).last().click();
@@ -246,6 +264,7 @@ try {
   assert.equal(await locked(), false, 'scrolling virker tilbake i økta');
   await page.getByRole('timer').waitFor();
   await logSet(2, 100, 5);
+  await btn('Valg for øvelse').first().click();
   await btn('Platekalkulator').first().click();
   await dialog().getByText('25 + 15').waitFor();
   await shot('platekalkulator');
@@ -290,7 +309,6 @@ try {
   await dialog().getByRole('button', { name: 'Oppvarming' }).waitFor();
   await page.waitForTimeout(300);
   await shot('set-meny');
-  assert.ok(await page.locator('header').getByText('RepGrade').count(), 'logo og RepGrade øverst i økta');
   await dialog().getByRole('button', { name: 'Slett' }).click();
   await page.getByText('Settet er slettet').waitFor();
   assert.equal(await btn('Set 2, rediger').count(), 0);
@@ -427,7 +445,7 @@ try {
   await share.getByRole('button', { name: 'Lukk' }).last().click();
   await share.waitFor({ state: 'detached' });
   await btn('Ferdig').click();
-  await page.getByText('Siste rekorder').waitFor();
+  await page.getByText('Denne uka').waitFor();
   await shot('hjem-med-data');
 
   // 5b2. Nivåmerket på Hjem og nivåsiden
@@ -435,7 +453,7 @@ try {
   await page.getByRole('heading', { name: 'Styrkenivå' }).waitFor();
   await page.getByText('Olympia', { exact: true }).waitFor();
   await page.getByText(/Tren (press|trekk).*-løft/).waitFor();
-  const levelHeads = await page.locator('main h2').allInnerTexts();
+  const levelHeads = await page.locator('main h2').allTextContents(); // tekstinnholdet, ikke visningen (overskriftene vises med versaler)
   assert.ok(
     levelHeads.indexOf('Dine løft') >= 0 && levelHeads.indexOf('Dine løft') < levelHeads.indexOf('Kategorier'),
     `løftene står over kategoriene (${levelHeads.join(' | ')})`,
@@ -446,6 +464,8 @@ try {
     .waitFor();
   await shot('styrkeniva');
   await btn('Tilbake').click();
+  // Siste rekorder og kroppskartet ligger under Fremgang
+  await page.getByRole('navigation').getByRole('link', { name: 'Fremgang' }).click();
   await page.getByText('Siste rekorder').waitFor();
 
   // 5c. Kroppskartet: knebøy farger beina, brystet er ikke trent
@@ -518,19 +538,10 @@ try {
     await page.reload();
     await page.waitForTimeout(800);
     assert.equal(await page.getByRole('dialog', { name: 'Velg kontotype' }).count(), 0, 'spør bare én gang');
-    // Hjem: «Sosialt er her» med filmen øverst, for kontoer som kan bruke Sosialt
+    // Hjem viser ikke lenger «Sosialt er her»-banneret (filmen finnes i «Nytt i denne versjonen» og i kontotype-valget)
     await nav().getByRole('link', { name: 'Hjem' }).click();
-    await page.getByRole('heading', { name: 'Sosialt er her' }).waitFor();
-    const firstCard = await page.locator('main > *').first().getAttribute('aria-labelledby');
-    assert.equal(firstCard, 'socials-news', 'Sosialt-kortet ligger øverst på Hjem');
-    await shot('hjem-sosialt');
-    const news = page.locator('section[aria-labelledby="socials-news"]');
-    assert.equal(await news.getByRole('button', { name: 'Skjul', exact: true }).count(), 0, 'kan ikke lukkes før filmen er åpnet');
-    await btn('Se filmen', { exact: true }).click();
-    await page.getByRole('dialog').locator('video').waitFor();
-    await page.getByRole('dialog').getByRole('button', { name: 'Trykk for lyd' }).waitFor();
-    await page.keyboard.press('Escape');
-    await news.getByRole('button', { name: 'Skjul', exact: true }).waitFor();
+    await page.getByText('Denne uka').waitFor();
+    assert.equal(await page.getByRole('heading', { name: 'Sosialt er her' }).count(), 0, 'ingen Sosialt-banner på Hjem');
     await nav().getByRole('link', { name: 'Profil' }).click();
     // En annen bruker (Zara, åpen konto) finnes allerede i den falske Sosialt-lagringen.
     const fakeStore = () => page.evaluate(() => JSON.parse(localStorage.getItem('repgrade-fake-social') ?? 'null'));
@@ -979,7 +990,10 @@ try {
       await sugg.locator('[data-person="aapen_1"]').getByRole('button', { name: 'Følg' }).click();
       await sugg.locator('[data-person="aapen_1"]').getByRole('button', { name: 'Følger' }).waitFor();
       // Antall følgere på profilkortet (Per følger deg; du følger Per og Åpen 1, Liv venter)
-      await page.locator('[data-follow-counts]').filter({ hasText: '1 følger' }).filter({ hasText: 'følger 2' }).waitFor();
+      await page.locator('[data-follow-counts]').filter({ hasText: '1 Følgere' }).filter({ hasText: '2 Følger' }).waitFor();
+      // Trykk på tallene åpner Folk
+      await page.locator('[data-follow-counts]').first().click();
+      await page.getByRole('tab', { name: /Folk/, selected: true }).waitFor();
       // Feeden: «Oppdag folk» etter 4 økter, med nye folk; × skjuler
       await page.getByRole('tab', { name: 'Feed' }).click();
       const card = page.getByRole('region', { name: 'Oppdag folk' }).first();
@@ -1037,10 +1051,6 @@ try {
       await page.getByRole('tab', { name: /Folk/ }).click();
       await sugg.locator('[data-person]').first().waitFor();
       assert.equal(await sugg.locator('[data-person="aapen_2"]').count(), 0, 'den som blokkerte deg er borte');
-      // Filmen ligger fortsatt på Hjem med sosial konto
-      await nav().getByRole('link', { name: 'Hjem' }).click();
-      await page.getByRole('heading', { name: 'Sosialt er her' }).waitFor();
-      await btn('Se filmen', { exact: true }).waitFor();
       await nav().getByRole('link', { name: 'Sosialt' }).click();
       await page.getByRole('tab', { name: 'Feed' }).waitFor();
     }
@@ -1306,33 +1316,24 @@ try {
   await page.reload();
   await page.getByRole('navigation').first().waitFor();
   await page.waitForTimeout(800);
-  assert.equal(await page.getByRole('dialog').getByRole('heading', { name: 'Sosialt er her' }).count(), 0, 'ingen nyheter på ny telefon');
-  // Oppdatert fra 1.2.0: nyhetene for versjonene siden (opptil 3) vises, gruppert per versjon
-  await page.evaluate(() => localStorage.setItem('repgrade-seen-version', '1.2.0'));
+  assert.equal(await page.getByRole('dialog').getByRole('heading', { name: 'RepGrade 2.0' }).count(), 0, 'ingen nyheter på ny telefon');
+  // Oppdatert fra 1.3.0: nyhetene for versjonene siden (opptil 3) vises, gruppert per versjon, med 2.0 som overskrift
+  await page.evaluate(() => localStorage.setItem('repgrade-seen-version', '1.3.0'));
   await page.reload();
-  // 1.3: Sosialt er overskriften, og reklamefilmen spilles uten lyd til man trykker
-  await page.getByRole('dialog').getByRole('heading', { name: 'Sosialt er her' }).waitFor();
-  await page.getByText('Versjon 1.3.0').waitFor();
+  await page.getByRole('dialog').getByRole('heading', { name: 'RepGrade 2.0' }).waitFor();
+  await page.getByText('Versjon 2.0.0').waitFor();
   await page.getByText('Versjon 1.4.0').waitFor();
-  const adVideo = page.getByRole('dialog').locator('video');
-  await page.waitForFunction(
-    () => {
-      const v = document.querySelector('[role=dialog] video');
-      return v && v.readyState >= 2 && v.currentTime > 0.2;
-    },
-    null,
-    { timeout: 15000 },
-  );
-  assert.equal(await adVideo.evaluate((v) => v.muted), true, 'starter uten lyd');
+  await page
+    .getByRole('dialog')
+    .getByText(/RepGrade Coach/)
+    .first()
+    .waitFor();
   await shot('nytt-etter-oppdatering');
-  await page.getByRole('dialog').getByRole('button', { name: 'Trykk for lyd' }).click();
-  assert.equal(await adVideo.evaluate((v) => v.muted), false, 'lyd etter trykk');
-  assert.ok(await adVideo.evaluate((v) => v.controls), 'kontroller etter trykk');
   await page.getByRole('dialog').getByRole('button', { name: 'Fortsett' }).click();
   await page.reload();
   await page.getByRole('navigation').first().waitFor();
   await page.waitForTimeout(800);
-  assert.equal(await page.getByRole('dialog').getByRole('heading', { name: 'Sosialt er her' }).count(), 0, 'nyhetene vises bare én gang');
+  assert.equal(await page.getByRole('dialog').getByRole('heading', { name: 'RepGrade 2.0' }).count(), 0, 'nyhetene vises bare én gang');
 
   // 7. Fremgang og øvelse
   await page.getByRole('navigation').getByRole('link', { name: 'Fremgang' }).click();
@@ -1461,11 +1462,41 @@ try {
   assert.equal(await firstRoutine(), 'Pull');
   await page.getByRole('listitem').first().getByText('Står for tur').waitFor();
   assert.equal(await page.getByRole('heading', { name: 'Fullkropp A', exact: true }).count(), 0, 'gamle startrutiner er erstattet');
+  // 8b. Mapper: programmet havner i en mappe; flytt en rutine til en ny mappe, fold sammen, gi nytt navn og fjern
+  const ppl = page.locator('section[data-folder="Push / Pull / Bein ×2"]');
+  await ppl.getByRole('heading', { name: 'Push B', exact: true }).waitFor();
+  await btn('Flytt til mappe: Bein B', { exact: true }).click();
+  await btn('Ny mappe …').click();
+  await page.getByLabel('Navn på mappen').fill('Beindager');
+  await btn('Lagre').click();
+  const legs = page.locator('section[data-folder="Beindager"]');
+  await legs.getByRole('heading', { name: 'Bein B', exact: true }).waitFor();
+  assert.equal(await ppl.getByRole('heading', { name: 'Bein B', exact: true }).count(), 0, 'Bein B er flyttet ut av programmappen');
+  await shot('rutiner-mapper');
+  await ppl.getByRole('button', { name: /^Push \/ Pull \/ Bein ×2/ }).click();
+  await ppl.getByRole('heading', { name: 'Push B', exact: true }).waitFor({ state: 'detached' });
+  await page.reload();
+  await page.locator('section[data-folder="Beindager"]').waitFor();
+  assert.equal(await ppl.getByRole('heading', { name: 'Push B', exact: true }).count(), 0, 'sammenfoldet mappe huskes');
+  await ppl.getByRole('button', { name: /^Push \/ Pull \/ Bein ×2/ }).click();
+  await ppl.getByRole('heading', { name: 'Push B', exact: true }).waitFor();
+  await btn('Mappevalg: Beindager', { exact: true }).click();
+  await shot('rutiner-mappevalg');
+  await btn('Gi nytt navn').click();
+  await page.getByLabel('Navn på mappen').fill('Bein');
+  await btn('Lagre').click();
+  await page.locator('section[data-folder="Bein"]').getByRole('heading', { name: 'Bein B', exact: true }).waitFor();
+  await btn('Mappevalg: Bein', { exact: true }).click();
+  await btn('Fjern mappen').click();
+  await dialog().getByRole('button', { name: 'Fjern mappen' }).click();
+  await page
+    .getByRole('heading', { name: 'Uten mappe' })
+    .or(page.getByText('Uten mappe', { exact: true }))
+    .waitFor();
+  await page.getByRole('heading', { name: 'Bein B', exact: true }).waitFor();
+  assert.equal(await page.locator('section[data-folder="Bein"]').count(), 0, 'mappen er fjernet, rutinen beholdt');
   await page.getByRole('navigation').getByRole('link', { name: 'Hjem' }).click();
   await page.getByRole('heading', { name: 'Dine rutiner' }).waitFor();
-  // Lokal konto uten nett: filmen vises også her; «Prøv Sosialt» finnes ikke i arket (Sosialt krever konto på nett)
-  await page.getByRole('heading', { name: 'Sosialt er her' }).waitFor();
-  assert.equal(await btn('Prøv Sosialt').count(), 0, 'ingen «Prøv Sosialt» for lokal konto');
   // Nytt domene: «Vi er live på repgrade.app» én gang; gammel github.io-adresse: «Vi har flyttet» med backup (lokal konto)
   await page.evaluate(() => localStorage.setItem('repgrade-test-host', 'repgrade.app'));
   await page.reload();
@@ -1495,6 +1526,184 @@ try {
   await page.reload();
   await page.getByRole('heading', { name: 'Dine rutiner' }).waitFor();
   await shot('hjem-rutiner');
+  // 8c. Kalorier er valgfritt. Hovedbrukeren sa nei i oppstarten: ingen kalorier under Start eller på Hjem.
+  await page.getByRole('navigation').getByRole('button', { name: 'Start økt' }).click();
+  await dialog().getByRole('button', { name: 'Tom økt' }).waitFor();
+  assert.equal(await page.locator('[data-start-choice]').count(), 0, 'Start viser ikke kalorier når det er av');
+  await dialog().getByRole('button', { name: 'Lukk' }).last().click();
+  await page.getByRole('dialog').waitFor({ state: 'detached' });
+  assert.equal(await page.locator('[data-home-food]').count(), 0, 'Hjem viser ikke kalorier når det er av');
+  // Som en bruker fra før 2.0 (ikke spurt): spørsmålet kommer én gang. Like an existing user who was never asked.
+  await page.evaluate(async () => {
+    for (const d of await indexedDB.databases()) {
+      if (!d.name?.startsWith('gym-')) continue;
+      // Løses alltid (også for databaser uten kv), så testen aldri henger. Always settles, so the test never hangs.
+      await new Promise((resolve) => {
+        const req = indexedDB.open(d.name);
+        req.onerror = () => resolve();
+        req.onblocked = () => resolve();
+        req.onsuccess = () => {
+          const conn = req.result;
+          if (!conn.objectStoreNames.contains('kv')) {
+            conn.close();
+            return resolve();
+          }
+          const tx = conn.transaction('kv', 'readwrite');
+          tx.objectStore('kv').delete('calories');
+          tx.oncomplete =
+            tx.onerror =
+            tx.onabort =
+              () => {
+                conn.close();
+                resolve();
+              };
+        };
+      });
+    }
+  });
+  await page.reload();
+  await page.getByRole('heading', { name: 'Vil du telle kalorier?' }).waitFor();
+  await shot('kalorier-sporsmal');
+  await btn('Ja, bruk kaloridagbok').click();
+  await page.getByRole('heading', { name: 'Kalorier', exact: true }).waitFor();
+  // Rett inn i målet: smart mål ut fra kroppen og målet ditt. Straight into the goal: a smart goal.
+  const goal = page.locator('[data-goal-sheet]');
+  await goal.getByRole('radio', { name: 'Regn ut for meg', checked: true }).waitFor();
+  await goal.getByRole('radio', { name: 'Bli slankere' }).click();
+  await goal.getByLabel('Vekt (kg)').fill('80');
+  await goal.getByLabel('Høyde (cm)').fill('180');
+  await goal.getByLabel('Fødselsår').fill('1990');
+  await goal.getByRole('button', { name: 'Mann', exact: true }).click();
+  await goal
+    .locator('[data-goal-result]')
+    .getByText(/160\s*g protein/)
+    .waitFor(); // 80 kg × 2,0 g/kg ved underskudd
+  await shot('kalorier-smart-mal');
+  await goal.getByRole('button', { name: 'Bruk dette målet' }).click();
+  await page.getByText(/Smart mål: bli slankere/).waitFor();
+  await page.getByRole('progressbar', { name: 'Kalorier i dag' }).waitFor();
+  // Start har nå «Kalorier», som åpner kaloridagboka
+  await page.getByRole('navigation').getByRole('link', { name: 'Hjem' }).click();
+  await page.locator('[data-home-food]').waitFor();
+  await page.getByRole('navigation').getByRole('button', { name: 'Start økt' }).click();
+  await shot('start-kalorier');
+  await dialog().locator('[data-start-choice]').getByRole('button', { name: 'Kalorier' }).click();
+  await page.getByRole('heading', { name: 'Kalorier', exact: true }).waitFor();
+  // Søk er hovedveien; «Egendefinert» for egen mat
+  await btn('Legg til mat').click();
+  await dialog().getByLabel('Søk etter mat').waitFor();
+  assert.equal(await dialog().getByLabel('Hva spiste du?').count(), 0, 'feltene for egen mat er skjult bak «Egendefinert»');
+  await dialog().getByRole('button', { name: 'Egendefinert' }).click();
+  await dialog().getByLabel('Hva spiste du?').fill('Havregrøt');
+  await dialog().getByLabel('kcal').fill('350');
+  await dialog().getByLabel('Protein (g)').fill('12');
+  await dialog().getByRole('radio', { name: 'Frokost' }).click();
+  await shot('kalorier-egendefinert');
+  await dialog().getByRole('button', { name: 'Legg til', exact: true }).click();
+  await page.getByRole('region', { name: 'Frokost' }).getByText('Havregrøt').waitFor();
+  // Mine egne mål i stedet. Own goals instead.
+  await btn('Mål for kalorier').click();
+  await dialog().getByRole('radio', { name: 'Mine egne mål' }).click();
+  await dialog().getByLabel('kcal').fill('2500');
+  await dialog().getByLabel('Protein (g)').fill('150');
+  await shot('kalorier-mal');
+  await btn('Lagre mål').click();
+  await page.getByRole('progressbar', { name: 'Kalorier i dag' }).waitFor();
+  await btn('Legg til mat').click();
+  await dialog()
+    .getByRole('button', { name: /^Havregrøt · 350/ })
+    .click();
+  assert.equal(await dialog().getByLabel('kcal').inputValue(), '350', 'tidligere mat fyller inn skjemaet');
+  await dialog().getByRole('radio', { name: 'Middag' }).click();
+  await dialog().getByRole('button', { name: 'Legg til', exact: true }).click();
+  await page.getByRole('region', { name: 'Middag' }).getByText('Havregrøt').waitFor();
+  await page.locator('[data-food-summary]').getByText(/^700/).waitFor();
+  await page
+    .locator('[data-food-summary]')
+    .getByText(/1\s?800 igjen/)
+    .waitFor();
+  await shot('kaloridagbok');
+  // Slett og angre
+  await page
+    .getByRole('region', { name: 'Middag' })
+    .getByRole('button', { name: /Havregrøt/ })
+    .click();
+  await dialog().getByRole('button', { name: 'Slett' }).click();
+  await page.getByRole('region', { name: 'Middag' }).waitFor({ state: 'detached' });
+  await btn('Angre').click();
+  await page.getByRole('region', { name: 'Middag' }).getByText('Havregrøt').waitFor();
+  // Forrige dag er tom
+  await btn('Forrige dag').click();
+  await page.getByText('Ingenting logget denne dagen ennå.').waitFor();
+  await btn('Neste dag').click();
+  // Søk: Matvaretabellen på telefonen, Open Food Facts (her falsk) bare når du ber om det
+  let offCalls = 0;
+  await page.route('https://search.openfoodfacts.org/**', (route) => {
+    offCalls++;
+    return route.fulfill({
+      contentType: 'application/json',
+      headers: { 'access-control-allow-origin': '*' },
+      body: JSON.stringify({
+        hits: [
+          {
+            code: '7039010019804',
+            product_name: 'Grandiosa Original',
+            brands: ['xx:orkla'],
+            serving_quantity: 300,
+            nutriments: { 'energy-kcal_100g': 239, proteins_100g: 9 },
+          },
+        ],
+      }),
+    });
+  });
+  await btn('Legg til mat').click();
+  await dialog().getByLabel('Søk etter mat').fill('havregryn');
+  await dialog().getByRole('list', { name: 'Matvaretabellen' }).waitFor();
+  await shot('kalorier-matvaretabellen');
+  await dialog()
+    .getByRole('list', { name: 'Matvaretabellen' })
+    .getByRole('button', { name: /^Havregryn\s*369 kcal/ })
+    .click();
+  await dialog().getByRole('button', { name: '1 desiliter (40 g)' }).click();
+  // Valgt matvare: mengden regner ut kalorier (feltene for egen mat er skjult). Picked food: the amount sets the calories.
+  await dialog()
+    .locator('[data-food-picked]')
+    .getByText(/^148 kcal$/)
+    .waitFor(); // 40 g havregryn
+  assert.equal(await dialog().getByLabel('Hva spiste du?').count(), 0, 'feltene for egen mat er skjult når en matvare er valgt');
+  await shot('kalorier-sok');
+  await dialog().getByRole('button', { name: 'Fjern valgt matvare' }).click();
+  await dialog().getByLabel('Søk etter mat').fill('grandiosa');
+  assert.equal(offCalls, 0, 'ingenting sendes til Open Food Facts før du ber om det');
+  await dialog().getByRole('button', { name: 'Søk i Open Food Facts (ferdigvarer)' }).click();
+  await dialog().getByRole('list', { name: 'Open Food Facts' }).waitFor();
+  await shot('kalorier-open-food-facts');
+  await dialog()
+    .getByRole('list', { name: 'Open Food Facts' })
+    .getByRole('button', { name: /Grandiosa Original/ })
+    .click();
+  await dialog()
+    .locator('[data-food-picked]')
+    .getByText(/^717 kcal$/)
+    .waitFor(); // én porsjon (300 g) Grandiosa
+  assert.equal(offCalls, 1);
+  await dialog().getByRole('button', { name: 'Fjern valgt matvare' }).click();
+  await dialog().getByLabel('Søk etter mat').fill('havregryn');
+  await dialog()
+    .getByRole('list', { name: 'Matvaretabellen' })
+    .getByRole('button', { name: /^Havregryn\s*369 kcal/ })
+    .click();
+  await dialog().getByLabel('Mengde i gram').fill('60');
+  await dialog().getByRole('button', { name: 'Legg til', exact: true }).click();
+  await page
+    .locator('main section')
+    .getByRole('button', { name: /^Havregryn, 60 g/ })
+    .waitFor();
+  await page.unroute('https://search.openfoodfacts.org/**');
+  await page.getByRole('navigation').getByRole('link', { name: 'Hjem' }).click();
+  await page.locator('[data-home-food]').getByText(/^921/).waitFor(); // 700 + 221
+  await page.locator('[data-home-food]').evaluate((el) => el.scrollIntoView({ block: 'center' }));
+  await shot('hjem-kalorier');
   await page.getByRole('navigation').getByRole('link', { name: 'Profil' }).click();
   await page.getByText('Medlem siden').waitFor();
   // Tilbake til 3 økter i uka, som resten av testen forventer.
@@ -1505,14 +1714,15 @@ try {
   // 9-1. Appfarge: velg blå, se at knapper og grafer følger, og at valget huskes
   await btn(/^Design/).click(); // innstillingene er gruppert og foldet sammen
   await page.getByRole('radiogroup', { name: 'Appfarge' }).getByRole('radio', { name: 'Blå' }).click();
-  const accentNow = () => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--color-accent').trim());
+  // Brukerens farge brukes bare for rekorder og fullførte sett (--color-mark); resten er svart/hvitt.
+  const accentNow = () => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--color-mark').trim());
   assert.equal(await accentNow(), '#4d9bf0');
   await page.getByRole('navigation').getByRole('link', { name: 'Hjem' }).click();
   await page.getByRole('heading', { name: 'Dine rutiner' }).waitFor();
   const primary = page.locator('main button.bg-accent').first();
   await primary.waitFor();
   const startBg = await primary.evaluate((el) => getComputedStyle(el).backgroundColor);
-  assert.equal(startBg, 'rgb(77, 155, 240)', 'hovedknappen er blå');
+  assert.equal(startBg, 'rgb(242, 242, 243)', 'hovedknappen er blekk (hvit), ikke brukerens farge');
   await page.reload();
   await page.getByText('Dine rutiner').first().waitFor();
   assert.equal(await accentNow(), '#4d9bf0', 'fargen huskes etter omlasting');
@@ -1615,6 +1825,7 @@ try {
   await btn('Lagre og velg').click();
   await btn('Legg til (1)').click();
   await page.getByRole('heading', { name: 'Sledgehammer' }).waitFor();
+  await btn('Valg for øvelse').last().click();
   await btn('Slik gjør du').last().click();
   await page.getByText('Dette er en egen øvelse').waitFor();
   await btn('Rekorder og grafer').click();
@@ -1632,6 +1843,20 @@ try {
   await page.getByRole('navigation').getByRole('button', { name: 'Fortsett økt' }).click();
   await finish();
   await btn('Ferdig').click();
+
+  // 10b. RepGrade Coach: slås på under Profil, lager dagens økt øverst på Hjem og starter den med vekter
+  await page.getByRole('navigation').getByRole('link', { name: 'Profil' }).click();
+  await page.getByRole('switch', { name: 'Bruk RepGrade Coach' }).click();
+  await page.getByRole('switch', { name: 'Bruk RepGrade Coach', checked: true }).waitFor();
+  await page.getByRole('navigation').getByRole('link', { name: 'Hjem' }).click();
+  await page.locator('[data-coach]').waitFor();
+  await shot('coach-hjem');
+  await btn('Start med Coach').click();
+  await page.locator('[data-set-row]').nth(3).waitFor(); // Coach-økta har sett fra programmet
+  await btn('Avslutt').click();
+  await btn('Forkast økt').click();
+  await page.getByRole('navigation').getByRole('link', { name: 'Profil' }).click();
+  await page.getByRole('switch', { name: 'Bruk RepGrade Coach' }).click();
 
   // 11. Konto nr. 2 ser ingen data fra konto 1
   await page.getByRole('navigation').getByRole('link', { name: 'Profil' }).click();
@@ -1672,11 +1897,11 @@ try {
   await ebtn('Continue').click();
   await ep.getByRole('radio', { name: /^3/ }).click();
   await ebtn('Continue').click();
+  await ebtn('No, just training').click();
   await ebtn('Continue').click();
   await ep.getByRole('radio', { name: /^Full body A\/B / }).click();
   await ebtn('Start training').click();
-  await ep.getByText('Muscles trained').waitFor();
-  await ep.getByRole('img', { name: 'No muscle groups trained in this period.' }).waitFor();
+  await ep.getByText('This week').waitFor();
   await ebtn('Start Full body A').click();
   await ep.getByText('Squat').first().waitFor();
   await ep.getByLabel('Weight set 1 (kg)').first().fill('80');
@@ -1696,6 +1921,8 @@ try {
     .waitFor();
   await ep.getByRole('dialog', { name: 'Share workout' }).getByRole('button', { name: 'Close' }).last().click();
   await ebtn('Done').click();
+  // Kroppskartet ligger under Progress
+  await ep.getByRole('navigation').getByRole('link', { name: 'Progress' }).click();
   await ep.getByRole('img', { name: /^Trained: .*legs/ }).waitFor();
   await ep.waitForTimeout(350);
   await ep
@@ -1753,7 +1980,7 @@ try {
   await ep.getByRole('button', { name: /^Design/ }).click();
   await ep.getByRole('radio', { name: 'Norsk' }).click();
   await ep.getByRole('navigation').getByRole('link', { name: 'Hjem' }).click();
-  await ep.getByText('Trent kropp').waitFor();
+  await ep.getByText('Denne uka').waitFor();
   await en.close();
 
   assert.deepEqual(errors, [], 'ingen JS-feil');

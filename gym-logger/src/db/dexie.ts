@@ -1,5 +1,5 @@
 import Dexie, { type EntityTable } from 'dexie';
-import type { Bodyweight, Exercise, KV, Profile, Routine, RoutineExercise, Workout, WorkoutExercise, WorkoutSet } from './types';
+import type { Bodyweight, Exercise, FoodEntry, KV, Profile, Routine, RoutineExercise, Workout, WorkoutExercise, WorkoutSet } from './types';
 import { BUILTIN_EXERCISES } from './exercises';
 
 /** Én database per konto, så dataene til ulike brukere på samme enhet holdes helt adskilt. */
@@ -12,6 +12,7 @@ export class GymDB extends Dexie {
   sets!: EntityTable<WorkoutSet, 'id'>;
   profiles!: EntityTable<Profile, 'id'>;
   bodyweights!: EntityTable<Bodyweight, 'id'>;
+  food_entries!: EntityTable<FoodEntry, 'id'>;
   kv!: EntityTable<KV, 'key'>;
 
   constructor(name: string) {
@@ -34,6 +35,8 @@ export class GymDB extends Dexie {
       bodyweights: 'id, date, dirty',
       kv: 'key',
     });
+    // 2.0: kaloridagbok. Ny tabell, ingen eksisterende rader endres.
+    this.version(2).stores({ food_entries: 'id, date, dirty' });
     // Innebygde øvelser legges inn når databasen lages.
     this.on('populate', (tx) => {
       tx.table('exercises').bulkAdd(BUILTIN_EXERCISES);

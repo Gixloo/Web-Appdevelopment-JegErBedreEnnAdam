@@ -29,6 +29,22 @@ export interface Settings {
   favorites: string[];
   /** Økter brukeren ikke vil dele i den sosiale feeden. */
   socialUnshared: string[];
+  /** RepGrade Coach er slått på (fra når, for variasjon hver 5. uke). null = av. */
+  coach: { since: string } | null;
+  /** Coach-endringer brukeren har angret for neste økt («dag:øvelse»). Tømmes når økta startes. */
+  coachUndo: string[];
+  /**
+   * Mål i kaloridagboka (kcal og gram protein per dag). null = ikke satt.
+   * Med `smart` regnes målet ut på nytt fra vekt og profil (src/lib/calorieGoal.ts); kcal/protein er da siste
+   * utregnede verdi, brukt hvis noe mangler. Uten `smart` er det brukerens egne mål.
+   */
+  foodGoal: {
+    kcal: number;
+    protein: number | null;
+    smart?: { aim: import('./calorieGoal').Aim; everyday: import('./calorieGoal').Everyday };
+  } | null;
+  /** Kaloridagbok på eller av. null = ikke spurt ennå (spørres i oppstarten, eller én gang for eksisterende brukere). */
+  calories: boolean | null;
 }
 
 export const DEFAULTS: Settings = {
@@ -47,6 +63,10 @@ export const DEFAULTS: Settings = {
   keepAwake: true,
   favorites: [],
   socialUnshared: [],
+  coach: null,
+  coachUndo: [],
+  foodGoal: null,
+  calories: null,
 };
 
 export async function toggleFavorite(exerciseId: string) {

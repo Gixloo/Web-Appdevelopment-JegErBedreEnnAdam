@@ -7,7 +7,6 @@ import { DumbbellCheck } from '../level/DumbbellCheck';
 import { halveSetWeights, restoreSetWeights, setIdsForExercise } from '../../db/repo';
 import { askConfirm } from '../../components/confirm';
 import { undoToast } from '../../components/toast';
-import { currentAccent } from '../../lib/theme';
 import { LiftLevel } from '../level/LiftLevel';
 import { useMemo, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
@@ -305,10 +304,17 @@ export function ExerciseDetail() {
                   <div className="h-56" role="img" aria-label={`${t('Graf', 'Chart')}: ${metric.label} ${t('over tid', 'over time')}`}>
                     <ResponsiveContainer width="100%" height="100%">
                       <LineChart data={chart} margin={{ top: 8, right: 12, left: -8, bottom: 0 }}>
-                        <CartesianGrid stroke="#232a26" vertical={false} />
-                        <XAxis dataKey="date" stroke="#66706a" tick={{ fontSize: 11 }} tickLine={false} axisLine={false} minTickGap={16} />
+                        <CartesianGrid stroke="var(--color-line)" vertical={false} />
+                        <XAxis
+                          dataKey="date"
+                          stroke="var(--color-faint)"
+                          tick={{ fontSize: 11 }}
+                          tickLine={false}
+                          axisLine={false}
+                          minTickGap={16}
+                        />
                         <YAxis
-                          stroke="#66706a"
+                          stroke="var(--color-faint)"
                           tick={{ fontSize: 11 }}
                           tickLine={false}
                           axisLine={false}
@@ -316,17 +322,22 @@ export function ExerciseDetail() {
                           domain={['auto', 'auto']}
                         />
                         <Tooltip
-                          contentStyle={{ background: '#161b18', border: '1px solid #232a26', borderRadius: 12, color: '#f2f5f3' }}
-                          labelStyle={{ color: '#9ba59f' }}
+                          contentStyle={{
+                            background: 'var(--color-raised)',
+                            border: '1px solid var(--color-line)',
+                            borderRadius: 12,
+                            color: 'var(--color-ink)',
+                          }}
+                          labelStyle={{ color: 'var(--color-muted)' }}
                           formatter={(v) => [metric.suffix === 'weight' ? `${num(Number(v))} ${unit}` : fmt(Number(v)), metric.label]}
                         />
                         <Line
                           type="monotone"
                           dataKey="value"
-                          stroke={currentAccent().accent}
+                          stroke="var(--color-ink)"
                           strokeWidth={2.5}
-                          dot={{ r: 3, fill: 'var(--color-accent, #34c56a)', strokeWidth: 0 }}
-                          activeDot={{ r: 5, fill: '#7dffaa' }}
+                          dot={{ r: 3, fill: 'var(--color-ink)', strokeWidth: 0 }}
+                          activeDot={{ r: 5, fill: 'var(--color-ink)' }}
                         />
                       </LineChart>
                     </ResponsiveContainer>
@@ -414,7 +425,7 @@ function Records({ kind, sessions, unit }: { kind: ExerciseKind; sessions: Sessi
     <>
       <div className="grid grid-cols-3 gap-2 text-center">
         {tiles.map((t) => (
-          <div key={t.label} className="card rounded-xl border-accent/30 py-2.5">
+          <div key={t.label} className="card border-accent/30 py-2.5">
             <div className="text-xs text-muted">{t.label}</div>
             <div className="font-num text-2xl font-bold text-accent">{t.value}</div>
             <div className="text-xs text-faint">{t.sub}</div>

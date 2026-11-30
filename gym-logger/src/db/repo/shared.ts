@@ -9,7 +9,10 @@ export const alive = <T extends { deleted: 0 | 1 }>(rows: T[]) => rows.filter((r
 
 /** Hvilke rader en sletting markerte som slettet, så den kan angres nøyaktig. */
 export type Removed = Partial<
-  Record<'workouts' | 'workout_exercises' | 'sets' | 'routines' | 'routine_exercises' | 'bodyweights' | 'exercises', string[]>
+  Record<
+    'workouts' | 'workout_exercises' | 'sets' | 'routines' | 'routine_exercises' | 'bodyweights' | 'food_entries' | 'exercises',
+    string[]
+  >
 >;
 
 /** Angrer en sletting: radene blir synlige igjen (og synkes som endret). */

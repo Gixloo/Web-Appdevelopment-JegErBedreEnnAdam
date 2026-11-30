@@ -1,14 +1,17 @@
 import { Link } from 'react-router-dom';
-import { TierEmblem, tierAccent } from '../../components/TierBadge';
+import { TierEmblem } from '../../components/TierBadge';
 import { tierAt, TIER_COUNT, type StrengthProfile } from '../../lib/strength';
+import { num } from '../../lib/format';
 import { t } from '../../i18n';
 
-/** Nivåmerket under hilsenen på Hjem. Trykk for hele stigen. */
+/**
+ * Styrkenivået som egen blokk øverst på Hjem: merket, nivået stort, poeng og hvor langt det er til neste.
+ * Trykk for hele stigen. The strength level as its own block on Home.
+ */
 export function LevelBadge({ strength }: { strength: StrengthProfile }) {
-  const { tier, progress, score } = strength;
+  const { tier, score, progress } = strength;
   const top = tier.index === TIER_COUNT - 1;
   const next = top ? null : tierAt(tier.index + 1);
-  const accent = tierAccent(tier.index);
   return (
     <Link
       to="/level"
@@ -16,25 +19,19 @@ export function LevelBadge({ strength }: { strength: StrengthProfile }) {
         `Styrkenivå: ${tier.name}, ${Math.floor(score)} poeng. Se nivåene`,
         `Strength level: ${tier.name}, ${Math.floor(score)} points. See the levels`,
       )}
-      className="mt-2 flex max-w-xs items-center gap-2.5 rounded-xl border border-line bg-surface/80 py-1.5 pr-3 pl-1.5 transition active:scale-[0.98]"
+      className="home-block flex items-center gap-4 active:bg-raised"
+      data-level-block
     >
-      <span className="shrink-0">
-        <TierEmblem index={tier.index} size={34} />
-      </span>
+      <TierEmblem index={tier.index} size={56} />
       <span className="min-w-0 flex-1">
-        <span className="flex items-baseline justify-between gap-2">
-          <span className="font-num truncate text-sm font-bold" style={{ color: accent }}>
-            {tier.name}
-          </span>
-          <span className="font-num shrink-0 text-[11px] text-faint">
-            {next ? `${Math.floor(score)} / ${next.min}` : `${Math.floor(score)}`}
-          </span>
+        <span className="block text-xs font-semibold tracking-[0.08em] text-muted uppercase">{t('Styrkenivå', 'Strength level')}</span>
+        <span className="block text-2xl leading-tight font-bold">{tier.name}</span>
+        <span className="mt-2 block h-1 overflow-hidden rounded-full bg-line">
+          <span className="block h-full rounded-full bg-ink" style={{ width: `${(top ? 1 : progress) * 100}%` }} />
         </span>
-        <span className="mt-1 block h-1.5 overflow-hidden rounded-full bg-raised">
-          <span
-            className="block h-full rounded-full transition-[width] duration-700"
-            style={{ width: `${progress * 100}%`, background: accent }}
-          />
+        <span className="tabular mt-1.5 block text-xs text-muted">
+          {num(score, 1)} {t('poeng', 'points')}
+          {next ? ` · ${num(Math.max(0, next.min - score), 1)} ${t('til', 'to')} ${next.name}` : ''}
         </span>
       </span>
     </Link>

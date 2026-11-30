@@ -8,3 +8,5 @@ tests/screens
 *.tsbuildinfo
 dist-artifact
 dist-site
+.debate/
+tests/visual/current

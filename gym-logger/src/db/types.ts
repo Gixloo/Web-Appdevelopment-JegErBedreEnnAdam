@@ -145,6 +145,8 @@ export interface Routine extends Row {
   source?: string | null;
   /** Plass i rekkefølgen (lavest først). Mangler på eldre rutiner: sorteres etter navn bakerst. */
   position?: number | null;
+  /** Mappen rutinen ligger i (maks 40 tegn). null/mangler = ingen mappe. */
+  folder?: string | null;
 }
 
 export interface RoutineExercise extends Row {
@@ -281,6 +283,19 @@ export interface Bodyweight extends Row {
   weight_kg: number;
 }
 
+export type Meal = 'breakfast' | 'lunch' | 'dinner' | 'snack';
+
+/** Én matvare i kaloridagboka. `date` er lokal dato («YYYY-MM-DD»). Makroer i gram, valgfrie. */
+export interface FoodEntry extends Row {
+  date: string;
+  meal: Meal;
+  name: string;
+  kcal: number;
+  protein: number | null;
+  carbs: number | null;
+  fat: number | null;
+}
+
 export interface KV {
   key: string;
   value: unknown;
@@ -295,5 +310,6 @@ export const SYNCED_TABLES = [
   'sets',
   'profiles',
   'bodyweights',
+  'food_entries',
 ] as const;
 export type SyncedTable = (typeof SYNCED_TABLES)[number];

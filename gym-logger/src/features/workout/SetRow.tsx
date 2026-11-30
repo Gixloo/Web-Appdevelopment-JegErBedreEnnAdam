@@ -58,8 +58,9 @@ function NumField({
       data-field={field}
       inputMode={decimal ? 'decimal' : 'numeric'}
       enterKeyHint={field === 'weight' ? 'next' : 'done'}
-      className={`font-num h-10 w-full min-w-0 rounded-xl border text-center text-lg font-bold outline-none transition-colors placeholder:text-sm placeholder:font-medium placeholder:text-faint focus:border-accent focus:bg-bg ${
-        done ? 'border-transparent bg-accent-soft/50 text-accent-strong' : 'border-line bg-raised'
+      // Dagbokfelt: en strek under tallet i stedet for en boks. Ledger field: an underline instead of a box.
+      className={`font-num h-11 w-full min-w-0 rounded-none border-0 border-b-2 bg-transparent text-center text-xl font-bold outline-none transition-colors placeholder:text-sm placeholder:font-medium placeholder:text-pencil focus:border-accent ${
+        done ? 'border-mark/60 text-mark-strong' : 'border-line'
       }`}
       value={text}
       placeholder={placeholder}
@@ -192,7 +193,7 @@ export function SetRow({
     kind === 'cardio' ? t('Distanse', 'Distance') : kind === 'weight' ? t('Vekt', 'Weight') : t('Ekstra vekt', 'Extra weight');
   return (
     <div
-      className={`rounded-xl transition-colors ${done ? 'bg-accent-soft/25' : current ? 'bg-raised/60 ring-1 ring-accent/50' : ''}`}
+      className={`rounded-xl transition-colors ${done ? 'bg-mark-soft/25' : current ? 'bg-raised/60 ring-1 ring-accent/50' : ''}`}
       data-set-row
       data-done={done ? '1' : '0'}
       aria-current={current ? 'step' : undefined}
@@ -209,7 +210,7 @@ export function SetRow({
         </button>
         <button
           type="button"
-          className="font-num truncate text-left text-sm text-faint active:text-muted"
+          className="font-num truncate text-left text-sm text-pencil active:text-muted"
           aria-label={previous ? `${t('Bruk forrige', 'Use previous')}: ${prevLabel}` : t('Ingen forrige', 'No previous')}
           onClick={() =>
             previous && void updateSet(set.id, { weight: previous.weight, reps: previous.reps, distance_km: previous.distance_km ?? null })
@@ -227,7 +228,8 @@ export function SetRow({
           decimal
           done={done}
           value={firstValue}
-          placeholder={kind === 'weight' ? '0' : '–'}
+          // Spøkelsestall: forrige gangs vekt i blyantgrått når feltet er tomt. Ghost value from last time.
+          placeholder={kind === 'weight' ? (previous?.weight ? num(toDisplay(previous.weight, unit), 2) : '0') : '–'}
           onCommit={(v) => void saveFirst(v)}
           onEnter={(v, el) => {
             if (v !== firstValue) void saveFirst(v);
@@ -240,7 +242,15 @@ export function SetRow({
           done={done}
           value={timingFrom !== null ? Math.round((now - timingFrom) / 1000) : set.reps}
           placeholder={
-            targetReps ? `${t('mål', 'goal')} ${targetReps}` : kind === 'time' ? t('sek', 'sec') : kind === 'cardio' ? 'min' : '0'
+            targetReps
+              ? `${t('mål', 'goal')} ${targetReps}`
+              : previous?.reps
+                ? String(previous.reps)
+                : kind === 'time'
+                  ? t('sek', 'sec')
+                  : kind === 'cardio'
+                    ? 'min'
+                    : '0'
           }
           onCommit={(v) => void updateSet(set.id, { reps: Math.round(v) })}
           onEnter={async (v, el) => {
@@ -262,12 +272,13 @@ export function SetRow({
                 : `${t('Fullfør set', 'Complete set')} ${label}`
           }
           aria-pressed={done}
-          className={`grid h-10 w-[3.25rem] place-items-center rounded-xl transition ${
+          // Et rundt «stempel»: tomt med blyantring, fylt i brukerens farge når settet er gjort. A round stamp.
+          className={`mx-auto grid size-11 place-items-center rounded-full transition ${
             done
-              ? 'animate-pop bg-accent text-on-accent'
+              ? 'animate-stamp bg-mark text-on-mark'
               : timingFrom !== null
-                ? 'animate-pulse border border-accent bg-accent-soft text-accent-strong'
-                : 'border border-line bg-raised text-faint active:bg-line'
+                ? 'animate-pulse border-2 border-accent text-accent-strong'
+                : 'border-2 border-line text-faint active:bg-raised'
           }`}
           onClick={() => void onCheck()}
         >

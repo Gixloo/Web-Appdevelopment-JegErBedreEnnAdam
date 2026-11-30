@@ -60,6 +60,7 @@ Google verification TXT record, or sign-up emails stop working.
 | Landing page `<style>` block and one `style=` attribute | `scripts/build-site.mjs` | move to a CSS file, or a style hash plus `'unsafe-hashes'` |
 | Supabase REST/Auth/RPC (also client error reports) | `src/lib/supabase.ts` | `connect-src https://<project-ref>.supabase.co` (no `wss:` today; add it if Realtime is ever used) |
 | `whats-new.json` | `fetch` from same origin | `connect-src 'self'` |
+| Open Food Facts search and barcode lookup (calorie diary, only when the user taps the search button) | `src/lib/foodSearch.ts` | `connect-src https://search.openfoodfacts.org https://world.openfoodfacts.org` |
 | Share cards: SVG drawn to canvas through a `data:` image, PNG download through `blob:` | `src/features/share/cards.ts`, `ShareSheet.tsx`, `src/db/backup.ts` | `img-src 'self' data: blob:` |
 | Service worker (Workbox) and `push-sw.js` via `importScripts` | `vite.config.ts` | `worker-src 'self'` |
 | Ad video | `public/ad/` today; GitHub Releases if review task 14 moves it | `media-src 'self'` (+ `https://github.com https://objects.githubusercontent.com https://release-assets.githubusercontent.com` if moved, check the final redirect host) |
@@ -88,7 +89,7 @@ Content-Security-Policy:
   font-src 'self';
   img-src 'self' data: blob:;
   media-src 'self';
-  connect-src 'self' https://<project-ref>.supabase.co;
+  connect-src 'self' https://<project-ref>.supabase.co https://search.openfoodfacts.org https://world.openfoodfacts.org;
   worker-src 'self';
   manifest-src 'self';
   base-uri 'self';

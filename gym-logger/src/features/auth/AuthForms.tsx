@@ -205,6 +205,10 @@ export function SignUp() {
         </button>
         <p className="text-center text-xs text-faint">
           {t('Ved å lage konto godtar du', 'By creating an account you accept the')}{' '}
+          <Link to="/terms" className="underline">
+            {t('vilkårene', 'terms of use')}
+          </Link>{' '}
+          {t('og', 'and')}{' '}
           <Link to="/privacy" className="underline">
             {t('personvernerklæringen', 'privacy policy')}
           </Link>

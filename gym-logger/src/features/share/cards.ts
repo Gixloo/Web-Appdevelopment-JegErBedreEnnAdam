@@ -2,7 +2,7 @@ import { createElement, type ReactElement } from 'react';
 import { createRoot } from 'react-dom/client';
 import { flushSync } from 'react-dom';
 import { STATIC_BODY_RATIO, StaticBody } from '../../components/BodyMap';
-import { TierEmblem, tierAccent } from '../../components/TierBadge';
+import { TierEmblem } from '../../components/TierBadge';
 import { currentAccent } from '../../lib/theme';
 import type { MuscleGroup } from '../../db/types';
 import { num } from '../../lib/format';
@@ -11,7 +11,7 @@ import type { ShareData } from './shareData';
 
 // Delekort tegnet med Canvas 2D: fire nivåer fra enkle tall til hele økta, i story- og postformat.
 
-export type CardLevel = 1 | 2 | 3 | 4;
+export type CardLevel = 1 | 2 | 3 | 4 | 5;
 export type CardFormat = 'story' | 'post';
 
 export const CARD_LEVELS: { level: CardLevel; readonly name: string; readonly text: string }[] = [
@@ -51,6 +51,15 @@ export const CARD_LEVELS: { level: CardLevel; readonly name: string; readonly te
       return t('Hver øvelse med alle sets', 'Every exercise with all sets');
     },
   },
+  {
+    level: 5,
+    get name() {
+      return t('Stanga', 'The bar');
+    },
+    get text() {
+      return t('De siste øktene som vektskiver', 'Your recent workouts as weight plates');
+    },
+  },
 ];
 
 export const CARD_SIZE: Record<CardFormat, { w: number; h: number }> = {
@@ -58,13 +67,14 @@ export const CARD_SIZE: Record<CardFormat, { w: number; h: number }> = {
   post: { w: 1080, h: 1350 },
 };
 
+// Samme «papir» som appen: svart, nøytrale gråtoner, brukerens farge bare på rekorder og stanga.
 const C = {
-  bg: '#07090a',
-  ink: '#f2f5f3',
-  muted: '#9aa59f',
-  faint: '#5f6964',
-  raised: '#111513',
-  line: '#232a26',
+  bg: '#0a0a0a',
+  ink: '#f2f2f3',
+  muted: '#a1a1a6',
+  faint: '#6c6c72',
+  raised: '#161617',
+  line: '#2b2b2e',
 };
 const PAD = 84;
 
@@ -186,33 +196,26 @@ function loadFonts() {
 // ---------- Felles ramme ----------
 
 function background(ctx: Ctx, w: number, h: number) {
+  // Svart papir uten fargeskjær. Flat black paper, no colour tint.
   ctx.fillStyle = C.bg;
   ctx.fillRect(0, 0, w, h);
-  // Bare et svakt skjær av brukerens farge øverst.
-  const g = ctx.createLinearGradient(0, 0, 0, h * 0.45);
-  g.addColorStop(0, A.soft);
-  g.addColorStop(1, C.bg);
-  ctx.fillStyle = g;
-  ctx.fillRect(0, 0, w, h);
-}
-
-let logo: HTMLImageElement | null = null;
-async function loadLogo() {
-  if (logo) return;
-  try {
-    const img = new Image();
-    img.src = `${import.meta.env.BASE_URL}favicon.svg`;
-    await img.decode();
-    logo = img;
-  } catch {
-    logo = null;
-  }
 }
 
 function header(ctx: Ctx, w: number, date: string): number {
   const y = PAD + 34;
-  // Logoen (samme som app-ikonet) og navnet.
-  if (logo) ctx.drawImage(logo, PAD, y - 38, 48, 48);
+  // Stanga i blekk, som i appen. Ink barbell, as in the app.
+  ctx.fillStyle = C.ink;
+  const lx = PAD;
+  const ly = y - 12;
+  const k = 48 / 432;
+  for (const [rx, ry, rw, rh] of [
+    [96, 176, 56, 160],
+    [360, 176, 56, 160],
+    [56, 216, 40, 80],
+    [416, 216, 40, 80],
+    [152, 234, 208, 44],
+  ])
+    ctx.fillRect(lx + (rx - 40) * k, ly + (ry - 256) * k, rw * k, rh * k);
   font(ctx, 700, 32);
   draw(ctx, 'RepGrade', PAD + 64, y, C.ink);
   font(ctx, 500, 28, SANS);
@@ -228,13 +231,13 @@ function footer(ctx: Ctx, w: number, h: number, data: ShareData, emblem: HTMLIma
     font(ctx, 500, 26, SANS);
     draw(ctx, t('Styrkenivå', 'Strength level'), PAD + size + 24, y - 58, C.faint);
     font(ctx, 700, 44);
-    draw(ctx, data.tier.name, PAD + size + 24, y - 12, tierAccent(data.tier.index, A.strong));
+    draw(ctx, data.tier.name, PAD + size + 24, y - 12, C.ink);
   } else {
     font(ctx, 500, 26, SANS);
     draw(ctx, t('Logget med RepGrade', 'Logged with RepGrade'), PAD, y - 12, C.faint);
   }
   font(ctx, 600, 26, SANS);
-  draw(ctx, 'repgrade', w - PAD, y - 12, A.accent, 'right');
+  draw(ctx, 'repgrade.app', w - PAD, y - 12, C.muted, 'right');
   return 120;
 }
 
@@ -312,7 +315,7 @@ function stats(ctx: Ctx, w: number, h: number, data: ShareData, top: number, bot
     rows.push([
       t('Volum mot forrige', 'Volume vs last time'),
       `${data.volumeDiff >= 0 ? '▲' : '▼'} ${num(Math.abs(data.volumeDiff), 0)} %`,
-      data.volumeDiff >= 0 ? A.strong : C.muted,
+      data.volumeDiff >= 0 ? C.ink : C.muted,
     ]);
 
   const blockH = titleHeight(ctx, w, data.name, tSize, 2) + 56 + tileH + 50 + rows.length * rowH;
@@ -332,7 +335,7 @@ function stats(ctx: Ctx, w: number, h: number, data: ShareData, top: number, bot
     ctx.fillRect(PAD, y, w - PAD * 2, 2);
   }
   if (data.tier) {
-    const accent = tierAccent(data.tier.index, A.strong);
+    const accent = C.ink;
     y += story ? 60 : 36;
     font(ctx, 500, 30, SANS);
     draw(ctx, `${num(data.tier.score, 1)} ${t('poeng', 'points')}`, PAD, y + 4, C.muted);
@@ -514,6 +517,68 @@ function full(ctx: Ctx, w: number, h: number, data: ShareData, top: number, bott
   draw(ctx, `${data.sets} sets · ${data.reps} reps · ${data.volume} ${data.unit}`, w - PAD, bottom - 10, C.ink, 'right');
 }
 
+/**
+ * Kort 5, «Stanga»: de siste øktene som skiver på stenger (størrelse = volum, ring = rekord),
+ * med denne økta fylt i brukerens farge. Card 5: recent workouts as plates on bars.
+ */
+function spineCard(ctx: Ctx, w: number, h: number, data: ShareData, top: number, bottom: number) {
+  const story = h > 1500;
+  let y = title(ctx, w, top, data.name, story ? 96 : 80, 2) + 24;
+  font(ctx, 500, story ? 40 : 34, SANS);
+  const n = data.spine.length;
+  draw(ctx, t(`Mine siste ${n} økter`, `My last ${n} workouts`), PAD, y + 20, C.muted);
+  y += story ? 90 : 70;
+  // Færre økter gir større skiver: 4–8 per stang, stengene midtstilt i plassen som er igjen.
+  const perRow = Math.min(8, Math.max(4, Math.ceil(Math.sqrt(n * 1.6))));
+  const rows = Math.max(1, Math.ceil(n / perRow));
+  const cell = (w - PAD * 2) / perRow;
+  const rowH = Math.min(cell * 1.3, (bottom - y - 70) / rows);
+  const maxD = Math.min(cell - 12, rowH - 24);
+  y += Math.max(0, (bottom - 70 - y - rows * rowH) / 2);
+  data.spine.forEach((p, i) => {
+    const r = Math.floor(i / perRow);
+    const cx = PAD + cell * (i % perRow) + cell / 2;
+    const cy = y + r * rowH + rowH / 2;
+    if (i % perRow === 0) {
+      // Stanga for denne raden
+      ctx.fillStyle = C.line;
+      ctx.fillRect(PAD - 20, cy - 3, w - PAD * 2 + 40, 6);
+    }
+    const d = maxD * p.size;
+    const current = p.id === data.workoutId;
+    ctx.beginPath();
+    ctx.arc(cx, cy, d / 2, 0, Math.PI * 2);
+    ctx.fillStyle = current ? A.accent : C.raised;
+    ctx.fill();
+    ctx.lineWidth = 6;
+    ctx.strokeStyle = p.pr ? A.strong : C.line;
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(cx, cy, d * 0.12, 0, Math.PI * 2);
+    ctx.fillStyle = C.bg;
+    ctx.fill();
+  });
+  // Forklaring med egne symboler: liten + stor skive, og en ring. Legend with its own symbols.
+  const ly = bottom - 22;
+  const disc = (x: number, r: number, ring: boolean) => {
+    ctx.beginPath();
+    ctx.arc(x, ly, r, 0, Math.PI * 2);
+    ctx.fillStyle = C.raised;
+    ctx.fill();
+    ctx.lineWidth = ring ? 5 : 3;
+    ctx.strokeStyle = ring ? A.strong : C.faint;
+    ctx.stroke();
+  };
+  font(ctx, 500, story ? 32 : 28, SANS);
+  disc(PAD + 9, 9, false);
+  disc(PAD + 38, 15, false);
+  const t1 = t('Større skive = mer volum', 'Bigger plate = more volume');
+  draw(ctx, t1, PAD + 66, bottom - 10, C.muted);
+  const x2 = PAD + 66 + ctx.measureText(t1).width + 44;
+  disc(x2 + 15, 15, true);
+  draw(ctx, t('Ring = rekord', 'Ring = record'), x2 + 44, bottom - 10, C.muted);
+}
+
 /** Tegner ett kort og returnerer canvasen. */
 export async function renderCard(
   data: ShareData,
@@ -527,9 +592,8 @@ export async function renderCard(
   canvas.height = h;
   const ctx = canvas.getContext('2d')!;
   A = currentAccent();
-  await loadLogo();
   const emblem = data.tier
-    ? await svgImage(createElement(TierEmblem, { index: data.tier.index, size: 200, palette: { accent: A.accent, on: A.on } }))
+    ? await svgImage(createElement(TierEmblem, { index: data.tier.index, size: 200, palette: { accent: C.ink, on: C.bg } }))
     : null;
   const body =
     level === 3 ? await svgImage(createElement(StaticBody, { levelOf: (g: MuscleGroup) => data.muscles[g] ?? 0, accent: A.accent })) : null;
@@ -541,7 +605,8 @@ export async function renderCard(
   if (level === 1) basic(ctx, w, h, data, top, bottom);
   else if (level === 2) stats(ctx, w, h, data, top, bottom);
   else if (level === 3) highlights(ctx, w, h, data, top, bottom, body!);
-  else full(ctx, w, h, data, top, bottom);
+  else if (level === 4) full(ctx, w, h, data, top, bottom);
+  else spineCard(ctx, w, h, data, top, bottom);
   return canvas;
 }
 

@@ -9,6 +9,8 @@ import { useExerciseMap } from './ExercisePicker';
 import { exerciseName } from '../../lib/exerciseName';
 import { dateShort, fromDateTimeInputs, toDateInput } from '../../lib/format';
 import { buzz } from '../../lib/haptics';
+import { useSetting } from '../../lib/settings';
+import type { Routine, RoutineExercise, Workout } from '../../db/types';
 import { t } from '../../i18n';
 
 let open = false;
@@ -19,6 +21,12 @@ const set = (v: boolean) => {
 };
 export const openStartSheet = () => set(true);
 
+interface StartData {
+  routines: { r: Routine; items: RoutineExercise[] }[];
+  last: Workout | undefined;
+  next: Routine | undefined | null;
+}
+
 /** Ark for å starte en økt: tom, fra rutine eller gjenta forrige. */
 export function StartSheet() {
   const isOpen = useSyncExternalStore(
@@ -28,9 +36,10 @@ export function StartSheet() {
     },
     () => open,
   );
+  const calories = useSetting('calories');
   const navigate = useNavigate();
   const exMap = useExerciseMap();
-  const data = useLiveQuery(async () => {
+  const data: StartData | undefined = useLiveQuery(async () => {
     const routines = await sortedRoutines();
     const withItems = await Promise.all(routines.map(async (r) => ({ r, items: await routineItems(r.id) })));
     const last = (await db.workouts.orderBy('started_at').reverse().toArray()).find((w) => !w.deleted && w.ended_at);
@@ -45,7 +54,46 @@ export function StartSheet() {
   };
 
   return (
-    <Sheet open={isOpen} onClose={() => set(false)} title={t('Start økt', 'Start workout')}>
+    <Sheet open={isOpen} onClose={() => set(false)} title={t('Start', 'Start')}>
+      {/* Start: økt, eller kalorier (åpner kaloridagboka) for dem som har slått det på. */}
+      {calories === true && (
+        <div className="mb-4 grid grid-cols-2 rounded-xl border border-line p-1" data-start-choice>
+          <span className="flex min-h-10 items-center justify-center gap-2 rounded-lg bg-ink font-semibold text-bg" aria-current="true">
+            <Icon name="dumbbell" size={18} />
+            {t('Økt', 'Workout')}
+          </span>
+          <button
+            type="button"
+            onClick={() => {
+              set(false);
+              navigate('/food');
+            }}
+            className="flex min-h-10 items-center justify-center gap-2 rounded-lg font-semibold text-muted active:bg-raised"
+          >
+            <Icon name="flame" size={18} />
+            {t('Kalorier', 'Calories')}
+          </button>
+        </div>
+      )}
+      <WorkoutTab data={data} exMap={exMap} go={go} close={() => set(false)} />
+    </Sheet>
+  );
+}
+
+function WorkoutTab({
+  data,
+  exMap,
+  go,
+  close,
+}: {
+  data: StartData | undefined;
+  exMap: ReturnType<typeof useExerciseMap>;
+  go: (fn: () => Promise<string>) => Promise<void>;
+  close: () => void;
+}) {
+  const navigate = useNavigate();
+  return (
+    <>
       {data && data.routines.length > 0 && (
         <>
           <h3 className="mb-2 text-sm font-semibold text-muted">{t('Dine rutiner', 'Your routines')}</h3>
@@ -93,7 +141,7 @@ export function StartSheet() {
           <button
             type="button"
             onClick={() => void go(() => repeatWorkout(data.last!.id))}
-            className="card flex min-h-14 items-center gap-3 rounded-xl px-4 text-left active:bg-raised"
+            className="card flex min-h-14 items-center gap-3 px-4 text-left active:bg-raised"
           >
             <Icon name="repeat" className="text-accent" />
             <span className="flex-1">
@@ -111,7 +159,7 @@ export function StartSheet() {
           type="button"
           className="py-3 text-center font-medium text-accent"
           onClick={() => {
-            set(false);
+            close();
             navigate('/routines');
           }}
         >
@@ -121,14 +169,14 @@ export function StartSheet() {
           type="button"
           className="py-3 text-center font-medium text-accent"
           onClick={() => {
-            set(false);
+            close();
             navigate('/programs');
           }}
         >
           {t('Finn et program', 'Find a program')}
         </button>
       </div>
-    </Sheet>
+    </>
   );
 }
 
@@ -146,7 +194,7 @@ function PastWorkout({ onStart }: { onStart: (startedAt: string) => void }) {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="card mt-4 flex min-h-14 w-full items-center gap-3 rounded-xl px-4 text-left active:bg-raised"
+        className="card mt-4 flex min-h-14 w-full items-center gap-3 px-4 text-left active:bg-raised"
       >
         <Icon name="calendar" className="text-accent" />
         <span className="flex-1">

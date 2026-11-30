@@ -59,23 +59,22 @@ export function BottomNav() {
   const historyInProgress = social && pathname.startsWith('/history');
   return (
     <nav className="pb-safe border-t border-line bg-bg" aria-label={t('Hovedmeny', 'Main menu')}>
-      <ul className="mx-auto flex max-w-xl items-end">
+      <ul className="mx-auto flex max-w-xl items-stretch">
         {left(social).map((t) => (
           <Tab key={t.to} {...t} badge={t.to === '/social' ? unread : undefined} />
         ))}
-        <li className="flex flex-1 justify-center">
+        {/* Start / pågående økt som en vanlig fane, med et tynt blekkomriss rundt ikonet. Start as a normal tab. */}
+        <li className="flex-1">
           <button
             type="button"
             onClick={() => (active ? navigate('/workout') : openStartSheet())}
             aria-label={active ? t('Fortsett økt', 'Continue workout') : t('Start økt', 'Start workout')}
-            className="-mt-5 mb-1 flex flex-col items-center gap-0.5"
+            className="flex min-h-14 w-full flex-col items-center justify-center gap-0.5 text-[11px] font-semibold text-ink"
           >
-            <span
-              className={`grid size-13 place-items-center rounded-full bg-accent text-on-accent ring-4 ring-bg transition active:scale-95 ${active ? 'animate-pulse' : ''}`}
-            >
-              <Icon name={active ? 'play' : 'plus'} size={24} strokeWidth={2.6} />
+            <span className={`grid size-7 place-items-center rounded-lg border-2 ${active ? 'border-mark text-mark' : 'border-ink'}`}>
+              <Icon name={active ? 'play' : 'plus'} size={16} strokeWidth={2.6} />
             </span>
-            <span className="font-num text-[11px] font-semibold text-accent">
+            <span className="tabular">
               {active
                 ? isLongAgo(active.started_at, now)
                   ? t('Økt', 'Workout')

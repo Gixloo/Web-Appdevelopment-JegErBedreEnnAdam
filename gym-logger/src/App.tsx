@@ -19,6 +19,9 @@ import { PageTransition } from './components/PageTransition';
 import { AfterUpdateNews } from './components/AfterUpdate';
 import { PushPrompt } from './components/PushPrompt';
 import { BottomNav } from './components/BottomNav';
+import { SessionBar } from './components/SessionBar';
+import { Dock } from './components/Dock';
+import { NextSetBar } from './features/workout/NextSetBar';
 import { RestTimerBar, unlockAudio } from './features/workout/restTimer';
 import { StartSheet } from './features/workout/StartSheet';
 import { WorkoutTab } from './features/workout/WorkoutTab';
@@ -37,6 +40,7 @@ import { BodyweightPage } from './features/bodyweight/BodyweightPage';
 import { LevelPage } from './features/level/LevelPage';
 import { ProgramsPage } from './features/routines/ProgramsPage';
 import { PrivacyPage } from './features/legal/PrivacyPage';
+import { TermsPage } from './features/legal/TermsPage';
 import { SocialPage } from './features/social/SocialPage';
 import { bindSocialUser, socialAvailable } from './social';
 import { resetMySocial } from './social/store';
@@ -48,12 +52,14 @@ import { ChallengePage } from './features/social/ChallengePage';
 import { InboxPage } from './features/social/InboxPage';
 import { InboxPoller, resetInbox } from './social/inbox';
 import { AccountTypePrompt } from './features/social/AccountTypePrompt';
+import { CaloriesPrompt } from './features/food/CaloriesPrompt';
 import { SuggestionsNotice } from './features/social/SuggestionsNotice';
 import { StrengthSync } from './social/StrengthSync';
 import { ActivitySync } from './social/ActivitySync';
 import { useSocialMode } from './lib/socialMode';
 
 // Grafbiblioteket er stort, så sider med grafer lastes først når de åpnes.
+const FoodPage = lazy(() => import('./features/food/FoodPage').then((m) => ({ default: m.FoodPage })));
 const ProgressList = lazy(() => import('./features/progress/ProgressList').then((m) => ({ default: m.ProgressList })));
 const ExerciseDetail = lazy(() => import('./features/exercise/ExerciseDetail').then((m) => ({ default: m.ExerciseDetail })));
 
@@ -121,6 +127,7 @@ function Gate() {
         <Route path="/login" element={<Login />} />
         <Route path="/signup" element={<SignUp />} />
         <Route path="/privacy" element={<PrivacyPage />} />
+        <Route path="/terms" element={<TermsPage />} />
         <Route path="/u/:handle" element={<InviteLanding />} />
         <Route path="*" element={<WelcomeOrConfirmed />} />
       </Routes>
@@ -163,6 +170,7 @@ function SignedIn({ user }: { user: AuthUser }) {
     <>
       <AfterUpdateNews />
       <AccountTypePrompt />
+      <CaloriesPrompt />
       {socialMode && socialAvailable(user) && (
         <>
           <StrengthSync />
@@ -203,9 +211,18 @@ function SignedIn({ user }: { user: AuthUser }) {
             }
           />
           <Route path="/bodyweight" element={<BodyweightPage />} />
+          <Route
+            path="/food"
+            element={
+              <Suspense fallback={null}>
+                <FoodPage />
+              </Suspense>
+            }
+          />
           <Route path="/level" element={<LevelPage />} />
           <Route path="/programs" element={<ProgramsPage />} />
           <Route path="/privacy" element={<PrivacyPage />} />
+          <Route path="/terms" element={<TermsPage />} />
           <Route path="/profile" element={<ProfilePage />} />
           <Route path="/profile/edit" element={<EditProfile />} />
           <Route path="*" element={<Home />} />
@@ -214,8 +231,12 @@ function SignedIn({ user }: { user: AuthUser }) {
       <div className="fixed inset-x-0 bottom-0 z-30">
         <ToastHost />
         <LevelHost />
-        <RestTimerBar />
-        <BottomNav />
+        <Dock>
+          <RestTimerBar />
+          <SessionBar />
+          <NextSetBar />
+          <BottomNav />
+        </Dock>
       </div>
       <StartSheet />
     </>

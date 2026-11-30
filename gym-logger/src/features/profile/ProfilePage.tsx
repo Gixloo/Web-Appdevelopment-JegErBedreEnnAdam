@@ -1,10 +1,9 @@
 import { ColorPicker } from '../../components/ColorPicker';
 import { applyAccent } from '../../lib/theme';
 import { Logo } from '../../components/Logo';
-import { useMemo, useState, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Link, useNavigate } from 'react-router-dom';
-import { db } from '../../db/dexie';
 import { getProfile, saveProfile } from '../../db/repo';
 import { ImportButton, ImportHelp } from '../import/ImportButton';
 import { disableRestPush, enableRestPush, lastPushError, pushStatus, pushStatusText, sendTestAlarm } from '../../lib/push';
@@ -15,13 +14,9 @@ import { GOAL_LABEL } from '../../db/types';
 import { useAuth, useUser } from '../../auth/AuthProvider';
 import { AuthError } from '../../auth/types';
 import { setSetting, useSetting } from '../../lib/settings';
-import { lifetime, longestStreak } from '../../lib/stats';
-import { RangePicker, useRange } from '../../components/RangePicker';
-import { inRange, rangeBounds, rangeLabel, yearsWithData } from '../../lib/range';
-import { usePRMap } from '../../lib/prs';
-import { dateShort, duration, num, toDisplay } from '../../lib/format';
+import { dateShort, duration, num } from '../../lib/format';
 import { Button, Card, Chip, NumberStepper, Page, SectionTitle, Sheet, inputClass } from '../../components/ui';
-import { Avatar, PasswordField } from '../../components/widgets';
+import { PasswordField } from '../../components/widgets';
 import { Icon, type IconName } from '../../components/Icon';
 import { askConfirm } from '../../components/confirm';
 import { InstallHint } from './InstallHint';
@@ -32,70 +27,43 @@ import { LanguageToggle } from '../../components/LanguageToggle';
 import { locale, t, useLang } from '../../i18n';
 import { SWATCHES } from '../../lib/theme';
 import { shareApp } from '../../lib/shareApp';
+import { disableCoach, enableCoach } from '../coach/actions';
 
 const ALL_PLATES = [25, 20, 15, 10, 5, 2.5, 1.25];
 
 export function ProfilePage() {
   const user = useUser();
   const navigate = useNavigate();
-  const unit = useSetting('unit');
   const profile = useLiveQuery(() => getProfile(user.id), [user.id]);
-  const prMap = usePRMap();
-  const data = useLiveQuery(async () => ({ workouts: await db.workouts.toArray(), sets: await db.sets.toArray() }), []);
-  const [range, setRange] = useRange();
-  const stats = useMemo(() => {
-    if (!data) return null;
-    // Tallene gjelder valgt tidsrom (samme valg som grafene ellers i appen).
-    const b = rangeBounds(range);
-    const workouts = data.workouts.filter((w) => inRange(w.started_at, b));
-    const ids = new Set(workouts.map((w) => w.id));
-    const sets = data.sets.filter((s) => ids.has(s.workout_id));
-    const records = sets.filter((s) => prMap.has(s.id)).length;
-    return {
-      ...lifetime(workouts, sets),
-      records,
-      longest: longestStreak(workouts, profile?.weekly_target ?? 3),
-      years: yearsWithData(data.workouts.map((w) => w.started_at)),
-    };
-  }, [data, profile?.weekly_target, range, prMap]);
 
   const since = new Date(profile?.created_at ?? user.created_at).toLocaleDateString(locale(), { month: 'long', year: 'numeric' });
-  const tonnes = stats ? toDisplay(stats.volume, unit) / 1000 : 0;
 
   return (
     <Page title={t('Profil', 'Profile')}>
-      <section className="flex flex-col items-center pt-2 pb-6 text-center">
-        <Avatar name={profile?.name || user.name} color={profile?.color ?? '#34c66b'} size={88} />
-        <h2 className="mt-4 text-2xl font-bold">{profile?.name || user.name}</h2>
-        <p className="mt-1 text-muted">
-          {profile ? GOAL_LABEL[profile.goal] : ''} · {profile?.weekly_target ?? 3} {t('økter i uka', 'workouts a week')}
-        </p>
-        <p className="mt-0.5 text-sm text-faint">
+      {/* Bare navn og en linje om deg. Just your name and one line. */}
+      <section className="pt-1 pb-2">
+        <h2 className="text-2xl font-bold">{profile?.name || user.name}</h2>
+        <p className="mt-1 text-sm text-muted">
+          {profile ? GOAL_LABEL[profile.goal] : ''} · {profile?.weekly_target ?? 3} {t('økter i uka', 'workouts a week')} ·{' '}
           {t('Medlem siden', 'Member since')} {since}
         </p>
-        <Button variant="secondary" icon="edit" className="mt-4 min-h-10 px-4" onClick={() => navigate('/profile/edit')}>
+        <button type="button" className="mt-2 text-sm underline underline-offset-4" onClick={() => navigate('/profile/edit')}>
           {t('Rediger profil', 'Edit profile')}
-        </Button>
+        </button>
       </section>
-
-      <div className="mb-2">
-        <RangePicker value={range} onChange={setRange} years={stats?.years ?? [new Date().getFullYear()]} />
-      </div>
-      <div className="grid grid-cols-2 gap-2" aria-label={rangeLabel(range)}>
-        <BigStat icon="dumbbell" label={t('Økter', 'Workouts')} value={num(stats?.workouts ?? 0, 0)} />
-        <BigStat
-          icon="scale"
-          label={`${t('Tonn løftet', 'Tonnes lifted')}${unit === 'lbs' ? ' (1000 lbs)' : ''}`}
-          value={num(tonnes, tonnes < 10 ? 1 : 0)}
-        />
-        <BigStat icon="trophy" label={t('Rekorder', 'Records')} value={num(stats?.records ?? 0, 0)} />
-        <BigStat icon="flame" label={t('Lengste streak (uker)', 'Longest streak (weeks)')} value={num(stats?.longest ?? 0, 0)} />
-      </div>
 
       <SectionTitle>{t('Treningen din', 'Your training')}</SectionTitle>
       <TrainingCard />
 
-      <InstallHint />
+      <SectionTitle>RepGrade Coach</SectionTitle>
+      <CoachSection />
+
+      <SectionTitle>{t('Kalorier', 'Calories')}</SectionTitle>
+      <CaloriesSection />
+
+      <div className="mt-4 empty:hidden">
+        <InstallHint />
+      </div>
 
       <SectionTitle>{t('Kontotype', 'Account type')}</SectionTitle>
       <AccountTypeCard />
@@ -116,17 +84,11 @@ export function ProfilePage() {
         <Link to="/privacy" className="underline">
           {t('Personvern', 'Privacy')}
         </Link>
+        <Link to="/terms" className="underline">
+          {t('Vilkår', 'Terms')}
+        </Link>
       </div>
     </Page>
-  );
-}
-
-function BigStat({ icon, label, value }: { icon: IconName; label: string; value: string }) {
-  return (
-    <div className="card rounded-xl p-4" data-icon={icon}>
-      <div className="font-num text-2xl font-bold">{value}</div>
-      <div className="mt-0.5 text-sm text-muted">{label}</div>
-    </div>
   );
 }
 
@@ -144,10 +106,14 @@ function Row({
   danger?: boolean;
 }) {
   return (
-    <button type="button" onClick={onClick} className="flex min-h-14 w-full items-center gap-3 px-4 py-2 text-left active:bg-raised">
-      <Icon name={icon} size={20} className={danger ? 'text-danger' : 'text-muted'} />
+    <button
+      type="button"
+      onClick={onClick}
+      className="flex min-h-14 w-full items-center gap-3 py-2 text-left active:bg-raised"
+      data-icon={icon}
+    >
       <span className="flex-1">
-        <span className={`block font-medium ${danger ? 'text-danger' : ''}`}>{title}</span>
+        <span className={`block ${danger ? 'text-danger' : ''}`}>{title}</span>
         {sub && <span className="block text-sm text-muted">{sub}</span>}
       </span>
       <Icon name="chevron" size={18} className="text-faint" />
@@ -356,6 +322,48 @@ function DeleteSheet({ open, onClose, onSubmit }: { open: boolean; onClose: () =
   );
 }
 
+/** Slå RepGrade Coach av og på. Turn RepGrade Coach on and off. */
+function CoachSection() {
+  const coach = useSetting('coach');
+  return (
+    <div data-coach-setting>
+      <Toggle
+        label={t('Bruk RepGrade Coach', 'Use RepGrade Coach')}
+        checked={!!coach}
+        onChange={(v) => void (v ? enableCoach() : disableCoach())}
+      />
+      <p className="pb-2 text-sm text-pencil">
+        {t(
+          'Coach setter opp programmet ut fra mål, dager i uka og erfaring, og lager hver økt for deg: tyngre når du klarer det, lettere når du står fast, og nye tilbehørsøvelser hver 5. uke. Du ser alltid hva som er endret, og kan angre. Dagens økt vises øverst på Hjem.',
+          'Coach sets up your program from your goal, days per week and experience, and builds each workout for you: heavier when you are ready, lighter when you stall, and new accessory exercises every 5 weeks. You always see what changed and can undo it. Today’s workout shows on Home.',
+        )}
+      </p>
+    </div>
+  );
+}
+
+/** Kaloridagboka av og på (lokal innstilling). Turn the calorie diary on and off. */
+function CaloriesSection() {
+  const on = useSetting('calories');
+  const navigate = useNavigate();
+  return (
+    <div data-calories-setting>
+      <Toggle label={t('Bruk kaloridagbok', 'Use calorie diary')} checked={on === true} onChange={(v) => void setSetting('calories', v)} />
+      <p className="pb-2 text-sm text-pencil">
+        {t(
+          'Logg mat med søk i Matvaretabellen og Open Food Facts, sett et mål for dagen, og se kaloriene på Hjem og under Start. Av: alt om kalorier skjules, men det du har logget blir liggende.',
+          'Log food by searching Matvaretabellen and Open Food Facts, set a daily goal, and see your calories on Home and under Start. Off: everything about calories is hidden, but what you logged is kept.',
+        )}
+      </p>
+      {on === true && (
+        <button type="button" className="pb-2 text-sm underline underline-offset-4" onClick={() => navigate('/food')}>
+          {t('Åpne kaloridagboka', 'Open calorie diary')}
+        </button>
+      )}
+    </div>
+  );
+}
+
 function Toggle({ label, checked, onChange }: { label: string; checked: boolean; onChange: (v: boolean) => void }) {
   return (
     <button
@@ -367,7 +375,9 @@ function Toggle({ label, checked, onChange }: { label: string; checked: boolean;
     >
       <span>{label}</span>
       <span className={`relative h-7 w-12 rounded-full transition-colors ${checked ? 'bg-accent' : 'bg-line'}`}>
-        <span className={`absolute top-0.5 size-6 rounded-full bg-ink shadow transition-all ${checked ? 'left-[22px]' : 'left-0.5'}`} />
+        <span
+          className={`absolute top-0.5 size-6 rounded-full shadow transition-all ${checked ? 'left-[22px] bg-bg' : 'left-0.5 bg-ink'}`}
+        />
       </span>
     </button>
   );
@@ -461,13 +471,11 @@ function Group({
         type="button"
         aria-expanded={open}
         onClick={onToggle}
-        className="flex min-h-14 w-full items-center gap-3 px-3.5 py-2 text-left active:bg-raised"
+        className="flex min-h-14 w-full items-center gap-3 py-2 text-left active:bg-raised"
+        data-icon={icon}
       >
-        <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-raised text-muted">
-          <Icon name={icon} size={18} />
-        </span>
         <span className="min-w-0 flex-1">
-          <span className="block font-medium">{title}</span>
+          <span className="block">{title}</span>
           {summary && <span className="block truncate text-xs text-faint">{summary}</span>}
         </span>
         <Icon name="down" size={18} className={`shrink-0 text-faint transition-transform ${open ? 'rotate-180' : ''}`} />
@@ -603,11 +611,8 @@ function SettingsSection() {
       <button
         type="button"
         onClick={() => void shareApp()}
-        className="flex min-h-14 w-full items-center gap-3 px-3.5 py-2 text-left active:bg-raised"
+        className="flex min-h-14 w-full items-center gap-3 py-2 text-left active:bg-raised"
       >
-        <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-accent-soft text-accent-strong">
-          <Icon name="share" size={18} />
-        </span>
         <span className="min-w-0 flex-1">
           <span className="block font-medium">{t('Del RepGrade', 'Share RepGrade')}</span>
           <span className="block truncate text-xs text-faint">
@@ -720,7 +725,10 @@ function AccentSetting() {
   if (!profile) return null;
   return (
     <div>
-      <div className="mb-2">{t('Appfarge', 'App colour')}</div>
+      <div>{t('Appfarge', 'App colour')}</div>
+      <p className="mb-2 text-sm text-muted">
+        {t('Vises på rekorder, fullførte sett og avataren din.', 'Shown on records, completed sets and your avatar.')}
+      </p>
       <ColorPicker
         value={profile.color}
         label={t('Appfarge', 'App colour')}

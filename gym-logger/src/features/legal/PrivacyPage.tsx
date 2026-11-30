@@ -5,7 +5,7 @@ import { getLang, t } from '../../i18n';
 // Personvernerklæring. Hold innholdet i sync med README og landingssiden.
 // Bør gjennomgås av noen med juridisk kompetanse før lansering.
 
-export const PRIVACY_UPDATED = '2026-11-29';
+export const PRIVACY_UPDATED = '2026-11-30';
 const CONTROLLER = 'Adam Sommernes';
 const CONTACT = 'adamsommernes@icloud.com';
 
@@ -39,7 +39,11 @@ const NB: Section[] = [
         </li>
         <li>
           Med en <b>sky-konto</b> lagres dataene også hos Supabase i EU, så de kan synkes mellom enheter. Kroppsvekt, høyde, fødselsår og
-          kjønn sendes bare til skyen hvis du samtykker.
+          kjønn sendes bare til skyen hvis du samtykker. Det samme gjelder kaloridagboka.
+        </li>
+        <li>
+          <b>Kaloridagboka er valgfri.</b> Matvaretabellen søkes på telefonen. Søker du i Open Food Facts, får de søketeksten (ikke noe
+          annet fra RepGrade). Det smarte kalorimålet regnes ut på telefonen.
         </li>
         <li>Du kan når som helst laste ned alt (JSON eller CSV) og slette kontoen.</li>
         <li>
@@ -74,6 +78,11 @@ const NB: Section[] = [
           <b>Kroppsvekt-logg:</b> dato og vekt, hvis du fører den.
         </li>
         <li>
+          <b>Kaloridagbok (hvis du slår den på):</b> matvarene du logger, med dato, måltid, mengde, kalorier og eventuelt protein,
+          karbohydrater og fett, og dagsmålet ditt. Velger du smart mål, brukes også hverdagsaktiviteten du oppgir (sittende, litt aktiv
+          eller aktiv) og om du vil gå ned, holde vekten eller bygge. Valget om du bruker kaloridagboka og målet lagres på telefonen.
+        </li>
+        <li>
           <b>Sosialt (bare med sosial konto):</b> visningsnavn, @brukernavn, appfarge, synlighet, om du har sagt at du er 16 år eller eldre,
           styrkenivået og poengene per løft (regnet ut på telefonen), øktene du deler, hvem du følger og blokkerer, reaksjoner,
           utfordringer, varsler og rapporter du sender.
@@ -85,10 +94,11 @@ const NB: Section[] = [
     h: 'Kroppsdata er særlig beskyttet',
     body: (
       <p>
-        Kroppsvekt (og høyde, fødselsår og kjønn sammen med den) kan regnes som helseopplysninger etter personvernforordningen (GDPR)
-        artikkel 9. De brukes bare til å beregne styrkenivået ditt og vise grafer. Med en sky-konto lagres de i skyen bare hvis du krysser
-        av for samtykke. Uten samtykke blir de liggende på telefonen. Du kan trekke samtykket under Profil → Data og backup; da slettes
-        kroppsvekt-loggen i skyen og feltene tømmes der, mens dataene blir på telefonen.
+        Kroppsvekt (og høyde, fødselsår og kjønn sammen med den) og kaloridagboka kan regnes som helseopplysninger etter
+        personvernforordningen (GDPR) artikkel 9. De brukes bare til å beregne styrkenivået og kalorimålet ditt og vise grafer og dagbok.
+        Med en sky-konto lagres de i skyen bare hvis du krysser av for samtykke. Uten samtykke blir de liggende på telefonen. Du kan trekke
+        samtykket under Profil → Data og backup; da slettes kroppsvekt-loggen og kaloridagboka i skyen og feltene tømmes der, mens dataene
+        blir på telefonen. Kaloridagboka deles aldri i Sosialt.
       </p>
     ),
   },
@@ -151,6 +161,19 @@ const NB: Section[] = [
           <b>Nettsiden</b> leveres av GitHub Pages, som kan registrere IP-adresse i tekniske logger. Vi har ikke tilgang til disse loggene.
         </li>
         <li>Delekort lages på telefonen og deles bare når du selv trykker «Del».</li>
+        <li>
+          <b>Matvaretabellen</b> (Mattilsynet) ligger i appen. Søk i den skjer på telefonen, og ingenting sendes noe sted.
+        </li>
+        <li>
+          <b>Open Food Facts:</b> trykker du «Søk i Open Food Facts», sendes søketeksten (eller strekkoden) direkte fra telefonen til Open
+          Food Facts, en ideell forening i Frankrike med en åpen matvaredatabase. Som ved alle oppslag på nett ser de også IP-adressen din
+          og hvilken nettleser du bruker. Ingenting annet sendes fra RepGrade, og ingenting sendes før du trykker. Open Food Facts er selv
+          ansvarlig for det de mottar; se personvernerklæringen deres på openfoodfacts.org.
+        </li>
+        <li>
+          <b>Smart kalorimål</b> regnes ut på telefonen fra vekt, høyde, fødselsår, kjønn, treningsdager og hverdagsaktivitet. Det er et
+          anslag, ikke medisinske råd.
+        </li>
       </ul>
     ),
   },
@@ -159,7 +182,8 @@ const NB: Section[] = [
     body: (
       <ul>
         <li>Treningsdata og konto: for å levere tjenesten du har bedt om (GDPR art. 6 nr. 1 b).</li>
-        <li>Kroppsdata i skyen: ditt uttrykkelige samtykke (art. 9 nr. 2 a og art. 6 nr. 1 a).</li>
+        <li>Kroppsdata og kaloridagbok i skyen: ditt uttrykkelige samtykke (art. 9 nr. 2 a og art. 6 nr. 1 a).</li>
+        <li>Søk i Open Food Facts: for å levere søket du ber om (art. 6 nr. 1 b).</li>
         <li>Deling i Sosialt: for å levere funksjonen du har valgt å slå på (art. 6 nr. 1 b).</li>
         <li>Blokkering og rapporter: berettiget interesse i å holde appen trygg (art. 6 nr. 1 f).</li>
         <li>Feilrapporter: berettiget interesse i en app som virker (art. 6 nr. 1 f).</li>
@@ -208,7 +232,16 @@ const NB: Section[] = [
   },
   {
     h: 'Endringer',
-    body: <p>Ved vesentlige endringer oppdaterer vi denne siden og datoen under. Sist oppdatert: 29. november 2026.</p>,
+    body: (
+      <p>
+        Ved vesentlige endringer oppdaterer vi denne siden og datoen under. Sist oppdatert: 30. november 2026 (kaloridagbok, Open Food Facts
+        og smart kalorimål). Se også{' '}
+        <a className="font-semibold text-accent underline" href="#/terms">
+          vilkårene for bruk
+        </a>
+        .
+      </p>
+    ),
   },
 ];
 
@@ -223,7 +256,11 @@ const EN: Section[] = [
         </li>
         <li>
           With a <b>cloud account</b> the data is also stored with Supabase in the EU so it can sync between devices. Bodyweight, height,
-          year of birth and sex only go to the cloud if you consent.
+          year of birth and sex only go to the cloud if you consent. The same goes for the calorie diary.
+        </li>
+        <li>
+          <b>The calorie diary is optional.</b> Matvaretabellen is searched on your phone. If you search Open Food Facts, they get the
+          search text (nothing else from RepGrade). The smart calorie goal is worked out on your phone.
         </li>
         <li>You can download everything (JSON or CSV) and delete your account at any time.</li>
         <li>
@@ -260,6 +297,12 @@ const EN: Section[] = [
           <b>Bodyweight log:</b> date and weight, if you keep one.
         </li>
         <li>
+          <b>Calorie diary (if you turn it on):</b> the food you log, with date, meal, amount, calories and optionally protein,
+          carbohydrates and fat, and your daily goal. If you choose a smart goal, the everyday activity you give (sitting, somewhat active
+          or active) and whether you want to lose, maintain or gain are used too. Whether you use the calorie diary, and your goal, are
+          stored on your phone.
+        </li>
+        <li>
           <b>Social (social accounts only):</b> display name, @username, app colour, visibility, whether you said you are 16 or older, your
           strength level and points per lift (calculated on your phone), the workouts you share, who you follow and block, reactions,
           challenges, notifications and reports you send.
@@ -271,10 +314,11 @@ const EN: Section[] = [
     h: 'Body data gets extra protection',
     body: (
       <p>
-        Bodyweight (and height, year of birth and sex together with it) may count as health data under the GDPR, Article 9. It is only used
-        to calculate your strength level and show charts. With a cloud account it is stored in the cloud only if you tick the consent box.
-        Without consent it stays on your phone. You can withdraw consent under Profile → Data and backup; the bodyweight log is then deleted
-        from the cloud and the fields are cleared there, while the data stays on your phone.
+        Bodyweight (and height, year of birth and sex together with it) and the calorie diary may count as health data under the GDPR,
+        Article 9. They are only used to calculate your strength level and calorie goal and to show charts and your diary. With a cloud
+        account they are stored in the cloud only if you tick the consent box. Without consent they stay on your phone. You can withdraw
+        consent under Profile → Data and backup; the bodyweight log and calorie diary are then deleted from the cloud and the fields are
+        cleared there, while the data stays on your phone. The calorie diary is never shared in Social.
       </p>
     ),
   },
@@ -339,6 +383,20 @@ const EN: Section[] = [
           <b>The website</b> is served by GitHub Pages, which may record IP addresses in technical logs. We have no access to those logs.
         </li>
         <li>Share cards are made on your phone and only shared when you tap “Share”.</li>
+        <li>
+          <b>Matvaretabellen</b> (Norwegian Food Safety Authority) is built into the app. Searching it happens on your phone, and nothing is
+          sent anywhere.
+        </li>
+        <li>
+          <b>Open Food Facts:</b> when you tap “Search Open Food Facts”, the search text (or barcode) is sent directly from your phone to
+          Open Food Facts, a non-profit association in France with an open food database. As with any online request, they also see your IP
+          address and which browser you use. Nothing else is sent from RepGrade, and nothing is sent until you tap. Open Food Facts is
+          responsible for what it receives; see their privacy policy at openfoodfacts.org.
+        </li>
+        <li>
+          <b>The smart calorie goal</b> is worked out on your phone from your weight, height, year of birth, sex, training days and everyday
+          activity. It is an estimate, not medical advice.
+        </li>
       </ul>
     ),
   },
@@ -347,7 +405,8 @@ const EN: Section[] = [
     body: (
       <ul>
         <li>Training data and account: to provide the service you asked for (GDPR Art. 6(1)(b)).</li>
-        <li>Body data in the cloud: your explicit consent (Art. 9(2)(a) and Art. 6(1)(a)).</li>
+        <li>Body data and the calorie diary in the cloud: your explicit consent (Art. 9(2)(a) and Art. 6(1)(a)).</li>
+        <li>Searching Open Food Facts: to provide the search you ask for (Art. 6(1)(b)).</li>
         <li>Sharing in Social: to provide the feature you chose to turn on (Art. 6(1)(b)).</li>
         <li>Blocking and reports: legitimate interest in keeping the app safe (Art. 6(1)(f)).</li>
         <li>Error reports: legitimate interest in an app that works (Art. 6(1)(f)).</li>
@@ -396,7 +455,16 @@ const EN: Section[] = [
   },
   {
     h: 'Changes',
-    body: <p>If we make significant changes, we update this page and the date below. Last updated: 29 November 2026.</p>,
+    body: (
+      <p>
+        If we make significant changes, we update this page and the date below. Last updated: 30 November 2026 (calorie diary, Open Food
+        Facts and smart calorie goal). See also the{' '}
+        <a className="font-semibold text-accent underline" href="#/terms">
+          terms of use
+        </a>
+        .
+      </p>
+    ),
   },
 ];
 

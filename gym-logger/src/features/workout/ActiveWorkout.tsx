@@ -17,7 +17,7 @@ import {
   setWorkoutNotes,
   workoutExercises,
 } from '../../db/repo';
-import { Button, EmptyState, NumberStepper, Page, Sheet, Stat, inputClass } from '../../components/ui';
+import { Button, EmptyState, NumberStepper, Page, Sheet, inputClass } from '../../components/ui';
 import { ExerciseCard } from './ExerciseCard';
 import { ReorderSheet } from './ReorderSheet';
 import { ExercisePicker, useExerciseMap } from './ExercisePicker';
@@ -117,7 +117,6 @@ export function ActiveWorkout({ workout }: { workout: Workout }) {
 
   return (
     <Page
-      brand
       title={
         <label className="flex min-w-0 items-center gap-1.5">
           <input
@@ -137,24 +136,20 @@ export function ActiveWorkout({ workout }: { workout: Workout }) {
         </Button>
       }
     >
-      <div className="mb-3 grid grid-cols-3 gap-2">
-        {longAgo ? (
-          <Stat label={t('Startet', 'Started')} value={dateShort(workout.started_at)} />
-        ) : (
-          <Stat label={t('Tid', 'Time')} value={duration(now - startMs)} />
-        )}
-        <Stat label="Sets" value={`${doneSets.length}/${sets.length}`} />
-        <Stat label={`${t('Volum', 'Volume')} (${unit})`} value={num(toDisplay(vol, unit), 0)} />
-      </div>
+      {/* Én stille linje: tid, sett og volum, med en hårfin fremdriftsstrek. One quiet line plus a hairline progress. */}
+      <p className="tabular text-sm text-pencil">
+        {longAgo ? dateShort(workout.started_at) : duration(now - startMs)} · {doneSets.length}/{sets.length} sets ·{' '}
+        {num(toDisplay(vol, unit), 0)} {unit}
+      </p>
       <div
-        className="mb-4 h-1.5 overflow-hidden rounded-full bg-line"
+        className="mt-2 mb-4 h-px bg-line"
         role="progressbar"
         aria-label={t('Fremdrift i økta', 'Workout progress')}
         aria-valuenow={doneSets.length}
         aria-valuemax={sets.length}
       >
         <div
-          className="h-full rounded-full bg-accent transition-[width] duration-500"
+          className="h-px bg-ink transition-[width] duration-500"
           style={{ width: `${sets.length ? (doneSets.length / sets.length) * 100 : 0}%` }}
         />
       </div>
@@ -167,16 +162,6 @@ export function ActiveWorkout({ workout }: { workout: Workout }) {
         />
       ) : (
         <div className="flex flex-col gap-3">
-          {wes.length > 1 && (
-            <button
-              type="button"
-              onClick={() => setReordering(true)}
-              className="-mb-1 ml-auto flex min-h-9 items-center gap-1.5 px-1 text-sm font-medium text-muted"
-            >
-              <span aria-hidden="true">≡</span>
-              {t('Endre rekkefølge', 'Reorder')}
-            </button>
-          )}
           {wes.map((we, i) => (
             <ExerciseCard
               key={we.id}
@@ -193,9 +178,18 @@ export function ActiveWorkout({ workout }: { workout: Workout }) {
         </div>
       )}
 
-      <Button full icon="plus" variant="secondary" className="mt-4 min-h-14 border-accent/50 text-accent" onClick={() => setPicker(true)}>
-        {t('Legg til øvelse', 'Add exercise')}
-      </Button>
+      {/* Legg til og endre rekkefølge som to stille tekstknapper nederst. Two quiet text buttons at the bottom. */}
+      <div className="mt-4 flex items-center justify-between border-t border-line pt-3">
+        <button type="button" className="flex min-h-11 items-center gap-1.5 font-medium" onClick={() => setPicker(true)}>
+          <Icon name="plus" size={18} />
+          {t('Legg til øvelse', 'Add exercise')}
+        </button>
+        {wes.length > 1 && (
+          <button type="button" onClick={() => setReordering(true)} className="min-h-11 text-sm text-muted underline underline-offset-4">
+            {t('Endre rekkefølge', 'Reorder')}
+          </button>
+        )}
+      </div>
 
       <ReorderSheet open={reordering} onClose={() => setReordering(false)} workoutId={workout.id} wes={wes} exMap={exMap} />
 

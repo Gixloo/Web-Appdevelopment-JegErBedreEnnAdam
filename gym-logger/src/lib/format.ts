@@ -39,6 +39,7 @@ export function duration(ms: number): string {
 export function durationShort(ms: number): string {
   const min = Math.round(ms / 60000);
   const h = t('t', 'h');
+  if (ms > 0 && min < 1) return '< 1 min';
   if (min < 60) return `${min} min`;
   return min % 60 ? `${Math.floor(min / 60)} ${h} ${min % 60} min` : `${min / 60} ${h}`;
 }
