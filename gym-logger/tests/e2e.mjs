@@ -525,26 +525,10 @@ try {
     await page.reload();
     await page.waitForTimeout(800);
     assert.equal(await page.getByRole('dialog', { name: 'Velg kontotype' }).count(), 0, 'spør bare én gang');
-    // Hjem: «Sosialt er her» med filmen øverst, for kontoer som kan bruke Sosialt
+    // Hjem viser ikke lenger «Sosialt er her»-banneret (filmen finnes i «Nytt i denne versjonen» og i kontotype-valget)
     await nav().getByRole('link', { name: 'Hjem' }).click();
-    await page.getByRole('heading', { name: 'Sosialt er her' }).waitFor();
-    const firstCard = await page
-      .locator('main > [data-home-notices] > *')
-      .first()
-      .locator('section')
-      .first()
-      .getAttribute('aria-labelledby');
-    assert.equal(firstCard, 'socials-news', 'Sosialt-kortet ligger øverst på Hjem');
-    // Bare én beskjed om gangen
-    assert.equal(await page.locator('main > [data-home-notices] > *:visible').count(), 1, 'én beskjed om gangen på Hjem');
-    await shot('hjem-sosialt');
-    const news = page.locator('section[aria-labelledby="socials-news"]');
-    assert.equal(await news.getByRole('button', { name: 'Skjul', exact: true }).count(), 0, 'kan ikke lukkes før filmen er åpnet');
-    await btn('Se filmen', { exact: true }).click();
-    await page.getByRole('dialog').locator('video').waitFor();
-    await page.getByRole('dialog').getByRole('button', { name: 'Trykk for lyd' }).waitFor();
-    await page.keyboard.press('Escape');
-    await news.getByRole('button', { name: 'Skjul', exact: true }).waitFor();
+    await page.getByText('Denne uka').waitFor();
+    assert.equal(await page.getByRole('heading', { name: 'Sosialt er her' }).count(), 0, 'ingen Sosialt-banner på Hjem');
     await nav().getByRole('link', { name: 'Profil' }).click();
     // En annen bruker (Zara, åpen konto) finnes allerede i den falske Sosialt-lagringen.
     const fakeStore = () => page.evaluate(() => JSON.parse(localStorage.getItem('repgrade-fake-social') ?? 'null'));
@@ -1054,10 +1038,6 @@ try {
       await page.getByRole('tab', { name: /Folk/ }).click();
       await sugg.locator('[data-person]').first().waitFor();
       assert.equal(await sugg.locator('[data-person="aapen_2"]').count(), 0, 'den som blokkerte deg er borte');
-      // Filmen ligger fortsatt på Hjem med sosial konto
-      await nav().getByRole('link', { name: 'Hjem' }).click();
-      await page.getByRole('heading', { name: 'Sosialt er her' }).waitFor();
-      await btn('Se filmen', { exact: true }).waitFor();
       await nav().getByRole('link', { name: 'Sosialt' }).click();
       await page.getByRole('tab', { name: 'Feed' }).waitFor();
     }
@@ -1480,9 +1460,6 @@ try {
   assert.equal(await page.getByRole('heading', { name: 'Fullkropp A', exact: true }).count(), 0, 'gamle startrutiner er erstattet');
   await page.getByRole('navigation').getByRole('link', { name: 'Hjem' }).click();
   await page.getByRole('heading', { name: 'Dine rutiner' }).waitFor();
-  // Lokal konto uten nett: filmen vises også her; «Prøv Sosialt» finnes ikke i arket (Sosialt krever konto på nett)
-  await page.getByRole('heading', { name: 'Sosialt er her' }).waitFor();
-  assert.equal(await btn('Prøv Sosialt').count(), 0, 'ingen «Prøv Sosialt» for lokal konto');
   // Nytt domene: «Vi er live på repgrade.app» én gang; gammel github.io-adresse: «Vi har flyttet» med backup (lokal konto)
   await page.evaluate(() => localStorage.setItem('repgrade-test-host', 'repgrade.app'));
   await page.reload();

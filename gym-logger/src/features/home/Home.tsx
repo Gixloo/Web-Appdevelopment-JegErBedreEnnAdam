@@ -17,7 +17,6 @@ import { InstallHint } from '../profile/InstallHint';
 import { BackupReminder } from './BackupReminder';
 import { DomainBanner } from './DomainBanner';
 import { PushOnboard } from '../../components/PushPrompt';
-import { NewsCard } from './NewsCard';
 import { ProgramsBanner } from './ProgramsBanner';
 import { ImportBanner } from './ImportBanner';
 import { RoutinesSection } from './RoutinesSection';
@@ -76,20 +75,19 @@ export function Home() {
           <h1 className="text-[1.75rem] leading-tight font-bold tracking-tight first-letter:uppercase">
             {new Date().toLocaleDateString(locale(), { weekday: 'long', day: 'numeric', month: 'long' })}
           </h1>
-          <div className="mt-0.5 flex flex-wrap items-baseline gap-x-2 text-sm text-muted">
-            <p>
-              {greeting()}, {first}
-            </p>
-            {strength && <LevelBadge strength={strength.profile} />}
-          </div>
+          <p className="mt-0.5 text-sm text-muted">
+            {greeting()}, {first}
+          </p>
         </div>
       </header>
 
       <main className="flex flex-col gap-3 px-4 pt-5 pb-44">
         {/* Bare én beskjed om gangen (den viktigste først). Neste vises når den er lukket. */}
-        <div className="home-notices flex flex-col empty:hidden" data-home-notices>
+        {/* Styrkenivået først: det RepGrade handler om. The strength level first. */}
+        {strength && <LevelBadge strength={strength.profile} />}
+
+        <div className="home-notices home-block flex flex-col empty:hidden" data-home-notices>
           <DomainBanner />
-          <NewsCard />
           <BackupReminder />
           <ImportBanner />
           <ProgramsBanner days={target} />

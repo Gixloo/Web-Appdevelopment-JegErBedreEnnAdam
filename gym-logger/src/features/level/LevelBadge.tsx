@@ -1,10 +1,15 @@
 import { Link } from 'react-router-dom';
+import { TierEmblem } from '../../components/TierBadge';
 import { tierAt, TIER_COUNT, type StrengthProfile } from '../../lib/strength';
+import { num } from '../../lib/format';
 import { t } from '../../i18n';
 
-/** Nivåmerket under hilsenen på Hjem. Trykk for hele stigen. */
+/**
+ * Styrkenivået som egen blokk øverst på Hjem: merket, nivået stort, poeng og hvor langt det er til neste.
+ * Trykk for hele stigen. The strength level as its own block on Home.
+ */
 export function LevelBadge({ strength }: { strength: StrengthProfile }) {
-  const { tier, score } = strength;
+  const { tier, score, progress } = strength;
   const top = tier.index === TIER_COUNT - 1;
   const next = top ? null : tierAt(tier.index + 1);
   return (
@@ -14,11 +19,21 @@ export function LevelBadge({ strength }: { strength: StrengthProfile }) {
         `Styrkenivå: ${tier.name}, ${Math.floor(score)} poeng. Se nivåene`,
         `Strength level: ${tier.name}, ${Math.floor(score)} points. See the levels`,
       )}
-      // Én tekstlinje, ingen boks eller merke. One line of text, no box or emblem.
-      className="text-sm text-muted underline decoration-line underline-offset-4"
+      className="home-block flex items-center gap-4 active:bg-raised"
+      data-level-block
     >
-      <span className="text-ink">{tier.name}</span>
-      <span className="font-num"> · {next ? `${Math.floor(score)}/${next.min}` : `${Math.floor(score)}`}</span>
+      <TierEmblem index={tier.index} size={56} />
+      <span className="min-w-0 flex-1">
+        <span className="block text-xs font-semibold tracking-[0.08em] text-muted uppercase">{t('Styrkenivå', 'Strength level')}</span>
+        <span className="block text-2xl leading-tight font-bold">{tier.name}</span>
+        <span className="mt-2 block h-1 overflow-hidden rounded-full bg-line">
+          <span className="block h-full rounded-full bg-ink" style={{ width: `${(top ? 1 : progress) * 100}%` }} />
+        </span>
+        <span className="tabular mt-1.5 block text-xs text-muted">
+          {num(score, 1)} {t('poeng', 'points')}
+          {next ? ` · ${num(Math.max(0, next.min - score), 1)} ${t('til', 'to')} ${next.name}` : ''}
+        </span>
+      </span>
     </Link>
   );
 }

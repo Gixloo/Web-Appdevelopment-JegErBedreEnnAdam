@@ -434,3 +434,10 @@ select {
 .home-notices > * + * {
   display: none;
 }
+
+/* Beskjeder på Hjem ligger i en egen blokk; da trenger de ikke sin egen strek øverst. */
+.home-notices > * > .card,
+.home-notices > .card {
+  border-top: 0;
+  padding-top: 0;
+}
