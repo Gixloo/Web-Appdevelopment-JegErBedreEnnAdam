@@ -157,6 +157,7 @@ try {
   await btn('Fortsett').click();
   await page.locator('#ob-bodyweight').fill('80');
   await btn('Mann', { exact: true }).click();
+  await btn('Nei, bare trening').click();
   await btn('Fortsett').click();
   await page.getByRole('radio', { name: /^Fullkropp A\/B / }).click();
   await btn('Start å trene').click();
@@ -200,7 +201,8 @@ try {
   await page.locator('[data-coach]').scrollIntoViewIfNeeded();
   await shot('home-coach');
   await nav('Profil').click();
-  await page.getByRole('switch', { name: 'Bruk RepGrade Coach' }).click();
+  // Vent til bryteren viser «på» (innstillingen er lest) før den slås av. Wait until the setting has loaded.
+  await page.getByRole('switch', { name: 'Bruk RepGrade Coach', checked: true }).click();
   await page.getByRole('switch', { name: 'Bruk RepGrade Coach', checked: false }).waitFor();
 
   await nav('Hjem').click();
