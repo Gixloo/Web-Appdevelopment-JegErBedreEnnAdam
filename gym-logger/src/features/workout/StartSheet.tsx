@@ -153,6 +153,7 @@ function WorkoutTab({
           </button>
         )}
       </div>
+      <RepeatEarlier skip={data?.last?.id} onPick={(id) => void go(() => repeatWorkout(id))} />
       <PastWorkout onStart={(startedAt) => void go(() => startWorkout({ startedAt }))} />
       <div className="mt-2 grid grid-cols-2 gap-2">
         <button
@@ -237,5 +238,84 @@ function PastWorkout({ onStart }: { onStart: (startedAt: string) => void }) {
         )}
       </p>
     </Card>
+  );
+}
+
+/** Gjenta en eldre økt enn den forrige: en liste over ferdige økter, nyeste først, med søk. */
+function RepeatEarlier({ skip, onPick }: { skip?: string; onPick: (id: string) => void }) {
+  const [open, setOpen] = useState(false);
+  const [q, setQ] = useState('');
+  const list = useLiveQuery(
+    async () => {
+      if (!open) return [];
+      const ws = (await db.workouts.orderBy('started_at').reverse().toArray()).filter((w) => !w.deleted && w.ended_at && w.id !== skip);
+      const recent = ws.slice(0, 60);
+      return Promise.all(
+        recent.map(async (w) => ({
+          w,
+          count: (await db.workout_exercises.where('workout_id').equals(w.id).toArray()).filter((x) => !x.deleted).length,
+        })),
+      );
+    },
+    [open, skip],
+    [],
+  );
+  const needle = q.trim().toLowerCase();
+  const shown = needle ? list.filter(({ w }) => w.name.toLowerCase().includes(needle)) : list.slice(0, 12);
+  return (
+    <div className="mt-2" data-repeat-earlier>
+      <button
+        type="button"
+        aria-expanded={open}
+        onClick={() => setOpen(!open)}
+        className="card flex min-h-14 w-full items-center gap-3 px-4 text-left active:bg-raised"
+      >
+        <Icon name="history" className="text-accent" />
+        <span className="flex-1">
+          <span className="block font-semibold">{t('Gjenta en tidligere økt', 'Repeat an earlier workout')}</span>
+          <span className="block text-sm text-muted">{t('Velg blant øktene dine', 'Pick from your workouts')}</span>
+        </span>
+        <Icon name="chevron" size={18} className={`text-faint transition-transform ${open ? 'rotate-90' : ''}`} />
+      </button>
+      {open && (
+        <div className="mt-2">
+          {list.length > 8 && (
+            <input
+              type="search"
+              className={inputClass}
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+              placeholder={t('Søk etter navn', 'Search by name')}
+              aria-label={t('Søk i tidligere økter', 'Search earlier workouts')}
+            />
+          )}
+          <ul className="mt-1">
+            {shown.map(({ w, count }) => (
+              <li key={w.id} className="border-b border-line/60">
+                <button
+                  type="button"
+                  onClick={() => onPick(w.id)}
+                  className="flex min-h-12 w-full items-center gap-3 py-2 text-left active:bg-raised"
+                  aria-label={`${t('Gjenta', 'Repeat')}: ${w.name}, ${dateShort(w.started_at)}`}
+                >
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate">{w.name}</span>
+                    <span className="block text-xs text-pencil">
+                      {dateShort(w.started_at)} · {count} {count === 1 ? t('øvelse', 'exercise') : t('øvelser', 'exercises')}
+                    </span>
+                  </span>
+                  <Icon name="repeat" size={18} className="shrink-0 text-muted" />
+                </button>
+              </li>
+            ))}
+            {shown.length === 0 && (
+              <li className="py-3 text-sm text-muted">
+                {list.length ? t('Ingen treff.', 'No matches.') : t('Ingen andre økter ennå.', 'No other workouts yet.')}
+              </li>
+            )}
+          </ul>
+        </div>
+      )}
+    </div>
   );
 }

@@ -325,6 +325,7 @@ function DeleteSheet({ open, onClose, onSubmit }: { open: boolean; onClose: () =
 /** Slå RepGrade Coach av og på. Turn RepGrade Coach on and off. */
 function CoachSection() {
   const coach = useSetting('coach');
+  const navigate = useNavigate();
   return (
     <div data-coach-setting>
       <Toggle
@@ -338,6 +339,11 @@ function CoachSection() {
           'Coach sets up your program from your goal, days per week and experience, and builds each workout for you: heavier when you are ready, lighter when you stall, and new accessory exercises every 5 weeks. You always see what changed and can undo it. Today’s workout shows on Home.',
         )}
       </p>
+      {coach && (
+        <button type="button" className="pb-2 text-sm underline underline-offset-4" onClick={() => navigate('/coach')}>
+          {t('Se planen og endre rekkefølgen', 'See the plan and change the order')}
+        </button>
+      )}
     </div>
   );
 }

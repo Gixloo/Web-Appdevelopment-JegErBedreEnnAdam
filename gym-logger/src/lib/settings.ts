@@ -33,6 +33,10 @@ export interface Settings {
   coach: { since: string } | null;
   /** Coach-endringer brukeren har angret for neste økt («dag:øvelse»). Tømmes når økta startes. */
   coachUndo: string[];
+  /** Brukerens rekkefølge på Coach-dagene, per program (dagnavn). The user's order of Coach days per program. */
+  coachOrder: Record<string, string[]>;
+  /** Dagen brukeren har valgt som neste i Coach, og når. The day picked as next, and when. */
+  coachNext: { day: string; at: string } | null;
   /**
    * Mål i kaloridagboka (kcal og gram protein per dag). null = ikke satt.
    * Med `smart` regnes målet ut på nytt fra vekt og profil (src/lib/calorieGoal.ts); kcal/protein er da siste
@@ -65,6 +69,8 @@ export const DEFAULTS: Settings = {
   socialUnshared: [],
   coach: null,
   coachUndo: [],
+  coachOrder: {},
+  coachNext: null,
   foodGoal: null,
   calories: null,
 };

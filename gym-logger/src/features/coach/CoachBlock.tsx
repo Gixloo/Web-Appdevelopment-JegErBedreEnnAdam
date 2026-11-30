@@ -103,6 +103,13 @@ export function CoachBlock({ plan }: { plan: CoachPlan }) {
       >
         {t('Start med Coach', 'Start with Coach')}
       </Button>
+      <button
+        type="button"
+        className="mt-3 block w-full text-center text-sm underline underline-offset-4"
+        onClick={() => navigate('/coach')}
+      >
+        {t('Se hele planen', 'See the whole plan')}
+      </button>
     </section>
   );
 }
