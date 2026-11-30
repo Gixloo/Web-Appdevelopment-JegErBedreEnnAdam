@@ -60,6 +60,16 @@ export interface Upserter {
 export const isForeignId = (e: { message: string; code?: string }) =>
   /row-level security/i.test(e.message) || (e.code === '23505' && /unique constraint "\w+_id_key"/i.test(e.message));
 
+/**
+ * Tabeller som kom i en ny migrasjon (021: kaloridagbok). Finnes de ikke i Supabase ennå, hoppes de over
+ * (radene blir liggende som ikke synket), så resten av synken virker til migrasjonen er kjørt.
+ * Tables from a newer migration: skipped while missing on the server, so the rest keeps syncing.
+ */
+export const OPTIONAL_TABLES: SyncedTable[] = ['food_entries'];
+export const isMissingTable = (e: { message: string; code?: string }) =>
+  e.code === 'PGRST205' || e.code === '42P01' || /could not find the table|relation .* does not exist/i.test(e.message);
+const skippable = (t: SyncedTable, e: { message: string; code?: string }) => OPTIONAL_TABLES.includes(t) && isMissingTable(e);
+
 /** Hver bruker har sine egne id-er: nøkkelen i skyen er (user_id, id) fra 017. */
 export const CONFLICT_KEY = 'user_id,id';
 
@@ -91,6 +101,7 @@ export async function pushWith(client: Upserter, userId: string): Promise<number
         const payload = chunk.map(payloadOf).filter((r) => r !== null);
         let sent = chunk;
         const { error } = await client.from(t).upsert(payload, { onConflict: CONFLICT_KEY });
+        if (error && skippable(t, error)) break;
         if (error) {
           if (!isForeignId(error) || t === 'profiles') throw new Error(`${t}: ${error.message}`);
           // Finn radene som tilhører andre, én og én, og gi dem egne id-er.
@@ -147,6 +158,7 @@ async function pull(userId: string) {
         .order('server_updated_at', { ascending: true })
         .order('id', { ascending: true })
         .limit(PAGE);
+      if (error && skippable(t, error)) break;
       if (error) throw new Error(`${t}: ${error.message}`);
       if (!data?.length) break;
       await db.transaction('rw', table(t), db.kv, async () => {
@@ -182,19 +194,20 @@ async function countPending() {
   return n;
 }
 
-/** Gir samtykke: kroppsvekt-loggen og profilfeltene lastes opp ved neste synk. */
+/** Gir samtykke: kroppsvekt-loggen, kaloridagboka og profilfeltene lastes opp ved neste synk. */
 export async function grantHealthConsent(userId: string) {
   const now = new Date().toISOString();
-  await db.transaction('rw', db.profiles, db.bodyweights, async () => {
+  await db.transaction('rw', db.profiles, db.bodyweights, db.food_entries, async () => {
     const p = await db.profiles.get(userId);
     if (p) await db.profiles.put({ ...p, health_consent_at: now, updated_at: now, dirty: 1 });
     await db.bodyweights.toCollection().modify({ dirty: 1 });
+    await db.food_entries.toCollection().modify({ dirty: 1 });
   });
   void syncNow();
 }
 
 /**
- * Trekker samtykket: sletter kroppsvekt-loggen i skyen og tømmer de sensitive profilfeltene der.
+ * Trekker samtykket: sletter kroppsvekt-loggen og kaloridagboka i skyen og tømmer de sensitive profilfeltene der.
  * Dataene blir liggende på telefonen.
  */
 export async function withdrawHealthConsent(userId: string) {
@@ -204,6 +217,8 @@ export async function withdrawHealthConsent(userId: string) {
   if (supabase) {
     const { error } = await supabase.from('bodyweights').delete().eq('user_id', userId);
     if (error) throw new Error(error.message);
+    const food = await supabase.from('food_entries').delete().eq('user_id', userId);
+    if (food.error && !isMissingTable(food.error)) throw new Error(food.error.message);
     await syncNow(); // sender profilen uten de sensitive feltene
   }
 }

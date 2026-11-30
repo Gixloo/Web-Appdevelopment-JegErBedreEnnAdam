@@ -11,6 +11,11 @@
       "en": "RepGrade Coach: turn it on under Profile and Coach builds your workout – heavier when you are ready, lighter when you stall, and new accessory exercises every 5 weeks. You always see what changed and can undo it"
     },
     {
+      "icon": "flame",
+      "nb": "Kaloridagbok: trykk Start og velg «Kalorier» for å logge mat med kalorier og protein. Sett et dagsmål, og se dagen på Hjem",
+      "en": "Calorie diary: tap Start and choose “Calories” to log food with calories and protein. Set a daily goal and see your day on Home"
+    },
+    {
       "icon": "list",
       "nb": "Mapper for rutiner: trykk «Mappe» på en rutine for å samle dem, f.eks. «Vinter 2026». Programmer havner i egen mappe automatisk",
       "en": "Routine folders: tap “Folder” on a routine to group them, e.g. “Winter 2026”. Programs get their own folder automatically"

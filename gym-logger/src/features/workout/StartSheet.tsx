@@ -9,15 +9,38 @@ import { useExerciseMap } from './ExercisePicker';
 import { exerciseName } from '../../lib/exerciseName';
 import { dateShort, fromDateTimeInputs, toDateInput } from '../../lib/format';
 import { buzz } from '../../lib/haptics';
+import { useSetting } from '../../lib/settings';
+import { foodForDay, totals } from '../../db/repo';
+import type { Routine, RoutineExercise, Workout } from '../../db/types';
+import { showToast } from '../../components/toast';
+import { DaySummary } from '../food/DaySummary';
+import { FoodForm } from '../food/FoodForm';
 import { t } from '../../i18n';
 
+type Tab = 'workout' | 'food';
 let open = false;
+let tab: Tab = 'workout';
 const listeners = new Set<() => void>();
+const emit = () => listeners.forEach((l) => l());
 const set = (v: boolean) => {
   open = v;
-  listeners.forEach((l) => l());
+  emit();
 };
-export const openStartSheet = () => set(true);
+const setTab = (v: Tab) => {
+  tab = v;
+  emit();
+};
+/** Åpner Start-arket, på økt (standard) eller kalorier. Opens the Start sheet on workouts or calories. */
+export const openStartSheet = (on: Tab = 'workout') => {
+  tab = on;
+  set(true);
+};
+
+interface StartData {
+  routines: { r: Routine; items: RoutineExercise[] }[];
+  last: Workout | undefined;
+  next: Routine | undefined | null;
+}
 
 /** Ark for å starte en økt: tom, fra rutine eller gjenta forrige. */
 export function StartSheet() {
@@ -28,9 +51,16 @@ export function StartSheet() {
     },
     () => open,
   );
+  const current = useSyncExternalStore(
+    (l) => {
+      listeners.add(l);
+      return () => listeners.delete(l);
+    },
+    () => tab,
+  );
   const navigate = useNavigate();
   const exMap = useExerciseMap();
-  const data = useLiveQuery(async () => {
+  const data: StartData | undefined = useLiveQuery(async () => {
     const routines = await sortedRoutines();
     const withItems = await Promise.all(routines.map(async (r) => ({ r, items: await routineItems(r.id) })));
     const last = (await db.workouts.orderBy('started_at').reverse().toArray()).find((w) => !w.deleted && w.ended_at);
@@ -45,7 +75,75 @@ export function StartSheet() {
   };
 
   return (
-    <Sheet open={isOpen} onClose={() => set(false)} title={t('Start økt', 'Start workout')}>
+    <Sheet open={isOpen} onClose={() => set(false)} title={t('Start', 'Start')}>
+      {/* Start: økt eller kalorier. Start: a workout or calories. */}
+      <div
+        role="tablist"
+        aria-label={t('Hva vil du logge?', 'What do you want to log?')}
+        className="mb-4 grid grid-cols-2 rounded-xl border border-line p-1"
+      >
+        {(
+          [
+            ['workout', t('Økt', 'Workout'), 'dumbbell'],
+            ['food', t('Kalorier', 'Calories'), 'flame'],
+          ] as const
+        ).map(([id, label, icon]) => (
+          <button
+            key={id}
+            type="button"
+            role="tab"
+            aria-selected={current === id}
+            onClick={() => setTab(id)}
+            className={`flex min-h-10 items-center justify-center gap-2 rounded-lg font-semibold ${current === id ? 'bg-ink text-bg' : 'text-muted'}`}
+          >
+            <Icon name={icon} size={18} />
+            {label}
+          </button>
+        ))}
+      </div>
+      {current === 'food' ? (
+        <FoodTab
+          onOpenDiary={() => {
+            set(false);
+            navigate('/food');
+          }}
+        />
+      ) : (
+        <WorkoutTab data={data} exMap={exMap} go={go} close={() => set(false)} />
+      )}
+    </Sheet>
+  );
+}
+
+function FoodTab({ onOpenDiary }: { onOpenDiary: () => void }) {
+  const today = toDateInput(new Date());
+  const goal = useSetting('foodGoal');
+  const entries = useLiveQuery(() => foodForDay(today), [today], []);
+  return (
+    <div className="flex flex-col gap-4" data-start-food>
+      <DaySummary sum={totals(entries)} goal={goal} />
+      <FoodForm date={today} onDone={() => showToast(t('Lagt til i kaloridagboka', 'Added to your calorie diary'))} />
+      <button type="button" className="py-2 text-center font-medium text-accent" onClick={onOpenDiary}>
+        {t('Åpne kaloridagboka', 'Open calorie diary')}
+      </button>
+    </div>
+  );
+}
+
+function WorkoutTab({
+  data,
+  exMap,
+  go,
+  close,
+}: {
+  data: StartData | undefined;
+  exMap: ReturnType<typeof useExerciseMap>;
+  go: (fn: () => Promise<string>) => Promise<void>;
+  close: () => void;
+}) {
+  const navigate = useNavigate();
+  return (
+    <>
       {data && data.routines.length > 0 && (
         <>
           <h3 className="mb-2 text-sm font-semibold text-muted">{t('Dine rutiner', 'Your routines')}</h3>
@@ -111,7 +209,7 @@ export function StartSheet() {
           type="button"
           className="py-3 text-center font-medium text-accent"
           onClick={() => {
-            set(false);
+            close();
             navigate('/routines');
           }}
         >
@@ -121,14 +219,14 @@ export function StartSheet() {
           type="button"
           className="py-3 text-center font-medium text-accent"
           onClick={() => {
-            set(false);
+            close();
             navigate('/programs');
           }}
         >
           {t('Finn et program', 'Find a program')}
         </button>
       </div>
-    </Sheet>
+    </>
   );
 }
 

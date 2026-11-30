@@ -57,6 +57,7 @@ import { ActivitySync } from './social/ActivitySync';
 import { useSocialMode } from './lib/socialMode';
 
 // Grafbiblioteket er stort, så sider med grafer lastes først når de åpnes.
+const FoodPage = lazy(() => import('./features/food/FoodPage').then((m) => ({ default: m.FoodPage })));
 const ProgressList = lazy(() => import('./features/progress/ProgressList').then((m) => ({ default: m.ProgressList })));
 const ExerciseDetail = lazy(() => import('./features/exercise/ExerciseDetail').then((m) => ({ default: m.ExerciseDetail })));
 
@@ -206,6 +207,14 @@ function SignedIn({ user }: { user: AuthUser }) {
             }
           />
           <Route path="/bodyweight" element={<BodyweightPage />} />
+          <Route
+            path="/food"
+            element={
+              <Suspense fallback={null}>
+                <FoodPage />
+              </Suspense>
+            }
+          />
           <Route path="/level" element={<LevelPage />} />
           <Route path="/programs" element={<ProgramsPage />} />
           <Route path="/privacy" element={<PrivacyPage />} />

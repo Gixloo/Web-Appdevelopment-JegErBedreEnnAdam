@@ -26,6 +26,7 @@ import { locale, t } from '../../i18n';
 import { useStrength } from '../../lib/strengthLive';
 import { LevelBadge } from '../level/LevelBadge';
 import { CoachBlock } from '../coach/CoachBlock';
+import { FoodBlock } from '../food/FoodBlock';
 import { useCoachPlan } from '../coach/useCoach';
 
 function greeting(d = new Date()) {
@@ -183,6 +184,8 @@ export function Home() {
           </section>
         )}
 
+        <FoodBlock />
+
         {/* Uka som én linje: tre tall og sju dager. The week as one ruled line: three figures and seven days. */}
         <section className="home-block" aria-labelledby="week-title">
           <h2 id="week-title" className="text-xs font-semibold tracking-[0.08em] text-muted uppercase">
@@ -222,7 +225,7 @@ export function Home() {
         </section>
 
         {!active && !coachPlan && !data?.next && (
-          <Button full icon="plus" className="min-h-14 text-lg" onClick={openStartSheet}>
+          <Button full icon="plus" className="min-h-14 text-lg" onClick={() => openStartSheet()}>
             {t('Start økt', 'Start workout')}
           </Button>
         )}

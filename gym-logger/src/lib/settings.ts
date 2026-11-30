@@ -33,6 +33,8 @@ export interface Settings {
   coach: { since: string } | null;
   /** Coach-endringer brukeren har angret for neste økt («dag:øvelse»). Tømmes når økta startes. */
   coachUndo: string[];
+  /** Mål i kaloridagboka (kcal og gram protein per dag). null = ikke satt. */
+  foodGoal: { kcal: number; protein: number | null } | null;
 }
 
 export const DEFAULTS: Settings = {
@@ -53,6 +55,7 @@ export const DEFAULTS: Settings = {
   socialUnshared: [],
   coach: null,
   coachUndo: [],
+  foodGoal: null,
 };
 
 export async function toggleFavorite(exerciseId: string) {

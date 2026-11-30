@@ -1,12 +1,12 @@
 import type { Profile, SyncedTable } from './types';
 
 // Samtykke til kroppsdata i skyen (GDPR art. 9: kroppsvekt kan være helseopplysninger).
-// Uten samtykke blir kroppsvekt, høyde, fødselsår og kjønn bare på enheten.
+// Uten samtykke blir kroppsvekt, høyde, fødselsår, kjønn og kaloridagboka bare på enheten.
 
 /** Profilfelt som bare sendes til skyen med samtykke. */
 export const SENSITIVE_PROFILE_FIELDS = ['bodyweight_kg', 'height_cm', 'birth_year', 'sex'] as const;
 /** Tabeller som bare synkes med samtykke. */
-export const SENSITIVE_TABLES: SyncedTable[] = ['bodyweights'];
+export const SENSITIVE_TABLES: SyncedTable[] = ['bodyweights', 'food_entries'];
 
 export const hasHealthConsent = (profile: Pick<Profile, 'health_consent_at'> | undefined | null) => !!profile?.health_consent_at;
 

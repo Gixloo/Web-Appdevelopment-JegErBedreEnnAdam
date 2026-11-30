@@ -28,6 +28,19 @@ const SCHEMAS: Record<number, Record<string, string>> = {
     bodyweights: 'id, date, dirty',
     kv: 'key',
   },
+  // 2.0: kaloridagbok
+  2: {
+    exercises: 'id, name, muscle_group, custom, dirty',
+    routines: 'id, name, dirty',
+    routine_exercises: 'id, routine_id, exercise_id, dirty',
+    workouts: 'id, started_at, ended_at, routine_id, dirty',
+    workout_exercises: 'id, workout_id, exercise_id, dirty',
+    sets: 'id, workout_exercise_id, workout_id, exercise_id, completed_at, dirty',
+    profiles: 'id, dirty',
+    bodyweights: 'id, date, dirty',
+    kv: 'key',
+    food_entries: 'id, date, dirty',
+  },
 };
 
 const T = '2025-03-01T10:00:00.000Z';
@@ -79,6 +92,12 @@ const FIXTURES: Record<number, Record<string, object[]>> = {
     kv: [{ key: 'restDefault', value: 120 }],
   },
 };
+FIXTURES[2] = {
+  ...FIXTURES[1],
+  food_entries: [
+    row('f1', { date: '2025-03-01', meal: 'lunch', name: 'Havregrøt', kcal: 350, protein: 12, carbs: null, fat: null, dirty: 1 }),
+  ],
+};
 
 /** Lager en database slik versjon `v` av appen etterlot den. */
 async function seed(name: string, v: number) {
@@ -123,6 +142,9 @@ describe('oppgradering av lokal database', () => {
       ] as const) {
         expect(await gym.table(t).toArray(), t).toEqual(FIXTURES[v][t]);
       }
+      // Kaloridagboka: tom etter oppgradering fra v1, uendret fra v2
+      expect(await gym.food_entries.toArray()).toEqual(FIXTURES[v].food_entries ?? []);
+      expect(await gym.food_entries.where('date').equals('2025-03-01').count()).toBe(FIXTURES[v].food_entries?.length ?? 0);
       expect(await gym.exercises.get('ex-mine')).toEqual(FIXTURES[v].exercises[2]);
       // Indeksene virker på gamle rader
       expect(await gym.sets.where('workout_id').equals('w1').count()).toBe(2);

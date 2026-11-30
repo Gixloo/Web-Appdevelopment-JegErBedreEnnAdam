@@ -1509,6 +1509,49 @@ try {
   await page.reload();
   await page.getByRole('heading', { name: 'Dine rutiner' }).waitFor();
   await shot('hjem-rutiner');
+  // 8c. Kalorier: Start-arket har både økt og kalorier; logg mat, sett mål, se dagboka og Hjem
+  await page.getByRole('navigation').getByRole('button', { name: 'Start økt' }).click();
+  await dialog().getByRole('tab', { name: 'Kalorier' }).click();
+  await dialog().getByLabel('Hva spiste du?').fill('Havregrøt');
+  await dialog().getByLabel('kcal').fill('350');
+  await dialog().getByLabel('Protein (g)').fill('12');
+  await dialog().getByRole('radio', { name: 'Frokost' }).click();
+  await dialog().getByRole('button', { name: 'Legg til', exact: true }).click();
+  await page.getByText('Lagt til i kaloridagboka').waitFor();
+  await dialog().locator('[data-food-summary]').getByText(/^350/).waitFor();
+  await shot('start-kalorier');
+  await dialog().getByRole('tab', { name: 'Økt' }).click();
+  await dialog().getByRole('button', { name: 'Tom økt' }).waitFor();
+  await dialog().getByRole('tab', { name: 'Kalorier' }).click();
+  await btn('Åpne kaloridagboka').click();
+  await page.getByRole('heading', { name: 'Kalorier', exact: true }).waitFor();
+  await page.getByRole('region', { name: 'Frokost' }).getByText('Havregrøt').waitFor();
+  await btn('Mål for kalorier').click();
+  await dialog().getByLabel('kcal').fill('2500');
+  await dialog().getByLabel('Protein (g)').fill('150');
+  await btn('Lagre mål').click();
+  await page.getByRole('progressbar', { name: 'Kalorier i dag' }).waitFor();
+  await btn('Legg til mat').click();
+  await dialog().getByRole('button', { name: /^Havregrøt · 350/ }).click();
+  assert.equal(await dialog().getByLabel('kcal').inputValue(), '350', 'tidligere mat fyller inn skjemaet');
+  await dialog().getByRole('radio', { name: 'Middag' }).click();
+  await dialog().getByRole('button', { name: 'Legg til', exact: true }).click();
+  await page.getByRole('region', { name: 'Middag' }).getByText('Havregrøt').waitFor();
+  await page.locator('[data-food-summary]').getByText(/^700/).waitFor();
+  await page.locator('[data-food-summary]').getByText(/1\s?800 igjen/).waitFor();
+  await shot('kaloridagbok');
+  // Slett og angre
+  await page.getByRole('region', { name: 'Middag' }).getByRole('button', { name: /Havregrøt/ }).click();
+  await dialog().getByRole('button', { name: 'Slett' }).click();
+  await page.getByRole('region', { name: 'Middag' }).waitFor({ state: 'detached' });
+  await btn('Angre').click();
+  await page.getByRole('region', { name: 'Middag' }).getByText('Havregrøt').waitFor();
+  // Forrige dag er tom
+  await btn('Forrige dag').click();
+  await page.getByText('Ingenting logget denne dagen ennå.').waitFor();
+  await btn('Neste dag').click();
+  await page.getByRole('navigation').getByRole('link', { name: 'Hjem' }).click();
+  await page.locator('[data-home-food]').getByText(/^700/).waitFor();
   await page.getByRole('navigation').getByRole('link', { name: 'Profil' }).click();
   await page.getByText('Medlem siden').waitFor();
   // Tilbake til 3 økter i uka, som resten av testen forventer.

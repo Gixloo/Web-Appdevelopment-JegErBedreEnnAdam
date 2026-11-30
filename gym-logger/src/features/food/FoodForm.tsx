@@ -1,0 +1,143 @@
+import { useState } from 'react';
+import { useLiveQuery } from 'dexie-react-hooks';
+import { FOOD_NAME_MAX, MEALS, addFood, mealFor, recentFoods, updateFood } from '../../db/repo';
+import type { FoodEntry, Meal } from '../../db/types';
+import { Button, Chip, inputClass } from '../../components/ui';
+import { num, parseNum } from '../../lib/format';
+import { buzz } from '../../lib/haptics';
+import { t } from '../../i18n';
+
+export const mealName = (m: Meal) =>
+  ({
+    breakfast: t('Frokost', 'Breakfast'),
+    lunch: t('Lunsj', 'Lunch'),
+    dinner: t('Middag', 'Dinner'),
+    snack: t('Mellommåltid', 'Snack'),
+  })[m];
+
+const str = (v: number | null | undefined) => (v === null || v === undefined ? '' : String(v).replace('.', ','));
+const opt = (s: string) => (s.trim() ? parseNum(s) : null);
+
+/**
+ * Skjema for én matvare: navn, kalorier, valgfrie makroer og måltid. Tidligere matvarer vises øverst
+ * og fyller inn skjemaet med ett trykk. Brukes i kaloridagboka og i Start-arket.
+ * One food: name, calories, optional macros and meal. Recent foods fill the form in one tap.
+ */
+export function FoodForm({ date, entry, onDone }: { date: string; entry?: FoodEntry; onDone?: () => void }) {
+  const recent = useLiveQuery(() => (entry ? Promise.resolve([]) : recentFoods(8)), [entry], []);
+  const [name, setName] = useState(entry?.name ?? '');
+  const [kcal, setKcal] = useState(str(entry?.kcal));
+  const [protein, setProtein] = useState(str(entry?.protein));
+  const [carbs, setCarbs] = useState(str(entry?.carbs));
+  const [fat, setFat] = useState(str(entry?.fat));
+  const [meal, setMeal] = useState<Meal>(entry?.meal ?? mealFor(new Date()));
+  const ok = name.trim().length > 0 && kcal.trim().length > 0 && parseNum(kcal) >= 0;
+
+  const fill = (f: FoodEntry) => {
+    setName(f.name);
+    setKcal(str(f.kcal));
+    setProtein(str(f.protein));
+    setCarbs(str(f.carbs));
+    setFat(str(f.fat));
+  };
+
+  const save = async () => {
+    if (!ok) return;
+    const input = { date, meal, name, kcal: parseNum(kcal), protein: opt(protein), carbs: opt(carbs), fat: opt(fat) };
+    if (entry) await updateFood(entry.id, input);
+    else await addFood(input);
+    void buzz(15);
+    if (!entry) {
+      setName('');
+      setKcal('');
+      setProtein('');
+      setCarbs('');
+      setFat('');
+    }
+    onDone?.();
+  };
+
+  return (
+    <form
+      className="flex flex-col gap-3"
+      onSubmit={(e) => {
+        e.preventDefault();
+        void save();
+      }}
+    >
+      {recent.length > 0 && (
+        <div>
+          <span className="mb-1.5 block text-xs font-semibold tracking-[0.08em] text-muted uppercase">
+            {t('Spist før', 'Eaten before')}
+          </span>
+          <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1" style={{ scrollbarWidth: 'none' }}>
+            {recent.map((f) => (
+              <Chip key={f.id} onClick={() => fill(f)}>
+                {f.name} · <span className="font-num">{num(f.kcal, 0)}</span>
+              </Chip>
+            ))}
+          </div>
+        </div>
+      )}
+      <div className="grid grid-cols-[1fr_7rem] gap-2">
+        <label className="flex flex-col gap-1">
+          <span className="text-sm text-muted">{t('Hva spiste du?', 'What did you eat?')}</span>
+          <input
+            className={inputClass}
+            value={name}
+            maxLength={FOOD_NAME_MAX}
+            onChange={(e) => setName(e.target.value)}
+            placeholder={t('F.eks. Havregrøt', 'E.g. Oatmeal')}
+          />
+        </label>
+        <label className="flex flex-col gap-1">
+          <span className="text-sm text-muted">kcal</span>
+          <input
+            className={`${inputClass} font-num`}
+            inputMode="decimal"
+            value={kcal}
+            onChange={(e) => setKcal(e.target.value)}
+            placeholder="0"
+          />
+        </label>
+      </div>
+      <div className="grid grid-cols-3 gap-2">
+        {(
+          [
+            [t('Protein (g)', 'Protein (g)'), protein, setProtein],
+            [t('Karbo (g)', 'Carbs (g)'), carbs, setCarbs],
+            [t('Fett (g)', 'Fat (g)'), fat, setFat],
+          ] as const
+        ).map(([label, v, set]) => (
+          <label key={label} className="flex flex-col gap-1">
+            <span className="text-sm text-muted">{label}</span>
+            <input
+              className={`${inputClass} font-num`}
+              inputMode="decimal"
+              value={v}
+              onChange={(e) => set(e.target.value)}
+              placeholder="–"
+            />
+          </label>
+        ))}
+      </div>
+      <div role="radiogroup" aria-label={t('Måltid', 'Meal')} className="flex flex-wrap gap-2">
+        {MEALS.map((m) => (
+          <button
+            key={m}
+            type="button"
+            role="radio"
+            aria-checked={meal === m}
+            onClick={() => setMeal(m)}
+            className={`min-h-9 rounded-full border px-3 text-sm ${meal === m ? 'border-ink bg-ink text-bg' : 'border-line text-muted'}`}
+          >
+            {mealName(m)}
+          </button>
+        ))}
+      </div>
+      <Button type="submit" full icon={entry ? 'check' : 'plus'} disabled={!ok}>
+        {entry ? t('Lagre', 'Save') : t('Legg til', 'Add')}
+      </Button>
+    </form>
+  );
+}
