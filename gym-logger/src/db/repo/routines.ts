@@ -66,6 +66,18 @@ export async function deleteFolder(name: string): Promise<void> {
   });
 }
 
+/** Sletter mappen og alle rutinene i den. Gir det som ble slettet, så det kan angres med `restore`. */
+export async function deleteFolderWithRoutines(name: string): Promise<Removed> {
+  return db.transaction('rw', db.routines, db.routine_exercises, async () => {
+    const inFolder = alive(await db.routines.toArray()).filter((r) => r.folder === name);
+    const items = (await db.routine_exercises.toArray()).filter((x) => inFolder.some((r) => r.id === x.routine_id));
+    return {
+      routines: await softDelete('routines', inFolder),
+      routine_exercises: await softDelete('routine_exercises', items),
+    };
+  });
+}
+
 /**
  * Flytter en rutine ett steg opp (-1) eller ned (1), forbi neste rutine i samme mappe.
  * Gir alle rutinene faste plasser.

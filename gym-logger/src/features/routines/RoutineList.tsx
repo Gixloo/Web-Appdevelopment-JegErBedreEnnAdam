@@ -4,11 +4,14 @@ import { useNavigate } from 'react-router-dom';
 import {
   FOLDER_MAX,
   deleteFolder,
+  deleteRoutine,
+  deleteFolderWithRoutines,
   folderNames,
   getActiveWorkout,
   moveRoutine,
   nextRoutine,
   renameFolder,
+  restore,
   routineItems,
   setRoutineFolder,
   sortedRoutines,
@@ -18,8 +21,9 @@ import type { Routine, RoutineExercise } from '../../db/types';
 import { ActionList, Button, Card, EmptyState, IconButton, Page, Sheet } from '../../components/ui';
 import { useExerciseMap } from '../workout/ExercisePicker';
 import { exerciseName } from '../../lib/exerciseName';
-import { askConfirm, showInfo } from '../../components/confirm';
+import { showInfo } from '../../components/confirm';
 import { t } from '../../i18n';
+import { undoToast } from '../../components/toast';
 import { useClosedFolders } from '../../lib/closedFolders';
 import { Icon } from '../../components/Icon';
 
@@ -42,6 +46,7 @@ export function RoutineList() {
   const [closed, toggle] = useClosedFolders();
   const [moving, setMoving] = useState<Routine | null>(null);
   const [folderMenu, setFolderMenu] = useState<string | null>(null);
+  const [removingFolder, setRemovingFolder] = useState<string | null>(null);
   const [renaming, setRenaming] = useState<string | null>(null);
 
   const start = async (routineId: string) => {
@@ -103,6 +108,16 @@ export function RoutineList() {
             >
               {t('Mappe', 'Folder')}
             </Button>
+            {/* Slett én rutine rett fra lista; kan angres. Delete one routine from the list; can be undone. */}
+            <IconButton
+              icon="trash"
+              label={`${t('Slett rutine', 'Delete routine')}: ${routine.name}`}
+              className="min-h-11 rounded-xl border border-line bg-raised text-danger"
+              onClick={async () => {
+                const removed = await deleteRoutine(routine.id);
+                undoToast(t(`«${routine.name}» er slettet`, `“${routine.name}” deleted`), () => restore(removed));
+              }}
+            />
           </div>
         </Card>
       </li>
@@ -223,21 +238,65 @@ export function RoutineList() {
               label: t('Fjern mappen', 'Remove folder'),
               icon: 'trash',
               danger: true,
-              onClick: async () => {
-                const name = folderMenu!;
+              onClick: () => {
+                setRemovingFolder(folderMenu);
                 setFolderMenu(null);
-                const ok = await askConfirm(
-                  t(
-                    `Rutinene i «${name}» beholdes, men ligger ikke lenger i en mappe.`,
-                    `The routines in “${name}” are kept, just not in a folder any more.`,
-                  ),
-                  { title: t('Fjerne mappen?', 'Remove folder?'), confirmLabel: t('Fjern mappen', 'Remove folder') },
-                );
-                if (ok) await deleteFolder(name);
               },
             },
           ]}
         />
+      </Sheet>
+
+      {/* Fjern mappe: behold rutinene, eller slett dem også (kan angres). Keep the routines, or delete them too. */}
+      <Sheet
+        open={!!removingFolder}
+        onClose={() => setRemovingFolder(null)}
+        title={t(`Fjerne «${removingFolder ?? ''}»?`, `Remove “${removingFolder ?? ''}”?`)}
+      >
+        {(() => {
+          const name = removingFolder ?? '';
+          const count = routines?.filter((r) => r.routine.folder === name).length ?? 0;
+          return (
+            <>
+              <p className="mb-5 text-muted">
+                {t(
+                  `Mappen har ${count} ${count === 1 ? 'rutine' : 'rutiner'}. Vil du slette dem også?`,
+                  `The folder has ${count} ${count === 1 ? 'routine' : 'routines'}. Do you want to delete them too?`,
+                )}
+              </p>
+              <div className="flex flex-col gap-2">
+                <Button
+                  variant="danger"
+                  icon="trash"
+                  full
+                  onClick={async () => {
+                    setRemovingFolder(null);
+                    const removed = await deleteFolderWithRoutines(name);
+                    undoToast(t(`«${name}» og rutinene er slettet`, `“${name}” and its routines deleted`), () => restore(removed));
+                  }}
+                >
+                  {t(
+                    `Slett mappen og ${count} ${count === 1 ? 'rutine' : 'rutiner'}`,
+                    `Delete folder and ${count} ${count === 1 ? 'routine' : 'routines'}`,
+                  )}
+                </Button>
+                <Button
+                  variant="secondary"
+                  full
+                  onClick={async () => {
+                    setRemovingFolder(null);
+                    await deleteFolder(name);
+                  }}
+                >
+                  {t('Fjern mappen, behold rutinene', 'Remove folder, keep routines')}
+                </Button>
+                <Button variant="ghost" full onClick={() => setRemovingFolder(null)}>
+                  {t('Avbryt', 'Cancel')}
+                </Button>
+              </div>
+            </>
+          );
+        })()}
       </Sheet>
 
       <NameSheet

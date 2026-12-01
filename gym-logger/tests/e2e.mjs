@@ -1523,13 +1523,36 @@ try {
   await page.locator('section[data-folder="Bein"]').getByRole('heading', { name: 'Bein B', exact: true }).waitFor();
   await btn('Mappevalg: Bein', { exact: true }).click();
   await btn('Fjern mappen').click();
-  await dialog().getByRole('button', { name: 'Fjern mappen' }).click();
+  await dialog().getByText('Mappen har 1 rutine. Vil du slette dem også?').waitFor();
+  await dialog().getByRole('button', { name: 'Fjern mappen, behold rutinene' }).click();
   await page
     .getByRole('heading', { name: 'Uten mappe' })
     .or(page.getByText('Uten mappe', { exact: true }))
     .waitFor();
   await page.getByRole('heading', { name: 'Bein B', exact: true }).waitFor();
   assert.equal(await page.locator('section[data-folder="Bein"]').count(), 0, 'mappen er fjernet, rutinen beholdt');
+  // Slett mappen med rutinene: rutinen forsvinner, og «Angre» henter alt tilbake
+  await btn('Flytt til mappe: Bein B', { exact: true }).click();
+  await btn('Ny mappe …').click();
+  await page.getByLabel('Navn på mappen').fill('Slett meg');
+  await btn('Lagre').click();
+  await page.locator('section[data-folder="Slett meg"]').getByRole('heading', { name: 'Bein B', exact: true }).waitFor();
+  await btn('Mappevalg: Slett meg', { exact: true }).click();
+  await btn('Fjern mappen').click();
+  await dialog().getByRole('button', { name: 'Slett mappen og 1 rutine' }).click();
+  await page.getByRole('heading', { name: 'Bein B', exact: true }).waitFor({ state: 'detached' });
+  assert.equal(await page.locator('section[data-folder="Slett meg"]').count(), 0, 'mappen og rutinen er slettet');
+  await btn('Angre').click();
+  await page.locator('section[data-folder="Slett meg"]').getByRole('heading', { name: 'Bein B', exact: true }).waitFor();
+  await btn('Mappevalg: Slett meg', { exact: true }).click();
+  await btn('Fjern mappen').click();
+  await dialog().getByRole('button', { name: 'Fjern mappen, behold rutinene' }).click();
+  await page.getByRole('heading', { name: 'Bein B', exact: true }).waitFor();
+  // Slett én rutine fra lista, og angre
+  await btn('Slett rutine: Bein B', { exact: true }).click();
+  await page.getByRole('heading', { name: 'Bein B', exact: true }).waitFor({ state: 'detached' });
+  await btn('Angre').click();
+  await page.getByRole('heading', { name: 'Bein B', exact: true }).waitFor();
   // Egen rutine rett i en mappe: mappevalget «Ny rutine i mappen» fyller inn mappen i redigeringen
   await btn('Mappevalg: Push / Pull / Bein ×2', { exact: true }).click();
   await btn('Ny rutine i mappen').click();
