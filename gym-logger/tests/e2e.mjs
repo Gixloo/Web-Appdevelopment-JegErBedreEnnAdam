@@ -1563,6 +1563,12 @@ try {
   await page.getByRole('group', { name: 'Velg en mappe du har' }).getByRole('button', { name: 'Push / Pull / Bein ×2' }).click();
   assert.equal(await page.locator('#routine-folder').inputValue(), 'Push / Pull / Bein ×2', 'mappen er valgt med knappen');
   await page.getByPlaceholder('F.eks. Push, Overkropp A').fill('Mitt eget push');
+  // Øvelse med notat i rutinen (f.eks. «8–12 reps»)
+  await btn('Legg til øvelse').click();
+  await page.getByPlaceholder('Søk blant øvelser').fill('skråbenk');
+  await page.getByRole('checkbox', { name: /^Skråbenk Bryst/ }).click();
+  await btn('Legg til (1)').click();
+  await page.getByLabel('Notat: Skråbenk', { exact: true }).fill('8–12 reps');
   await btn('Lagre').click();
   await ppl.getByRole('heading', { name: 'Mitt eget push', exact: true }).waitFor();
   await page.getByRole('navigation').getByRole('link', { name: 'Hjem' }).click();
@@ -1578,6 +1584,18 @@ try {
   assert.equal(await homePpl.getByRole('button', { name: /^Push \/ Pull \/ Bein ×2/ }).getAttribute('aria-expanded'), 'false');
   await homePpl.getByRole('button', { name: /^Push \/ Pull \/ Bein ×2/ }).click();
   await homePpl.getByText('Mitt eget push').waitFor();
+  // Start rutinen: notatet vises på øvelsen, og skråbenken får benkevinkel som huskes
+  await btn('Start rutinen Mitt eget push').click();
+  await page.locator('[data-routine-note]').getByText('8–12 reps').waitFor();
+  await btn('Sett benkevinkel').click();
+  await dialog().getByRole('button', { name: 'Benkevinkel minus' }).click();
+  await dialog().getByText('25°').waitFor();
+  await dialog().getByRole('button', { name: 'Lagre' }).click();
+  await btn('Benkevinkel 25 grader, endre').waitFor();
+  await shot('benkevinkel-og-rutinenotat');
+  await btn('Avslutt').click();
+  await btn('Forkast økt').click();
+  await page.getByRole('heading', { name: 'Dine rutiner' }).waitFor();
   // Nytt domene: «Vi er live på repgrade.app» én gang; gammel github.io-adresse: «Vi har flyttet» med backup (lokal konto)
   await page.evaluate(() => localStorage.setItem('repgrade-test-host', 'repgrade.app'));
   await page.reload();

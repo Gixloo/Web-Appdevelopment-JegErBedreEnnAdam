@@ -21,6 +21,8 @@ export interface RoutineDraftItem {
   target_sets: number;
   target_reps: number;
   rest_seconds: number;
+  /** Notat for øvelsen i rutinen. Mangler = behold notatet øvelsen hadde i rutinen fra før. */
+  notes?: string;
 }
 
 /** Alle rutiner i brukerens rekkefølge. */
@@ -123,9 +125,13 @@ export async function saveRoutine(
     const old = await routineItems(id);
     const keep = new Set(items.map((i) => i.id).filter(Boolean));
     await db.routine_exercises.bulkPut(old.filter((o) => !keep.has(o.id)).map((o) => touched({ ...o, deleted: 1 as const })));
+    // Notater følger øvelsen når rutinen bygges på nytt (f.eks. «Oppdater rutinen» etter en økt).
+    const oldNotes = new Map(old.filter((o) => o.notes?.trim()).map((o) => [o.exercise_id, o.notes!]));
     await db.routine_exercises.bulkPut(
-      items.map((item, position) =>
-        touched<RoutineExercise>({
+      items.map((item, position) => {
+        const notes = (item.notes ?? oldNotes.get(item.exercise_id) ?? '').trim().slice(0, 200);
+        const prevItem = item.id ? old.find((o) => o.id === item.id) : undefined;
+        return touched<RoutineExercise>({
           id: item.id ?? uuid(),
           routine_id: id,
           exercise_id: item.exercise_id,
@@ -133,11 +139,13 @@ export async function saveRoutine(
           target_sets: item.target_sets,
           target_reps: item.target_reps,
           rest_seconds: item.rest_seconds,
+          // Bare med når det finnes et notat (eller fantes), så rader uten notat er som før.
+          ...(notes || prevItem?.notes ? { notes } : {}),
           deleted: 0,
           updated_at: '',
           dirty: 1,
-        }),
-      ),
+        });
+      }),
     );
   });
   return id;

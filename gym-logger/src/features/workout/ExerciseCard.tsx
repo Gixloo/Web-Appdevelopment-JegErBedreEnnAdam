@@ -17,6 +17,7 @@ import {
   removeWorkoutExercise,
   restore,
   setExerciseNotes,
+  setExerciseIncline,
   setExerciseRest,
   swapWorkoutExercise,
   updateSet,
@@ -41,6 +42,7 @@ import { duration, fromDisplay, num, toDisplay } from '../../lib/format';
 import { setSetting, useSetting } from '../../lib/settings';
 import { db } from '../../db/dexie';
 import { exerciseName } from '../../lib/exerciseName';
+import { INCLINE_MAX, INCLINE_MIN, INCLINE_STEP, supportsIncline } from '../../lib/incline';
 import { t } from '../../i18n';
 
 export function ExerciseCard({
@@ -75,6 +77,24 @@ export function ExerciseCard({
   const previousNote = useLiveQuery(() => lastNotes(we.exercise_id, we.workout_id), [we.exercise_id, we.workout_id], '');
   const [menu, setMenu] = useState(false);
   const [restSheet, setRestSheet] = useState(false);
+  const [inclineSheet, setInclineSheet] = useState(false);
+  const [inclineValue, setInclineValue] = useState(30);
+  const showIncline = supportsIncline(exercise) || typeof we.incline === 'number';
+  const openIncline = () => {
+    setInclineValue(typeof we.incline === 'number' ? we.incline : 30);
+    setInclineSheet(true);
+  };
+  // Notatet for øvelsen i rutinen økta ble startet fra. Note for this exercise in the workout's routine.
+  const routineNote = useLiveQuery(
+    async () => {
+      const w = await db.workouts.get(we.workout_id);
+      if (!w?.routine_id) return '';
+      const items = await db.routine_exercises.where('routine_id').equals(w.routine_id).toArray();
+      return items.find((x) => !x.deleted && x.exercise_id === we.exercise_id && x.notes?.trim())?.notes?.trim() ?? '';
+    },
+    [we.workout_id, we.exercise_id],
+    '',
+  );
   const [rest, setRest] = useState(we.rest_seconds);
   const [editing, setEditing] = useState<WorkoutSet | null>(null);
   const [plateSheet, setPlateSheet] = useState(false);
@@ -155,9 +175,35 @@ export function ExerciseCard({
             {!isWeight ? ` · ${KIND_LABEL[kind]}` : ''} · {t('hvile', 'rest')} {duration(we.rest_seconds * 1000)}
           </p>
         </button>
+        {/* Benkevinkel for skrå/sittende øvelser (eller når den er satt). Incline for incline/seated exercises. */}
+        {showIncline && (
+          <button
+            type="button"
+            onClick={openIncline}
+            aria-label={
+              typeof we.incline === 'number'
+                ? t(`Benkevinkel ${we.incline} grader, endre`, `Incline ${we.incline} degrees, change`)
+                : t('Sett benkevinkel', 'Set incline')
+            }
+            className="font-num flex min-h-9 shrink-0 items-center gap-1 rounded-full border border-line px-3 text-sm font-semibold text-ink active:bg-raised"
+          >
+            <span aria-hidden="true" className="text-pencil">
+              ∠
+            </span>
+            {typeof we.incline === 'number' ? `${we.incline}°` : t('Vinkel', 'Incline')}
+          </button>
+        )}
         {/* Roligere hode: 3D-demo, slik gjør du og platekalkulatoren ligger under ···. Calmer header. */}
         <IconButton icon="more" label={t('Valg for øvelse', 'Exercise options')} onClick={() => setMenu(true)} />
       </div>
+
+      {/* Notatet fra rutinen (f.eks. «8–12 reps»). The routine's note for this exercise. */}
+      {routineNote && (
+        <p className="mb-1.5 flex items-start gap-2 pl-1 text-sm text-muted" data-routine-note>
+          <Icon name="list" size={15} className="mt-0.5 shrink-0 text-faint" />
+          <span className="min-w-0 flex-1">{routineNote}</span>
+        </p>
+      )}
 
       {!showNotes && previousNote && (
         <button
@@ -353,6 +399,19 @@ export function ExerciseCard({
                   },
                 ]
               : []),
+            // Vinkel for øvelser som ikke er skrå/sittende fra navnet. Incline for other exercises, from the menu.
+            ...(!showIncline
+              ? [
+                  {
+                    label: t('Sett benkevinkel', 'Set incline'),
+                    icon: 'up' as const,
+                    onClick: () => {
+                      setMenu(false);
+                      openIncline();
+                    },
+                  },
+                ]
+              : []),
             {
               label: t('Bytt øvelse', 'Swap exercise'),
               icon: 'swap',
@@ -425,6 +484,35 @@ export function ExerciseCard({
             },
           ]}
         />
+      </Sheet>
+
+      <Sheet open={inclineSheet} onClose={() => setInclineSheet(false)} title={t('Benkevinkel', 'Incline')}>
+        <p className="mb-3 text-muted">
+          {t(
+            `Vinkelen på benken eller setet for ${exerciseName(exercise)}. Den huskes til neste gang.`,
+            `The bench or seat angle for ${exerciseName(exercise)}. It is remembered for next time.`,
+          )}
+        </p>
+        <NumberStepper
+          label={t('Benkevinkel', 'Incline')}
+          size="lg"
+          value={inclineValue}
+          step={INCLINE_STEP}
+          min={INCLINE_MIN}
+          max={INCLINE_MAX}
+          onChange={setInclineValue}
+          format={(v) => `${v}°`}
+        />
+        <div className="mt-4 flex gap-2">
+          {typeof we.incline === 'number' && (
+            <Button variant="secondary" onClick={() => void setExerciseIncline(we.id, null).then(() => setInclineSheet(false))}>
+              {t('Fjern', 'Clear')}
+            </Button>
+          )}
+          <Button className="flex-1" onClick={() => void setExerciseIncline(we.id, inclineValue).then(() => setInclineSheet(false))}>
+            {t('Lagre', 'Save')}
+          </Button>
+        </div>
       </Sheet>
 
       <Sheet open={restSheet} onClose={() => setRestSheet(false)} title={t('Hviletid', 'Rest time')}>

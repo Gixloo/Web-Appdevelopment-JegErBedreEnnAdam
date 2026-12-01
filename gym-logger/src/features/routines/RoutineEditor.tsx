@@ -47,12 +47,13 @@ export function RoutineEditor() {
         setNotes(r.notes);
         setFolder(r.folder ?? '');
         setItems(
-          (await routineItems(id)).map(({ id, exercise_id, target_sets, target_reps, rest_seconds }) => ({
+          (await routineItems(id)).map(({ id, exercise_id, target_sets, target_reps, rest_seconds, notes }) => ({
             id,
             exercise_id,
             target_sets,
             target_reps,
             rest_seconds,
+            notes: notes ?? '',
           })),
         );
       }
@@ -186,6 +187,18 @@ export function RoutineEditor() {
                   onChange={(v) => update(i, { rest_seconds: v })}
                 />
               </div>
+              {/* Notat per øvelse, vises på øvelsen i økta. Note per exercise, shown in the workout. */}
+              <label className="col-span-2 flex flex-col gap-1">
+                <span className="text-muted">{t('Notat', 'Note')}</span>
+                <input
+                  className={inputClass}
+                  value={it.notes ?? ''}
+                  maxLength={200}
+                  onChange={(e) => update(i, { notes: e.target.value })}
+                  placeholder={t('F.eks. 8–12 reps, setehøyde 4', 'E.g. 8–12 reps, seat height 4')}
+                  aria-label={`${t('Notat', 'Note')}: ${exerciseName(exMap.get(it.exercise_id))}`}
+                />
+              </label>
             </div>
           </Card>
         ))}
