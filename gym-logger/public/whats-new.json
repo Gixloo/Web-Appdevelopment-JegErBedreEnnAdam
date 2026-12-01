@@ -6,6 +6,11 @@
   },
   "items": [
     {
+      "icon": "list",
+      "nb": "Lag dine egne rutiner med egne navn, og legg dem i mapper rett fra redigeringen, f.eks. «PPLPPL» og «PPLUL». Hjem viser rutinene samlet per mappe",
+      "en": "Make your own routines with your own names and put them in folders right from the editor, e.g. “PPLPPL” and “PPLUL”. Home shows your routines grouped by folder"
+    },
+    {
       "icon": "more",
       "nb": "Øvelsesmenyen (···) har fliser for Slik gjør du, Skiver, Notat og Hvile, og resten samlet i bokser. 3D-demoen finner du under «Slik gjør du»",
       "en": "The exercise menu (···) has tiles for How to, Plates, Note and Rest, with the rest grouped in boxes. The 3D demo is under “How to”"

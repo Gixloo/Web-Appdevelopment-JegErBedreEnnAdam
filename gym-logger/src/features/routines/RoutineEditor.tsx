@@ -1,7 +1,17 @@
 import { useEffect, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { db } from '../../db/dexie';
-import { deleteRoutine, duplicateRoutine, restore, routineItems, saveRoutine, type RoutineDraftItem } from '../../db/repo';
+import {
+  deleteRoutine,
+  duplicateRoutine,
+  folderNames,
+  restore,
+  routineItems,
+  saveRoutine,
+  sortedRoutines,
+  type RoutineDraftItem,
+} from '../../db/repo';
+import { useLiveQuery } from 'dexie-react-hooks';
 import { showToast, undoToast } from '../../components/toast';
 import type { ExerciseKind } from '../../db/types';
 import { exerciseName } from '../../lib/exerciseName';
@@ -20,6 +30,10 @@ export function RoutineEditor() {
   const exMap = useExerciseMap();
   const [name, setName] = useState('');
   const [notes, setNotes] = useState('');
+  const [params] = useSearchParams();
+  // Mappe kan settes allerede når rutinen lages (f.eks. «PPLPPL»). Folder can be set when the routine is made.
+  const [folder, setFolder] = useState(params.get('folder') ?? '');
+  const folders = useLiveQuery(async () => folderNames(await sortedRoutines()), [], []);
   const [items, setItems] = useState<RoutineDraftItem[]>([]);
   const [loaded, setLoaded] = useState(!id);
   const [picker, setPicker] = useState(false);
@@ -31,6 +45,7 @@ export function RoutineEditor() {
       if (r) {
         setName(r.name);
         setNotes(r.notes);
+        setFolder(r.folder ?? '');
         setItems(
           (await routineItems(id)).map(({ id, exercise_id, target_sets, target_reps, rest_seconds }) => ({
             id,
@@ -57,7 +72,7 @@ export function RoutineEditor() {
     });
 
   const save = async () => {
-    await saveRoutine({ id, name: name.trim() || t('Ny rutine', 'New routine'), notes }, items);
+    await saveRoutine({ id, name: name.trim() || t('Ny rutine', 'New routine'), notes, folder }, items);
     if (id) navigate(-1);
     else navigate('/routines', { replace: true });
   };
@@ -87,6 +102,23 @@ export function RoutineEditor() {
           onChange={(e) => setName(e.target.value)}
           placeholder={t('F.eks. Push, Overkropp A', 'E.g. Push, Upper body A')}
         />
+      </label>
+      <label className="mt-3 flex flex-col gap-1">
+        <span className="text-sm text-muted">{t('Mappe', 'Folder')}</span>
+        <input
+          id="routine-folder"
+          className={inputClass}
+          value={folder}
+          onChange={(e) => setFolder(e.target.value)}
+          list="routine-folders"
+          maxLength={40}
+          placeholder={t('Ingen mappe (f.eks. PPLPPL)', 'No folder (e.g. PPLPPL)')}
+        />
+        <datalist id="routine-folders">
+          {folders.map((f) => (
+            <option key={f} value={f} />
+          ))}
+        </datalist>
       </label>
       <label className="mt-3 flex flex-col gap-1">
         <span className="text-sm text-muted">{t('Notat', 'Note')}</span>

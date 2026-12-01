@@ -1530,8 +1530,19 @@ try {
     .waitFor();
   await page.getByRole('heading', { name: 'Bein B', exact: true }).waitFor();
   assert.equal(await page.locator('section[data-folder="Bein"]').count(), 0, 'mappen er fjernet, rutinen beholdt');
+  // Egen rutine rett i en mappe: mappevalget «Ny rutine i mappen» fyller inn mappen i redigeringen
+  await btn('Mappevalg: Push / Pull / Bein ×2', { exact: true }).click();
+  await btn('Ny rutine i mappen').click();
+  assert.equal(await page.locator('#routine-folder').inputValue(), 'Push / Pull / Bein ×2', 'mappen er fylt inn');
+  await page.getByPlaceholder('F.eks. Push, Overkropp A').fill('Mitt eget push');
+  await btn('Lagre').click();
+  await ppl.getByRole('heading', { name: 'Mitt eget push', exact: true }).waitFor();
   await page.getByRole('navigation').getByRole('link', { name: 'Hjem' }).click();
   await page.getByRole('heading', { name: 'Dine rutiner' }).waitFor();
+  // Hjem grupperer rutinene på mappe
+  await page.locator('[data-folder="Push / Pull / Bein ×2"]').getByText('Mitt eget push').waitFor();
+  await page.locator('section[aria-labelledby="routines-title"]').scrollIntoViewIfNeeded();
+  await shot('hjem-rutiner-mapper');
   // Nytt domene: «Vi er live på repgrade.app» én gang; gammel github.io-adresse: «Vi har flyttet» med backup (lokal konto)
   await page.evaluate(() => localStorage.setItem('repgrade-test-host', 'repgrade.app'));
   await page.reload();
