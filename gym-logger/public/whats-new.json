@@ -12,13 +12,13 @@
     },
     {
       "icon": "more",
-      "nb": "Menyene er enkle lister uten bokser, og «Fjern» står for seg nederst. 3D-demoen finner du under «Slik gjør du»",
-      "en": "Menus are simple lists without boxes, with “Remove” set apart at the bottom. The 3D demo is under “How to”"
+      "nb": "Øvelsesmenyen (···) har fliser for Slik gjør du, Skiver, Notat og Hvile, og resten samlet i bokser. 3D-demoen finner du under «Slik gjør du»",
+      "en": "The exercise menu (···) has tiles for How to, Plates, Note and Rest, with the rest grouped in boxes. The 3D demo is under “How to”"
     },
     {
       "icon": "search",
-      "nb": "Ryddigere øvelsesvelger: bare navnet på hver øvelse, utstyrsfilteret bak filterknappen i søkefeltet, og «Legg til»-knappen dukker opp først når du har valgt noe",
-      "en": "A tidier exercise picker: just the name on each exercise, the equipment filter behind the filter button in the search field, and the “Add” button only appears once you have picked something"
+      "nb": "Ny øvelsesvelger: nylig brukte øverst, så muskelgruppene som fliser. Trykk på en flis for å se bare de øvelsene, med utstyret i grått ved siden av",
+      "en": "A new exercise picker: recently used at the top, then muscle groups as tiles. Tap a tile to see just those exercises, with the equipment in grey alongside"
     },
     {
       "icon": "play",

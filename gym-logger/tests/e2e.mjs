@@ -252,10 +252,10 @@ try {
   await btn(/Legg til øvelse/)
     .first()
     .click();
-  await page
-    .getByRole('button', { name: /^Slik gjør du: / })
-    .first()
-    .click();
+  // «i» vises på valgte øvelser: velg en først. Info shows on picked exercises.
+  await page.getByPlaceholder('Søk blant øvelser').fill('benk');
+  await page.getByRole('checkbox', { name: /^Benkpress Bryst/ }).click();
+  await btn('Slik gjør du: Benkpress').click();
   assert.ok(await locked(), 'låst mens arkene er åpne');
   await btn('Rekorder og grafer').click();
   await page.waitForTimeout(400);
@@ -337,7 +337,7 @@ try {
     .getByRole('checkbox', { name: /^Knebøy/ })
     .first()
     .waitFor();
-  await page.getByPlaceholder('Søk blant øvelser').fill('');
+  await page.getByPlaceholder('Søk blant øvelser').fill('benk');
   await page.getByRole('checkbox', { name: /^Benkpress Bryst/ }).click();
   await page.getByPlaceholder('Søk blant øvelser').fill('tåhev');
   await page.getByRole('checkbox', { name: /^Standing calf raise/ }).waitFor();
@@ -1866,6 +1866,7 @@ try {
   await btn(/^Tom økt/).click();
   await btn('Legg til øvelse').click();
   await page.getByPlaceholder('Søk blant øvelser').fill('planke');
+  await page.getByRole('checkbox', { name: /^Plank Mage/ }).click();
   await btn('Slik gjør du: Plank').click();
   await page.getByText('Støtt deg på underarmene og tærne.').waitFor();
   await btn('Legg til i favoritter').click();
@@ -1873,7 +1874,6 @@ try {
   await shot('fremgangsmate');
   assert.equal(await page.locator('[data-demo3d]').count(), 0, 'ingen 3D-demo for andre øvelser');
   await dialog().last().getByRole('button', { name: 'Lukk' }).last().click();
-  await page.getByRole('checkbox', { name: /^Plank Mage/ }).click();
   await page.getByPlaceholder('Søk blant øvelser').fill('tredem');
   await page.getByRole('checkbox', { name: /^Tredemølle Kondisjon/ }).click();
   await btn('Legg til (2)').click();
@@ -1908,6 +1908,12 @@ try {
   await btn('Legg til øvelse').click();
   await page.getByText('★ Favoritter').waitFor();
   await shot('velger-favoritter');
+  // Muskelflis åpner bare den gruppens øvelser; tilbake går til flisene
+  await btn(/^Bryst\s*\d+$/).click();
+  await page.getByRole('checkbox', { name: /^Benkpress Bryst/ }).waitFor();
+  await shot('velger-muskelgruppe');
+  await btn('Tilbake til muskelgrupper').click();
+  await btn(/^Rygg\s*\d+$/).waitFor();
 
   // Egen øvelse: lag, rediger og slett med angre
   await btn(/^Lag ny øvelse/).click();

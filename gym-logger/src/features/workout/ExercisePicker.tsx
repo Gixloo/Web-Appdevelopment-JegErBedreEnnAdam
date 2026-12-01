@@ -23,7 +23,6 @@ import { matchesSearch } from '../../lib/search';
 import { useSetting } from '../../lib/settings';
 import { formatSetShort, registerKinds } from '../../lib/kinds';
 import { exerciseName, searchNames } from '../../lib/exerciseName';
-import { hasDemo } from '../exercise/demo3d';
 import { isRanked } from '../../lib/strength';
 import { t } from '../../i18n';
 
@@ -52,7 +51,7 @@ function useRecent() {
 
 /**
  * Velg én eller flere øvelser. Uten søk vises favoritter, nylig brukte og så alle øvelser
- * gruppert på muskelgruppe. «i» åpner fremgangsmåten uten å velge øvelsen.
+ * som muskelfliser; en flis åpner øvelsene for den muskelgruppen. «i» vises på valgte øvelser.
  */
 export function ExercisePicker({
   open,
@@ -82,28 +81,21 @@ export function ExercisePicker({
   const [editing, setEditing] = useState<Exercise | null>(null);
 
   const byId = useMemo(() => new Map(exercises.map((e) => [e.id, e])), [exercises]);
-  const filtered = useMemo(
-    () =>
-      exercises
-        .filter(
-          (e) =>
-            (!group || e.muscle_group === group) &&
-            (!equipment || e.equipment === equipment) &&
-            searchNames(e).some((n) => matchesSearch(n, query)),
-        )
-        .sort((a, b) => exerciseName(a).localeCompare(exerciseName(b), 'nb')),
-    [exercises, query, group, equipment],
+  const searching = !!query.trim();
+  const byName = (a: Exercise, b: Exercise) => exerciseName(a).localeCompare(exerciseName(b), 'nb');
+  const withEquipment = useMemo(() => exercises.filter((e) => !equipment || e.equipment === equipment), [exercises, equipment]);
+  // Tre visninger: søk, én muskelgruppe, eller start (nylig brukt + muskelfliser). Three views: search, one group, start.
+  const results = useMemo(
+    () => (searching ? withEquipment.filter((e) => searchNames(e).some((n) => matchesSearch(n, query))).sort(byName) : []),
+    [withEquipment, query, searching],
   );
-  const browsing = !query.trim() && !group && !equipment;
-  const favList = browsing ? (favorites.map((id) => byId.get(id)).filter(Boolean) as Exercise[]) : [];
-  const recent = browsing
-    ? ((recentData?.recent ?? []).map((id) => byId.get(id)).filter((e) => e && !favorites.includes(e.id)) as Exercise[])
-    : [];
-  const sections = browsing
-    ? MUSCLE_GROUPS.map((g) => ({ title: MUSCLE_LABEL[g], group: g, items: filtered.filter((e) => e.muscle_group === g) })).filter(
-        (s) => s.items.length,
-      )
-    : [{ title: `${filtered.length} ${t('treff', 'results')}`, group: null, items: filtered }];
+  const groupItems = group ? withEquipment.filter((e) => e.muscle_group === group).sort(byName) : [];
+  const counts = new Map(MUSCLE_GROUPS.map((g) => [g, withEquipment.filter((e) => e.muscle_group === g).length]));
+  const favList = favorites.map((id) => byId.get(id)).filter(Boolean) as Exercise[];
+  const recent = ((recentData?.recent ?? []).map((id) => byId.get(id)).filter((e) => e && !favorites.includes(e.id)) as Exercise[]).slice(
+    0,
+    5,
+  );
 
   const reset = () => {
     setQuery('');
@@ -131,69 +123,53 @@ export function ExercisePicker({
     close();
   };
 
-  const row = (e: Exercise, inGroup = false) => {
+  /** Én linje per øvelse: navn til venstre, utstyr (eller sist) i grått til høyre. One line: name left, detail right. */
+  const row = (e: Exercise, showLast = false) => {
     const on = selected.includes(e.id);
     const last = recentData?.last.get(e.id);
+    const detail =
+      showLast && last ? `${t('sist', 'last')} ${formatSetShort(last, e.kind ?? 'weight', unit)}` : EQUIPMENT_LABEL[e.equipment];
     return (
-      <li key={e.id} className={`flex items-center pr-1 transition-colors ${on ? 'bg-accent-soft/30' : ''}`}>
+      <li key={e.id} className={`flex items-center transition-colors ${on ? 'bg-accent-soft/30' : ''}`}>
         <button
           type="button"
           role={single ? undefined : 'checkbox'}
           aria-checked={single ? undefined : on}
-          className="flex min-h-[3.25rem] min-w-0 flex-1 items-center gap-3 py-2 pl-3.5 text-left active:bg-line"
+          className="flex min-h-12 min-w-0 flex-1 items-center gap-3 px-3.5 text-left active:bg-line"
           onClick={() => toggle(e.id)}
         >
-          <span className="min-w-0 flex-1">
-            {/* Bare navnet: nivå- og 3D-merkene står på øvelsessiden. Just the name; level and 3D badges live on the exercise page. */}
-            <span className={`block truncate text-[15px] font-medium ${on ? 'text-accent-strong' : ''}`}>{exerciseName(e)}</span>
-            <span className="block truncate text-xs text-muted">
-              {/* Under en muskeloverskrift står bare utstyret. Under a muscle heading, only the equipment. */}
-              {inGroup && <span className="sr-only">{MUSCLE_LABEL[e.muscle_group]} · </span>}
-              {inGroup ? EQUIPMENT_LABEL[e.equipment] : `${MUSCLE_LABEL[e.muscle_group]} · ${EQUIPMENT_LABEL[e.equipment]}`}
-              {e.custom ? ` · ${t('Egen', 'Custom')}` : ''}
-              {isRanked(e.id) && <span className="sr-only"> · {t('teller i styrkenivået', 'counts towards your strength level')}</span>}
-              {hasDemo(e) && <span className="sr-only"> · {t('har 3D-demo', 'has a 3D demo')}</span>}
-              {last ? (
-                <span className="font-num text-faint">
-                  {' '}
-                  · {t('sist', 'last')} {formatSetShort(last, e.kind ?? 'weight', unit)}
-                </span>
-              ) : null}
-            </span>
+          <span className={`min-w-0 flex-1 truncate text-[15px] font-medium ${on ? 'text-accent-strong' : ''}`}>{exerciseName(e)}</span>
+          <span className="sr-only">
+            {MUSCLE_LABEL[e.muscle_group]} · {EQUIPMENT_LABEL[e.equipment]}
+            {isRanked(e.id) ? ` · ${t('teller i styrkenivået', 'counts towards your strength level')}` : ''}
           </span>
-          {/* Ingen tom rute på hver rad: bare valgte øvelser får et nummer. No empty box per row; only picked ones get a number. */}
+          <span className={`max-w-[45%] shrink-0 truncate text-xs text-pencil ${showLast && last ? 'font-num' : ''}`} aria-hidden="true">
+            {detail}
+            {e.custom ? ` · ${t('Egen', 'Custom')}` : ''}
+          </span>
           {!single && on && (
             <span className="font-num grid size-6 shrink-0 place-items-center rounded-full bg-accent text-xs font-bold text-on-accent">
               {selected.indexOf(e.id) + 1}
             </span>
           )}
         </button>
-        {e.custom ? (
+        {/* Info og redigering bare på valgte rader, så lista er ren. Info/edit only on picked rows. */}
+        {!single && on && (
           <IconButton
-            icon="edit"
-            label={`${t('Rediger', 'Edit')}: ${exerciseName(e)}`}
-            onClick={() => setEditing(e)}
-            className="text-pencil [&_svg]:size-[18px]"
-          />
-        ) : (
-          <IconButton
-            icon="info"
-            label={`${t('Slik gjør du', 'How to')}: ${exerciseName(e)}`}
-            onClick={() => setInfo(e)}
+            icon={e.custom ? 'edit' : 'info'}
+            label={e.custom ? `${t('Rediger', 'Edit')}: ${exerciseName(e)}` : `${t('Slik gjør du', 'How to')}: ${exerciseName(e)}`}
+            onClick={() => (e.custom ? setEditing(e) : setInfo(e))}
             className="text-pencil [&_svg]:size-[18px]"
           />
         )}
       </li>
     );
   };
-
-  const Header = ({ children, group: g }: { children: string; group?: MuscleGroup | null }) => (
-    <h3
-      className={`sticky ${showEquipment ? 'top-[7.75rem]' : 'top-[5.5rem]'} z-[5] -mx-4 bg-surface px-4 pt-5 pb-2 text-xs font-semibold tracking-[0.08em] text-faint uppercase`}
-      data-group={g ?? undefined}
-    >
-      {children}
-    </h3>
+  const list = (items: Exercise[], showLast = false) => (
+    <ul className="divide-y divide-line overflow-hidden rounded-xl bg-raised">{items.map((e) => row(e, showLast))}</ul>
+  );
+  const Header = ({ children }: { children: string }) => (
+    <h3 className="pt-5 pb-2 text-xs font-semibold tracking-[0.08em] text-faint uppercase">{children}</h3>
   );
 
   return (
@@ -224,7 +200,7 @@ export function ExercisePicker({
         />
       ) : (
         <div className="flex min-h-full flex-col">
-          <div className="sticky top-0 z-10 -mx-4 bg-surface px-4 pb-2">
+          <div className="sticky top-0 z-10 -mx-4 bg-surface px-4 pb-1">
             <label className="relative block">
               <span className="sr-only">{t('Søk etter øvelse', 'Search for an exercise')}</span>
               <Icon name="search" size={18} className="absolute top-1/2 left-3 -translate-y-1/2 text-faint" />
@@ -249,18 +225,8 @@ export function ExercisePicker({
                 <Icon name="sliders" size={18} />
               </button>
             </label>
-            <div className="-mx-4 mt-2 flex gap-2 overflow-x-auto px-4 pb-1" aria-label={t('Muskelgruppe', 'Muscle group')}>
-              <Chip active={!group} onClick={() => setGroup(null)}>
-                {t('Alle', 'All')}
-              </Chip>
-              {MUSCLE_GROUPS.map((g) => (
-                <Chip key={g} active={group === g} onClick={() => setGroup(group === g ? null : g)}>
-                  {MUSCLE_LABEL[g]}
-                </Chip>
-              ))}
-            </div>
             {(showEquipment || equipment) && (
-              <div className="-mx-4 mt-1.5 flex gap-2 overflow-x-auto px-4 pb-1" aria-label={t('Utstyr', 'Equipment')}>
+              <div className="-mx-4 mt-2 flex gap-2 overflow-x-auto px-4 pb-1" aria-label={t('Utstyr', 'Equipment')}>
                 {EQUIPMENT.map((q) => (
                   <button
                     key={q}
@@ -274,27 +240,66 @@ export function ExercisePicker({
                 ))}
               </div>
             )}
+            {!searching && group && (
+              <button
+                type="button"
+                onClick={() => setGroup(null)}
+                className="mt-2 flex min-h-10 items-center gap-1 text-[15px] font-semibold"
+                aria-label={t('Tilbake til muskelgrupper', 'Back to muscle groups')}
+              >
+                <Icon name="back" size={18} className="text-muted" />
+                {MUSCLE_LABEL[group]}
+              </button>
+            )}
           </div>
 
-          {favList.length > 0 && (
+          {searching ? (
             <>
-              <Header>{`★ ${t('Favoritter', 'Favourites')}`}</Header>
-              <ul className="divide-y divide-line overflow-hidden rounded-xl bg-raised">{favList.map((e) => row(e))}</ul>
+              <Header>{`${results.length} ${t('treff', 'results')}`}</Header>
+              {results.length > 0 ? (
+                list(results)
+              ) : (
+                <p className="py-6 text-center text-muted">{t('Fant ingen øvelser.', 'No exercises found.')}</p>
+              )}
             </>
-          )}
-          {recent.length > 0 && (
-            <>
-              <Header>{t('Nylig brukt', 'Recently used')}</Header>
-              <ul className="divide-y divide-line overflow-hidden rounded-xl bg-raised">{recent.map((e) => row(e))}</ul>
-            </>
-          )}
-          {sections.map((s) => (
-            <div key={s.title}>
-              <Header group={s.group}>{s.title}</Header>
-              <ul className="divide-y divide-line overflow-hidden rounded-xl bg-raised">{s.items.map((e) => row(e, !!s.group))}</ul>
+          ) : group ? (
+            <div className="pt-2">
+              {groupItems.length > 0 ? (
+                list(groupItems)
+              ) : (
+                <p className="py-6 text-center text-muted">{t('Fant ingen øvelser.', 'No exercises found.')}</p>
+              )}
             </div>
-          ))}
-          {filtered.length === 0 && <p className="py-6 text-center text-muted">{t('Fant ingen øvelser.', 'No exercises found.')}</p>}
+          ) : (
+            <>
+              {favList.length > 0 && (
+                <>
+                  <Header>{`★ ${t('Favoritter', 'Favourites')}`}</Header>
+                  {list(favList, true)}
+                </>
+              )}
+              {recent.length > 0 && (
+                <>
+                  <Header>{t('Nylig brukt', 'Recently used')}</Header>
+                  {list(recent, true)}
+                </>
+              )}
+              <Header>{t('Muskelgrupper', 'Muscle groups')}</Header>
+              <div className="grid grid-cols-2 gap-2">
+                {MUSCLE_GROUPS.filter((g) => counts.get(g)).map((g) => (
+                  <button
+                    key={g}
+                    type="button"
+                    onClick={() => setGroup(g)}
+                    className="flex min-h-14 items-center justify-between gap-2 rounded-xl bg-raised px-3.5 text-left active:bg-line"
+                  >
+                    <span className="truncate text-[15px] font-medium">{MUSCLE_LABEL[g]}</span>
+                    <span className="font-num shrink-0 text-xs text-pencil">{counts.get(g)}</span>
+                  </button>
+                ))}
+              </div>
+            </>
+          )}
           <Button variant="ghost" icon="plus" full className="mt-4" onClick={() => setCreating(true)}>
             {t('Lag ny øvelse', 'Create new exercise')}
             {query.trim() ? ` «${query.trim()}»` : ''}
