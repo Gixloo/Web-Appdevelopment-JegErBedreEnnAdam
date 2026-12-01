@@ -58,9 +58,9 @@ function NumField({
       data-field={field}
       inputMode={decimal ? 'decimal' : 'numeric'}
       enterKeyHint={field === 'weight' ? 'next' : 'done'}
-      // Dagbokfelt: en strek under tallet i stedet for en boks. Ledger field: an underline instead of a box.
-      className={`font-num h-11 w-full min-w-0 rounded-none border-0 border-b-2 bg-transparent text-center text-xl font-bold outline-none transition-colors placeholder:text-sm placeholder:font-medium placeholder:text-pencil focus:border-accent ${
-        done ? 'border-mark/60 text-mark-strong' : 'border-line'
+      // Fylt grå boks, lett å treffe og lese. A filled grey box, easy to hit and read.
+      className={`font-num h-11 w-full min-w-0 rounded-lg border-2 bg-raised text-center text-xl font-bold outline-none transition-colors placeholder:text-sm placeholder:font-medium placeholder:text-pencil focus:border-accent ${
+        done ? 'border-transparent bg-mark-soft/60 text-mark-strong' : 'border-transparent'
       }`}
       value={text}
       placeholder={placeholder}
@@ -193,7 +193,7 @@ export function SetRow({
     kind === 'cardio' ? t('Distanse', 'Distance') : kind === 'weight' ? t('Vekt', 'Weight') : t('Ekstra vekt', 'Extra weight');
   return (
     <div
-      className={`rounded-xl transition-colors ${done ? 'bg-mark-soft/25' : current ? 'bg-raised/60 ring-1 ring-accent/50' : ''}`}
+      className={`rounded-xl transition-colors ${done ? 'bg-mark-soft/25' : current ? 'ring-1 ring-accent/40' : ''}`}
       data-set-row
       data-done={done ? '1' : '0'}
       aria-current={current ? 'step' : undefined}
@@ -272,13 +272,13 @@ export function SetRow({
                 : `${t('Fullfør set', 'Complete set')} ${label}`
           }
           aria-pressed={done}
-          // Et rundt «stempel»: tomt med blyantring, fylt i brukerens farge når settet er gjort. A round stamp.
-          className={`mx-auto grid size-11 place-items-center rounded-full transition ${
+          // Grå knapp, fylt i brukerens farge når settet er gjort. Grey button, filled with the user's colour when done.
+          className={`mx-auto grid size-11 place-items-center rounded-lg transition ${
             done
               ? 'animate-stamp bg-mark text-on-mark'
               : timingFrom !== null
                 ? 'animate-pulse border-2 border-accent text-accent-strong'
-                : 'border-2 border-line text-faint active:bg-raised'
+                : 'bg-raised text-faint active:bg-line'
           }`}
           onClick={() => void onCheck()}
         >

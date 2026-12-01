@@ -294,7 +294,7 @@ export function ExerciseCard({
           );
         })}
       </div>
-      <Button variant="ghost" icon="plus" full className="mt-1" onClick={() => void addSet(we)}>
+      <Button variant="secondary" icon="plus" full className="mt-2" onClick={() => void addSet(we)}>
         {t('Legg til set', 'Add set')}
       </Button>
 
