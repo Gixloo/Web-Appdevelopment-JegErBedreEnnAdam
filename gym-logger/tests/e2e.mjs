@@ -222,6 +222,7 @@ try {
   await levelUp().waitFor({ state: 'detached' });
   // 3D-demoen ligger i «Slik gjør du» under ··· (roligere meny)
   await btn('Valg for øvelse').first().click();
+  await shot('ovelsesmeny');
   await btn('Slik gjør du').click();
   await btn('Vis 3D-demo av Knebøy').click();
   await dialog().locator('[data-demo3d="kneboy"] canvas').waitFor();

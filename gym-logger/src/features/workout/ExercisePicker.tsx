@@ -135,18 +135,18 @@ export function ExercisePicker({
     const on = selected.includes(e.id);
     const last = recentData?.last.get(e.id);
     return (
-      <li key={e.id} className="flex items-center gap-1">
+      <li key={e.id} className={`flex items-center pr-1 transition-colors ${on ? 'bg-accent-soft/30' : ''}`}>
         <button
           type="button"
           role={single ? undefined : 'checkbox'}
           aria-checked={single ? undefined : on}
-          className={`flex min-h-13 min-w-0 flex-1 items-center gap-3 rounded-xl px-1 text-left transition-colors ${on ? 'bg-accent-soft/30' : 'active:bg-raised'}`}
+          className="flex min-h-[3.25rem] min-w-0 flex-1 items-center gap-3 py-2 pl-3.5 text-left active:bg-line"
           onClick={() => toggle(e.id)}
         >
           <span className="min-w-0 flex-1">
             {/* Bare navnet: nivå- og 3D-merkene står på øvelsessiden. Just the name; level and 3D badges live on the exercise page. */}
-            <span className={`block truncate font-medium ${on ? 'text-accent-strong' : ''}`}>{exerciseName(e)}</span>
-            <span className="block truncate text-sm text-muted">
+            <span className={`block truncate text-[15px] font-medium ${on ? 'text-accent-strong' : ''}`}>{exerciseName(e)}</span>
+            <span className="block truncate text-xs text-muted">
               {/* Under en muskeloverskrift står bare utstyret. Under a muscle heading, only the equipment. */}
               {inGroup && <span className="sr-only">{MUSCLE_LABEL[e.muscle_group]} · </span>}
               {inGroup ? EQUIPMENT_LABEL[e.equipment] : `${MUSCLE_LABEL[e.muscle_group]} · ${EQUIPMENT_LABEL[e.equipment]}`}
@@ -189,7 +189,7 @@ export function ExercisePicker({
 
   const Header = ({ children, group: g }: { children: string; group?: MuscleGroup | null }) => (
     <h3
-      className={`sticky ${showEquipment ? 'top-[7.75rem]' : 'top-[5.5rem]'} z-[5] -mx-4 bg-surface px-4 pt-4 pb-1.5 text-xs font-semibold tracking-[0.08em] text-faint uppercase`}
+      className={`sticky ${showEquipment ? 'top-[7.75rem]' : 'top-[5.5rem]'} z-[5] -mx-4 bg-surface px-4 pt-5 pb-2 text-xs font-semibold tracking-[0.08em] text-faint uppercase`}
       data-group={g ?? undefined}
     >
       {children}
@@ -279,19 +279,19 @@ export function ExercisePicker({
           {favList.length > 0 && (
             <>
               <Header>{`★ ${t('Favoritter', 'Favourites')}`}</Header>
-              <ul className="flex flex-col gap-0.5">{favList.map((e) => row(e))}</ul>
+              <ul className="divide-y divide-line overflow-hidden rounded-xl bg-raised">{favList.map((e) => row(e))}</ul>
             </>
           )}
           {recent.length > 0 && (
             <>
               <Header>{t('Nylig brukt', 'Recently used')}</Header>
-              <ul className="flex flex-col gap-0.5">{recent.map((e) => row(e))}</ul>
+              <ul className="divide-y divide-line overflow-hidden rounded-xl bg-raised">{recent.map((e) => row(e))}</ul>
             </>
           )}
           {sections.map((s) => (
             <div key={s.title}>
               <Header group={s.group}>{s.title}</Header>
-              <ul className="flex flex-col gap-0.5">{s.items.map((e) => row(e, !!s.group))}</ul>
+              <ul className="divide-y divide-line overflow-hidden rounded-xl bg-raised">{s.items.map((e) => row(e, !!s.group))}</ul>
             </div>
           ))}
           {filtered.length === 0 && <p className="py-6 text-center text-muted">{t('Fant ingen øvelser.', 'No exercises found.')}</p>}

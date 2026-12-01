@@ -319,6 +319,8 @@ export function ExerciseCard({
               : []),
             {
               label: t('Slik gjør du', 'How to'),
+              short: t('Slik gjør du', 'How to'),
+              tile: true,
               icon: 'book',
               onClick: () => {
                 setMenu(false);
@@ -329,6 +331,8 @@ export function ExerciseCard({
               ? [
                   {
                     label: t('Platekalkulator', 'Plate calculator'),
+                    short: t('Skiver', 'Plates'),
+                    tile: true,
                     icon: 'plates' as const,
                     onClick: () => {
                       setMenu(false);
@@ -367,6 +371,8 @@ export function ExerciseCard({
             },
             {
               label: showNotes ? t('Skjul notat', 'Hide note') : t('Legg til notat', 'Add note'),
+              short: t('Notat', 'Note'),
+              tile: true,
               icon: 'note',
               onClick: () => {
                 setShowNotes(!showNotes);
@@ -375,6 +381,8 @@ export function ExerciseCard({
             },
             {
               label: t('Endre hviletid', 'Change rest time'),
+              short: `${t('Hvile', 'Rest')} ${duration(we.rest_seconds * 1000)}`,
+              tile: true,
               icon: 'timer',
               onClick: () => {
                 setMenu(false);
@@ -385,6 +393,8 @@ export function ExerciseCard({
               ? [
                   {
                     label: t('Platekalkulator', 'Plate calculator'),
+                    short: t('Skiver', 'Plates'),
+                    tile: true,
                     icon: 'plates' as const,
                     onClick: () => {
                       setMenu(false);
