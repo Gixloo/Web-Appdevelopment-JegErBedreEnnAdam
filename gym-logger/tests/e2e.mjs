@@ -1534,6 +1534,11 @@ try {
   await btn('Mappevalg: Push / Pull / Bein ×2', { exact: true }).click();
   await btn('Ny rutine i mappen').click();
   assert.equal(await page.locator('#routine-folder').inputValue(), 'Push / Pull / Bein ×2', 'mappen er fylt inn');
+  // Mappene du har, som knapper: «Ingen mappe» tømmer feltet, en mappe fyller det inn
+  await btn('Ingen mappe', { exact: true }).click();
+  assert.equal(await page.locator('#routine-folder').inputValue(), '', 'ingen mappe');
+  await page.getByRole('group', { name: 'Velg en mappe du har' }).getByRole('button', { name: 'Push / Pull / Bein ×2' }).click();
+  assert.equal(await page.locator('#routine-folder').inputValue(), 'Push / Pull / Bein ×2', 'mappen er valgt med knappen');
   await page.getByPlaceholder('F.eks. Push, Overkropp A').fill('Mitt eget push');
   await btn('Lagre').click();
   await ppl.getByRole('heading', { name: 'Mitt eget push', exact: true }).waitFor();

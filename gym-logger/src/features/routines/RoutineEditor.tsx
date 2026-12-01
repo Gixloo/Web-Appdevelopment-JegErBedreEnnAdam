@@ -15,7 +15,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { showToast, undoToast } from '../../components/toast';
 import type { ExerciseKind } from '../../db/types';
 import { exerciseName } from '../../lib/exerciseName';
-import { Button, Card, IconButton, NumberStepper, Page, inputClass } from '../../components/ui';
+import { Button, Card, Chip, IconButton, NumberStepper, Page, inputClass } from '../../components/ui';
 import { ExercisePicker, useExerciseMap } from '../workout/ExercisePicker';
 import { getSetting } from '../../lib/settings';
 import { duration } from '../../lib/format';
@@ -110,16 +110,23 @@ export function RoutineEditor() {
           className={inputClass}
           value={folder}
           onChange={(e) => setFolder(e.target.value)}
-          list="routine-folders"
           maxLength={40}
-          placeholder={t('Ingen mappe (f.eks. PPLPPL)', 'No folder (e.g. PPLPPL)')}
+          placeholder={t('Ny mappe, f.eks. PPLPPL', 'New folder, e.g. PPLPPL')}
         />
-        <datalist id="routine-folders">
-          {folders.map((f) => (
-            <option key={f} value={f} />
-          ))}
-        </datalist>
       </label>
+      {/* Mapper du har fra før, som knapper (datalist virker dårlig på iPhone). Existing folders as buttons. */}
+      {folders.length > 0 && (
+        <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label={t('Velg en mappe du har', 'Pick an existing folder')}>
+          <Chip active={!folder.trim()} onClick={() => setFolder('')}>
+            {t('Ingen mappe', 'No folder')}
+          </Chip>
+          {folders.map((f) => (
+            <Chip key={f} active={folder.trim() === f} onClick={() => setFolder(f)}>
+              {f}
+            </Chip>
+          ))}
+        </div>
+      )}
       <label className="mt-3 flex flex-col gap-1">
         <span className="text-sm text-muted">{t('Notat', 'Note')}</span>
         <input className={inputClass} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder={t('Valgfritt', 'Optional')} />
