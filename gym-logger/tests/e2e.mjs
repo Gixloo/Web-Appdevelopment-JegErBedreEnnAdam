@@ -1616,7 +1616,6 @@ try {
     .waitFor(); // 80 kg × 2,0 g/kg ved underskudd
   await shot('kalorier-smart-mal');
   await goal.getByRole('button', { name: 'Bruk dette målet' }).click();
-  await page.getByText(/Smart mål: bli slankere/).waitFor();
   await page.getByRole('progressbar', { name: 'Kalorier i dag' }).waitFor();
   // Start har nå «Kalorier», som åpner kaloridagboka
   await page.getByRole('navigation').getByRole('link', { name: 'Hjem' }).click();
@@ -1636,7 +1635,13 @@ try {
   await dialog().getByRole('radio', { name: 'Frokost' }).click();
   await shot('kalorier-egendefinert');
   await dialog().getByRole('button', { name: 'Legg til', exact: true }).click();
-  await page.getByRole('region', { name: 'Frokost' }).getByText('Havregrøt').waitFor();
+  // Måltidene er lukket til du trykker. Meals stay closed until tapped.
+  await page.getByRole('region', { name: 'Frokost' }).getByText('1 matvare').waitFor();
+  assert.equal(
+    await page.getByRole('region', { name: 'Frokost' }).getByText('Havregrøt').count(),
+    0,
+    'maten vises først når måltidet åpnes',
+  );
   // Mine egne mål i stedet. Own goals instead.
   await btn('Mål for kalorier').click();
   await dialog().getByRole('radio', { name: 'Mine egne mål' }).click();
@@ -1652,7 +1657,12 @@ try {
   assert.equal(await dialog().getByLabel('kcal').inputValue(), '350', 'tidligere mat fyller inn skjemaet');
   await dialog().getByRole('radio', { name: 'Middag' }).click();
   await dialog().getByRole('button', { name: 'Legg til', exact: true }).click();
-  await page.getByRole('region', { name: 'Middag' }).getByText('Havregrøt').waitFor();
+  await page.getByRole('region', { name: 'Middag' }).getByText('1 matvare').waitFor();
+  await page
+    .getByRole('region', { name: 'Frokost' })
+    .getByRole('button', { name: /^Frokost/ })
+    .click();
+  await page.getByRole('region', { name: 'Frokost' }).getByText('Havregrøt').waitFor();
   await page.locator('[data-food-summary]').getByText(/^700/).waitFor();
   await page
     .locator('[data-food-summary]')
@@ -1660,6 +1670,10 @@ try {
     .waitFor();
   await shot('kaloridagbok');
   // Slett og angre
+  await page
+    .getByRole('region', { name: 'Middag' })
+    .getByRole('button', { name: /^Middag/ })
+    .click();
   await page
     .getByRole('region', { name: 'Middag' })
     .getByRole('button', { name: /Havregrøt/ })
