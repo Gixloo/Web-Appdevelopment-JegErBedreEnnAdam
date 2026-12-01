@@ -168,7 +168,7 @@ export function SetRow({
     await updateSet(set.id, { reps: secs });
     await complete();
   };
-  const prevLabel = previous ? formatSetShort(previous, kind, unit) : '–';
+  const prevLabel = previous ? formatSetShort(previous, kind, unit) : '';
   const short = SET_TYPE_SHORT[set.set_type];
   const cols = kindColumns(kind, unit);
   const firstIsDistance = kind === 'cardio';
@@ -193,7 +193,7 @@ export function SetRow({
     kind === 'cardio' ? t('Distanse', 'Distance') : kind === 'weight' ? t('Vekt', 'Weight') : t('Ekstra vekt', 'Extra weight');
   return (
     <div
-      className={`rounded-xl transition-colors ${done ? 'bg-mark-soft/25' : current ? 'bg-raised/60 ring-1 ring-accent/50' : ''}`}
+      className={`rounded-xl transition-colors ${done ? 'bg-mark-soft/25' : current ? 'bg-raised/60' : ''}`}
       data-set-row
       data-done={done ? '1' : '0'}
       aria-current={current ? 'step' : undefined}
@@ -229,7 +229,7 @@ export function SetRow({
           done={done}
           value={firstValue}
           // Spøkelsestall: forrige gangs vekt i blyantgrått når feltet er tomt. Ghost value from last time.
-          placeholder={kind === 'weight' ? (previous?.weight ? num(toDisplay(previous.weight, unit), 2) : '0') : '–'}
+          placeholder={kind === 'weight' && previous?.weight ? num(toDisplay(previous.weight, unit), 2) : '–'}
           onCommit={(v) => void saveFirst(v)}
           onEnter={(v, el) => {
             if (v !== firstValue) void saveFirst(v);
@@ -241,17 +241,7 @@ export function SetRow({
           field="reps"
           done={done}
           value={timingFrom !== null ? Math.round((now - timingFrom) / 1000) : set.reps}
-          placeholder={
-            targetReps
-              ? `${t('mål', 'goal')} ${targetReps}`
-              : previous?.reps
-                ? String(previous.reps)
-                : kind === 'time'
-                  ? t('sek', 'sec')
-                  : kind === 'cardio'
-                    ? 'min'
-                    : '0'
-          }
+          placeholder={targetReps ? `${t('mål', 'goal')} ${targetReps}` : previous?.reps ? String(previous.reps) : '–'}
           onCommit={(v) => void updateSet(set.id, { reps: Math.round(v) })}
           onEnter={async (v, el) => {
             // Lagre først, så fullføre: rekkefølgen hindrer at fullføringen overskriver reps.
@@ -273,7 +263,7 @@ export function SetRow({
           }
           aria-pressed={done}
           // Et rundt «stempel»: tomt med blyantring, fylt i brukerens farge når settet er gjort. A round stamp.
-          // Trykkflaten er 44 px, men ringen er mindre og tynnere. 44 px tap target, a smaller, thinner ring.
+          // Bare en svak hake til settet er gjort; da fylles en sirkel. A faint tick until done, then a filled circle.
           className="group mx-auto grid size-11 place-items-center rounded-full"
           onClick={() => void onCheck()}
         >
@@ -283,7 +273,7 @@ export function SetRow({
                 ? 'animate-stamp bg-mark text-on-mark'
                 : timingFrom !== null
                   ? 'animate-pulse border-[1.5px] border-accent text-accent-strong'
-                  : 'border-[1.5px] border-line text-pencil group-active:bg-raised'
+                  : 'text-faint group-active:bg-raised'
             }`}
           >
             <Icon name={usesStopwatch ? 'stopwatch' : 'check'} size={16} strokeWidth={usesStopwatch ? 2 : 2.6} />

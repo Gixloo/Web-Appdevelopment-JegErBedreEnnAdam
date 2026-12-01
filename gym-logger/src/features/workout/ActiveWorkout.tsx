@@ -136,6 +136,7 @@ export function ActiveWorkout({ workout }: { workout: Workout }) {
         </Button>
       }
     >
+      {/* Fremdriftsstreken er også skillelinja over første øvelse. The progress line doubles as the first divider. */}
       {/* Én stille linje: tid, sett og volum, med en hårfin fremdriftsstrek. One quiet line plus a hairline progress. */}
       <p className="tabular text-sm text-pencil">
         {longAgo ? dateShort(workout.started_at) : duration(now - startMs)} · {doneSets.length}/{sets.length} sets ·{' '}
@@ -161,7 +162,7 @@ export function ActiveWorkout({ workout }: { workout: Workout }) {
           text={t('Legg til den første øvelsen for å begynne å logge.', 'Add your first exercise to start logging.')}
         />
       ) : (
-        <div className="flex flex-col gap-3">
+        <div className="flex flex-col gap-3 [&>*:first-child]:border-t-0 [&>*:first-child]:pt-0">
           {wes.map((we, i) => (
             <ExerciseCard
               key={we.id}

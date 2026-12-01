@@ -131,7 +131,7 @@ export function ExercisePicker({
     close();
   };
 
-  const row = (e: Exercise) => {
+  const row = (e: Exercise, inGroup = false) => {
     const on = selected.includes(e.id);
     const last = recentData?.last.get(e.id);
     return (
@@ -147,7 +147,9 @@ export function ExercisePicker({
             {/* Bare navnet: nivå- og 3D-merkene står på øvelsessiden. Just the name; level and 3D badges live on the exercise page. */}
             <span className={`block truncate font-medium ${on ? 'text-accent-strong' : ''}`}>{exerciseName(e)}</span>
             <span className="block truncate text-sm text-muted">
-              {MUSCLE_LABEL[e.muscle_group]} · {EQUIPMENT_LABEL[e.equipment]}
+              {/* Under en muskeloverskrift står bare utstyret. Under a muscle heading, only the equipment. */}
+              {inGroup && <span className="sr-only">{MUSCLE_LABEL[e.muscle_group]} · </span>}
+              {inGroup ? EQUIPMENT_LABEL[e.equipment] : `${MUSCLE_LABEL[e.muscle_group]} · ${EQUIPMENT_LABEL[e.equipment]}`}
               {e.custom ? ` · ${t('Egen', 'Custom')}` : ''}
               {isRanked(e.id) && <span className="sr-only"> · {t('teller i styrkenivået', 'counts towards your strength level')}</span>}
               {hasDemo(e) && <span className="sr-only"> · {t('har 3D-demo', 'has a 3D demo')}</span>}
@@ -159,11 +161,10 @@ export function ExercisePicker({
               ) : null}
             </span>
           </span>
-          {!single && (
-            <span
-              className={`grid size-6 shrink-0 place-items-center rounded-full border-[1.5px] transition ${on ? 'border-accent bg-accent text-on-accent' : 'border-line text-transparent'}`}
-            >
-              {on ? <span className="font-num text-xs font-bold">{selected.indexOf(e.id) + 1}</span> : <Icon name="check" size={14} />}
+          {/* Ingen tom rute på hver rad: bare valgte øvelser får et nummer. No empty box per row; only picked ones get a number. */}
+          {!single && on && (
+            <span className="font-num grid size-6 shrink-0 place-items-center rounded-full bg-accent text-xs font-bold text-on-accent">
+              {selected.indexOf(e.id) + 1}
             </span>
           )}
         </button>
@@ -172,14 +173,14 @@ export function ExercisePicker({
             icon="edit"
             label={`${t('Rediger', 'Edit')}: ${exerciseName(e)}`}
             onClick={() => setEditing(e)}
-            className="text-faint"
+            className="text-pencil [&_svg]:size-[18px]"
           />
         ) : (
           <IconButton
             icon="info"
             label={`${t('Slik gjør du', 'How to')}: ${exerciseName(e)}`}
             onClick={() => setInfo(e)}
-            className="text-faint"
+            className="text-pencil [&_svg]:size-[18px]"
           />
         )}
       </li>
@@ -278,19 +279,19 @@ export function ExercisePicker({
           {favList.length > 0 && (
             <>
               <Header>{`★ ${t('Favoritter', 'Favourites')}`}</Header>
-              <ul className="flex flex-col gap-0.5">{favList.map(row)}</ul>
+              <ul className="flex flex-col gap-0.5">{favList.map((e) => row(e))}</ul>
             </>
           )}
           {recent.length > 0 && (
             <>
               <Header>{t('Nylig brukt', 'Recently used')}</Header>
-              <ul className="flex flex-col gap-0.5">{recent.map(row)}</ul>
+              <ul className="flex flex-col gap-0.5">{recent.map((e) => row(e))}</ul>
             </>
           )}
           {sections.map((s) => (
             <div key={s.title}>
               <Header group={s.group}>{s.title}</Header>
-              <ul className="flex flex-col gap-0.5">{s.items.map(row)}</ul>
+              <ul className="flex flex-col gap-0.5">{s.items.map((e) => row(e, !!s.group))}</ul>
             </div>
           ))}
           {filtered.length === 0 && <p className="py-6 text-center text-muted">{t('Fant ingen øvelser.', 'No exercises found.')}</p>}
