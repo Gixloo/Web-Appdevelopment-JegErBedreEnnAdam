@@ -1908,12 +1908,11 @@ try {
   await btn('Legg til øvelse').click();
   await page.getByText('★ Favoritter').waitFor();
   await shot('velger-favoritter');
-  // Muskelflis åpner bare den gruppens øvelser; tilbake går til flisene
-  await btn(/^Bryst\s*\d+$/).click();
+  // Muskelfilteret viser bare den gruppens øvelser
+  await btn('Bryst', { exact: true }).click();
   await page.getByRole('checkbox', { name: /^Benkpress Bryst/ }).waitFor();
   await shot('velger-muskelgruppe');
-  await btn('Tilbake til muskelgrupper').click();
-  await btn(/^Rygg\s*\d+$/).waitFor();
+  await btn('Alle', { exact: true }).click();
 
   // Egen øvelse: lag, rediger og slett med angre
   await btn(/^Lag ny øvelse/).click();

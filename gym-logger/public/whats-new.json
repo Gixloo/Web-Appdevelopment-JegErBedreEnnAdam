@@ -17,8 +17,8 @@
     },
     {
       "icon": "search",
-      "nb": "Ny øvelsesvelger: nylig brukte øverst, så muskelgruppene som fliser. Trykk på en flis for å se bare de øvelsene, med utstyret i grått ved siden av",
-      "en": "A new exercise picker: recently used at the top, then muscle groups as tiles. Tap a tile to see just those exercises, with the equipment in grey alongside"
+      "nb": "Ryddigere øvelsesvelger: nylig brukt og hver muskelgruppe i hver sin boks, én linje per øvelse med utstyret eller forrige resultat i grått",
+      "en": "A tidier exercise picker: recently used and each muscle group in its own box, one line per exercise with the equipment or last result in grey"
     },
     {
       "icon": "play",

@@ -51,7 +51,7 @@ function useRecent() {
 
 /**
  * Velg én eller flere øvelser. Uten søk vises favoritter, nylig brukte og så alle øvelser
- * som muskelfliser; en flis åpner øvelsene for den muskelgruppen. «i» vises på valgte øvelser.
+ * gruppert på muskelgruppe, hver gruppe i sin boks. «i» vises på valgte øvelser.
  */
 export function ExercisePicker({
   open,
@@ -74,34 +74,41 @@ export function ExercisePicker({
   const [query, setQuery] = useState('');
   const [group, setGroup] = useState<MuscleGroup | null>(null);
   const [equipment, setEquipment] = useState<Equipment | null>(null);
-  const [showEquipment, setShowEquipment] = useState(false);
   const [creating, setCreating] = useState(false);
   const [selected, setSelected] = useState<string[]>([]);
   const [info, setInfo] = useState<Exercise | null>(null);
   const [editing, setEditing] = useState<Exercise | null>(null);
 
   const byId = useMemo(() => new Map(exercises.map((e) => [e.id, e])), [exercises]);
-  const searching = !!query.trim();
   const byName = (a: Exercise, b: Exercise) => exerciseName(a).localeCompare(exerciseName(b), 'nb');
-  const withEquipment = useMemo(() => exercises.filter((e) => !equipment || e.equipment === equipment), [exercises, equipment]);
-  // Tre visninger: søk, én muskelgruppe, eller start (nylig brukt + muskelfliser). Three views: search, one group, start.
-  const results = useMemo(
-    () => (searching ? withEquipment.filter((e) => searchNames(e).some((n) => matchesSearch(n, query))).sort(byName) : []),
-    [withEquipment, query, searching],
+  const filtered = useMemo(
+    () =>
+      exercises
+        .filter(
+          (e) =>
+            (!group || e.muscle_group === group) &&
+            (!equipment || e.equipment === equipment) &&
+            searchNames(e).some((n) => matchesSearch(n, query)),
+        )
+        .sort(byName),
+    [exercises, query, group, equipment],
   );
-  const groupItems = group ? withEquipment.filter((e) => e.muscle_group === group).sort(byName) : [];
-  const counts = new Map(MUSCLE_GROUPS.map((g) => [g, withEquipment.filter((e) => e.muscle_group === g).length]));
-  const favList = favorites.map((id) => byId.get(id)).filter(Boolean) as Exercise[];
-  const recent = ((recentData?.recent ?? []).map((id) => byId.get(id)).filter((e) => e && !favorites.includes(e.id)) as Exercise[]).slice(
-    0,
-    5,
-  );
+  const browsing = !query.trim() && !group && !equipment;
+  const favList = browsing ? (favorites.map((id) => byId.get(id)).filter(Boolean) as Exercise[]) : [];
+  const recent = browsing
+    ? ((recentData?.recent ?? []).map((id) => byId.get(id)).filter((e) => e && !favorites.includes(e.id)) as Exercise[])
+    : [];
+  // Samme gruppering som før (nylig brukt, så hver muskelgruppe), hver i sin boks. Same grouping, each in a box.
+  const sections = browsing
+    ? MUSCLE_GROUPS.map((g) => ({ title: MUSCLE_LABEL[g], items: filtered.filter((e) => e.muscle_group === g) })).filter(
+        (x) => x.items.length,
+      )
+    : [{ title: `${filtered.length} ${t('treff', 'results')}`, items: filtered }];
 
   const reset = () => {
     setQuery('');
     setGroup(null);
     setEquipment(null);
-    setShowEquipment(false);
     setCreating(false);
     setSelected([]);
   };
@@ -206,100 +213,58 @@ export function ExercisePicker({
               <Icon name="search" size={18} className="absolute top-1/2 left-3 -translate-y-1/2 text-faint" />
               <input
                 id="exercise-search"
-                className={`${inputClass} pr-12 pl-10`}
+                className={`${inputClass} pl-10`}
                 placeholder={t('Søk blant øvelser', 'Search exercises')}
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 type="search"
                 autoComplete="off"
               />
-              <button
-                type="button"
-                aria-pressed={showEquipment || !!equipment}
-                aria-label={t('Filtrer på utstyr', 'Filter by equipment')}
-                onClick={() => setShowEquipment(!showEquipment)}
-                className={`absolute top-1/2 right-1 grid size-9 -translate-y-1/2 place-items-center rounded-lg ${
-                  showEquipment || equipment ? 'text-accent' : 'text-faint'
-                }`}
-              >
-                <Icon name="sliders" size={18} />
-              </button>
             </label>
-            {(showEquipment || equipment) && (
-              <div className="-mx-4 mt-2 flex gap-2 overflow-x-auto px-4 pb-1" aria-label={t('Utstyr', 'Equipment')}>
-                {EQUIPMENT.map((q) => (
-                  <button
-                    key={q}
-                    type="button"
-                    aria-pressed={equipment === q}
-                    onClick={() => setEquipment(equipment === q ? null : q)}
-                    className={`min-h-8 shrink-0 rounded-lg px-2.5 text-xs font-medium ${equipment === q ? 'bg-ink text-black' : 'bg-raised text-muted'}`}
-                  >
-                    {EQUIPMENT_LABEL[q]}
-                  </button>
-                ))}
-              </div>
-            )}
-            {!searching && group && (
-              <button
-                type="button"
-                onClick={() => setGroup(null)}
-                className="mt-2 flex min-h-10 items-center gap-1 text-[15px] font-semibold"
-                aria-label={t('Tilbake til muskelgrupper', 'Back to muscle groups')}
-              >
-                <Icon name="back" size={18} className="text-muted" />
-                {MUSCLE_LABEL[group]}
-              </button>
-            )}
+            <div className="-mx-4 mt-2 flex gap-2 overflow-x-auto px-4 pb-1" aria-label={t('Muskelgruppe', 'Muscle group')}>
+              <Chip active={!group} onClick={() => setGroup(null)}>
+                {t('Alle', 'All')}
+              </Chip>
+              {MUSCLE_GROUPS.map((g) => (
+                <Chip key={g} active={group === g} onClick={() => setGroup(group === g ? null : g)}>
+                  {MUSCLE_LABEL[g]}
+                </Chip>
+              ))}
+            </div>
+            <div className="-mx-4 mt-1.5 flex gap-2 overflow-x-auto px-4 pb-1" aria-label={t('Utstyr', 'Equipment')}>
+              {EQUIPMENT.map((q) => (
+                <button
+                  key={q}
+                  type="button"
+                  aria-pressed={equipment === q}
+                  onClick={() => setEquipment(equipment === q ? null : q)}
+                  className={`min-h-8 shrink-0 rounded-lg px-2.5 text-xs font-medium ${equipment === q ? 'bg-ink text-black' : 'bg-raised text-muted'}`}
+                >
+                  {EQUIPMENT_LABEL[q]}
+                </button>
+              ))}
+            </div>
           </div>
 
-          {searching ? (
+          {favList.length > 0 && (
             <>
-              <Header>{`${results.length} ${t('treff', 'results')}`}</Header>
-              {results.length > 0 ? (
-                list(results)
-              ) : (
-                <p className="py-6 text-center text-muted">{t('Fant ingen øvelser.', 'No exercises found.')}</p>
-              )}
-            </>
-          ) : group ? (
-            <div className="pt-2">
-              {groupItems.length > 0 ? (
-                list(groupItems)
-              ) : (
-                <p className="py-6 text-center text-muted">{t('Fant ingen øvelser.', 'No exercises found.')}</p>
-              )}
-            </div>
-          ) : (
-            <>
-              {favList.length > 0 && (
-                <>
-                  <Header>{`★ ${t('Favoritter', 'Favourites')}`}</Header>
-                  {list(favList, true)}
-                </>
-              )}
-              {recent.length > 0 && (
-                <>
-                  <Header>{t('Nylig brukt', 'Recently used')}</Header>
-                  {list(recent, true)}
-                </>
-              )}
-              <Header>{t('Muskelgrupper', 'Muscle groups')}</Header>
-              <div className="grid grid-cols-2 gap-2">
-                {MUSCLE_GROUPS.filter((g) => counts.get(g)).map((g) => (
-                  <button
-                    key={g}
-                    type="button"
-                    onClick={() => setGroup(g)}
-                    className="flex min-h-14 items-center justify-between gap-2 rounded-xl bg-raised px-3.5 text-left active:bg-line"
-                  >
-                    <span className="truncate text-[15px] font-medium">{MUSCLE_LABEL[g]}</span>
-                    <span className="font-num shrink-0 text-xs text-pencil">{counts.get(g)}</span>
-                  </button>
-                ))}
-              </div>
+              <Header>{`★ ${t('Favoritter', 'Favourites')}`}</Header>
+              {list(favList, true)}
             </>
           )}
+          {recent.length > 0 && (
+            <>
+              <Header>{t('Nylig brukt', 'Recently used')}</Header>
+              {list(recent, true)}
+            </>
+          )}
+          {sections.map((x) => (
+            <div key={x.title}>
+              <Header>{x.title}</Header>
+              {list(x.items, !browsing)}
+            </div>
+          ))}
+          {filtered.length === 0 && <p className="py-6 text-center text-muted">{t('Fant ingen øvelser.', 'No exercises found.')}</p>}
           <Button variant="ghost" icon="plus" full className="mt-4" onClick={() => setCreating(true)}>
             {t('Lag ny øvelse', 'Create new exercise')}
             {query.trim() ? ` «${query.trim()}»` : ''}
