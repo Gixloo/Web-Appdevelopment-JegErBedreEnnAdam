@@ -33,6 +33,16 @@
   ],
   "history": [
     {
+      "version": "2.1.1",
+      "items": [
+        {
+          "icon": "check",
+          "nb": "Fikset: på iPhone kunne appen vise en feilmelding eller slutte å synke etter at den hadde ligget i bakgrunnen. Nå kobler den seg til igjen av seg selv",
+          "en": "Fixed: on iPhone the app could show an error or stop syncing after being in the background. It now reconnects by itself"
+        }
+      ]
+    },
+    {
       "version": "2.1.0",
       "items": [
         {
