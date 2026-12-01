@@ -220,10 +220,10 @@ try {
   await levelUp().getByRole('button', { name: 'Se styrkenivå' }).waitFor();
   await levelUp().getByRole('button', { name: 'Fortsett' }).click();
   await levelUp().waitFor({ state: 'detached' });
-  // 3D-knappen på Knebøy-kortet åpner demoen direkte
-  // 3D-demoen ligger under ··· (roligere øvelseshode)
+  // 3D-demoen ligger i «Slik gjør du» under ··· (roligere meny)
   await btn('Valg for øvelse').first().click();
-  await btn('3D-demo av Knebøy').click();
+  await btn('Slik gjør du').click();
+  await btn('Vis 3D-demo av Knebøy').click();
   await dialog().locator('[data-demo3d="kneboy"] canvas').waitFor();
   await dialog().getByRole('button', { name: 'Lukk' }).last().click();
   await dialog().waitFor({ state: 'detached' });
@@ -1340,13 +1340,13 @@ try {
   await page.reload();
   await page.getByRole('navigation').first().waitFor();
   await page.waitForTimeout(800);
-  assert.equal(await page.getByRole('dialog').getByRole('heading', { name: 'RepGrade 2.1' }).count(), 0, 'ingen nyheter på ny telefon');
-  // Oppdatert fra 1.3.0: nyhetene for versjonene siden (opptil 3) vises, gruppert per versjon, med 2.0 som overskrift
+  assert.equal(await page.getByRole('dialog').getByRole('heading', { name: 'RepGrade 2.2' }).count(), 0, 'ingen nyheter på ny telefon');
+  // Oppdatert fra 1.3.0: nyhetene for versjonene siden (opptil 3) vises, gruppert per versjon, med 2.2 som overskrift
   await page.evaluate(() => localStorage.setItem('repgrade-seen-version', '1.3.0'));
   await page.reload();
-  await page.getByRole('dialog').getByRole('heading', { name: 'RepGrade 2.1' }).waitFor();
+  await page.getByRole('dialog').getByRole('heading', { name: 'RepGrade 2.2' }).waitFor();
   await page.getByText('Versjon 2.0.0').waitFor();
-  await page.getByText('Versjon 1.4.0').waitFor();
+  await page.getByText('Versjon 2.1.0').waitFor();
   await page
     .getByRole('dialog')
     .getByText(/RepGrade Coach/)
@@ -1357,7 +1357,7 @@ try {
   await page.reload();
   await page.getByRole('navigation').first().waitFor();
   await page.waitForTimeout(800);
-  assert.equal(await page.getByRole('dialog').getByRole('heading', { name: 'RepGrade 2.1' }).count(), 0, 'nyhetene vises bare én gang');
+  assert.equal(await page.getByRole('dialog').getByRole('heading', { name: 'RepGrade 2.2' }).count(), 0, 'nyhetene vises bare én gang');
 
   // 7. Fremgang og øvelse
   await page.getByRole('navigation').getByRole('link', { name: 'Fremgang' }).click();

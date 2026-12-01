@@ -58,9 +58,9 @@ function NumField({
       data-field={field}
       inputMode={decimal ? 'decimal' : 'numeric'}
       enterKeyHint={field === 'weight' ? 'next' : 'done'}
-      // Dagbokfelt: en strek under tallet i stedet for en boks. Ledger field: an underline instead of a box.
-      className={`font-num h-11 w-full min-w-0 rounded-none border-0 border-b-2 bg-transparent text-center text-xl font-bold outline-none transition-colors placeholder:text-sm placeholder:font-medium placeholder:text-pencil focus:border-accent ${
-        done ? 'border-mark/60 text-mark-strong' : 'border-line'
+      // Bare tallet, ingen strek eller boks; feltet får en svak flate når du skriver. Just the number; a soft fill while typing.
+      className={`font-num h-11 w-full min-w-0 rounded-lg border-0 bg-transparent text-center text-lg font-semibold outline-none transition-colors placeholder:text-sm placeholder:font-medium placeholder:text-pencil focus:bg-raised ${
+        done ? 'text-mark-strong' : ''
       }`}
       value={text}
       placeholder={placeholder}
@@ -273,16 +273,21 @@ export function SetRow({
           }
           aria-pressed={done}
           // Et rundt «stempel»: tomt med blyantring, fylt i brukerens farge når settet er gjort. A round stamp.
-          className={`mx-auto grid size-11 place-items-center rounded-full transition ${
-            done
-              ? 'animate-stamp bg-mark text-on-mark'
-              : timingFrom !== null
-                ? 'animate-pulse border-2 border-accent text-accent-strong'
-                : 'border-2 border-line text-faint active:bg-raised'
-          }`}
+          // Trykkflaten er 44 px, men ringen er mindre og tynnere. 44 px tap target, a smaller, thinner ring.
+          className="group mx-auto grid size-11 place-items-center rounded-full"
           onClick={() => void onCheck()}
         >
-          <Icon name={usesStopwatch ? 'stopwatch' : 'check'} strokeWidth={usesStopwatch ? 2.2 : 3} />
+          <span
+            className={`grid size-8 place-items-center rounded-full transition ${
+              done
+                ? 'animate-stamp bg-mark text-on-mark'
+                : timingFrom !== null
+                  ? 'animate-pulse border-[1.5px] border-accent text-accent-strong'
+                  : 'border-[1.5px] border-line text-pencil group-active:bg-raised'
+            }`}
+          >
+            <Icon name={usesStopwatch ? 'stopwatch' : 'check'} size={16} strokeWidth={usesStopwatch ? 2 : 2.6} />
+          </span>
         </button>
       </div>
       {prs && prs.length > 0 && (

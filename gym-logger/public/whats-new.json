@@ -1,37 +1,62 @@
 {
-  "version": "2.1.0",
+  "version": "2.2.0",
   "headline": {
-    "nb": "RepGrade 2.1",
-    "en": "RepGrade 2.1"
+    "nb": "RepGrade 2.2",
+    "en": "RepGrade 2.2"
   },
   "items": [
     {
-      "icon": "scan",
-      "nb": "Strekkodeskanner: trykk på skanneknappen ved matsøket og hold kameraet mot strekkoden, så finner appen varen og næringsinnholdet. Bildet blir på telefonen",
-      "en": "Barcode scanner: tap the scan button next to food search and point your camera at the barcode, and the app finds the product and its nutrition. The image stays on your phone"
+      "icon": "check",
+      "nb": "Roligere økt: tallene står uten streker under, avhukingen er mindre, og «Ferdig»-linja nederst tar mindre plass",
+      "en": "A calmer workout: numbers without underlines, smaller check marks, and a slimmer “Done” bar at the bottom"
     },
     {
-      "icon": "list",
-      "nb": "RepGrade Coach har fått egen side: se hele planen, endre rekkefølgen på dagene, velg neste økt eller start en hvilken som helst dag",
-      "en": "RepGrade Coach has its own page: see the whole plan, reorder the days, pick the next workout or start any day"
+      "icon": "more",
+      "nb": "Menyene er enkle lister uten bokser, og «Fjern» står for seg nederst. 3D-demoen finner du under «Slik gjør du»",
+      "en": "Menus are simple lists without boxes, with “Remove” set apart at the bottom. The 3D demo is under “How to”"
     },
     {
-      "icon": "users",
-      "nb": "Ryddigere feed: én linje per øvelse, alle sett ved trykk, og én «Reager»-knapp",
-      "en": "A calmer feed: one line per exercise, all sets on tap, and a single “React” button"
+      "icon": "search",
+      "nb": "Ryddigere øvelsesvelger: bare navnet på hver øvelse, utstyrsfilteret bak filterknappen i søkefeltet, og «Legg til»-knappen dukker opp først når du har valgt noe",
+      "en": "A tidier exercise picker: just the name on each exercise, the equipment filter behind the filter button in the search field, and the “Add” button only appears once you have picked something"
     },
     {
-      "icon": "chart",
-      "nb": "Fremgang har faner: Oversikt, Hovedløft og Alle øvelser",
-      "en": "Progress has tabs: Overview, Main lifts and All exercises"
-    },
-    {
-      "icon": "trophy",
-      "nb": "Enklere styrkenivå-side, og «Gjenta en tidligere økt» under Start",
-      "en": "A simpler strength level page, and “Repeat an earlier workout” under Start"
+      "icon": "play",
+      "nb": "Enklere Start-ark med færre forklaringstekster",
+      "en": "A simpler Start sheet with less explanatory text"
     }
   ],
   "history": [
+    {
+      "version": "2.1.0",
+      "items": [
+        {
+          "icon": "scan",
+          "nb": "Strekkodeskanner: trykk på skanneknappen ved matsøket og hold kameraet mot strekkoden, så finner appen varen og næringsinnholdet. Bildet blir på telefonen",
+          "en": "Barcode scanner: tap the scan button next to food search and point your camera at the barcode, and the app finds the product and its nutrition. The image stays on your phone"
+        },
+        {
+          "icon": "list",
+          "nb": "RepGrade Coach har fått egen side: se hele planen, endre rekkefølgen på dagene, velg neste økt eller start en hvilken som helst dag",
+          "en": "RepGrade Coach has its own page: see the whole plan, reorder the days, pick the next workout or start any day"
+        },
+        {
+          "icon": "users",
+          "nb": "Ryddigere feed: én linje per øvelse, alle sett ved trykk, og én «Reager»-knapp",
+          "en": "A calmer feed: one line per exercise, all sets on tap, and a single “React” button"
+        },
+        {
+          "icon": "chart",
+          "nb": "Fremgang har faner: Oversikt, Hovedløft og Alle øvelser",
+          "en": "Progress has tabs: Overview, Main lifts and All exercises"
+        },
+        {
+          "icon": "trophy",
+          "nb": "Enklere styrkenivå-side, og «Gjenta en tidligere økt» under Start",
+          "en": "A simpler strength level page, and “Repeat an earlier workout” under Start"
+        }
+      ]
+    },
     {
       "version": "2.0.0",
       "items": [

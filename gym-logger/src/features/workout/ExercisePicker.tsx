@@ -16,7 +16,6 @@ import {
   type WorkoutSet,
 } from '../../db/types';
 import { Button, Chip, IconButton, Sheet, inputClass } from '../../components/ui';
-import { MuscleDot } from '../../components/MuscleTag';
 import { Icon } from '../../components/Icon';
 import { ExerciseInfoSheet } from '../exercise/ExerciseInfoSheet';
 import { EditExerciseSheet } from '../exercise/EditExerciseSheet';
@@ -24,8 +23,7 @@ import { matchesSearch } from '../../lib/search';
 import { useSetting } from '../../lib/settings';
 import { formatSetShort, registerKinds } from '../../lib/kinds';
 import { exerciseName, searchNames } from '../../lib/exerciseName';
-import { Demo3DBadge, hasDemo } from '../exercise/demo3d';
-import { RankedBadge } from '../level/RankedBadge';
+import { hasDemo } from '../exercise/demo3d';
 import { isRanked } from '../../lib/strength';
 import { t } from '../../i18n';
 
@@ -77,6 +75,7 @@ export function ExercisePicker({
   const [query, setQuery] = useState('');
   const [group, setGroup] = useState<MuscleGroup | null>(null);
   const [equipment, setEquipment] = useState<Equipment | null>(null);
+  const [showEquipment, setShowEquipment] = useState(false);
   const [creating, setCreating] = useState(false);
   const [selected, setSelected] = useState<string[]>([]);
   const [info, setInfo] = useState<Exercise | null>(null);
@@ -110,6 +109,7 @@ export function ExercisePicker({
     setQuery('');
     setGroup(null);
     setEquipment(null);
+    setShowEquipment(false);
     setCreating(false);
     setSelected([]);
   };
@@ -140,20 +140,17 @@ export function ExercisePicker({
           type="button"
           role={single ? undefined : 'checkbox'}
           aria-checked={single ? undefined : on}
-          className={`flex min-h-14 min-w-0 flex-1 items-center gap-3 rounded-xl px-2 text-left transition-colors ${on ? 'bg-accent-soft/30' : 'active:bg-raised'}`}
+          className={`flex min-h-13 min-w-0 flex-1 items-center gap-3 rounded-xl px-1 text-left transition-colors ${on ? 'bg-accent-soft/30' : 'active:bg-raised'}`}
           onClick={() => toggle(e.id)}
         >
-          <MuscleDot group={e.muscle_group} size={10} />
           <span className="min-w-0 flex-1">
-            <span className={`flex items-center gap-1.5 font-medium ${on ? 'text-accent-strong' : ''}`}>
-              <span className="truncate">{exerciseName(e)}</span>
-              <RankedBadge exerciseId={e.id} />
-              {hasDemo(e) && <Demo3DBadge className="shrink-0" />}
-            </span>
+            {/* Bare navnet: nivå- og 3D-merkene står på øvelsessiden. Just the name; level and 3D badges live on the exercise page. */}
+            <span className={`block truncate font-medium ${on ? 'text-accent-strong' : ''}`}>{exerciseName(e)}</span>
             <span className="block truncate text-sm text-muted">
               {MUSCLE_LABEL[e.muscle_group]} · {EQUIPMENT_LABEL[e.equipment]}
               {e.custom ? ` · ${t('Egen', 'Custom')}` : ''}
               {isRanked(e.id) && <span className="sr-only"> · {t('teller i styrkenivået', 'counts towards your strength level')}</span>}
+              {hasDemo(e) && <span className="sr-only"> · {t('har 3D-demo', 'has a 3D demo')}</span>}
               {last ? (
                 <span className="font-num text-faint">
                   {' '}
@@ -164,7 +161,7 @@ export function ExercisePicker({
           </span>
           {!single && (
             <span
-              className={`grid size-7 shrink-0 place-items-center rounded-lg border-2 transition ${on ? 'border-accent bg-accent text-on-accent' : 'border-line text-transparent'}`}
+              className={`grid size-6 shrink-0 place-items-center rounded-full border-[1.5px] transition ${on ? 'border-accent bg-accent text-on-accent' : 'border-line text-transparent'}`}
             >
               {on ? <span className="font-num text-xs font-bold">{selected.indexOf(e.id) + 1}</span> : <Icon name="check" size={14} />}
             </span>
@@ -190,8 +187,10 @@ export function ExercisePicker({
   };
 
   const Header = ({ children, group: g }: { children: string; group?: MuscleGroup | null }) => (
-    <h3 className="sticky top-[7.75rem] z-[5] -mx-4 flex items-center gap-2 bg-surface px-4 pt-4 pb-1.5 text-sm font-semibold text-muted">
-      {g && <MuscleDot group={g} />}
+    <h3
+      className={`sticky ${showEquipment ? 'top-[7.75rem]' : 'top-[5.5rem]'} z-[5] -mx-4 bg-surface px-4 pt-4 pb-1.5 text-xs font-semibold tracking-[0.08em] text-faint uppercase`}
+      data-group={g ?? undefined}
+    >
       {children}
     </h3>
   );
@@ -230,13 +229,24 @@ export function ExercisePicker({
               <Icon name="search" size={18} className="absolute top-1/2 left-3 -translate-y-1/2 text-faint" />
               <input
                 id="exercise-search"
-                className={`${inputClass} pl-10`}
+                className={`${inputClass} pr-12 pl-10`}
                 placeholder={t('Søk blant øvelser', 'Search exercises')}
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 type="search"
                 autoComplete="off"
               />
+              <button
+                type="button"
+                aria-pressed={showEquipment || !!equipment}
+                aria-label={t('Filtrer på utstyr', 'Filter by equipment')}
+                onClick={() => setShowEquipment(!showEquipment)}
+                className={`absolute top-1/2 right-1 grid size-9 -translate-y-1/2 place-items-center rounded-lg ${
+                  showEquipment || equipment ? 'text-accent' : 'text-faint'
+                }`}
+              >
+                <Icon name="sliders" size={18} />
+              </button>
             </label>
             <div className="-mx-4 mt-2 flex gap-2 overflow-x-auto px-4 pb-1" aria-label={t('Muskelgruppe', 'Muscle group')}>
               <Chip active={!group} onClick={() => setGroup(null)}>
@@ -244,26 +254,25 @@ export function ExercisePicker({
               </Chip>
               {MUSCLE_GROUPS.map((g) => (
                 <Chip key={g} active={group === g} onClick={() => setGroup(group === g ? null : g)}>
-                  <span className="inline-flex items-center gap-1.5">
-                    <MuscleDot group={g} size={6} />
-                    {MUSCLE_LABEL[g]}
-                  </span>
+                  {MUSCLE_LABEL[g]}
                 </Chip>
               ))}
             </div>
-            <div className="-mx-4 mt-1.5 flex gap-2 overflow-x-auto px-4 pb-1" aria-label={t('Utstyr', 'Equipment')}>
-              {EQUIPMENT.map((q) => (
-                <button
-                  key={q}
-                  type="button"
-                  aria-pressed={equipment === q}
-                  onClick={() => setEquipment(equipment === q ? null : q)}
-                  className={`min-h-8 shrink-0 rounded-lg px-2.5 text-xs font-medium ${equipment === q ? 'bg-ink text-black' : 'bg-raised text-muted'}`}
-                >
-                  {EQUIPMENT_LABEL[q]}
-                </button>
-              ))}
-            </div>
+            {(showEquipment || equipment) && (
+              <div className="-mx-4 mt-1.5 flex gap-2 overflow-x-auto px-4 pb-1" aria-label={t('Utstyr', 'Equipment')}>
+                {EQUIPMENT.map((q) => (
+                  <button
+                    key={q}
+                    type="button"
+                    aria-pressed={equipment === q}
+                    onClick={() => setEquipment(equipment === q ? null : q)}
+                    className={`min-h-8 shrink-0 rounded-lg px-2.5 text-xs font-medium ${equipment === q ? 'bg-ink text-black' : 'bg-raised text-muted'}`}
+                  >
+                    {EQUIPMENT_LABEL[q]}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
 
           {favList.length > 0 && (
@@ -285,15 +294,16 @@ export function ExercisePicker({
             </div>
           ))}
           {filtered.length === 0 && <p className="py-6 text-center text-muted">{t('Fant ingen øvelser.', 'No exercises found.')}</p>}
-          <Button variant="secondary" icon="plus" full className="mt-4" onClick={() => setCreating(true)}>
+          <Button variant="ghost" icon="plus" full className="mt-4" onClick={() => setCreating(true)}>
             {t('Lag ny øvelse', 'Create new exercise')}
             {query.trim() ? ` «${query.trim()}»` : ''}
           </Button>
 
-          {!single && (
+          {/* Knappen vises først når noe er valgt, så den ikke dekker lista. Shown only once something is picked. */}
+          {!single && selected.length > 0 && (
             <div className="sticky bottom-0 z-20 -mx-4 mt-4 bg-gradient-to-t from-surface via-surface to-transparent px-4 pt-4">
-              <Button full className="min-h-14 text-lg" disabled={!selected.length} onClick={confirm}>
-                {selected.length ? `${t('Legg til', 'Add')} (${selected.length})` : t('Velg øvelser', 'Choose exercises')}
+              <Button full className="min-h-13 text-lg" onClick={confirm}>
+                {`${t('Legg til', 'Add')} (${selected.length})`}
               </Button>
             </div>
           )}

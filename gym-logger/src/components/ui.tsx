@@ -189,15 +189,30 @@ export function Sheet({
   );
 }
 
-/** Liste med valg i et ark (brukes som meny). */
+/**
+ * Liste med valg i et ark (brukes som meny). Rene rader uten bokser; farlige valg står for seg nederst.
+ * Menu in a sheet: plain rows without boxes; destructive actions sit apart at the bottom.
+ */
 export function ActionList({ actions }: { actions: { label: string; icon?: IconName; danger?: boolean; onClick: () => void }[] }) {
+  const row = (a: (typeof actions)[number]) => (
+    <button
+      key={a.label}
+      type="button"
+      onClick={a.onClick}
+      className={`flex min-h-12 w-full items-center gap-3.5 rounded-lg px-1 text-left text-base active:bg-raised ${
+        a.danger ? 'text-danger' : 'text-ink'
+      }`}
+    >
+      {a.icon && <Icon name={a.icon} size={20} className={a.danger ? '' : 'text-muted'} />}
+      <span className="min-w-0 flex-1 truncate">{a.label}</span>
+    </button>
+  );
+  const normal = actions.filter((a) => !a.danger);
+  const danger = actions.filter((a) => a.danger);
   return (
-    <div className="flex flex-col gap-2">
-      {actions.map((a) => (
-        <Button key={a.label} variant={a.danger ? 'danger' : 'secondary'} icon={a.icon} full onClick={a.onClick} className="justify-start">
-          {a.label}
-        </Button>
-      ))}
+    <div className="flex flex-col">
+      {normal.map(row)}
+      {danger.length > 0 && <div className={normal.length ? 'mt-2 border-t border-line pt-2' : ''}>{danger.map(row)}</div>}
     </div>
   );
 }

@@ -36,7 +36,6 @@ import { Icon } from '../../components/Icon';
 import { SET_GRID, SetRow } from './SetRow';
 import { ExercisePicker } from './ExercisePicker';
 import { ExerciseInfoSheet } from '../exercise/ExerciseInfoSheet';
-import { hasDemo } from '../exercise/demo3d';
 import { startRest } from './restTimer';
 import { duration, fromDisplay, num, toDisplay } from '../../lib/format';
 import { setSetting, useSetting } from '../../lib/settings';
@@ -84,7 +83,6 @@ export function ExerciseCard({
   const [notes, setNotes] = useState(we.notes);
   const notesSave = useAutosave(600);
   const [info, setInfo] = useState(false);
-  const [demo, setDemo] = useState(false);
   const navigate = useNavigate();
   const [swapping, setSwapping] = useState(false);
 
@@ -294,9 +292,14 @@ export function ExerciseCard({
           );
         })}
       </div>
-      <Button variant="ghost" icon="plus" full className="mt-1" onClick={() => void addSet(we)}>
+      <button
+        type="button"
+        onClick={() => void addSet(we)}
+        className="mt-1 flex min-h-10 w-full items-center justify-center gap-1.5 rounded-lg text-sm font-medium text-muted active:bg-raised"
+      >
+        <Icon name="plus" size={16} />
         {t('Legg til set', 'Add set')}
-      </Button>
+      </button>
 
       <Sheet open={menu} onClose={() => setMenu(false)} title={exerciseName(exercise)}>
         <ActionList
@@ -310,25 +313,11 @@ export function ExerciseCard({
                   },
                 ]
               : []),
-            ...(exercise && hasDemo(exercise)
-              ? [
-                  {
-                    label: t(`3D-demo av ${exerciseName(exercise)}`, `3D demo of ${exerciseName(exercise)}`),
-                    icon: 'play' as const,
-                    onClick: () => {
-                      setMenu(false);
-                      setDemo(true);
-                      setInfo(true);
-                    },
-                  },
-                ]
-              : []),
             {
               label: t('Slik gjør du', 'How to'),
               icon: 'book',
               onClick: () => {
                 setMenu(false);
-                setDemo(false);
                 setInfo(true);
               },
             },
@@ -474,7 +463,7 @@ export function ExerciseCard({
       </Sheet>
 
       <SetEditor set={editing} unit={unit} kind={kind} hand={hand} onClose={() => setEditing(null)} />
-      {info && exercise && <ExerciseInfoSheet exercise={exercise} demo={demo} onClose={() => setInfo(false)} />}
+      {info && exercise && <ExerciseInfoSheet exercise={exercise} onClose={() => setInfo(false)} />}
       <ExercisePicker
         open={swapping}
         single

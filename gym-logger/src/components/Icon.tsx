@@ -45,6 +45,7 @@ const PATHS = {
   swap: 'M7 4l-4 4 4 4M3 8h14M17 20l4-4-4-4M21 16H7',
   stopwatch: 'M12 22a8 8 0 1 0 0-16 8 8 0 0 0 0 16M12 10v4M9 2h6M19 6l1.5-1.5',
   book: 'M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5M4 19a2 2 0 0 1 2-2h13',
+  sliders: 'M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4',
 } as const;
 
 export type IconName = keyof typeof PATHS;
