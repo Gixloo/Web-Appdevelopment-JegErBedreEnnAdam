@@ -190,6 +190,33 @@ export function ActiveWorkout({ workout }: { workout: Workout }) {
           </button>
         )}
       </div>
+      {/* Avbryt økta rett fra skjermen (før lå det bare i Avslutt-arket). Kan angres. Cancel the workout; can be undone. */}
+      <div className="mt-6 flex justify-center">
+        <button
+          type="button"
+          className="min-h-11 px-3 text-sm font-medium text-danger"
+          onClick={async () => {
+            if (
+              doneSets.length > 0 &&
+              !(await askConfirm(
+                t(
+                  `Du har fullført ${plural(doneSets.length, 'set', 'sets')}. Økta forkastes, men du kan angre rett etterpå.`,
+                  `You have completed ${plural(doneSets.length, 'set', 'sets')}. The workout is discarded, but you can undo right after.`,
+                ),
+                {
+                  title: t('Avbryte økta?', 'Cancel workout?'),
+                  confirmLabel: t('Avbryt økt', 'Cancel workout'),
+                  cancelLabel: t('Fortsett økta', 'Keep going'),
+                },
+              ))
+            )
+              return;
+            await discard();
+          }}
+        >
+          {t('Avbryt økt', 'Cancel workout')}
+        </button>
+      </div>
 
       <ReorderSheet open={reordering} onClose={() => setReordering(false)} workoutId={workout.id} wes={wes} exMap={exMap} />
 

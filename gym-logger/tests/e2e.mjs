@@ -1594,9 +1594,10 @@ try {
   await dialog().getByRole('button', { name: 'Lagre' }).click();
   await btn('Benkevinkel 25 grader, endre').waitFor();
   await shot('benkevinkel-og-rutinenotat');
-  await btn('Avslutt').click();
-  await btn('Forkast økt').click();
+  // «Avbryt økt» nederst forkaster økta (ingen sett gjort: uten spørsmål), og kan angres
+  await btn('Avbryt økt', { exact: true }).click();
   await page.getByRole('heading', { name: 'Dine rutiner' }).waitFor();
+  await page.getByText('Økta er forkastet').waitFor();
   // Nytt domene: «Vi er live på repgrade.app» én gang; gammel github.io-adresse: «Vi har flyttet» med backup (lokal konto)
   await page.evaluate(() => localStorage.setItem('repgrade-test-host', 'repgrade.app'));
   await page.reload();

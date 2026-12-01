@@ -29,6 +29,11 @@
       "icon": "search",
       "nb": "Ryddigere øvelsesvelger: nylig brukt og hver muskelgruppe i hver sin boks, én linje per øvelse med utstyret eller forrige resultat i grått",
       "en": "A tidier exercise picker: recently used and each muscle group in its own box, one line per exercise with the equipment or last result in grey"
+    },
+    {
+      "icon": "x",
+      "nb": "«Avbryt økt» nederst i økta forkaster den med én gang (kan angres). Har du fullført sett, spør appen først",
+      "en": "“Cancel workout” at the bottom of the workout discards it right away (can be undone). If you have completed sets, the app asks first"
     }
   ],
   "history": [
