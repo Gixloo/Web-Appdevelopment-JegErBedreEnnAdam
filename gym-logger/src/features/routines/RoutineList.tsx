@@ -218,15 +218,6 @@ export function RoutineList() {
         <ActionList
           actions={[
             {
-              label: t('Ny rutine i mappen', 'New routine in this folder'),
-              icon: 'plus',
-              onClick: () => {
-                const name = folderMenu!;
-                setFolderMenu(null);
-                navigate(`/routines/new?folder=${encodeURIComponent(name)}`);
-              },
-            },
-            {
               label: t('Gi nytt navn', 'Rename'),
               icon: 'edit',
               onClick: () => {

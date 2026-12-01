@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { db } from '../../db/dexie';
 import {
   deleteRoutine,
@@ -30,9 +30,8 @@ export function RoutineEditor() {
   const exMap = useExerciseMap();
   const [name, setName] = useState('');
   const [notes, setNotes] = useState('');
-  const [params] = useSearchParams();
   // Mappe kan settes allerede når rutinen lages (f.eks. «PPLPPL»). Folder can be set when the routine is made.
-  const [folder, setFolder] = useState(params.get('folder') ?? '');
+  const [folder, setFolder] = useState('');
   const folders = useLiveQuery(async () => folderNames(await sortedRoutines()), [], []);
   const [items, setItems] = useState<RoutineDraftItem[]>([]);
   const [loaded, setLoaded] = useState(!id);
