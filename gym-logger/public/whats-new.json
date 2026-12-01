@@ -7,8 +7,8 @@
   "items": [
     {
       "icon": "list",
-      "nb": "Lag dine egne rutiner med egne navn, og legg dem i mapper rett fra redigeringen, f.eks. «PPLPPL» og «PPLUL». Hjem viser rutinene samlet per mappe",
-      "en": "Make your own routines with your own names and put them in folders right from the editor, e.g. “PPLPPL” and “PPLUL”. Home shows your routines grouped by folder"
+      "nb": "Lag dine egne rutiner med egne navn, og legg dem i mapper rett fra redigeringen, f.eks. «PPLPPL» og «PPLUL». Hjem viser rutinene samlet per mappe, og mappene kan lukkes og åpnes",
+      "en": "Make your own routines with your own names and put them in folders right from the editor, e.g. “PPLPPL” and “PPLUL”. Home shows your routines grouped by folder, and folders can be collapsed and expanded"
     },
     {
       "icon": "more",

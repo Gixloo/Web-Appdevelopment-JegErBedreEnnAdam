@@ -1543,6 +1543,13 @@ try {
   await page.locator('[data-folder="Push / Pull / Bein ×2"]').getByText('Mitt eget push').waitFor();
   await page.locator('section[aria-labelledby="routines-title"]').scrollIntoViewIfNeeded();
   await shot('hjem-rutiner-mapper');
+  // Mappen kan lukkes og åpnes på Hjem
+  const homePpl = page.locator('[data-folder="Push / Pull / Bein ×2"]');
+  await homePpl.getByRole('button', { name: /^Push \/ Pull \/ Bein ×2/ }).click();
+  await homePpl.getByText('Mitt eget push').waitFor({ state: 'detached' });
+  assert.equal(await homePpl.getByRole('button', { name: /^Push \/ Pull \/ Bein ×2/ }).getAttribute('aria-expanded'), 'false');
+  await homePpl.getByRole('button', { name: /^Push \/ Pull \/ Bein ×2/ }).click();
+  await homePpl.getByText('Mitt eget push').waitFor();
   // Nytt domene: «Vi er live på repgrade.app» én gang; gammel github.io-adresse: «Vi har flyttet» med backup (lokal konto)
   await page.evaluate(() => localStorage.setItem('repgrade-test-host', 'repgrade.app'));
   await page.reload();

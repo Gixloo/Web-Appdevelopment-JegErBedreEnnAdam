@@ -20,6 +20,7 @@ import { useExerciseMap } from '../workout/ExercisePicker';
 import { exerciseName } from '../../lib/exerciseName';
 import { askConfirm, showInfo } from '../../components/confirm';
 import { t } from '../../i18n';
+import { useClosedFolders } from '../../lib/closedFolders';
 import { Icon } from '../../components/Icon';
 
 interface Entry {
@@ -30,24 +31,6 @@ interface Entry {
 
 const inputClass = 'w-full rounded-xl border border-line bg-raised px-3 py-3 text-base outline-none focus:border-ink';
 
-// Lukkede mapper huskes på denne enheten. Collapsed folders are remembered per device.
-const CLOSED_KEY = 'repgrade.closedFolders';
-function readClosed(): string[] {
-  try {
-    const v = JSON.parse(localStorage.getItem(CLOSED_KEY) ?? '[]');
-    return Array.isArray(v) ? v.filter((x) => typeof x === 'string') : [];
-  } catch {
-    return [];
-  }
-}
-function writeClosed(v: string[]) {
-  try {
-    localStorage.setItem(CLOSED_KEY, JSON.stringify(v));
-  } catch {
-    // Privat modus o.l.: mappene åpnes bare igjen neste gang.
-  }
-}
-
 export function RoutineList() {
   const navigate = useNavigate();
   const exMap = useExerciseMap();
@@ -56,16 +39,10 @@ export function RoutineList() {
     const next = await nextRoutine();
     return Promise.all(list.map(async (r) => ({ routine: r, items: await routineItems(r.id), next: r.id === next?.id })));
   }, []);
-  const [closed, setClosed] = useState<string[]>(readClosed);
+  const [closed, toggle] = useClosedFolders();
   const [moving, setMoving] = useState<Routine | null>(null);
   const [folderMenu, setFolderMenu] = useState<string | null>(null);
   const [renaming, setRenaming] = useState<string | null>(null);
-
-  const toggle = (name: string) => {
-    const v = closed.includes(name) ? closed.filter((x) => x !== name) : [...closed, name];
-    setClosed(v);
-    writeClosed(v);
-  };
 
   const start = async (routineId: string) => {
     if (await getActiveWorkout()) {

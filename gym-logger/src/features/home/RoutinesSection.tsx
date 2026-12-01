@@ -5,10 +5,12 @@ import type { Routine } from '../../db/types';
 import { showInfo } from '../../components/confirm';
 import { Icon } from '../../components/Icon';
 import { t } from '../../i18n';
+import { useClosedFolders } from '../../lib/closedFolders';
 
 /** «Dine rutiner» på Hjem: hver rutine med Start, gruppert på mappe, eller veier til egen rutine og programbiblioteket. */
 export function RoutinesSection() {
   const navigate = useNavigate();
+  const [closed, toggle] = useClosedFolders();
   const data = useLiveQuery(async () => {
     const list = await sortedRoutines();
     const next = await nextRoutine();
@@ -103,10 +105,31 @@ export function RoutinesSection() {
             if (!group.length) return null;
             return (
               <div key={folder ?? ''} data-folder={folder ?? undefined}>
-                {folder && <h3 className="pt-3 text-xs font-semibold text-pencil">{folder}</h3>}
-                <ul className="divide-y divide-rule" aria-label={folder ?? t('Rutiner', 'Routines')}>
-                  {group.map(({ r, count }) => routineRow(r, count))}
-                </ul>
+                {/* Mapper kan lukkes og åpnes; valget huskes (samme som på Rutiner). Folders collapse and expand. */}
+                {folder && (
+                  <button
+                    type="button"
+                    onClick={() => toggle(folder)}
+                    aria-expanded={!closed.includes(folder)}
+                    className="flex min-h-11 w-full items-center gap-2 pt-2 text-left text-xs font-semibold text-pencil"
+                  >
+                    <Icon
+                      name="chevron"
+                      size={14}
+                      className={`shrink-0 transition-transform ${closed.includes(folder) ? '' : 'rotate-90'}`}
+                    />
+                    <span className="min-w-0 flex-1 truncate">{folder}</span>
+                    <span className="font-num shrink-0">{group.length}</span>
+                    {closed.includes(folder) && group.some(({ r }) => r.id === data.nextId) && (
+                      <span className="shrink-0">· {t('står for tur', 'up next')}</span>
+                    )}
+                  </button>
+                )}
+                {!(folder && closed.includes(folder)) && (
+                  <ul className="divide-y divide-rule" aria-label={folder ?? t('Rutiner', 'Routines')}>
+                    {group.map(({ r, count }) => routineRow(r, count))}
+                  </ul>
+                )}
               </div>
             );
           })}
