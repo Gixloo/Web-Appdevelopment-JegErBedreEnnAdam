@@ -107,6 +107,7 @@ export function ExerciseCard({
   };
   const isWeight = kind === 'weight';
   const barbell = isWeight && exercise?.equipment === 'Stang';
+  const doneCount = sorted.filter((s) => s.completed_at).length;
   const pendingWork = sorted.filter((s) => !s.completed_at && s.set_type !== 'warmup');
   const workSetCount = sorted.filter((s) => s.set_type !== 'warmup').length;
   const cols = kindColumns(kind, unit);
@@ -148,15 +149,10 @@ export function ExerciseCard({
           <h2 className="flex items-center gap-2 truncate text-base font-bold text-accent">
             <span className="truncate">{exerciseName(exercise)}</span>
           </h2>
-          {/* Bare det som ikke står i radene: mål og hvile. Only what the rows don't show: goal and rest. */}
           <p className="tabular text-xs text-faint">
-            {[
-              we.target_reps ? `${t('mål', 'goal')} ${workSetCount} × ${we.target_reps}` : '',
-              !isWeight ? KIND_LABEL[kind] : '',
-              `${t('hvile', 'rest')} ${duration(we.rest_seconds * 1000)}`,
-            ]
-              .filter(Boolean)
-              .join(' · ')}
+            {doneCount}/{sorted.length} sets
+            {we.target_reps ? ` · ${t('mål', 'goal')} ${workSetCount} × ${we.target_reps}` : ''}
+            {!isWeight ? ` · ${KIND_LABEL[kind]}` : ''} · {t('hvile', 'rest')} {duration(we.rest_seconds * 1000)}
           </p>
         </button>
         {/* Roligere hode: 3D-demo, slik gjør du og platekalkulatoren ligger under ···. Calmer header. */}
@@ -296,17 +292,13 @@ export function ExerciseCard({
           );
         })}
       </div>
-      <button
-        type="button"
-        onClick={() => void addSet(we)}
-        className="mt-1 flex min-h-10 w-full items-center justify-center gap-1.5 rounded-lg text-sm font-medium text-muted active:bg-raised"
-      >
-        <Icon name="plus" size={16} />
+      <Button variant="ghost" icon="plus" full className="mt-1" onClick={() => void addSet(we)}>
         {t('Legg til set', 'Add set')}
-      </button>
+      </Button>
 
       <Sheet open={menu} onClose={() => setMenu(false)} title={exerciseName(exercise)}>
         <ActionList
+          grouped
           actions={[
             ...(warmups.length
               ? [

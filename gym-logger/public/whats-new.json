@@ -6,11 +6,6 @@
   },
   "items": [
     {
-      "icon": "check",
-      "nb": "Roligere økt: tallene står uten streker under, avhukingen er mindre, og «Ferdig»-linja nederst tar mindre plass",
-      "en": "A calmer workout: numbers without underlines, smaller check marks, and a slimmer “Done” bar at the bottom"
-    },
-    {
       "icon": "more",
       "nb": "Øvelsesmenyen (···) har fliser for Slik gjør du, Skiver, Notat og Hvile, og resten samlet i bokser. 3D-demoen finner du under «Slik gjør du»",
       "en": "The exercise menu (···) has tiles for How to, Plates, Note and Rest, with the rest grouped in boxes. The 3D demo is under “How to”"
@@ -19,11 +14,6 @@
       "icon": "search",
       "nb": "Ryddigere øvelsesvelger: nylig brukt og hver muskelgruppe i hver sin boks, én linje per øvelse med utstyret eller forrige resultat i grått",
       "en": "A tidier exercise picker: recently used and each muscle group in its own box, one line per exercise with the equipment or last result in grey"
-    },
-    {
-      "icon": "play",
-      "nb": "Enklere Start-ark med færre forklaringstekster",
-      "en": "A simpler Start sheet with less explanatory text"
     }
   ],
   "history": [

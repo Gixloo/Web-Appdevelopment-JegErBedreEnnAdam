@@ -58,9 +58,9 @@ function NumField({
       data-field={field}
       inputMode={decimal ? 'decimal' : 'numeric'}
       enterKeyHint={field === 'weight' ? 'next' : 'done'}
-      // Bare tallet, ingen strek eller boks; feltet får en svak flate når du skriver. Just the number; a soft fill while typing.
-      className={`font-num h-11 w-full min-w-0 rounded-lg border-0 bg-transparent text-center text-lg font-semibold outline-none transition-colors placeholder:text-sm placeholder:font-medium placeholder:text-pencil focus:bg-raised ${
-        done ? 'text-mark-strong' : ''
+      // Dagbokfelt: en strek under tallet i stedet for en boks. Ledger field: an underline instead of a box.
+      className={`font-num h-11 w-full min-w-0 rounded-none border-0 border-b-2 bg-transparent text-center text-xl font-bold outline-none transition-colors placeholder:text-sm placeholder:font-medium placeholder:text-pencil focus:border-accent ${
+        done ? 'border-mark/60 text-mark-strong' : 'border-line'
       }`}
       value={text}
       placeholder={placeholder}
@@ -168,7 +168,7 @@ export function SetRow({
     await updateSet(set.id, { reps: secs });
     await complete();
   };
-  const prevLabel = previous ? formatSetShort(previous, kind, unit) : '';
+  const prevLabel = previous ? formatSetShort(previous, kind, unit) : '–';
   const short = SET_TYPE_SHORT[set.set_type];
   const cols = kindColumns(kind, unit);
   const firstIsDistance = kind === 'cardio';
@@ -193,7 +193,7 @@ export function SetRow({
     kind === 'cardio' ? t('Distanse', 'Distance') : kind === 'weight' ? t('Vekt', 'Weight') : t('Ekstra vekt', 'Extra weight');
   return (
     <div
-      className={`rounded-xl transition-colors ${done ? 'bg-mark-soft/25' : current ? 'bg-raised/60' : ''}`}
+      className={`rounded-xl transition-colors ${done ? 'bg-mark-soft/25' : current ? 'bg-raised/60 ring-1 ring-accent/50' : ''}`}
       data-set-row
       data-done={done ? '1' : '0'}
       aria-current={current ? 'step' : undefined}
@@ -229,7 +229,7 @@ export function SetRow({
           done={done}
           value={firstValue}
           // Spøkelsestall: forrige gangs vekt i blyantgrått når feltet er tomt. Ghost value from last time.
-          placeholder={kind === 'weight' && previous?.weight ? num(toDisplay(previous.weight, unit), 2) : '–'}
+          placeholder={kind === 'weight' ? (previous?.weight ? num(toDisplay(previous.weight, unit), 2) : '0') : '–'}
           onCommit={(v) => void saveFirst(v)}
           onEnter={(v, el) => {
             if (v !== firstValue) void saveFirst(v);
@@ -241,7 +241,17 @@ export function SetRow({
           field="reps"
           done={done}
           value={timingFrom !== null ? Math.round((now - timingFrom) / 1000) : set.reps}
-          placeholder={targetReps ? `${t('mål', 'goal')} ${targetReps}` : previous?.reps ? String(previous.reps) : '–'}
+          placeholder={
+            targetReps
+              ? `${t('mål', 'goal')} ${targetReps}`
+              : previous?.reps
+                ? String(previous.reps)
+                : kind === 'time'
+                  ? t('sek', 'sec')
+                  : kind === 'cardio'
+                    ? 'min'
+                    : '0'
+          }
           onCommit={(v) => void updateSet(set.id, { reps: Math.round(v) })}
           onEnter={async (v, el) => {
             // Lagre først, så fullføre: rekkefølgen hindrer at fullføringen overskriver reps.
@@ -263,21 +273,16 @@ export function SetRow({
           }
           aria-pressed={done}
           // Et rundt «stempel»: tomt med blyantring, fylt i brukerens farge når settet er gjort. A round stamp.
-          // Bare en svak hake til settet er gjort; da fylles en sirkel. A faint tick until done, then a filled circle.
-          className="group mx-auto grid size-11 place-items-center rounded-full"
+          className={`mx-auto grid size-11 place-items-center rounded-full transition ${
+            done
+              ? 'animate-stamp bg-mark text-on-mark'
+              : timingFrom !== null
+                ? 'animate-pulse border-2 border-accent text-accent-strong'
+                : 'border-2 border-line text-faint active:bg-raised'
+          }`}
           onClick={() => void onCheck()}
         >
-          <span
-            className={`grid size-8 place-items-center rounded-full transition ${
-              done
-                ? 'animate-stamp bg-mark text-on-mark'
-                : timingFrom !== null
-                  ? 'animate-pulse border-[1.5px] border-accent text-accent-strong'
-                  : 'text-faint group-active:bg-raised'
-            }`}
-          >
-            <Icon name={usesStopwatch ? 'stopwatch' : 'check'} size={16} strokeWidth={usesStopwatch ? 2 : 2.6} />
-          </span>
+          <Icon name={usesStopwatch ? 'stopwatch' : 'check'} strokeWidth={usesStopwatch ? 2.2 : 3} />
         </button>
       </div>
       {prs && prs.length > 0 && (

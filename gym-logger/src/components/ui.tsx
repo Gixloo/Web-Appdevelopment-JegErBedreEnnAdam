@@ -200,10 +200,28 @@ export interface Action {
 }
 
 /**
- * Meny i et ark, i tre tydelige grupper: fliser for verktøy øverst, en samlet boks med valg, og farlige valg
- * i en egen boks nederst. Menu in a sheet: tool tiles, one grouped box of actions, destructive ones apart.
+ * Liste med valg i et ark (brukes som meny). Med `grouped` (øvelsesmenyen i økta): fliser for verktøy øverst,
+ * en samlet boks med valg, og farlige valg i en egen boks. With `grouped`: tool tiles, one box, destructive apart.
  */
-export function ActionList({ actions }: { actions: Action[] }) {
+export function ActionList({ actions, grouped }: { actions: Action[]; grouped?: boolean }) {
+  if (!grouped) {
+    return (
+      <div className="flex flex-col gap-2">
+        {actions.map((a) => (
+          <Button
+            key={a.label}
+            variant={a.danger ? 'danger' : 'secondary'}
+            icon={a.icon}
+            full
+            onClick={a.onClick}
+            className="justify-start"
+          >
+            {a.label}
+          </Button>
+        ))}
+      </div>
+    );
+  }
   const tiles = actions.filter((a) => a.tile && !a.danger);
   const normal = actions.filter((a) => !a.tile && !a.danger);
   const danger = actions.filter((a) => a.danger);
