@@ -6,6 +6,11 @@
   },
   "items": [
     {
+      "icon": "star",
+      "nb": "Ballsport: fotball, basketball, håndball, volleyball, ishockey, innebandy, tennis og padel. Logg minutter, og mål eller poeng om du vil",
+      "en": "Ball sports: football, basketball, handball, volleyball, ice hockey, floorball, tennis and padel. Log minutes, plus goals or points if you like"
+    },
+    {
       "icon": "list",
       "nb": "Mørkegrå kort på svart bakgrunn, og kg og reps i grå bokser i økta",
       "en": "Dark grey cards on black, and kg and reps in grey boxes during a workout"
@@ -16,7 +21,7 @@
       "en": "A tidier exercise picker and exercise menu (···)"
     },
     {
-      "icon": "star",
+      "icon": "check",
       "nb": "Mindre tekst: nytt nivå viser bare nivå og poeng",
       "en": "Less text: a new level shows just the level and points"
     }

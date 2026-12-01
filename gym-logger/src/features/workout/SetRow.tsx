@@ -9,6 +9,7 @@ import { SET_TYPE_SHORT } from '../../db/types';
 import { toggleSetDone, updateSet } from '../../db/repo';
 import { fromDisplay, num, parseNum, toDisplay } from '../../lib/format';
 import { formatSetShort, kindColumns } from '../../lib/kinds';
+import { cleanStats, formatStats, sportStats } from '../../lib/sports';
 import { stopRest, useNow } from './restTimer';
 import { PR_LABEL, type PRKind } from '../../lib/calc';
 import { buzz } from '../../lib/haptics';
@@ -170,10 +171,16 @@ export function SetRow({
   };
   const prevLabel = previous ? formatSetShort(previous, kind, unit) : '–';
   const short = SET_TYPE_SHORT[set.set_type];
-  const cols = kindColumns(kind, unit);
+  const cols = kindColumns(kind, unit, set.exercise_id);
   const firstIsDistance = kind === 'cardio';
-  const firstValue = firstIsDistance ? (set.distance_km ?? 0) : toDisplay(set.weight, unit);
+  // Sport: første felt er hovedtallet (mål, poeng osv.), lagret i stats. Sport: the first field is the main stat.
+  const mainStat = kind === 'sport' ? sportStats(set.exercise_id)[0] : null;
+  const firstValue = mainStat ? (set.stats?.[mainStat.key] ?? 0) : firstIsDistance ? (set.distance_km ?? 0) : toDisplay(set.weight, unit);
   const saveFirst = async (v: number) => {
+    if (mainStat) {
+      await updateSet(set.id, { stats: cleanStats({ ...set.stats, [mainStat.key]: v }) });
+      return;
+    }
     const kg = fromDisplay(v, unit);
     await updateSet(set.id, firstIsDistance ? { distance_km: v } : { weight: kg });
     // Manualer: over 50 kg per stk er trolig begge lagt sammen. Si fra hver gang, med «Del på to» rett i varselet.
@@ -188,9 +195,17 @@ export function SetRow({
       );
     }
   };
-  const secondLabel = kind === 'time' ? t('Sekunder', 'Seconds') : kind === 'cardio' ? t('Minutter', 'Minutes') : 'Reps';
-  const firstLabel =
-    kind === 'cardio' ? t('Distanse', 'Distance') : kind === 'weight' ? t('Vekt', 'Weight') : t('Ekstra vekt', 'Extra weight');
+  const secondLabel =
+    kind === 'time' ? t('Sekunder', 'Seconds') : kind === 'cardio' || kind === 'sport' ? t('Minutter', 'Minutes') : 'Reps';
+  const firstLabel = mainStat
+    ? cols.first
+    : kind === 'cardio'
+      ? t('Distanse', 'Distance')
+      : kind === 'weight'
+        ? t('Vekt', 'Weight')
+        : t('Ekstra vekt', 'Extra weight');
+  // Annen sportsstatistikk enn hovedtallet vises under raden. Other stats show under the row.
+  const extraStats = mainStat ? formatStats(set.exercise_id, cleanStats({ ...set.stats, [mainStat.key]: 0 })) : '';
   return (
     <div
       className={`rounded-xl transition-colors ${done ? 'bg-mark-soft/25' : current ? 'ring-1 ring-accent/40' : ''}`}
@@ -222,10 +237,12 @@ export function SetRow({
           label={
             kind === 'weight'
               ? `${t('Vekt', 'Weight')} set ${label} (${unit})`
-              : `${firstLabel} set ${label} (${cols.first.replace('+', '')})`
+              : mainStat
+                ? `${firstLabel} set ${label}`
+                : `${firstLabel} set ${label} (${cols.first.replace('+', '')})`
           }
           field="weight"
-          decimal
+          decimal={!mainStat}
           done={done}
           value={firstValue}
           // Spøkelsestall: forrige gangs vekt i blyantgrått når feltet er tomt. Ghost value from last time.
@@ -248,7 +265,7 @@ export function SetRow({
                 ? String(previous.reps)
                 : kind === 'time'
                   ? t('sek', 'sec')
-                  : kind === 'cardio'
+                  : kind === 'cardio' || kind === 'sport'
                     ? 'min'
                     : '0'
           }
@@ -285,6 +302,11 @@ export function SetRow({
           <Icon name={usesStopwatch ? 'stopwatch' : 'check'} strokeWidth={usesStopwatch ? 2.2 : 3} />
         </button>
       </div>
+      {extraStats && (
+        <button type="button" onClick={onMenu} className="block pr-1 pb-2 pl-12 text-left text-xs text-muted">
+          {extraStats}
+        </button>
+      )}
       {prs && prs.length > 0 && (
         <div className="flex flex-wrap gap-1 pr-1 pb-2 pl-12">
           {prs.map((p) => (

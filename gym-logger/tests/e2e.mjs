@@ -1905,6 +1905,24 @@ try {
   await page.getByRole('heading', { name: 'Romaskin' }).waitFor();
   await page.getByRole('heading', { name: 'Tredemølle' }).waitFor();
 
+  // Ballsport: fotball med mål og minutter, og målgivende i set-redigeringen
+  await btn('Legg til øvelse').click();
+  await dialog().last().getByPlaceholder('Søk blant øvelser').fill('fotball');
+  await page.getByRole('checkbox', { name: /^Fotball Sport/ }).click();
+  await btn('Legg til (1)').click();
+  await page.getByRole('heading', { name: 'Fotball' }).waitFor();
+  await page.locator('[data-set-row]').last().getByLabel('Mål set 1').fill('2');
+  await page.locator('[data-set-row]').last().getByLabel('Minutter set 1').fill('90');
+  await page.locator('[data-set-row]').last().getByLabel('Minutter set 1').blur();
+  await btn('Fullfør set 1').last().click();
+  await page.locator('[data-set-row]').last().getByRole('button', { name: 'Set 1, rediger' }).click();
+  await btn('Målgivende pluss').click();
+  await dialog().last().getByRole('button', { name: 'Lukk' }).last().click();
+  await page.getByText('1 målgivende').waitFor();
+  assert.equal(await page.locator('[data-set-row]').last().getByLabel('Mål set 1').inputValue(), '2', 'målene står i set-raden');
+  await page.getByRole('heading', { name: 'Fotball' }).scrollIntoViewIfNeeded();
+  await shot('sport-fotball');
+
   // Favoritter står først i velgeren
   await btn('Legg til øvelse').click();
   await page.getByText('★ Favoritter').waitFor();
