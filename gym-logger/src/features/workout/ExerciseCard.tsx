@@ -36,7 +36,6 @@ import { Icon } from '../../components/Icon';
 import { SET_GRID, SetRow } from './SetRow';
 import { ExercisePicker } from './ExercisePicker';
 import { ExerciseInfoSheet } from '../exercise/ExerciseInfoSheet';
-import { hasDemo } from '../exercise/demo3d';
 import { startRest } from './restTimer';
 import { duration, fromDisplay, num, toDisplay } from '../../lib/format';
 import { setSetting, useSetting } from '../../lib/settings';
@@ -84,7 +83,6 @@ export function ExerciseCard({
   const [notes, setNotes] = useState(we.notes);
   const notesSave = useAutosave(600);
   const [info, setInfo] = useState(false);
-  const [demo, setDemo] = useState(false);
   const navigate = useNavigate();
   const [swapping, setSwapping] = useState(false);
 
@@ -300,6 +298,7 @@ export function ExerciseCard({
 
       <Sheet open={menu} onClose={() => setMenu(false)} title={exerciseName(exercise)}>
         <ActionList
+          grouped
           actions={[
             ...(warmups.length
               ? [
@@ -310,25 +309,13 @@ export function ExerciseCard({
                   },
                 ]
               : []),
-            ...(exercise && hasDemo(exercise)
-              ? [
-                  {
-                    label: t(`3D-demo av ${exerciseName(exercise)}`, `3D demo of ${exerciseName(exercise)}`),
-                    icon: 'play' as const,
-                    onClick: () => {
-                      setMenu(false);
-                      setDemo(true);
-                      setInfo(true);
-                    },
-                  },
-                ]
-              : []),
             {
               label: t('Slik gjør du', 'How to'),
+              short: t('Slik gjør du', 'How to'),
+              tile: true,
               icon: 'book',
               onClick: () => {
                 setMenu(false);
-                setDemo(false);
                 setInfo(true);
               },
             },
@@ -336,6 +323,8 @@ export function ExerciseCard({
               ? [
                   {
                     label: t('Platekalkulator', 'Plate calculator'),
+                    short: t('Skiver', 'Plates'),
+                    tile: true,
                     icon: 'plates' as const,
                     onClick: () => {
                       setMenu(false);
@@ -374,6 +363,8 @@ export function ExerciseCard({
             },
             {
               label: showNotes ? t('Skjul notat', 'Hide note') : t('Legg til notat', 'Add note'),
+              short: t('Notat', 'Note'),
+              tile: true,
               icon: 'note',
               onClick: () => {
                 setShowNotes(!showNotes);
@@ -382,6 +373,8 @@ export function ExerciseCard({
             },
             {
               label: t('Endre hviletid', 'Change rest time'),
+              short: `${t('Hvile', 'Rest')} ${duration(we.rest_seconds * 1000)}`,
+              tile: true,
               icon: 'timer',
               onClick: () => {
                 setMenu(false);
@@ -392,6 +385,8 @@ export function ExerciseCard({
               ? [
                   {
                     label: t('Platekalkulator', 'Plate calculator'),
+                    short: t('Skiver', 'Plates'),
+                    tile: true,
                     icon: 'plates' as const,
                     onClick: () => {
                       setMenu(false);
@@ -433,12 +428,7 @@ export function ExerciseCard({
       </Sheet>
 
       <Sheet open={restSheet} onClose={() => setRestSheet(false)} title={t('Hviletid', 'Rest time')}>
-        <p className="mb-3 text-muted">
-          {t(
-            `Timeren starter når du huker av et set. Hviletiden huskes for ${exerciseName(exercise)} til neste gang.`,
-            `The timer starts when you tick off a set. The rest time is remembered for ${exerciseName(exercise)} next time.`,
-          )}
-        </p>
+        <p className="mb-3 text-muted">{t(`Huskes for ${exerciseName(exercise)}.`, `Remembered for ${exerciseName(exercise)}.`)}</p>
         <NumberStepper
           label={t('Hviletid', 'Rest time')}
           size="lg"
@@ -474,7 +464,7 @@ export function ExerciseCard({
       </Sheet>
 
       <SetEditor set={editing} unit={unit} kind={kind} hand={hand} onClose={() => setEditing(null)} />
-      {info && exercise && <ExerciseInfoSheet exercise={exercise} demo={demo} onClose={() => setInfo(false)} />}
+      {info && exercise && <ExerciseInfoSheet exercise={exercise} onClose={() => setInfo(false)} />}
       <ExercisePicker
         open={swapping}
         single

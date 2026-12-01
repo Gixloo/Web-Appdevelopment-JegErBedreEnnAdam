@@ -7,13 +7,18 @@
   "items": [
     {
       "icon": "list",
-      "nb": "Mørkegrå kort på svart bakgrunn, så hver del av appen står tydelig for seg",
-      "en": "Dark grey cards on a black background, so each part of the app stands out clearly"
+      "nb": "Mørkegrå kort på svart bakgrunn, og kg og reps i grå bokser i økta",
+      "en": "Dark grey cards on black, and kg and reps in grey boxes during a workout"
     },
     {
-      "icon": "check",
-      "nb": "Økta er lettere å lese: kg og reps i grå bokser, tydelige hakeknapper og en større «Legg til set»-knapp",
-      "en": "Easier-to-read workouts: kg and reps in grey boxes, clear check buttons and a bigger \"Add set\" button"
+      "icon": "search",
+      "nb": "Ryddigere øvelsesvelger og øvelsesmeny (···)",
+      "en": "A tidier exercise picker and exercise menu (···)"
+    },
+    {
+      "icon": "star",
+      "nb": "Mindre tekst: nytt nivå viser bare nivå og poeng",
+      "en": "Less text: a new level shows just the level and points"
     }
   ],
   "history": [
