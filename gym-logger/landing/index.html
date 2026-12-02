@@ -162,7 +162,7 @@
     @media (min-width: 760px) { .ledger { grid-template-columns: 1fr 1fr; gap: 56px; } }
     .ledger h3 { padding-bottom: 12px; border-bottom: 2px solid var(--ink); }
     .ledger ul { list-style: none; margin: 0; padding: 0; }
-    .ledger li { padding: 14px 0; border-bottom: 1px solid var(--rule); color: var(--ink-2); }
+    .ledger li { padding: 14px 0; border-bottom: 1px solid var(--rule); color: var(--ink); font-size: 19px; }
     .ledger li b { color: var(--ink); font-weight: 600; }
     .why { margin-top: 64px; display: grid; gap: 16px; max-width: 44em; }
     .why h3 { font-size: 24px; }
@@ -234,8 +234,8 @@
           <a class="link" href="#installer"><span data-nb>Slik installerer du</span><span data-en>How to install</span></a>
         </div>
         <p class="small">
-          <span data-nb>For iPhone, Android og datamaskin. Installeres fra nettleseren og virker uten nett.</span>
-          <span data-en>For iPhone, Android and computers. Installs from the browser and works offline.</span>
+          <span data-nb>iPhone, Android og datamaskin. Virker uten nett.</span>
+          <span data-en>iPhone, Android and computers. Works offline.</span>
         </p>
       </div>
       <div class="phone">
@@ -249,8 +249,8 @@
         <div>
           <h2><span data-nb>Laget for å brukes mellom settene</span><span data-en>Made to be used between sets</span></h2>
           <p class="body">
-            <span data-nb>Forrige gangs vekt og reps står ved hvert set, så du vet hva du skal slå. Hak av settet, og hviletimeren starter. Over 200 øvelser har en kort forklaring, og de store løftene kan ses i 3D.</span>
-            <span data-en>Last time's weight and reps sit next to every set, so you know what to beat. Tick off the set and the rest timer starts. Over 200 exercises come with a short explanation, and the big lifts can be viewed in 3D.</span>
+            <span data-nb>Forrige gang står ved hvert set, så du vet hva du skal slå. Hak av, og hviletimeren starter.</span>
+            <span data-en>Last time sits next to every set, so you know what to beat. Tick it off and the rest timer starts.</span>
           </p>
           <div class="log" role="table" aria-label="Knebøy / Squat">
             <div class="head" role="row"><span role="columnheader">Set</span><span role="columnheader"><span data-nb>Forrige</span><span data-en>Last time</span></span><span role="columnheader"><span data-nb>I dag</span><span data-en>Today</span></span></div>
@@ -271,8 +271,8 @@
         <div class="ladder-head">
           <h2 id="nivaa"><span data-nb>Ti nivåer, målt i ekte løft</span><span data-en>Ten levels, measured in real lifts</span></h2>
           <p class="body">
-            <span data-nb>RepGrade regner ut ditt beste 1RM fra vanlige sets og måler det mot kroppsvekten, med egne standarder for menn og kvinner. Nivået er snittet av press, trekk og bein, så du må være sterk i alt for å klatre.</span>
-            <span data-en>RepGrade estimates your best 1RM from regular sets and measures it against your bodyweight, with separate standards for men and women. Your level is the average of push, pull and legs, so you have to be strong all round to climb.</span>
+            <span data-nb>Ditt beste 1RM mot kroppsvekten, i press, trekk og bein. Du må være sterk i alt for å klatre.</span>
+            <span data-en>Your best 1RM against your bodyweight, in push, pull and legs. You have to be strong all round to climb.</span>
           </p>
         </div>
         <ol class="ladder" aria-label="Nivåene / The levels">
@@ -290,20 +290,20 @@
         <div class="lifts">
           <div>
             <h3><span data-nb>Press</span><span data-en>Push</span></h3>
-            <p><span data-nb>Benkpress, skråbenk og smal benk, benk og skråbenk med manualer, militærpress</span><span data-en>Bench, incline and close-grip bench, dumbbell bench and incline, overhead press</span></p>
+            <p><span data-nb>Benkpress, skråbenk, militærpress</span><span data-en>Bench press, incline bench, overhead press</span></p>
           </div>
           <div>
             <h3><span data-nb>Trekk</span><span data-en>Pull</span></h3>
-            <p><span data-nb>Pull-ups, stangroing, nedtrekk, bicepscurl med manualer</span><span data-en>Pull-ups, barbell row, lat pulldown, dumbbell curl</span></p>
+            <p><span data-nb>Pull-ups, stangroing, nedtrekk</span><span data-en>Pull-ups, barbell row, lat pulldown</span></p>
           </div>
           <div>
             <h3><span data-nb>Bein</span><span data-en>Legs</span></h3>
-            <p><span data-nb>Knebøy, markløft (vanlig, sumo, trap bar), rumensk markløft, bulgarsk splittbøy, beinpress, hack squat, beinspark</span><span data-en>Squat, deadlift (conventional, sumo, trap bar), Romanian deadlift, Bulgarian split squat, leg press, hack squat, leg extension</span></p>
+            <p><span data-nb>Knebøy, markløft, beinpress</span><span data-en>Squat, deadlift, leg press</span></p>
           </div>
         </div>
         <p class="small ladder-note">
-          <span data-nb>Bare løft fra de siste 30 dagene teller, så nivået viser hvor sterk du er nå. Maskiner teller opp til nivået Sterk.</span>
-          <span data-en>Only lifts from the last 30 days count, so your level shows how strong you are now. Machines count up to the Strong level.</span>
+          <span data-nb>Bare de siste 30 dagene teller.</span>
+          <span data-en>Only the last 30 days count.</span>
         </p>
       </div>
     </section>
@@ -325,27 +325,27 @@
           <dl class="apps">
             <div>
               <dt><span data-nb>Coach</span><span data-en>Coach</span></dt>
-              <dd><span data-nb>Velg et program, eller la Coach lage øktene for deg og øke vekten når du er klar.</span><span data-en>Pick a program, or let Coach build your workouts and add weight when you are ready.</span></dd>
+              <dd><span data-nb>Lager øktene og øker vekten for deg.</span><span data-en>Builds your workouts and adds the weight.</span></dd>
             </div>
             <div>
               <dt><span data-nb>Rutiner i mapper</span><span data-en>Routines in folders</span></dt>
-              <dd><span data-nb>Lag dine egne økter, samle dem i mapper og start dem med ett trykk.</span><span data-en>Build your own workouts, group them in folders and start them with one tap.</span></dd>
+              <dd><span data-nb>Egne økter, startet med ett trykk.</span><span data-en>Your own workouts, started with one tap.</span></dd>
             </div>
             <div>
               <dt><span data-nb>Kaloridagbok, hvis du vil</span><span data-en>A calorie diary, if you want one</span></dt>
-              <dd><span data-nb>Over 2000 matvarer fra Matvaretabellen, strekkoder og ferdigvarer fra Open Food Facts. Søket i Matvaretabellen skjer på telefonen. Vil du bare trene, slår du det av.</span><span data-en>Over 2,000 foods from Matvaretabellen, plus barcodes and packaged food from Open Food Facts. Matvaretabellen is searched on your phone. If you just want to train, turn it off.</span></dd>
+              <dd><span data-nb>Matvaretabellen og strekkodeskanner. Kan slås av.</span><span data-en>Matvaretabellen and a barcode scanner. Can be turned off.</span></dd>
             </div>
             <div>
               <dt><span data-nb>Sosialt, hvis du vil</span><span data-en>Social, if you want it</span></dt>
-              <dd><span data-nb>Følg venner, del økter med bilde, og ta utfordringer sammen. Du bestemmer hvem som ser deg.</span><span data-en>Follow friends, share workouts with a photo and take on challenges together. You decide who sees you.</span></dd>
+              <dd><span data-nb>Venner, bilder og utfordringer. Du velger hvem som ser deg.</span><span data-en>Friends, photos and challenges. You choose who sees you.</span></dd>
             </div>
             <div>
               <dt><span data-nb>Ballsport og kondisjon</span><span data-en>Ball sports and cardio</span></dt>
-              <dd><span data-nb>Logg fotball, basket, håndball og mer med minutter og mål eller poeng, og løping, sykling og roing med tid og distanse.</span><span data-en>Log football, basketball, handball and more with minutes and goals or points, and running, cycling and rowing with time and distance.</span></dd>
+              <dd><span data-nb>Kamper med mål og poeng, turer med tid og distanse.</span><span data-en>Matches with goals and points, runs with time and distance.</span></dd>
             </div>
             <div>
               <dt><span data-nb>Claude og ChatGPT</span><span data-en>Claude and ChatGPT</span></dt>
-              <dd><span data-nb>Koble til en KI-assistent og spør om treningen din. Den kan bare lese, og du kan koble den fra når du vil.</span><span data-en>Connect an AI assistant and ask about your training. It can only read, and you can disconnect it any time.</span></dd>
+              <dd><span data-nb>Spør om treningen din. Kan bare lese.</span><span data-en>Ask about your training. Read-only.</span></dd>
             </div>
           </dl>
         </div>
@@ -356,34 +356,34 @@
       <div class="wrap">
         <h2><span data-nb>Treningen din er din</span><span data-en>Your training is yours</span></h2>
         <p class="lead">
-          <span data-nb>Vi lagrer det appen trenger for å virke, og ikke noe mer. Dataene ligger i EU, med en kopi på telefonen din, og du kan laste ned eller slette alt fra Profil.</span>
-          <span data-en>We store what the app needs to work, and nothing more. Your data lives in the EU, with a copy on your phone, and you can download or delete all of it from Profile.</span>
+          <span data-nb>Lagret i EU. Last ned eller slett alt når du vil.</span>
+          <span data-en>Stored in the EU. Download or delete everything whenever you like.</span>
         </p>
         <div class="ledger">
           <div>
             <h3><span data-nb>Dette lagrer vi</span><span data-en>What we store</span></h3>
             <ul>
-              <li><span data-nb><b>Kontoen din:</b> navn og e-post.</span><span data-en><b>Your account:</b> name and email.</span></li>
-              <li><span data-nb><b>Treningen din:</b> økter, sett, rutiner og notater.</span><span data-en><b>Your training:</b> workouts, sets, routines and notes.</span></li>
-              <li><span data-nb><b>Kroppsvekt og kaloridagbok:</b> bare på nett hvis du sier ja. Ellers blir de på telefonen.</span><span data-en><b>Bodyweight and calorie diary:</b> only online if you say yes. Otherwise they stay on your phone.</span></li>
-              <li><span data-nb><b>Bilder:</b> bare når du deler en økt, og bare synlig for dem som kan se den.</span><span data-en><b>Photos:</b> only when you share a workout, and only visible to people who can see it.</span></li>
+              <li><span data-nb>Navn og e-post</span><span data-en>Name and email</span></li>
+              <li><span data-nb>Øktene dine</span><span data-en>Your workouts</span></li>
+              <li><span data-nb>Kroppsvekt og kalorier, bare hvis du sier ja</span><span data-en>Bodyweight and calories, only if you say yes</span></li>
+              <li><span data-nb>Bilder, bare når du deler</span><span data-en>Photos, only when you share</span></li>
             </ul>
           </div>
           <div>
             <h3><span data-nb>Dette gjør vi aldri</span><span data-en>What we never do</span></h3>
             <ul>
-              <li><span data-nb>Selger eller deler dataene dine med annonsører.</span><span data-en>Sell or share your data with advertisers.</span></li>
-              <li><span data-nb>Viser reklame, i appen eller her.</span><span data-en>Show ads, in the app or here.</span></li>
-              <li><span data-nb>Bruker analyseverktøy eller sporingscookies.</span><span data-en>Use analytics tools or tracking cookies.</span></li>
-              <li><span data-nb>Viser kroppsvekten din til andre, heller ikke venner.</span><span data-en>Show your bodyweight to anyone else, friends included.</span></li>
+              <li><span data-nb>Selger dataene dine</span><span data-en>Sell your data</span></li>
+              <li><span data-nb>Viser reklame</span><span data-en>Show ads</span></li>
+              <li><span data-nb>Sporer deg</span><span data-en>Track you</span></li>
+              <li><span data-nb>Viser kroppsvekten din til andre</span><span data-en>Show your bodyweight to others</span></li>
             </ul>
           </div>
         </div>
         <div class="why">
           <h3><span data-nb>Hvorfor er det gratis?</span><span data-en>Why is it free?</span></h3>
           <p class="body">
-            <span data-nb>RepGrade lages av én person i Norge, og det koster lite å drive. Derfor trenger appen verken abonnement, prøveperiode eller reklame, og det finnes ingen funksjoner bak betalingsmur.</span>
-            <span data-en>RepGrade is made by one person in Norway, and it costs little to run. So the app needs no subscription, no trial and no ads, and no features sit behind a paywall.</span>
+            <span data-nb>RepGrade kodes av to personer i Norge og drives av én av dem. Det koster lite å drive, så alt er gratis.</span>
+            <span data-en>RepGrade is coded by two people in Norway and run by one of them. It costs little to run, so everything is free.</span>
           </p>
           <p><a class="link" href="%BASE%app/#/privacy"><span data-nb>Les hele personvernerklæringen</span><span data-en>Read the full privacy policy</span></a></p>
         </div>
@@ -394,8 +394,8 @@
       <div class="wrap">
         <h2><span data-nb>Slik installerer du</span><span data-en>How to install</span></h2>
         <p class="body" style="margin-top:24px">
-          <span data-nb>RepGrade er en webapp, så du installerer den fra nettleseren i stedet for App Store. Når den ligger på hjemskjermen, åpnes den i fullskjerm og virker uten nett.</span>
-          <span data-en>RepGrade is a web app, so you install it from the browser instead of the App Store. Once it is on your home screen it opens full screen and works offline.</span>
+          <span data-nb>Fra nettleseren, ikke App Store.</span>
+          <span data-en>From the browser, not the App Store.</span>
         </p>
         <div class="steps">
           <div>
@@ -467,7 +467,7 @@
 
   <footer>
     <div class="wrap">
-      <span class="made"><span data-nb>© 2026 RepGrade. Laget i Norge av Adam Sommernes.</span><span data-en>© 2026 RepGrade. Made in Norway by Adam Sommernes.</span></span>
+      <span class="made"><span data-nb>© 2026 RepGrade. Laget i Norge. Drives av Adam Sommernes.</span><span data-en>© 2026 RepGrade. Made in Norway. Run by Adam Sommernes.</span></span>
       <a href="%BASE%app/#/privacy"><span data-nb>Personvern</span><span data-en>Privacy</span></a>
       <a href="%BASE%app/#/terms"><span data-nb>Vilkår</span><span data-en>Terms</span></a>
       <a href="mailto:adamsommernes@icloud.com"><span data-nb>Kontakt</span><span data-en>Contact</span></a>
