@@ -15,7 +15,7 @@ import { useAuth, useUser } from '../../auth/AuthProvider';
 import { AuthError } from '../../auth/types';
 import { setSetting, useSetting } from '../../lib/settings';
 import { dateShort, duration, num } from '../../lib/format';
-import { Button, Chip, NumberStepper, Page, SectionTitle, Sheet, inputClass } from '../../components/ui';
+import { Button, Chip, NumberStepper, Page, SectionTitle, SegmentThumb, Sheet, inputClass } from '../../components/ui';
 import { PasswordField } from '../../components/widgets';
 import { Icon, type IconName } from '../../components/Icon';
 import { askConfirm } from '../../components/confirm';
@@ -531,7 +531,12 @@ function SettingsSection() {
         {/* Utseende: følg telefonen, alltid lys eller alltid mørk. Appearance: system, light or dark. */}
         <div className="flex flex-col gap-2">
           <span>{t('Utseende', 'Appearance')}</span>
-          <div className="grid grid-cols-3 gap-1 rounded-xl bg-raised p-1" role="radiogroup" aria-label={t('Utseende', 'Appearance')}>
+          <div
+            className="relative grid grid-cols-3 gap-1 rounded-xl bg-raised p-1"
+            role="radiogroup"
+            aria-label={t('Utseende', 'Appearance')}
+          >
+            <SegmentThumb index={['system', 'light', 'dark'].indexOf(appearance)} count={3} gap={0.25} />
             {(
               [
                 ['system', t('System', 'System')],
@@ -545,7 +550,7 @@ function SettingsSection() {
                 role="radio"
                 aria-checked={appearance === value}
                 onClick={() => setAppearance(value)}
-                className={`press min-h-10 rounded-lg text-[15px] font-semibold ${appearance === value ? 'bg-segment text-ink shadow-sm' : 'text-muted'}`}
+                className={`press relative z-10 min-h-10 rounded-lg text-[15px] font-semibold transition-colors ${appearance === value ? 'text-ink' : 'text-muted'}`}
               >
                 {label}
               </button>
