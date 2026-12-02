@@ -31,18 +31,25 @@ function Tab({ to, label, icon, alsoActive, badge }: { to: string; label: string
           `flex min-h-14 flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition-colors ${isActive || alsoActive ? 'text-accent' : 'text-faint'}`
         }
       >
-        <span className="relative">
-          <Icon name={icon} size={23} />
-          {!!badge && (
+        {({ isActive }) => (
+          <>
+            {/* Boble bak ikonet på aktiv fane, som boksene i appen. A pill behind the active tab's icon. */}
             <span
-              className="absolute -top-1 -right-2 grid min-w-4 place-items-center rounded-full bg-accent px-1 text-[10px] leading-4 font-bold text-on-accent"
-              aria-label={t(`${badge} nye varsler`, `${badge} new notifications`)}
+              className={`relative grid h-8 w-14 place-items-center rounded-full transition-colors ${isActive || alsoActive ? 'bg-raised' : ''}`}
             >
-              {badge > 9 ? '9+' : badge}
+              <Icon name={icon} size={22} />
+              {!!badge && (
+                <span
+                  className="absolute -top-0.5 right-2 grid min-w-4 place-items-center rounded-full bg-accent px-1 text-[10px] leading-4 font-bold text-on-accent"
+                  aria-label={t(`${badge} nye varsler`, `${badge} new notifications`)}
+                >
+                  {badge > 9 ? '9+' : badge}
+                </span>
+              )}
             </span>
-          )}
-        </span>
-        {label}
+            {label}
+          </>
+        )}
       </NavLink>
     </li>
   );

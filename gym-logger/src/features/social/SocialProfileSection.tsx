@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Button, Card, SectionTitle, Sheet } from '../../components/ui';
+import { Button, SectionTitle, Sheet } from '../../components/ui';
 import type { Person, SocialProfile } from '../../social';
 import { errorText, setMySuggestable, useMySocial } from '../../social/store';
 import { useSocialMode } from '../../lib/socialMode';
@@ -21,7 +21,7 @@ export function SocialProfileSection() {
   return (
     <>
       <SectionTitle>{t('Sosial profil', 'Social profile')}</SectionTitle>
-      <Card className="p-3.5">
+      <div className="bubble mt-3 p-3.5">
         {profile ? (
           <>
             <SocialProfileHeader profile={profile} />
@@ -42,7 +42,7 @@ export function SocialProfileSection() {
             </Button>
           </div>
         )}
-      </Card>
+      </div>
       <Sheet open={editing} onClose={() => setEditing(false)} title={t('Sosial profil', 'Social profile')} tall>
         {editing && profile && (
           <SocialSetup

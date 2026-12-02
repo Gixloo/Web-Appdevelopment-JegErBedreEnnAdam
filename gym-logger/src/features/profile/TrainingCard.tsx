@@ -6,7 +6,7 @@ import { getProfile, saveProfile } from '../../db/repo';
 import { db } from '../../db/dexie';
 import { EXPERIENCE, EXPERIENCE_LABEL, GOALS, GOAL_LABEL, SEX_LABEL, type Profile } from '../../db/types';
 import { programById } from '../../db/programs';
-import { Card, Chip, Sheet } from '../../components/ui';
+import { Chip, Sheet } from '../../components/ui';
 import { Icon, type IconName } from '../../components/Icon';
 import { useSetting } from '../../lib/settings';
 import { num, toDisplay } from '../../lib/format';
@@ -39,7 +39,7 @@ export function TrainingCard() {
 
   return (
     <>
-      <Card className="divide-y divide-line overflow-hidden">
+      <div className="bubble divide-y divide-line">
         <Row icon={GOAL_INFO[p.goal].icon} label={t('Mål', 'Goal')} value={GOAL_LABEL[p.goal]} onClick={() => setEditing('goal')} />
         <Row
           icon="calendar"
@@ -72,7 +72,7 @@ export function TrainingCard() {
           to="/programs"
           action={t('Bytt', 'Change')}
         />
-      </Card>
+      </div>
 
       <Sheet open={editing === 'goal'} onClose={() => setEditing(null)} title={t('Mål', 'Goal')}>
         <div className="flex flex-col gap-2">
@@ -184,7 +184,7 @@ function Row({
       {action && <span className="text-sm underline underline-offset-4">{action}</span>}
     </>
   );
-  const cls = 'flex w-full items-center gap-3 py-3 text-left active:bg-raised';
+  const cls = 'flex min-h-12 w-full items-center gap-3 px-3.5 py-3 text-left active:bg-line';
   return to ? (
     <Link to={to} className={cls}>
       {inner}

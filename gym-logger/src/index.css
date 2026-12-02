@@ -222,6 +222,16 @@
   padding-inline: 0 !important;
 }
 
+/*
+ * «Boble»: en avrundet, hevet boks for grupperte rader (øvelsesvelgeren, øvelsesmenyen og Profil).
+ * A "bubble": a rounded, raised box for grouped rows (exercise picker, exercise menu and Profile).
+ */
+@utility bubble {
+  background: var(--color-raised);
+  border-radius: 0.75rem;
+  overflow: hidden;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

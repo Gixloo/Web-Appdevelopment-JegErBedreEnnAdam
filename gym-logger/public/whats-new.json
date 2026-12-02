@@ -34,6 +34,11 @@
       "icon": "x",
       "nb": "«Avbryt økt» nederst i økta forkaster den med én gang (kan angres). Har du fullført sett, spør appen først",
       "en": "“Cancel workout” at the bottom of the workout discards it right away (can be undone). If you have completed sets, the app asks first"
+    },
+    {
+      "icon": "user",
+      "nb": "Profil i samme stil som resten: hver del i sin egen boks, og en boble bak fanen du står på i menyen nederst",
+      "en": "Profile in the same style as the rest: each part in its own box, and a bubble behind the tab you are on in the bottom menu"
     }
   ],
   "history": [

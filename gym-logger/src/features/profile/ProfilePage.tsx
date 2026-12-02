@@ -15,7 +15,7 @@ import { useAuth, useUser } from '../../auth/AuthProvider';
 import { AuthError } from '../../auth/types';
 import { setSetting, useSetting } from '../../lib/settings';
 import { dateShort, duration, num } from '../../lib/format';
-import { Button, Card, Chip, NumberStepper, Page, SectionTitle, Sheet, inputClass } from '../../components/ui';
+import { Button, Chip, NumberStepper, Page, SectionTitle, Sheet, inputClass } from '../../components/ui';
 import { PasswordField } from '../../components/widgets';
 import { Icon, type IconName } from '../../components/Icon';
 import { askConfirm } from '../../components/confirm';
@@ -41,7 +41,7 @@ export function ProfilePage() {
   return (
     <Page title={t('Profil', 'Profile')}>
       {/* Bare navn og en linje om deg. Just your name and one line. */}
-      <section className="pt-1 pb-2">
+      <section className="bubble px-4 py-3.5">
         <h2 className="text-2xl font-bold">{profile?.name || user.name}</h2>
         <p className="mt-1 text-sm text-muted">
           {profile ? GOAL_LABEL[profile.goal] : ''} · {profile?.weekly_target ?? 3} {t('økter i uka', 'workouts a week')} ·{' '}
@@ -109,7 +109,7 @@ function Row({
     <button
       type="button"
       onClick={onClick}
-      className="flex min-h-14 w-full items-center gap-3 py-2 text-left active:bg-raised"
+      className="flex min-h-14 w-full items-center gap-3 px-3.5 py-2 text-left active:bg-line"
       data-icon={icon}
     >
       <span className="flex-1">
@@ -129,7 +129,7 @@ function AccountSection() {
 
   return (
     <>
-      <Card className="divide-y divide-line overflow-hidden">
+      <div className="bubble divide-y divide-line">
         <div className="flex items-center gap-3 px-4 py-3">
           <Icon name="mail" size={20} className="text-muted" />
           <span className="min-w-0 flex-1">
@@ -185,7 +185,7 @@ function AccountSection() {
           }}
         />
         <Row icon="trash" title={t('Slett konto', 'Delete account')} danger onClick={() => setSheet('delete')} />
-      </Card>
+      </div>
 
       <PasswordSheet open={sheet === 'password'} onClose={() => setSheet(null)} onSubmit={changePassword} />
       <DeleteSheet open={sheet === 'delete'} onClose={() => setSheet(null)} onSubmit={deleteAccount} />
@@ -327,7 +327,7 @@ function CoachSection() {
   const coach = useSetting('coach');
   const navigate = useNavigate();
   return (
-    <div data-coach-setting>
+    <div data-coach-setting className="bubble px-3.5 pb-1">
       <Toggle
         label={t('Bruk RepGrade Coach', 'Use RepGrade Coach')}
         checked={!!coach}
@@ -353,7 +353,7 @@ function CaloriesSection() {
   const on = useSetting('calories');
   const navigate = useNavigate();
   return (
-    <div data-calories-setting>
+    <div data-calories-setting className="bubble px-3.5 pb-1">
       <Toggle label={t('Bruk kaloridagbok', 'Use calorie diary')} checked={on === true} onChange={(v) => void setSetting('calories', v)} />
       <p className="pb-2 text-sm text-pencil">
         {t(
@@ -477,7 +477,7 @@ function Group({
         type="button"
         aria-expanded={open}
         onClick={onToggle}
-        className="flex min-h-14 w-full items-center gap-3 py-2 text-left active:bg-raised"
+        className="flex min-h-14 w-full items-center gap-3 px-3.5 py-2 text-left active:bg-line"
         data-icon={icon}
       >
         <span className="min-w-0 flex-1">
@@ -508,7 +508,7 @@ function SettingsSection() {
   const colour = SWATCHES.find((sw) => sw.hex === profile?.color);
   const on = (v: boolean) => (v ? t('på', 'on') : t('av', 'off'));
   return (
-    <Card className="divide-y divide-line overflow-hidden">
+    <div className="bubble divide-y divide-line">
       <Group
         icon="sparkle"
         title={t('Design', 'Design')}
@@ -627,7 +627,7 @@ function SettingsSection() {
         </span>
         <Icon name="chevron" size={18} className="shrink-0 text-faint" />
       </button>
-    </Card>
+    </div>
   );
 }
 
