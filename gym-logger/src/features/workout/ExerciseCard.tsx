@@ -26,6 +26,7 @@ import {
 import { alternativesFor } from '../../lib/coach';
 import type { PRKind } from '../../lib/calc';
 import { stepFor, suggestNext, warmupSets } from '../../lib/progression';
+import { cleanStats, sportStats, statLabel } from '../../lib/sports';
 import { kindColumns } from '../../lib/kinds';
 import { ActionList, Button, Card, IconButton, NumberStepper, Sheet } from '../../components/ui';
 import { PlateCalculator } from '../../components/PlateCalculator';
@@ -130,7 +131,7 @@ export function ExerciseCard({
   const doneCount = sorted.filter((s) => s.completed_at).length;
   const pendingWork = sorted.filter((s) => !s.completed_at && s.set_type !== 'warmup');
   const workSetCount = sorted.filter((s) => s.set_type !== 'warmup').length;
-  const cols = kindColumns(kind, unit);
+  const cols = kindColumns(kind, unit, we.exercise_id);
   // Manualer/kettlebells: vekten på én, ikke begge. Mistenkelig tunge vekter får en tydelig advarsel.
   const hand = perHand(exercise);
   const weighted = sorted.filter((s) => s.weight > 0);
@@ -172,7 +173,8 @@ export function ExerciseCard({
           <p className="tabular text-xs text-faint">
             {doneCount}/{sorted.length} sets
             {we.target_reps ? ` · ${t('mål', 'goal')} ${workSetCount} × ${we.target_reps}` : ''}
-            {!isWeight ? ` · ${KIND_LABEL[kind]}` : ''} · {t('hvile', 'rest')} {duration(we.rest_seconds * 1000)}
+            {!isWeight ? ` · ${KIND_LABEL[kind]}` : ''}
+            {kind !== 'sport' && ` · ${t('hvile', 'rest')} ${duration(we.rest_seconds * 1000)}`}
           </p>
         </button>
         {/* Benkevinkel for skrå/sittende øvelser (eller når den er satt). Incline for incline/seated exercises. */}
@@ -331,14 +333,14 @@ export function ExerciseCard({
                 unit={unit}
                 prs={prMap.get(s.id)}
                 targetReps={s.set_type === 'warmup' ? null : we.target_reps}
-                onCompleted={() => void startRest(we.rest_seconds)}
+                onCompleted={() => kind !== 'sport' && void startRest(we.rest_seconds)}
                 onMenu={() => setEditing(s)}
               />
             </SwipeToDelete>
           );
         })}
       </div>
-      <Button variant="ghost" icon="plus" full className="mt-1" onClick={() => void addSet(we)}>
+      <Button variant="secondary" icon="plus" full className="mt-2" onClick={() => void addSet(we)}>
         {t('Legg til set', 'Add set')}
       </Button>
 
@@ -516,12 +518,7 @@ export function ExerciseCard({
       </Sheet>
 
       <Sheet open={restSheet} onClose={() => setRestSheet(false)} title={t('Hviletid', 'Rest time')}>
-        <p className="mb-3 text-muted">
-          {t(
-            `Timeren starter når du huker av et set. Hviletiden huskes for ${exerciseName(exercise)} til neste gang.`,
-            `The timer starts when you tick off a set. The rest time is remembered for ${exerciseName(exercise)} next time.`,
-          )}
-        </p>
+        <p className="mb-3 text-muted">{t(`Huskes for ${exerciseName(exercise)}.`, `Remembered for ${exerciseName(exercise)}.`)}</p>
         <NumberStepper
           label={t('Hviletid', 'Rest time')}
           size="lg"
@@ -585,15 +582,23 @@ function SetEditor({
 }) {
   const [first, setFirst] = useState(0);
   const [second, setSecond] = useState(0);
+  const [stats, setStats] = useState<Record<string, number>>({});
   const cardio = kind === 'cardio';
+  const sport = kind === 'sport';
   useEffect(() => {
     if (set) {
       setFirst(cardio ? (set.distance_km ?? 0) : toDisplay(set.weight, unit));
       setSecond(set.reps);
+      setStats(set.stats ?? {});
     }
   }, [set, unit, cardio]);
   if (!set) return null;
-  const values = () => (cardio ? { distance_km: first, reps: second } : { weight: fromDisplay(first, unit), reps: second });
+  const values = () =>
+    sport
+      ? { reps: second, stats: cleanStats(stats) }
+      : cardio
+        ? { distance_km: first, reps: second }
+        : { weight: fromDisplay(first, unit), reps: second };
   const save = async () => {
     await updateSet(set.id, values());
     onClose();
@@ -606,7 +611,7 @@ function SetEditor({
         ? `${t('Vekt per stk', 'Weight each')} (${unit})`
         : `${t('Vekt', 'Weight')} (${unit})`
       : `${t('Ekstra vekt', 'Extra weight')} (${unit})`;
-  const secondLabel = kind === 'time' ? t('Sekunder', 'Seconds') : cardio ? t('Minutter', 'Minutes') : 'Reps';
+  const secondLabel = kind === 'time' ? t('Sekunder', 'Seconds') : cardio || sport ? t('Minutter', 'Minutes') : 'Reps';
   return (
     <Sheet open onClose={() => void save()} title={t('Rediger set', 'Edit set')}>
       <div
@@ -621,7 +626,21 @@ function SetEditor({
         <span className="text-sm text-muted">{set.completed_at ? t('· fullført', '· done') : t('· ikke fullført', '· not done')}</span>
       </div>
       <div className="grid grid-cols-1 gap-3">
-        <div>
+        {/* Sport: minutter og valgfri statistikk, ingen vekt. Sport: minutes and optional stats, no weight. */}
+        {sport &&
+          sportStats(set.exercise_id).map((st) => (
+            <div key={st.key}>
+              <div className="mb-1.5 text-sm text-muted">{statLabel(st)}</div>
+              <NumberStepper
+                label={statLabel(st)}
+                value={stats[st.key] ?? 0}
+                step={1}
+                max={999}
+                onChange={(v) => setStats((cur) => ({ ...cur, [st.key]: v }))}
+              />
+            </div>
+          ))}
+        <div className={sport ? 'hidden' : ''}>
           <div className="mb-1.5 text-sm text-muted">{firstLabel}</div>
           <NumberStepper
             label={cols.first}
@@ -640,7 +659,7 @@ function SetEditor({
             size="lg"
             value={second}
             step={kind === 'time' ? 5 : 1}
-            max={kind === 'time' ? 3600 : cardio ? 600 : 100}
+            max={kind === 'time' ? 3600 : cardio || sport ? 600 : 100}
             onChange={setSecond}
             format={(v) => (kind === 'time' ? duration(v * 1000) : String(v))}
           />

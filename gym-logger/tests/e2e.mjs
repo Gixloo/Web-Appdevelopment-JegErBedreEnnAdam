@@ -473,7 +473,7 @@ try {
   await page.getByText('Alle nivåene').click();
   await page.getByText('Olympia', { exact: true }).waitFor();
   await page
-    .getByText(/Klarer du .* blir du/)
+    .getByText(/^1RM .* til /)
     .first()
     .waitFor();
   await shot('styrkeniva');
@@ -1341,17 +1341,17 @@ try {
   await page.reload();
   await page.getByRole('navigation').first().waitFor();
   await page.waitForTimeout(800);
-  assert.equal(await page.getByRole('dialog').getByRole('heading', { name: 'RepGrade 2.2' }).count(), 0, 'ingen nyheter på ny telefon');
+  assert.equal(await page.getByRole('dialog').getByRole('heading', { name: 'RepGrade 2.3' }).count(), 0, 'ingen nyheter på ny telefon');
   // Oppdatert fra 1.3.0: nyhetene for de siste versjonene (opptil 3) vises, gruppert per versjon, med den nyeste som overskrift
   await page.evaluate(() => localStorage.setItem('repgrade-seen-version', '1.3.0'));
   await page.reload();
-  await page.getByRole('dialog').getByRole('heading', { name: 'RepGrade 2.2' }).waitFor();
+  await page.getByRole('dialog').getByRole('heading', { name: 'RepGrade 2.3' }).waitFor();
+  await page.getByText('Versjon 2.2.0').waitFor();
   await page.getByText('Versjon 2.1.1').waitFor();
-  await page.getByText('Versjon 2.1.0').waitFor();
-  assert.equal(await page.getByText('Versjon 2.0.0').count(), 0, 'høyst tre versjoner vises');
+  assert.equal(await page.getByText('Versjon 2.1.0').count(), 0, 'høyst tre versjoner vises');
   await page
     .getByRole('dialog')
-    .getByText(/RepGrade Coach/)
+    .getByText(/Ballsport/)
     .first()
     .waitFor();
   await shot('nytt-etter-oppdatering');
@@ -1359,7 +1359,7 @@ try {
   await page.reload();
   await page.getByRole('navigation').first().waitFor();
   await page.waitForTimeout(800);
-  assert.equal(await page.getByRole('dialog').getByRole('heading', { name: 'RepGrade 2.2' }).count(), 0, 'nyhetene vises bare én gang');
+  assert.equal(await page.getByRole('dialog').getByRole('heading', { name: 'RepGrade 2.3' }).count(), 0, 'nyhetene vises bare én gang');
 
   // 7. Fremgang og øvelse
   await page.getByRole('navigation').getByRole('link', { name: 'Fremgang' }).click();
@@ -1681,7 +1681,6 @@ try {
     .waitFor(); // 80 kg × 2,0 g/kg ved underskudd
   await shot('kalorier-smart-mal');
   await goal.getByRole('button', { name: 'Bruk dette målet' }).click();
-  await page.getByText(/Smart mål: bli slankere/).waitFor();
   await page.getByRole('progressbar', { name: 'Kalorier i dag' }).waitFor();
   // Start har nå «Kalorier», som åpner kaloridagboka
   await page.getByRole('navigation').getByRole('link', { name: 'Hjem' }).click();
@@ -1701,7 +1700,13 @@ try {
   await dialog().getByRole('radio', { name: 'Frokost' }).click();
   await shot('kalorier-egendefinert');
   await dialog().getByRole('button', { name: 'Legg til', exact: true }).click();
-  await page.getByRole('region', { name: 'Frokost' }).getByText('Havregrøt').waitFor();
+  // Måltidene er lukket til du trykker. Meals stay closed until tapped.
+  await page.getByRole('region', { name: 'Frokost' }).getByText('1 matvare').waitFor();
+  assert.equal(
+    await page.getByRole('region', { name: 'Frokost' }).getByText('Havregrøt').count(),
+    0,
+    'maten vises først når måltidet åpnes',
+  );
   // Mine egne mål i stedet. Own goals instead.
   await btn('Mål for kalorier').click();
   await dialog().getByRole('radio', { name: 'Mine egne mål' }).click();
@@ -1717,7 +1722,12 @@ try {
   assert.equal(await dialog().getByLabel('kcal').inputValue(), '350', 'tidligere mat fyller inn skjemaet');
   await dialog().getByRole('radio', { name: 'Middag' }).click();
   await dialog().getByRole('button', { name: 'Legg til', exact: true }).click();
-  await page.getByRole('region', { name: 'Middag' }).getByText('Havregrøt').waitFor();
+  await page.getByRole('region', { name: 'Middag' }).getByText('1 matvare').waitFor();
+  await page
+    .getByRole('region', { name: 'Frokost' })
+    .getByRole('button', { name: /^Frokost/ })
+    .click();
+  await page.getByRole('region', { name: 'Frokost' }).getByText('Havregrøt').waitFor();
   await page.locator('[data-food-summary]').getByText(/^700/).waitFor();
   await page
     .locator('[data-food-summary]')
@@ -1725,6 +1735,10 @@ try {
     .waitFor();
   await shot('kaloridagbok');
   // Slett og angre
+  await page
+    .getByRole('region', { name: 'Middag' })
+    .getByRole('button', { name: /^Middag/ })
+    .click();
   await page
     .getByRole('region', { name: 'Middag' })
     .getByRole('button', { name: /Havregrøt/ })
@@ -1969,6 +1983,24 @@ try {
   await btn(/^Romaskin Kondisjon/).click();
   await page.getByRole('heading', { name: 'Romaskin' }).waitFor();
   await page.getByRole('heading', { name: 'Tredemølle' }).waitFor();
+
+  // Ballsport: fotball med mål og minutter, og målgivende i set-redigeringen
+  await btn('Legg til øvelse').click();
+  await dialog().last().getByPlaceholder('Søk blant øvelser').fill('fotball');
+  await page.getByRole('checkbox', { name: /^Fotball Sport/ }).click();
+  await btn('Legg til (1)').click();
+  await page.getByRole('heading', { name: 'Fotball' }).waitFor();
+  await page.locator('[data-set-row]').last().getByLabel('Mål set 1').fill('2');
+  await page.locator('[data-set-row]').last().getByLabel('Minutter set 1').fill('90');
+  await page.locator('[data-set-row]').last().getByLabel('Minutter set 1').blur();
+  await btn('Fullfør set 1').last().click();
+  await page.locator('[data-set-row]').last().getByRole('button', { name: 'Set 1, rediger' }).click();
+  await btn('Målgivende pluss').click();
+  await dialog().last().getByRole('button', { name: 'Lukk' }).last().click();
+  await page.getByText('1 målgivende').waitFor();
+  assert.equal(await page.locator('[data-set-row]').last().getByLabel('Mål set 1').inputValue(), '2', 'målene står i set-raden');
+  await page.getByRole('heading', { name: 'Fotball' }).scrollIntoViewIfNeeded();
+  await shot('sport-fotball');
 
   // Favoritter står først i velgeren
   await btn('Legg til øvelse').click();

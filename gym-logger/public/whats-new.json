@@ -1,8 +1,8 @@
 {
-  "version": "2.2.0",
+  "version": "2.3.0",
   "headline": {
-    "nb": "RepGrade 2.2",
-    "en": "RepGrade 2.2"
+    "nb": "RepGrade 2.3",
+    "en": "RepGrade 2.3"
   },
   "items": [
     {
@@ -21,16 +21,6 @@
       "en": "A note per exercise in routines, e.g. “8–12 reps” or “seat height 4”. It shows on the exercise when you start the routine"
     },
     {
-      "icon": "more",
-      "nb": "Øvelsesmenyen (···) har fliser for Slik gjør du, Skiver, Notat og Hvile, og resten samlet i bokser. 3D-demoen finner du under «Slik gjør du»",
-      "en": "The exercise menu (···) has tiles for How to, Plates, Note and Rest, with the rest grouped in boxes. The 3D demo is under “How to”"
-    },
-    {
-      "icon": "search",
-      "nb": "Ryddigere øvelsesvelger: nylig brukt og hver muskelgruppe i hver sin boks, én linje per øvelse med utstyret eller forrige resultat i grått",
-      "en": "A tidier exercise picker: recently used and each muscle group in its own box, one line per exercise with the equipment or last result in grey"
-    },
-    {
       "icon": "x",
       "nb": "«Avbryt økt» nederst i økta forkaster den med én gang (kan angres). Har du fullført sett, spør appen først",
       "en": "“Cancel workout” at the bottom of the workout discards it right away (can be undone). If you have completed sets, the app asks first"
@@ -42,6 +32,31 @@
     }
   ],
   "history": [
+    {
+      "version": "2.2.0",
+      "items": [
+        {
+          "icon": "star",
+          "nb": "Ballsport: fotball, basketball, håndball, volleyball, ishockey, innebandy, tennis og padel. Logg minutter, og mål eller poeng om du vil",
+          "en": "Ball sports: football, basketball, handball, volleyball, ice hockey, floorball, tennis and padel. Log minutes, plus goals or points if you like"
+        },
+        {
+          "icon": "list",
+          "nb": "Mørkegrå kort på svart bakgrunn, og kg og reps i grå bokser i økta",
+          "en": "Dark grey cards on black, and kg and reps in grey boxes during a workout"
+        },
+        {
+          "icon": "search",
+          "nb": "Ryddigere øvelsesvelger og øvelsesmeny (···)",
+          "en": "A tidier exercise picker and exercise menu (···)"
+        },
+        {
+          "icon": "check",
+          "nb": "Mindre tekst: nytt nivå viser bare nivå og poeng, og måltidene i kaloridagboka åpnes ved trykk",
+          "en": "Less text: a new level shows just the level and points, and meals in the calorie diary open on tap"
+        }
+      ]
+    },
     {
       "version": "2.1.1",
       "items": [

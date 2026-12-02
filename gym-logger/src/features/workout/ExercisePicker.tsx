@@ -297,6 +297,9 @@ const KIND_HINT: Record<ExerciseKind, string> = {
   get cardio() {
     return t('minutter og km', 'minutes and km');
   },
+  get sport() {
+    return t('minutter, valgfri statistikk', 'minutes, optional stats');
+  },
 };
 
 export function NewExerciseForm({
