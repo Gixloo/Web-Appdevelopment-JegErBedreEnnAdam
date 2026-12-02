@@ -25,8 +25,8 @@ import { AccountTypeCard } from '../social/AccountTypeCard';
 import { SocialProfileSection } from '../social/SocialProfileSection';
 import { LanguageToggle } from '../../components/LanguageToggle';
 import { locale, t, useLang } from '../../i18n';
-import { setAppearance, useAppearance } from '../../lib/appearance';
-import { SWATCHES } from '../../lib/theme';
+import { resolvedTheme, setAppearance, useAppearance } from '../../lib/appearance';
+import { SWATCHES, shownSwatch } from '../../lib/theme';
 import { shareApp } from '../../lib/shareApp';
 import { disableCoach, enableCoach } from '../coach/actions';
 
@@ -493,11 +493,13 @@ function SettingsSection() {
   const restPush = useSetting('restPush');
   const lang = useLang();
   const appearance = useAppearance();
+  const appearanceTheme = resolvedTheme(appearance);
   const [open, setOpen] = useState<string | null>(null);
   const toggle = (k: string) => setOpen((o) => (o === k ? null : k));
   const user = useUser();
   const profile = useLiveQuery(() => getProfile(user.id), [user.id]);
-  const colour = SWATCHES.find((sw) => sw.hex === profile?.color);
+  const saved = SWATCHES.find((sw) => sw.hex === profile?.color);
+  const colour = saved ? shownSwatch(saved, appearanceTheme === 'light') : undefined;
   const on = (v: boolean) => (v ? t('på', 'on') : t('av', 'off'));
   return (
     <div className="bubble divide-y divide-line">
@@ -635,7 +637,7 @@ function SettingsSection() {
       <button
         type="button"
         onClick={() => void shareApp()}
-        className="flex min-h-14 w-full items-center gap-3 py-2 text-left active:bg-raised"
+        className="flex min-h-14 w-full items-center gap-3 px-3.5 py-2 text-left active:bg-line"
       >
         <span className="min-w-0 flex-1">
           <span className="block font-medium">{t('Del RepGrade', 'Share RepGrade')}</span>

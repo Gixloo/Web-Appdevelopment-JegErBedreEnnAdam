@@ -85,8 +85,18 @@ export interface AccentPalette {
 
 const isLight = () => typeof document !== 'undefined' && document.documentElement.dataset.theme === 'light';
 
+/**
+ * «Hvit» er hvit i mørk modus og svart i lys modus (hvitt syns ikke på lys bakgrunn). Lagret verdi er den samme.
+ * "White" is white in dark mode and black in light mode; the saved value stays the same.
+ */
+const WHITE = '#e8e8e8';
+const BLACK = '#1c1c1e';
+export function shownSwatch(s: Swatch, light = isLight()): Swatch {
+  return light && s.hex === WHITE ? { hex: BLACK, nb: 'Svart', en: 'Black' } : s;
+}
+
 export function accentPalette(hex: string, light = isLight()): AccentPalette {
-  const accent = normalizeAccent(hex);
+  const accent = light && normalizeAccent(hex) === WHITE ? BLACK : normalizeAccent(hex);
   const rgb = hexToRgb(accent);
   return {
     accent,
@@ -123,5 +133,6 @@ export function applyAccent(hex: string | null | undefined) {
 /** Aksentfargen akkurat nå (for canvas og SVG som tegnes utenfor CSS). */
 export function currentAccent(): AccentPalette {
   const v = typeof document !== 'undefined' ? getComputedStyle(document.documentElement).getPropertyValue('--color-mark').trim() : '';
-  return accentPalette(v || DEFAULT_ACCENT);
+  // Delekort og 3D-demoen tegnes alltid mørke: bruk den lagrede fargen i mørk variant. Always the dark variant.
+  return accentPalette(lastAccent ?? (v || DEFAULT_ACCENT), false);
 }

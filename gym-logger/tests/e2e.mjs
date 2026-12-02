@@ -1965,6 +1965,10 @@ try {
   await page.getByRole('radiogroup', { name: 'Utseende' }).getByRole('radio', { name: 'Lys' }).click();
   assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), 'light');
   assert.equal(await page.evaluate(() => getComputedStyle(document.body).backgroundColor), 'rgb(242, 242, 247)');
+  // «Hvit» er svart i lys modus (hvitt syns ikke på lys bakgrunn), og hvit igjen i mørk
+  await page.getByRole('radiogroup', { name: 'Appfarge' }).getByRole('radio', { name: 'Svart' }).click();
+  const cssAccent = () => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--color-accent').trim());
+  assert.equal(await cssAccent(), '#1c1c1e', 'hvit vises som svart i lys modus');
   await shot('lys-profil');
   await page.reload();
   await page.getByText('Medlem siden').waitFor();
@@ -1984,6 +1988,8 @@ try {
   await btn(/^Design/).click();
   await page.getByRole('radiogroup', { name: 'Utseende' }).getByRole('radio', { name: 'Mørk' }).click();
   assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), 'dark');
+  assert.equal(await cssAccent(), '#e8e8e8', 'hvit er hvit igjen i mørk modus');
+  await page.getByRole('radiogroup', { name: 'Appfarge' }).getByRole('radio', { name: 'Blå' }).click();
 
   // 9a. Data og backup: JSON og CSV lastes ned, og backupen kan leses inn igjen
   const { readFile } = await import('node:fs/promises');
