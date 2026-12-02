@@ -5,7 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>%TITLE%</title>
   <meta name="description" content="%DESCRIPTION%" />
-  <meta name="theme-color" content="#f4f4f4" />
+  <meta name="theme-color" content="#f4f4f4" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#101010" media="(prefers-color-scheme: dark)" />
+  <meta name="color-scheme" content="light dark" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%23000000'/%3E%3Cg fill='%23f5f5f5'%3E%3Crect x='96' y='176' width='56' height='160' rx='16'/%3E%3Crect x='360' y='176' width='56' height='160' rx='16'/%3E%3Crect x='56' y='216' width='40' height='80' rx='12'/%3E%3Crect x='416' y='216' width='40' height='80' rx='12'/%3E%3Crect x='152' y='234' width='208' height='44' rx='10'/%3E%3C/g%3E%3C/svg%3E" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="%BASE%app/apple-touch-icon.png" />
   <meta property="og:title" content="%TITLE%" />
@@ -42,9 +44,32 @@
       --ink-2: #3d3d3d;
       --muted: #6e6e6e;
       --rule: #d4d4d4;
+      /* Telefonrammen og den svarte avslutningen: like i begge temaer. Phone frame and the black closing band. */
+      --bezel: #000000;
+      --bezel-edge: #000000;
+      --deep: #000000;
+      --deep-ink: #f4f4f4;
+      --deep-muted: #9a9a9a;
+      --deep-soft: #c4c4c4;
+      --deep-rule: #333333;
       --sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
       --display: "Space Grotesk", var(--sans);
       --num: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+    }
+    /* Mørk modus følger systemet; uten valg er siden lys. Dark mode follows the system; light otherwise. */
+    @media (prefers-color-scheme: dark) {
+      :root {
+        color-scheme: dark;
+        --paper: #101010;
+        --sheet: #181818;
+        --ink: #f2f2f2;
+        --ink-2: #c4c4c4;
+        --muted: #8c8c8c;
+        --rule: #2e2e2e;
+        --bezel-edge: #3a3a3a;
+        --deep: #000000;
+        --deep-rule: #262626;
+      }
     }
     * { box-sizing: border-box; }
     html { -webkit-text-size-adjust: 100%; background: var(--paper); }
@@ -92,7 +117,7 @@
     .button:hover { background: var(--ink-2); }
 
     /* Telefonen: skjermbildet i en svart ramme, som en gjenstand på papiret */
-    .phone { background: var(--ink); padding: 9px; border-radius: 44px; box-shadow: 0 30px 60px -30px rgba(0, 0, 0, .45); }
+    .phone { background: var(--bezel); box-shadow: 0 0 0 1px var(--bezel-edge), 0 30px 60px -30px rgba(0, 0, 0, .45); padding: 9px; border-radius: 44px; }
     .phone img { border-radius: 36px; }
 
     /* Åpning */
@@ -127,16 +152,16 @@
     .ladder { list-style: none; margin: 56px 0 0; padding: 0; border-top: 2px solid var(--ink); }
     .ladder li { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; border-bottom: 1px solid var(--rule); padding: 6px 0; font-family: var(--display); line-height: 1.05; letter-spacing: -.02em; }
     .ladder .pts { font-family: var(--num); font-size: 14px; letter-spacing: 0; color: var(--muted); flex: none; font-variant-numeric: tabular-nums; }
-    .ladder li:nth-child(1) { font-size: 17px; font-weight: 500; color: #9a9a9a; }
-    .ladder li:nth-child(2) { font-size: 19px; font-weight: 500; color: #8c8c8c; }
-    .ladder li:nth-child(3) { font-size: 22px; font-weight: 500; color: #7c7c7c; }
-    .ladder li:nth-child(4) { font-size: 25px; font-weight: 500; color: #6a6a6a; }
-    .ladder li:nth-child(5) { font-size: 29px; font-weight: 700; color: #575757; }
-    .ladder li:nth-child(6) { font-size: clamp(30px, 3.4vw, 34px); font-weight: 700; color: #444444; }
-    .ladder li:nth-child(7) { font-size: clamp(32px, 4vw, 40px); font-weight: 700; color: #2e2e2e; }
-    .ladder li:nth-child(8) { font-size: clamp(36px, 4.8vw, 48px); font-weight: 700; color: #1a1a1a; }
-    .ladder li:nth-child(9) { font-size: clamp(40px, 5.8vw, 58px); font-weight: 700; color: #000000; }
-    .ladder li:nth-child(10) { font-size: clamp(46px, 7.4vw, 76px); font-weight: 700; color: #000000; padding-block: 10px 14px; }
+    .ladder li:nth-child(1) { font-size: 17px; font-weight: 500; color: color-mix(in srgb, var(--ink) 40%, var(--paper)); }
+    .ladder li:nth-child(2) { font-size: 19px; font-weight: 500; color: color-mix(in srgb, var(--ink) 47%, var(--paper)); }
+    .ladder li:nth-child(3) { font-size: 22px; font-weight: 500; color: color-mix(in srgb, var(--ink) 55%, var(--paper)); }
+    .ladder li:nth-child(4) { font-size: 25px; font-weight: 500; color: color-mix(in srgb, var(--ink) 63%, var(--paper)); }
+    .ladder li:nth-child(5) { font-size: 29px; font-weight: 700; color: color-mix(in srgb, var(--ink) 71%, var(--paper)); }
+    .ladder li:nth-child(6) { font-size: clamp(30px, 3.4vw, 34px); font-weight: 700; color: color-mix(in srgb, var(--ink) 79%, var(--paper)); }
+    .ladder li:nth-child(7) { font-size: clamp(32px, 4vw, 40px); font-weight: 700; color: color-mix(in srgb, var(--ink) 86%, var(--paper)); }
+    .ladder li:nth-child(8) { font-size: clamp(36px, 4.8vw, 48px); font-weight: 700; color: color-mix(in srgb, var(--ink) 93%, var(--paper)); }
+    .ladder li:nth-child(9) { font-size: clamp(40px, 5.8vw, 58px); font-weight: 700; color: color-mix(in srgb, var(--ink) 100%, var(--paper)); }
+    .ladder li:nth-child(10) { font-size: clamp(46px, 7.4vw, 76px); font-weight: 700; color: color-mix(in srgb, var(--ink) 100%, var(--paper)); padding-block: 10px 14px; }
     .lifts { display: grid; gap: 28px; margin-top: 48px; }
     @media (min-width: 760px) { .lifts { grid-template-columns: repeat(3, 1fr); } }
     .lifts h3 { font-size: 17px; }
@@ -187,15 +212,15 @@
     details p { color: var(--ink-2); padding: 0 0 22px; max-width: 40em; }
 
     /* Slutt */
-    .closing { padding-block: 104px; background: var(--ink); color: var(--paper); }
+    .closing { padding-block: 104px; background: var(--deep); color: var(--deep-ink); }
     .closing h2 { max-width: 14ch; }
-    .closing .lead { color: #c4c4c4; margin-top: 20px; }
-    .closing .button { background: var(--paper); color: var(--ink); margin-top: 36px; }
-    .closing .button:hover { background: #d4d4d4; }
-    .closing a:focus-visible { outline-color: var(--paper); }
-    footer { background: var(--ink); color: #9a9a9a; font-size: 14px; border-top: 1px solid #333333; }
+    .closing .lead { color: var(--deep-soft); margin-top: 20px; }
+    .closing .button { background: var(--deep-ink); color: var(--deep); margin-top: 36px; }
+    .closing .button:hover { background: var(--deep-soft); }
+    .closing a:focus-visible { outline-color: var(--deep-ink); }
+    footer { background: var(--deep); color: var(--deep-muted); font-size: 14px; border-top: 1px solid var(--deep-rule); }
     footer .wrap { display: flex; flex-wrap: wrap; gap: 8px 24px; padding-block: 28px 44px; }
-    footer a { color: #d4d4d4; }
+    footer a { color: var(--deep-soft); }
     footer .made { margin-right: auto; }
   </style>
 </head>
