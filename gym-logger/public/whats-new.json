@@ -1,20 +1,10 @@
 {
-  "version": "2.3.0",
+  "version": "2.4.0",
   "headline": {
-    "nb": "RepGrade 2.3",
-    "en": "RepGrade 2.3"
+    "nb": "RepGrade 2.4",
+    "en": "RepGrade 2.4"
   },
   "items": [
-    {
-      "icon": "sparkle",
-      "nb": "Ny, roligere stil: din farge på hovedknapper, valg og nøkkeltall, tydeligere overskrifter, mykere bokser og større, lettere lest tekst",
-      "en": "A new, calmer look: your colour on main buttons, selections and key numbers, clearer headings, softer boxes and larger, easier-to-read text"
-    },
-    {
-      "icon": "sparkle",
-      "nb": "Lys modus: velg System, Lys eller Mørk under Profil → Innstillinger → Design",
-      "en": "Light mode: choose System, Light or Dark under Profile → Settings → Design"
-    },
     {
       "icon": "sparkle",
       "nb": "Nytt kroppskart: en ny, symmetrisk figur med tydelige muskler forfra og bakfra",
@@ -34,34 +24,49 @@
       "icon": "users",
       "nb": "Sosialt i ny drakt: roligere feed med bilder, enklere faner og profiler som ligner det du kjenner fra andre apper. Din egen profil åpnes fra bildet ditt øverst",
       "en": "Social has a new look: a calmer feed with photos, simpler tabs and profiles like the ones you know from other apps. Open your own profile from your picture at the top"
-    },
-    {
-      "icon": "list",
-      "nb": "Lag dine egne rutiner med egne navn, og legg dem i mapper rett fra redigeringen, f.eks. «PPLPPL» og «PPLUL». Hjem viser rutinene samlet per mappe, og mappene kan lukkes og åpnes. Slett en rutine rett fra lista, eller en hel mappe med rutinene (kan angres). Dra rutinene i ≡ på Hjem for å endre rekkefølgen",
-      "en": "Make your own routines with your own names and put them in folders right from the editor, e.g. “PPLPPL” and “PPLUL”. Home shows your routines grouped by folder, and folders can be collapsed and expanded. Delete a routine straight from the list, or a whole folder with its routines (can be undone). Drag routines by ≡ on Home to change the order"
-    },
-    {
-      "icon": "up",
-      "nb": "Benkevinkel: skrå, nedover og sittende øvelser har en vinkelknapp i økta (f.eks. 30°), og vinkelen huskes til neste gang. Andre øvelser kan få vinkel under ···",
-      "en": "Incline: incline, decline and seated exercises have an angle button in the workout (e.g. 30°), and the angle is remembered for next time. Other exercises can get one under ···"
-    },
-    {
-      "icon": "note",
-      "nb": "Notat per øvelse i rutinene, f.eks. «8–12 reps» eller «setehøyde 4». Det vises på øvelsen når du starter rutinen",
-      "en": "A note per exercise in routines, e.g. “8–12 reps” or “seat height 4”. It shows on the exercise when you start the routine"
-    },
-    {
-      "icon": "x",
-      "nb": "«Avbryt økt» nederst i økta forkaster den med én gang (kan angres). Har du fullført sett, spør appen først",
-      "en": "“Cancel workout” at the bottom of the workout discards it right away (can be undone). If you have completed sets, the app asks first"
-    },
-    {
-      "icon": "user",
-      "nb": "Profil i samme stil som resten: hver del i sin egen boks. Menyen nederst er en avrundet boks i nesten-svart, med en boble bak fanen du står på",
-      "en": "Profile in the same style as the rest: each part in its own box. The bottom menu is a rounded near-black box, with a bubble behind the tab you are on"
     }
   ],
   "history": [
+    {
+      "version": "2.3.0",
+      "items": [
+        {
+          "icon": "sparkle",
+          "nb": "Ny, roligere stil: din farge på hovedknapper, valg og nøkkeltall, tydeligere overskrifter, mykere bokser og større, lettere lest tekst",
+          "en": "A new, calmer look: your colour on main buttons, selections and key numbers, clearer headings, softer boxes and larger, easier-to-read text"
+        },
+        {
+          "icon": "sparkle",
+          "nb": "Lys modus: velg System, Lys eller Mørk under Profil → Innstillinger → Design",
+          "en": "Light mode: choose System, Light or Dark under Profile → Settings → Design"
+        },
+        {
+          "icon": "list",
+          "nb": "Lag dine egne rutiner med egne navn, og legg dem i mapper rett fra redigeringen, f.eks. «PPLPPL» og «PPLUL». Hjem viser rutinene samlet per mappe, og mappene kan lukkes og åpnes. Slett en rutine rett fra lista, eller en hel mappe med rutinene (kan angres). Dra rutinene i ≡ på Hjem for å endre rekkefølgen",
+          "en": "Make your own routines with your own names and put them in folders right from the editor, e.g. “PPLPPL” and “PPLUL”. Home shows your routines grouped by folder, and folders can be collapsed and expanded. Delete a routine straight from the list, or a whole folder with its routines (can be undone). Drag routines by ≡ on Home to change the order"
+        },
+        {
+          "icon": "up",
+          "nb": "Benkevinkel: skrå, nedover og sittende øvelser har en vinkelknapp i økta (f.eks. 30°), og vinkelen huskes til neste gang. Andre øvelser kan få vinkel under ···",
+          "en": "Incline: incline, decline and seated exercises have an angle button in the workout (e.g. 30°), and the angle is remembered for next time. Other exercises can get one under ···"
+        },
+        {
+          "icon": "note",
+          "nb": "Notat per øvelse i rutinene, f.eks. «8–12 reps» eller «setehøyde 4». Det vises på øvelsen når du starter rutinen",
+          "en": "A note per exercise in routines, e.g. “8–12 reps” or “seat height 4”. It shows on the exercise when you start the routine"
+        },
+        {
+          "icon": "x",
+          "nb": "«Avbryt økt» nederst i økta forkaster den med én gang (kan angres). Har du fullført sett, spør appen først",
+          "en": "“Cancel workout” at the bottom of the workout discards it right away (can be undone). If you have completed sets, the app asks first"
+        },
+        {
+          "icon": "user",
+          "nb": "Profil i samme stil som resten: hver del i sin egen boks. Menyen nederst er en avrundet boks i nesten-svart, med en boble bak fanen du står på",
+          "en": "Profile in the same style as the rest: each part in its own box. The bottom menu is a rounded near-black box, with a bubble behind the tab you are on"
+        }
+      ]
+    },
     {
       "version": "2.2.0",
       "items": [
