@@ -131,7 +131,7 @@ export function ActiveWorkout({ workout }: { workout: Workout }) {
         </label>
       }
       actions={
-        <Button className="min-h-10 px-4" onClick={() => setFinishing(true)}>
+        <Button size="sm" onClick={() => setFinishing(true)}>
           {t('Avslutt', 'Finish')}
         </Button>
       }

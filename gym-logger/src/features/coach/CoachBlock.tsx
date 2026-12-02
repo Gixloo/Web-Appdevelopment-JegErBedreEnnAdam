@@ -46,7 +46,7 @@ export function CoachBlock({ plan }: { plan: CoachPlan }) {
   return (
     <section className="home-block" aria-labelledby="coach-title" data-coach>
       <div className="flex items-baseline justify-between gap-2">
-        <span className="text-xs font-semibold tracking-[0.08em] text-muted uppercase">RepGrade Coach</span>
+        <span className="text-[15px] font-semibold text-muted">RepGrade Coach</span>
         <span className="truncate text-xs text-pencil">{plan.programName}</span>
       </div>
       <h2 id="coach-title" className="mt-1 text-2xl font-bold">
@@ -69,7 +69,7 @@ export function CoachBlock({ plan }: { plan: CoachPlan }) {
       </ol>
       {changes.length > 0 && (
         <div className="mt-3">
-          <h3 className="text-xs font-semibold tracking-[0.08em] text-muted uppercase">{t('Endret av Coach', 'Changed by Coach')}</h3>
+          <h3 className="text-[15px] font-semibold text-muted">{t('Endret av Coach', 'Changed by Coach')}</h3>
           <ul className="mt-1">
             {changes.map((e) => (
               <li key={e.baseId} className="flex items-start gap-3 py-1 text-sm">

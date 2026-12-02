@@ -1943,7 +1943,7 @@ try {
   // 9-1. Appfarge: velg blå, se at knapper og grafer følger, og at valget huskes
   await btn(/^Design/).click(); // innstillingene er gruppert og foldet sammen
   await page.getByRole('radiogroup', { name: 'Appfarge' }).getByRole('radio', { name: 'Blå' }).click();
-  // Brukerens farge brukes bare for rekorder og fullførte sett (--color-mark); resten er svart/hvitt.
+  // Brukerens farge er appens ene aksentfarge: hovedknapper, valgt tilstand og nøkkeltall (--color-accent og --color-mark).
   const accentNow = () => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--color-mark').trim());
   assert.equal(await accentNow(), '#4d9bf0');
   await page.getByRole('navigation').getByRole('link', { name: 'Hjem' }).click();
@@ -1951,7 +1951,7 @@ try {
   const primary = page.locator('main button.bg-accent').first();
   await primary.waitFor();
   const startBg = await primary.evaluate((el) => getComputedStyle(el).backgroundColor);
-  assert.equal(startBg, 'rgb(242, 242, 243)', 'hovedknappen er blekk (hvit), ikke brukerens farge');
+  assert.equal(startBg, 'rgb(77, 155, 240)', 'hovedknappen har brukerens farge');
   await page.reload();
   await page.getByText('Dine rutiner').first().waitFor();
   assert.equal(await accentNow(), '#4d9bf0', 'fargen huskes etter omlasting');

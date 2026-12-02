@@ -49,8 +49,8 @@ export function RoutinesSection() {
   const routineRow = (r: Routine, count: number) => (
     <>
       <Link to={`/routines/${r.id}`} className="min-w-0 flex-1 py-2.5">
-        <span className="block truncate">{r.name}</span>
-        <span className="block text-sm text-pencil">
+        <span className="block truncate text-[17px] font-semibold">{r.name}</span>
+        <span className="block text-[13px] text-muted">
           {t(`${count} øvelser`, `${count} exercises`)}
           {r.id === data.nextId ? ` · ${t('står for tur', 'up next')}` : ''}
         </span>
@@ -59,7 +59,7 @@ export function RoutinesSection() {
         type="button"
         onClick={() => void start(r.id)}
         aria-label={`${t('Start rutinen', 'Start the routine')} ${r.name}`}
-        className="min-h-11 px-2 text-sm font-semibold underline underline-offset-4 disabled:opacity-40"
+        className="press min-h-9 shrink-0 rounded-full bg-accent-soft px-4 text-[15px] font-semibold text-accent-strong"
       >
         {t('Start', 'Start')}
       </button>
@@ -69,10 +69,10 @@ export function RoutinesSection() {
   return (
     <section className="home-block" aria-labelledby="routines-title">
       <div className="mb-2 flex items-baseline justify-between gap-3">
-        <h2 id="routines-title" className="text-xs font-semibold tracking-[0.08em] text-muted uppercase">
+        <h2 id="routines-title" className="text-[15px] font-semibold text-muted">
           {t('Dine rutiner', 'Your routines')}
         </h2>
-        <div className="flex gap-4 text-sm text-muted">
+        <div className="flex gap-4 text-[15px] font-medium text-accent">
           <Link to="/programs">{t('Finn et program', 'Find a program')}</Link>
         </div>
       </div>

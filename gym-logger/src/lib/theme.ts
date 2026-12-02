@@ -102,6 +102,11 @@ export function applyAccent(hex: string | null | undefined) {
   root.setProperty('--color-mark-soft', p.soft);
   root.setProperty('--color-mark-strong', p.strong);
   root.setProperty('--color-on-mark', p.on);
+  // Én aksentfarge i hele appen: knapper, valgt tilstand og nøkkeltall. One accent everywhere.
+  root.setProperty('--color-accent', p.accent);
+  root.setProperty('--color-accent-soft', p.soft);
+  root.setProperty('--color-accent-strong', p.strong);
+  root.setProperty('--color-on-accent', p.on);
 }
 
 /** Aksentfargen akkurat nå (for canvas og SVG som tegnes utenfor CSS). */

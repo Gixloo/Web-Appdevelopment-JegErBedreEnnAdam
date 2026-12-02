@@ -86,7 +86,14 @@ export function RoutinePage() {
       <ActionList
         grouped
         actions={[
-          { label: t('Start økt', 'Start workout'), short: t('Start', 'Start'), tile: true, icon: 'play', onClick: () => void start() },
+          {
+            label: t('Start økt', 'Start workout'),
+            short: t('Start', 'Start'),
+            tile: true,
+            primary: true,
+            icon: 'play',
+            onClick: () => void start(),
+          },
           {
             label: t('Endre øvelser', 'Edit exercises'),
             short: t('Øvelser', 'Exercises'),
@@ -106,7 +113,7 @@ export function RoutinePage() {
       />
 
       {/* Øvelsene i en boks, med sett, reps, hvile og notatet fra rutinen. The exercises in a box. */}
-      <h2 className="mt-6 mb-2 text-xs font-semibold tracking-[0.08em] text-faint uppercase">{t('Øvelser', 'Exercises')}</h2>
+      <h2 className="mt-6 mb-2 text-[15px] font-semibold text-muted">{t('Øvelser', 'Exercises')}</h2>
       {items.length ? (
         <ul className="bubble divide-y divide-line" aria-label={t('Øvelser i rutinen', 'Exercises in the routine')}>
           {items.map((it) => (

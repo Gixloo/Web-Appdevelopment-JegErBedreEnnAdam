@@ -79,7 +79,7 @@ export function RoutineEditor() {
       title={id ? t('Endre øvelser', 'Edit exercises') : t('Ny rutine', 'New routine')}
       back
       actions={
-        <Button className="min-h-10 px-4" onClick={() => void save()}>
+        <Button size="sm" onClick={() => void save()}>
           {t('Lagre', 'Save')}
         </Button>
       }
@@ -131,7 +131,7 @@ export function RoutineEditor() {
         {items.map((it, i) => (
           <Card key={it.id ?? `${it.exercise_id}-${i}`} className="p-3">
             <div className="mb-3 flex items-center gap-1">
-              <h2 className="min-w-0 flex-1 truncate font-bold text-accent">{exerciseName(exMap.get(it.exercise_id))}</h2>
+              <h2 className="min-w-0 flex-1 truncate font-bold text-ink">{exerciseName(exMap.get(it.exercise_id))}</h2>
               <IconButton
                 icon="up"
                 label={t('Flytt opp', 'Move up')}

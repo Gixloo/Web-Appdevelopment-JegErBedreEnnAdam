@@ -72,7 +72,7 @@ export function LevelPage() {
           const none = s.missing.includes(c);
           return (
             <div key={c} className="rounded-xl border border-line p-2.5 text-center">
-              <div className="text-xs font-semibold tracking-[0.06em] text-muted uppercase">{CATEGORY_LABEL[c]}</div>
+              <div className="text-[15px] font-semibold text-muted">{CATEGORY_LABEL[c]}</div>
               <div className="mt-1 truncate text-sm font-semibold" style={none ? undefined : { color: tierAccent(tier.index) }}>
                 {none ? t('Ikke logget', 'Not logged') : tier.name}
               </div>
@@ -188,7 +188,7 @@ const CATEGORY_LIFTS: Record<Category, () => string> = {
 function Fold({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <details className="group mt-5 border-t border-line pt-3">
-      <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between text-xs font-semibold tracking-[0.08em] text-muted uppercase">
+      <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between text-[15px] font-semibold text-muted">
         {title}
         <span aria-hidden="true" className="transition-transform group-open:rotate-90">
           ›

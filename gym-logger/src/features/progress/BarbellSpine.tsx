@@ -40,7 +40,7 @@ export function BarbellSpine() {
   return (
     <section aria-label={t('Øktene dine som skiver på en stang', 'Your workouts as plates on a bar')} className="mb-4" data-spine>
       <div className="mb-1 flex items-baseline justify-between text-sm">
-        <span className="text-xs font-semibold tracking-[0.08em] text-muted uppercase">{t('Stanga', 'The bar')}</span>
+        <span className="text-[15px] font-semibold text-muted">{t('Stanga', 'The bar')}</span>
       </div>
       <div ref={scroller} className="relative -mx-3.5 overflow-x-auto px-3.5 pb-1" style={{ scrollbarWidth: 'none' }}>
         <ul className="relative flex items-center gap-1.5" style={{ height: big + 26 }}>

@@ -175,9 +175,7 @@ export function ExercisePicker({
   const list = (items: Exercise[], showLast = false) => (
     <ul className="divide-y divide-line overflow-hidden rounded-xl bg-raised">{items.map((e) => row(e, showLast))}</ul>
   );
-  const Header = ({ children }: { children: string }) => (
-    <h3 className="pt-5 pb-2 text-xs font-semibold tracking-[0.08em] text-faint uppercase">{children}</h3>
-  );
+  const Header = ({ children }: { children: string }) => <h3 className="pt-5 pb-2 text-[15px] font-semibold text-muted">{children}</h3>;
 
   return (
     <Sheet

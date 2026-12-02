@@ -167,7 +167,7 @@ export function ExerciseCard({
           onClick={() => navigate(`/exercise/${we.exercise_id}`)}
           aria-label={`${exerciseName(exercise)}: ${t('rekorder, grafer og historikk', 'records, charts and history')}`}
         >
-          <h2 className="flex items-center gap-2 truncate text-base font-bold text-accent">
+          <h2 className="flex items-center gap-2 truncate text-[17px] font-semibold text-ink">
             <span className="truncate">{exerciseName(exercise)}</span>
           </h2>
           <p className="tabular text-xs text-faint">

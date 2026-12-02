@@ -105,9 +105,7 @@ export function FoodForm({ date, entry, onDone }: { date: string; entry?: FoodEn
       )}
       {!picked && !entry && recent.length > 0 && (
         <div>
-          <span className="mb-1.5 block text-xs font-semibold tracking-[0.08em] text-muted uppercase">
-            {t('Spist før', 'Eaten before')}
-          </span>
+          <span className="mb-1.5 block text-[15px] font-semibold text-muted">{t('Spist før', 'Eaten before')}</span>
           <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1" style={{ scrollbarWidth: 'none' }}>
             {recent.map((f) => (
               <Chip

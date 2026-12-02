@@ -100,7 +100,7 @@ function DemoCard() {
   return (
     <div className="card mt-8 p-4" aria-hidden="true">
       <div className="mb-3 flex items-center justify-between">
-        <span className="font-num text-lg font-bold text-accent">{t('Benkpress', 'Bench press')}</span>
+        <span className="font-num text-lg font-bold text-ink">{t('Benkpress', 'Bench press')}</span>
         <span className="text-sm text-faint">{t('Forrige', 'Last')}: 80 × 8</span>
       </div>
       <div className="grid grid-cols-[2rem_1fr_1fr_3rem] items-center gap-2">
