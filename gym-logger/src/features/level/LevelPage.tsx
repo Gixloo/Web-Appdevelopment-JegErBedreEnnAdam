@@ -89,7 +89,7 @@ export function LevelPage() {
       <div className="mt-4">
         <DumbbellCheck />
       </div>
-      <LiftSections lifts={s.lifts} bw={bw} unit={unit} names={(id) => exerciseName(exMap.get(id))} />
+      <LiftSections lifts={s.lifts} unit={unit} names={(id) => exerciseName(exMap.get(id))} />
 
       <div className="mt-4 flex flex-col gap-2">
         {s.missing.length > 0 && (
@@ -150,6 +150,12 @@ export function LevelPage() {
         <Card className="flex flex-col gap-2 p-3.5 text-sm text-muted">
           <p>
             {t('Beste 1RM delt på kroppsvekt gir 0–100 poeng per løft.', 'Best 1RM divided by bodyweight gives 0–100 points per lift.')}
+          </p>
+          <p>
+            {t(
+              'Pull-ups, chin-ups og dips måles i reps med bare kroppsvekt. Sett med ekstravekt regnes om, f.eks. +20 kg × 6 ≈ 15 reps. Bare det beste settet teller.',
+              'Pull-ups, chin-ups and dips are measured in reps at bodyweight. Weighted sets are converted, e.g. +20 kg × 6 ≈ 15 reps. Only your best set counts.',
+            )}
           </p>
           <p>
             {t(
@@ -215,7 +221,7 @@ export const isRetired = (l: Lift, retired: Record<string, string>) =>
   !!retired[l.exerciseId] && (!l.lastAt || l.lastAt <= retired[l.exerciseId]);
 
 /** Løftene delt i seksjoner: hovedløft, maskinløft (maks Sterk), teller ikke nå, og trener ikke lenger. */
-function LiftSections({ lifts, bw, unit, names }: { lifts: Lift[]; bw: number; unit: 'kg' | 'lbs'; names: (id: string) => string }) {
+function LiftSections({ lifts, unit, names }: { lifts: Lift[]; unit: 'kg' | 'lbs'; names: (id: string) => string }) {
   const retired = useSetting('retiredLifts');
   const setRetired = (id: string, on: boolean) => {
     const next = { ...retired };
@@ -229,7 +235,7 @@ function LiftSections({ lifts, bw, unit, names }: { lifts: Lift[]; bw: number; u
   const inactive = live.filter((l) => !l.machine && !l.active);
   const gone = lifts.filter((l) => isRetired(l, retired));
   const row = (l: Lift, extra?: React.ReactNode) => (
-    <LiftRow key={l.exerciseId} l={l} bw={bw} unit={unit} name={names(l.exerciseId)} extra={extra} />
+    <LiftRow key={l.exerciseId} l={l} unit={unit} name={names(l.exerciseId)} extra={extra} />
   );
 
   if (lifts.length === 0) {
@@ -326,10 +332,13 @@ function LiftSections({ lifts, bw, unit, names }: { lifts: Lift[]; bw: number; u
   );
 }
 
-function LiftRow({ l, bw, unit, name, extra }: { l: Lift; bw: number; unit: 'kg' | 'lbs'; name: string; extra?: React.ReactNode }) {
+function LiftRow({ l, unit, name, extra }: { l: Lift; unit: 'kg' | 'lbs'; name: string; extra?: React.ReactNode }) {
   const kg = (v: number) => `${num(toDisplay(v, unit), 1)} ${unit}`;
   const nextT = l.tier.index < TIER_COUNT - 1 ? tierAt(l.tier.index + 1) : null;
-  const shown = (v: number) => (l.bodyweightLoad ? `+${kg(Math.max(0, v - bw))}` : kg(v));
+  const reps = l.measure === 'reps';
+  // Kroppsvektløft vises i reps (vektede sett er omregnet). Bodyweight lifts are shown in reps.
+  const shown = (v: number, up = false) => (reps ? `${up ? Math.ceil(v) : Math.round(v)} reps` : kg(v));
+  const label = reps ? '' : '1RM ';
   const color = tierAccent(l.tier.index);
   const progress = l.capped ? 1 : nextT ? Math.max(0, Math.min(1, (l.score - l.tier.min) / 10)) : 1;
   return (
@@ -350,13 +359,13 @@ function LiftRow({ l, bw, unit, name, extra }: { l: Lift; bw: number; unit: 'kg'
             {!l.active
               ? t(`Ikke trent på ${ACTIVE_DAYS} dager`, `Not trained in ${ACTIVE_DAYS} days`)
               : l.capped
-                ? t(`1RM ${shown(l.e1rm)} · maks for maskin`, `1RM ${shown(l.e1rm)} · machine max`)
-                : nextT && l.nextTierKg
+                ? t(`${label}${shown(l.best)} · maks for maskin`, `${label}${shown(l.best)} · machine max`)
+                : nextT && l.nextTier
                   ? t(
-                      `1RM ${shown(l.e1rm)} · ${shown(l.nextTierKg)} til ${nextT.name}`,
-                      `1RM ${shown(l.e1rm)} · ${shown(l.nextTierKg)} for ${nextT.name}`,
+                      `${label}${shown(l.best)} · ${shown(l.nextTier, true)} til ${nextT.name}`,
+                      `${label}${shown(l.best)} · ${shown(l.nextTier, true)} for ${nextT.name}`,
                     )
-                  : t(`1RM ${shown(l.e1rm)} · toppnivået`, `1RM ${shown(l.e1rm)} · top level`)}
+                  : t(`${label}${shown(l.best)} · toppnivået`, `${label}${shown(l.best)} · top level`)}
           </div>
         </div>
       </Link>

@@ -94,6 +94,21 @@ select test.ok((select (lift_scores ->> 'ex-beinpress')::numeric = 59.9 from pub
 select pg_temp.workout(:'Q', 'q4', 'ex-pull-ups', 'bodyweight', '[{"weight": 0, "reps": 8, "set_type": "normal"}]');
 update public.social_profiles set lift_scores = '{"ex-benkpress": 20, "ex-pull-ups": 40}' where user_id = auth.uid();
 select test.ok((select (lift_scores ->> 'ex-pull-ups')::numeric = 40 from public.social_profiles where user_id = auth.uid()), 'pull-ups uten ekstravekt teller');
+-- Kroppsvektløft måles i reps (028_bodyweight_reps.sql): mange reps teller nå, også for chin-ups og dips
+reset role;
+select test.ok(round(public.bodyweight_reps(0, 12, 80, 1), 3) = 12 and round(public.bodyweight_reps(20, 6, 80, 1), 3) = 14.75
+  and round(public.bodyweight_reps(0, 10, 80, 1.05), 2) = 8.14, 'bodyweight_reps gir det samme som bodyweightReps i appen');
+set role authenticated;
+select pg_temp.workout(:'Q', 'q6', 'ex-pull-ups', 'bodyweight', '[{"weight": 0, "reps": 30, "set_type": "normal"}]');
+select pg_temp.workout(:'Q', 'q7', 'ex-dips', 'bodyweight', '[{"weight": 0, "reps": 10, "set_type": "normal"}]');
+select pg_temp.workout(:'Q', 'q8', 'ex-chin-ups', 'bodyweight', '[{"weight": 0, "reps": 3, "set_type": "normal"}]');
+update public.social_profiles set lift_scores = '{"ex-benkpress": 20, "ex-pull-ups": 90, "ex-dips": 90, "ex-chin-ups": 90}' where user_id = auth.uid();
+select test.ok((select (lift_scores ->> 'ex-pull-ups')::numeric = 90 from public.social_profiles where user_id = auth.uid()),
+  '30 pull-ups med kroppsvekt teller (over 10 reps er lov for kroppsvektløft)');
+select test.ok((select (lift_scores ->> 'ex-dips')::numeric = 50 from public.social_profiles where user_id = auth.uid()),
+  'dips teller, men 10 dips gir høyst 50 poeng');
+select test.ok((select (lift_scores ->> 'ex-chin-ups')::numeric < 50 and (lift_scores ->> 'ex-chin-ups')::numeric > 30 from public.social_profiles where user_id = auth.uid()),
+  'chin-ups teller, regnet om til litt færre pull-ups');
 -- Bevis eldre enn 30 dager teller ikke
 select pg_temp.workout(:'Q', 'q5', 'ex-markloft', 'weight', '[{"weight": 200, "reps": 3, "set_type": "normal"}]', 40);
 update public.social_profiles set lift_scores = '{"ex-benkpress": 20, "ex-markloft": 70}' where user_id = auth.uid();
@@ -115,6 +130,7 @@ select test.ok((select count(*) from public.score_history where user_id = :'P') 
 set role authenticated;
 select test.fails('select * from public.score_history', 'historikken kan ikke leses av brukere', 'permission denied');
 select test.fails($q$select public.max_lift_score(auth.uid(), 'ex-benkpress')$q$, 'interne funksjoner kan ikke kalles av appen', 'permission denied');
+select test.fails($q$select public.bodyweight_reps(0, 10, 80, 1)$q$, 'bodyweight_reps kan ikke kalles av appen', 'permission denied');
 
 -- ===== Utfordringer: urealistiske sets teller ikke =====
 select test.ok(public.heaviest('{"exercises": [{"exercise_id": "ex-x", "kind": "weight", "sets": [{"weight": 900, "reps": 1}, {"weight": 100, "reps": 3}]}]}', 'ex-x') = 100,

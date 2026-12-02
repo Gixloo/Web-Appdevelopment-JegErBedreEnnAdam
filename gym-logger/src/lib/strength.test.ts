@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
   bestLifts,
+  bodyweightReps,
+  REP_STANDARDS,
+  STANDARDS,
   levelEventFor,
   liftScore,
   progressInTier,
@@ -57,16 +60,51 @@ describe('strength scoring', () => {
     expect(n).toBeLessThan(f);
   });
 
-  it('adds bodyweight for pull-ups and dips', () => {
-    // 10 kg ekstra × 5 reps med 80 kg kroppsvekt: (90) × (1 + 5/30) = 105
-    expect(bestLifts([set('pull-ups', 10, 5)], 80).get('ex-pull-ups')).toBeCloseTo(105);
-    expect(liftScore('ex-pull-ups', 105, 80, 'male')!.bodyweightLoad).toBe(true);
+  it('measures pull-ups, chin-ups and dips in reps at bodyweight', () => {
+    // Bare kroppsvekt: repsene selv, uansett kroppsvekt
+    expect(bestLifts([set('pull-ups', 0, 12)], 80).get('ex-pull-ups')).toBeCloseTo(12);
+    expect(bestLifts([set('pull-ups', 0, 12)], 120).get('ex-pull-ups')).toBeCloseTo(12);
+    // +20 kg × 6 med 80 kg: 1,25 × (1 + 5/30) = 1,458 kroppsvekter → 1 + 30 × 0,458 ≈ 14,75 reps
+    expect(bodyweightReps(20, 6, 80)).toBeCloseTo(14.75);
+    // Høye rep-tall teller (ingen grense på 10 reps som for stangløft)
+    expect(bestLifts([set('dips', 0, 25)], 80).get('ex-dips')).toBeCloseTo(25);
+    // Chin-ups er litt lettere: 10 chin-ups ≈ 8 pull-ups
+    expect(bestLifts([set('chin-ups', 0, 10)], 80).get('ex-chin-ups')).toBeCloseTo(8.14, 1);
+    const l = liftScore('ex-pull-ups', 9, 80, 'male')!;
+    expect(l.measure).toBe('reps');
+    expect(l.score).toBe(50);
+    expect(l.nextTier).toBeCloseTo(9 + 8 * (10 / 20)); // halvveis mot 17 reps (poeng 70)
+    expect(liftScore('ex-dips', 18, 80, 'male')!.score).toBe(50);
+    expect(liftScore('ex-pull-ups', 4, 80, 'female')!.score).toBe(50);
+    expect(liftScore('ex-pull-ups', 1, 65, 'female')!.score).toBe(30); // første strenge rep
+    expect(liftScore('ex-benkpress', 80, 80, 'male')!.measure).toBe('kg');
+  });
+
+  it('heavy weighted sets also count against the 1RM standards, the best score wins', () => {
+    // +60 kg × 3 med 80 kg: 1RM 140 × 1,1 = 154 kg = 1,925 × kroppsvekt
+    const ratioScore = scoreFromRatio((140 * 1.1) / 80, STANDARDS.pullup.male);
+    const l = liftScore('ex-pull-ups', bestLifts([set('pull-ups', 60, 3)], 80, 'male').get('ex-pull-ups')!, 80, 'male')!;
+    expect(l.score).toBeCloseTo(Math.max(ratioScore, scoreFromRatio(bodyweightReps(60, 3, 80), REP_STANDARDS.pullup.male)));
+    expect(l.score).toBeGreaterThan(85);
+    // Lett ekstravekt (under 25 % av kroppsvekt) regnes bare i reps
+    expect(bestLifts([set('pull-ups', 10, 5)], 80, 'male').get('ex-pull-ups')).toBeCloseTo(bodyweightReps(10, 5, 80));
+  });
+
+  it('spamming reps or sets does not help; typos are ignored', () => {
+    // Mange sett: bare det beste teller
+    const many = Array.from({ length: 50 }, () => set('pull-ups', 0, 8));
+    expect(bestLifts(many, 80).get('ex-pull-ups')).toBeCloseTo(8);
+    // Over 1,5 × verdensklasse i reps (45 pull-ups for menn) er en tastefeil
+    expect(bestLifts([set('pull-ups', 0, 46)], 80, 'male').size).toBe(0);
+    expect(bestLifts([set('pull-ups', 0, 40)], 80, 'male').get('ex-pull-ups')).toBeCloseTo(40);
+    // Lette sett med mange reps på benk teller fortsatt ikke
+    expect(bestLifts([set('benkpress', 40, 30)], 80).size).toBe(0);
   });
 
   it('scales close variants by their factor (incline bench)', () => {
     const inc = liftScore('ex-skrabenk', 68, 80, 'male')!; // 68 / 0.85 = 80 kg benk
     expect(inc.score).toBeCloseTo(liftScore('ex-benkpress', 80, 80, 'male')!.score);
-    expect(inc.nextTierKg).toBeCloseTo(liftScore('ex-benkpress', 80, 80, 'male')!.nextTierKg! * 0.85);
+    expect(inc.nextTier).toBeCloseTo(liftScore('ex-benkpress', 80, 80, 'male')!.nextTier! * 0.85);
   });
 
   it('ignores warm-ups, high-rep sets and unranked exercises', () => {
@@ -114,6 +152,8 @@ describe('strength scoring', () => {
       'benkpress-med-manualer',
       'skrabenk-med-manualer',
       'pull-ups',
+      'chin-ups',
+      'dips',
       'stangroing',
       'nedtrekk',
       'bicepscurl-med-manualer',
@@ -129,8 +169,6 @@ describe('strength scoring', () => {
     ];
     expect(Object.keys(RANKED).sort()).toEqual([...counted].sort());
     for (const slug of [
-      'dips',
-      'chin-ups',
       'frontboy',
       'pendlay-roing',
       'sittende-militaerpress',
@@ -174,7 +212,7 @@ describe('strength scoring', () => {
     expect(lp.machine).toBe(true);
     expect(lp.capped).toBe(true);
     expect(lp.tier.name).toMatch(/Sterk|Strong/);
-    expect(lp.nextTierKg).toBeNull();
+    expect(lp.nextTier).toBeNull();
     const low = liftScore('ex-beinpress', 100, 80, 'male')!;
     expect(low.capped).toBe(false);
     expect(liftScore('ex-kneboy', 250, 80, 'male')!.capped).toBe(false);

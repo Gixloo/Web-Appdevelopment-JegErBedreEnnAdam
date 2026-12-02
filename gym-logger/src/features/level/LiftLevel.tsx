@@ -12,10 +12,7 @@ export function LiftLevel({ exerciseId }: { exerciseId: string }) {
   const unit = useSetting('unit');
   if (!isRanked(exerciseId) || !data) return null;
   const lift = data.profile.lifts.find((l) => l.exerciseId === exerciseId);
-  const kg = (v: number) => {
-    const shown = lift?.bodyweightLoad ? Math.max(0, v - data.bw) : v;
-    return `${lift?.bodyweightLoad ? '+' : ''}${num(toDisplay(shown, unit), 1)} ${unit}`;
-  };
+  const kg = (v: number) => `${num(toDisplay(v, unit), 1)} ${unit}`;
   const next = lift && lift.tier.index < TIER_COUNT - 1 ? tierAt(lift.tier.index + 1) : null;
   return (
     <Link
@@ -39,12 +36,20 @@ export function LiftLevel({ exerciseId }: { exerciseId: string }) {
                   `Not trained in the last ${ACTIVE_DAYS} days, so it does not count in your level now.`,
                 )
               : lift
-                ? next && lift.nextTierKg
-                  ? t(
-                      `1RM ${kg(lift.e1rm)} · ${kg(lift.nextTierKg)} til ${next.name}`,
-                      `1RM ${kg(lift.e1rm)} · ${kg(lift.nextTierKg)} for ${next.name}`,
-                    )
-                  : t(`1RM ${kg(lift.e1rm)} · toppnivået`, `1RM ${kg(lift.e1rm)} · top level`)
+                ? lift.measure === 'reps'
+                  ? // Kroppsvektløft: reps med kroppsvekt (vektede sett er omregnet).
+                    next && lift.nextTier
+                    ? t(
+                        `${Math.round(lift.best)} reps · ${Math.ceil(lift.nextTier)} reps til ${next.name}`,
+                        `${Math.round(lift.best)} reps · ${Math.ceil(lift.nextTier)} reps for ${next.name}`,
+                      )
+                    : t(`${Math.round(lift.best)} reps · toppnivået`, `${Math.round(lift.best)} reps · top level`)
+                  : next && lift.nextTier
+                    ? t(
+                        `1RM ${kg(lift.best)} · ${kg(lift.nextTier)} til ${next.name}`,
+                        `1RM ${kg(lift.best)} · ${kg(lift.nextTier)} for ${next.name}`,
+                      )
+                    : t(`1RM ${kg(lift.best)} · toppnivået`, `1RM ${kg(lift.best)} · top level`)
                 : t('Logg et set for å få nivå på dette løftet.', 'Log a set to get a level on this lift.')}
         </div>
       </div>
