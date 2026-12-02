@@ -65,6 +65,20 @@ const shot = async (name) => {
   await page.waitForTimeout(350);
   await page.screenshot({ path: `tests/screens/${String(++n).padStart(2, '0')}-${name}.png` });
 };
+
+/** Markeringen i en fanerad: x-posisjonen nå og når den har stoppet. The sliding tab highlight's position. */
+const thumbX = (scope) => scope.locator('[data-segment-thumb]').evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).m41);
+async function expectSlide(scope, click, name) {
+  const before = await thumbX(scope);
+  await click();
+  await page.waitForTimeout(90);
+  const mid = await thumbX(scope);
+  await page.screenshot({ path: `tests/screens/${String(++n).padStart(2, '0')}-${name}-glir.png` });
+  await page.waitForTimeout(450);
+  const after = await thumbX(scope);
+  assert.ok(after > before + 20, `${name}: markeringen flyttet seg (${before} → ${after})`);
+  assert.ok(mid > before && mid < after, `${name}: markeringen gled (${before} → ${mid} → ${after})`);
+}
 const btn = (name, opts = {}) => page.getByRole('button', { name, ...opts });
 const dialog = () => page.getByRole('dialog');
 
@@ -1328,7 +1342,7 @@ try {
     }
     await nav().getByRole('link', { name: 'Fremgang' }).click();
     const tabs = page.getByRole('navigation', { name: 'Fremgang og historikk' });
-    await tabs.getByRole('link', { name: 'Historikk' }).click();
+    await expectSlide(tabs, () => tabs.getByRole('link', { name: 'Historikk' }).click(), 'fremgang-historikk');
     await btn(/1 øvelse/)
       .first()
       .waitFor();
@@ -1397,7 +1411,7 @@ try {
   await shot('fremgang');
   await btn('30 d').click();
   // Hovedløft og alle øvelser er egne faner
-  await page.getByRole('tab', { name: 'Hovedløft' }).click();
+  await expectSlide(page.locator('[data-progress-tabs]'), () => page.getByRole('tab', { name: 'Hovedløft' }).click(), 'faner');
   await page.getByText('Løftene som teller i styrkenivået ditt').waitFor();
   await btn(/Knebøy/).waitFor();
   assert.equal(await btn(/Lateral raise|Sidehev/).count(), 0, 'bare hovedløft under Hovedløft');

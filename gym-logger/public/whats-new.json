@@ -24,6 +24,11 @@
       "icon": "users",
       "nb": "Sosialt i ny drakt: roligere feed med bilder, enklere faner og profiler som ligner det du kjenner fra andre apper. Din egen profil åpnes fra bildet ditt øverst",
       "en": "Social has a new look: a calmer feed with photos, simpler tabs and profiles like the ones you know from other apps. Open your own profile from your picture at the top"
+    },
+    {
+      "icon": "sparkle",
+      "nb": "Fanene glir: den grå markeringen glir over til fanen du trykker på, f.eks. Hovedløft og Historikk under Fremgang",
+      "en": "Sliding tabs: the grey highlight glides over to the tab you tap, e.g. Main lifts and History under Progress"
     }
   ],
   "history": [
