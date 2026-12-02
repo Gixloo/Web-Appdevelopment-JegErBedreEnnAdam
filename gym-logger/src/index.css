@@ -17,6 +17,8 @@
   /* Flater er papiret selv; bare en hårfin strek skiller dem (se @utility card). */
   --color-surface: #0a0a0a;
   --color-raised: #161617;
+  /* Nesten svart med et svakt kjølig skjær: menyen nederst. Merkes først ved siden av bakgrunnen. Near-black for the bottom menu. */
+  --color-dock: #101012;
   --color-line: #2b2b2e;
   /* Hårfin skillestrek mellom rader i en liste (svakere enn kantene). */
   --color-rule: #1f1f21;

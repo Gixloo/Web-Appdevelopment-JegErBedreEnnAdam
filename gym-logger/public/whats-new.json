@@ -37,8 +37,8 @@
     },
     {
       "icon": "user",
-      "nb": "Profil i samme stil som resten: hver del i sin egen boks, og en boble bak fanen du står på i menyen nederst",
-      "en": "Profile in the same style as the rest: each part in its own box, and a bubble behind the tab you are on in the bottom menu"
+      "nb": "Profil i samme stil som resten: hver del i sin egen boks. Menyen nederst er en avrundet boks i nesten-svart, med en boble bak fanen du står på",
+      "en": "Profile in the same style as the rest: each part in its own box. The bottom menu is a rounded near-black box, with a bubble behind the tab you are on"
     }
   ],
   "history": [

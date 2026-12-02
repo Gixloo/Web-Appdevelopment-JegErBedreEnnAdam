@@ -35,7 +35,7 @@ function Tab({ to, label, icon, alsoActive, badge }: { to: string; label: string
           <>
             {/* Boble bak ikonet på aktiv fane, som boksene i appen. A pill behind the active tab's icon. */}
             <span
-              className={`relative grid h-8 w-14 place-items-center rounded-full transition-colors ${isActive || alsoActive ? 'bg-raised' : ''}`}
+              className={`relative grid h-8 w-14 place-items-center rounded-full transition-colors ${isActive || alsoActive ? 'bg-accent-soft' : ''}`}
             >
               <Icon name={icon} size={22} />
               {!!badge && (
@@ -65,35 +65,38 @@ export function BottomNav() {
   // Historikk hører til Fremgang-fanen på en sosial konto.
   const historyInProgress = social && pathname.startsWith('/history');
   return (
-    <nav className="pb-safe border-t border-line bg-bg" aria-label={t('Hovedmeny', 'Main menu')}>
-      <ul className="mx-auto flex max-w-xl items-stretch">
-        {left(social).map((t) => (
-          <Tab key={t.to} {...t} badge={t.to === '/social' ? unread : undefined} />
-        ))}
-        {/* Start / pågående økt som en vanlig fane, med et tynt blekkomriss rundt ikonet. Start as a normal tab. */}
-        <li className="flex-1">
-          <button
-            type="button"
-            onClick={() => (active ? navigate('/workout') : openStartSheet())}
-            aria-label={active ? t('Fortsett økt', 'Continue workout') : t('Start økt', 'Start workout')}
-            className="flex min-h-14 w-full flex-col items-center justify-center gap-0.5 text-[11px] font-semibold text-ink"
-          >
-            <span className={`grid size-7 place-items-center rounded-lg border-2 ${active ? 'border-mark text-mark' : 'border-ink'}`}>
-              <Icon name={active ? 'play' : 'plus'} size={16} strokeWidth={2.6} />
-            </span>
-            <span className="tabular">
-              {active
-                ? isLongAgo(active.started_at, now)
-                  ? t('Økt', 'Workout')
-                  : duration(now - new Date(active.started_at).getTime())
-                : 'Start'}
-            </span>
-          </button>
-        </li>
-        {right().map((t) => (
-          <Tab key={t.to} {...t} alsoActive={t.to === '/progress' && historyInProgress} />
-        ))}
-      </ul>
+    // Menyen som en avrundet boks i nesten-svart, litt inn fra kantene. The menu as a rounded near-black box.
+    <nav className="pb-safe bg-bg px-2.5 pt-1.5" aria-label={t('Hovedmeny', 'Main menu')}>
+      <div className="pb-1.5">
+        <ul className="mx-auto flex max-w-xl items-stretch rounded-[1.25rem] bg-dock py-0.5">
+          {left(social).map((t) => (
+            <Tab key={t.to} {...t} badge={t.to === '/social' ? unread : undefined} />
+          ))}
+          {/* Start / pågående økt som en vanlig fane, med et tynt blekkomriss rundt ikonet. Start as a normal tab. */}
+          <li className="flex-1">
+            <button
+              type="button"
+              onClick={() => (active ? navigate('/workout') : openStartSheet())}
+              aria-label={active ? t('Fortsett økt', 'Continue workout') : t('Start økt', 'Start workout')}
+              className="flex min-h-14 w-full flex-col items-center justify-center gap-0.5 text-[11px] font-semibold text-ink"
+            >
+              <span className={`grid size-7 place-items-center rounded-lg border-2 ${active ? 'border-mark text-mark' : 'border-ink'}`}>
+                <Icon name={active ? 'play' : 'plus'} size={16} strokeWidth={2.6} />
+              </span>
+              <span className="tabular">
+                {active
+                  ? isLongAgo(active.started_at, now)
+                    ? t('Økt', 'Workout')
+                    : duration(now - new Date(active.started_at).getTime())
+                  : 'Start'}
+              </span>
+            </button>
+          </li>
+          {right().map((t) => (
+            <Tab key={t.to} {...t} alsoActive={t.to === '/progress' && historyInProgress} />
+          ))}
+        </ul>
+      </div>
     </nav>
   );
 }
