@@ -3,6 +3,7 @@ import { countsAsWork, estimate1RM, type SetLike } from './calc';
 import { t } from '../i18n';
 
 // Styrkenivå: beste beregnede 1RM i nøkkelløft, delt på kroppsvekt, sammenlignet med standarder.
+// Pull-ups, chin-ups og dips måles i stedet i reps med kroppsvekt (vektede sett regnes om), se bodyweightReps.
 // Rene funksjoner, ingen database. Live-delen ligger i strengthLive.ts.
 
 export type Category = 'push' | 'pull' | 'legs';
@@ -76,6 +77,17 @@ export const STANDARDS: Record<AnchorId, { male: Anchors; female: Anchors; categ
   curl: { male: [0.1, 0.15, 0.22, 0.3, 0.38, 0.48], female: [0.06, 0.09, 0.14, 0.2, 0.26, 0.33], category: 'pull' },
 };
 
+/**
+ * Kroppsvektløft (pull-ups, chin-ups, dips): strenge reps med bare kroppsvekten ved poeng 10, 30, 50, 70, 85 og 98.
+ * Bodyweight lifts are measured in strict reps at bodyweight.
+ */
+export const REP_STANDARDS: Record<'pullup' | 'dip', { male: Anchors; female: Anchors }> = {
+  // Satt slik at sett med bare kroppsvekt opptil 10 reps gir omtrent de samme poengene som før (da som 1RM).
+  // Kvinner: 1 strengt rep er et mål i seg selv (poeng 30); 0,5 brukes bare til å tegne kurven.
+  pullup: { male: [1, 4, 9, 17, 23, 30], female: [0.5, 1, 4, 11, 16, 22] },
+  dip: { male: [3, 10, 18, 28, 36, 45], female: [1, 5, 10, 18, 25, 32] },
+};
+
 /** Sets som er mer enn så mye over verdensklasse regnes som tastefeil og teller ikke. */
 const IMPLAUSIBLE = 1.5;
 /** Høyeste antall reps som brukes til å beregne 1RM. */
@@ -98,11 +110,14 @@ export const RANKED: Record<string, { anchor: AnchorId; factor: number; load?: '
   skrabenk: { anchor: 'bench', factor: 0.85 },
   'smal-benkpress': { anchor: 'bench', factor: 0.9 },
   militaerpress: { anchor: 'ohp', factor: 1 },
+  dips: { anchor: 'dip', factor: 1, load: 'bw' },
   // Manualer: vekten på én manual (40 kg per manual på flat benk ≈ 100 kg benkpress).
   'benkpress-med-manualer': { anchor: 'bench', factor: 0.4 },
   'skrabenk-med-manualer': { anchor: 'bench', factor: 0.35 },
   // Trekk
+  // Kroppsvektløft (load 'bw'): måles i reps med kroppsvekt. Chin-ups er litt lettere (10 chin-ups ≈ 8 pull-ups).
   'pull-ups': { anchor: 'pullup', factor: 1, load: 'bw' },
+  'chin-ups': { anchor: 'pullup', factor: 1.05, load: 'bw' },
   stangroing: { anchor: 'row', factor: 1 },
   // Nedtrekk: vekta på stabelen tilsvarer omtrent kroppsvekt + ekstravekt i pull-ups.
   nedtrekk: { anchor: 'pullup', factor: 0.95, machine: true },
@@ -123,13 +138,21 @@ export const RANKED: Record<string, { anchor: AnchorId; factor: number; load?: '
 };
 
 const slugOf = (exerciseId: string) => exerciseId.replace(/^ex-/, '');
+type RepAnchor = keyof typeof REP_STANDARDS;
 export const rankOf = (exerciseId: string) => RANKED[slugOf(exerciseId)];
 export const isRanked = (exerciseId: string) => !!rankOf(exerciseId);
 /** Maskinløft som teller, men høyst til Sterk. */
 export const isMachineRanked = (exerciseId: string) => !!rankOf(exerciseId)?.machine;
 
 function anchorsFor(anchor: AnchorId, sex: Sex | null): Anchors {
-  const s = STANDARDS[anchor];
+  return pick(STANDARDS[anchor], sex);
+}
+
+function repAnchorsFor(anchor: AnchorId, sex: Sex | null): Anchors {
+  return pick(REP_STANDARDS[anchor as RepAnchor], sex);
+}
+
+function pick(s: { male: Anchors; female: Anchors }, sex: Sex | null): Anchors {
   if (sex === 'male') return s.male;
   if (sex === 'female') return s.female;
   return s.male.map((m, i) => (m + s.female[i]) / 2) as Anchors;
@@ -165,12 +188,14 @@ export const fallbackBodyweight = (sex: Sex | null) => FALLBACK_BW[sex ?? 'none'
 export interface LiftScore {
   exerciseId: string;
   category: Category;
-  /** Beste beregnede 1RM med kroppsvekt inkludert for pull-ups og dips. */
-  e1rm: number;
+  /** Hva løftet måles i: beregnet 1RM i kg, eller reps med kroppsvekt (pull-ups, chin-ups, dips). */
+  measure: 'kg' | 'reps';
+  /** Beste verdi: beregnet 1RM (kg) eller reps med kroppsvekt (vektede sett omregnet). */
+  best: number;
   score: number;
   tier: Tier;
-  /** Beregnet 1RM (samme måling som e1rm) som trengs for neste nivå, eller null på toppen. */
-  nextTierKg: number | null;
+  /** Verdien (samme måling som best) som trengs for neste nivå, eller null på toppen. */
+  nextTier: number | null;
   /** Maskinløft (beinpress, hack squat, beinspark, nedtrekk): gir høyst Sterk. */
   machine: boolean;
   /** Maskinløftet har nådd taket (Sterk). */
@@ -179,8 +204,6 @@ export interface LiftScore {
   active: boolean;
   /** Siste gang løftet ble trent (ISO), eller null. */
   lastAt: string | null;
-  /** True når kroppsvekten er med i tallet (vis «+ x kg ekstra»). */
-  bodyweightLoad: boolean;
 }
 
 export interface StrengthProfile {
@@ -194,52 +217,86 @@ export interface StrengthProfile {
 
 type RankSet = SetLike & { exercise_id: string };
 
-/** Last som teller for et set (kroppsvekt lagt til for pull-ups og dips). */
-const loadOf = (s: RankSet, bw: number) => (rankOf(s.exercise_id)?.load === 'bw' ? bw + s.weight : s.weight);
+/** Vektede kroppsvektsett med minst så mye ekstravekt (andel av kroppsvekt) og høyst MAX_REPS reps regnes også som 1RM. */
+export const HEAVY_EXTRA = 0.25;
 
 /**
- * True når settet er urealistisk tungt (mer enn 1,5 × verdensklasse for kroppsvekten),
- * sannsynligvis en tastefeil. Slike sets teller ikke i nivået.
+ * Reps med bare kroppsvekt som et set tilsvarer (pull-ups, chin-ups, dips). Bare kroppsvekt: repsene selv.
+ * Med ekstravekt regnes settet om med Epley-kurven (1 rep = 100 %, 10 = 77 %, 31 = 50 % av maks):
+ * last × (1 + (reps − 1) / 30) er maks i kroppsvekter, og 1 + 30 × (maks − 1) er reps med kroppsvekt.
+ * Chin-ups (faktor 1,05) regnes om til pull-ups. Equivalent reps at bodyweight for a set.
+ */
+export function bodyweightReps(weight: number, reps: number, bw: number, factor = 1): number {
+  if (reps <= 0 || bw <= 0) return 0;
+  const load = (bw + Math.max(0, weight)) / bw;
+  const max = (load * (1 + (reps - 1) / 30)) / factor;
+  return Math.max(0, 1 + 30 * (max - 1));
+}
+
+/**
+ * Verdien et set gir for løftet: beregnet 1RM i kg, eller for kroppsvektløft reps med kroppsvekt. Tunge vektede
+ * kroppsvektsett (minst 25 % ekstra, høyst 10 reps) regnes også som 1RM mot vanlige standarder; det beste teller.
+ * 0 når settet ikke teller.
+ */
+function setValue(s: RankSet, bw: number, sex: Sex | null): number {
+  const rank = rankOf(s.exercise_id);
+  if (!rank || s.reps <= 0 || bw <= 0) return 0;
+  if (rank.load !== 'bw') return s.reps > MAX_REPS ? 0 : estimate1RM(s.weight, s.reps);
+  const reps = bodyweightReps(s.weight, s.reps, bw, rank.factor);
+  if (s.weight < HEAVY_EXTRA * bw || s.reps > MAX_REPS) return reps;
+  const ratioScore = scoreFromRatio(estimate1RM(bw + s.weight, s.reps) / bw / rank.factor, anchorsFor(rank.anchor, sex));
+  return Math.max(reps, ratioForScore(ratioScore, repAnchorsFor(rank.anchor, sex)));
+}
+
+/**
+ * True når settet er urealistisk (mer enn 1,5 × verdensklasse for kroppsvekten), sannsynligvis en tastefeil.
+ * For kroppsvektløft: mer enn 1,5 × verdensklasse i reps (f.eks. over 45 pull-ups for menn). Teller ikke i nivået.
  */
 export function isImplausible(s: RankSet, bw: number, sex: Sex | null): boolean {
   const rank = rankOf(s.exercise_id);
   if (!rank || bw <= 0 || s.reps <= 0) return false;
-  const world = anchorsFor(rank.anchor, sex === 'female' ? 'female' : 'male')[5];
-  return loadOf(s, bw) / bw / rank.factor > world * IMPLAUSIBLE;
+  const strict = sex === 'female' ? 'female' : 'male';
+  if (rank.load === 'bw') return setValue(s, bw, sex) > repAnchorsFor(rank.anchor, strict)[5] * IMPLAUSIBLE;
+  const world = anchorsFor(rank.anchor, strict)[5];
+  return s.weight / bw / rank.factor > world * IMPLAUSIBLE;
 }
 
-/** Beste 1RM per rangert øvelse. Bare arbeidssett med 1–10 reps som ikke er tastefeil teller. */
+/**
+ * Beste verdi per rangert øvelse: 1RM (kg) fra arbeidssett med 1–10 reps, eller reps med kroppsvekt for
+ * pull-ups, chin-ups og dips (alle rep-antall). Tastefeil teller ikke.
+ */
 export function bestLifts(sets: RankSet[], bw: number, sex: Sex | null = null): Map<string, number> {
   const best = new Map<string, number>();
   for (const s of sets) {
-    const rank = rankOf(s.exercise_id);
-    if (!rank || !countsAsWork(s) || s.reps > MAX_REPS || isImplausible(s, bw, sex)) continue;
-    const e = estimate1RM(loadOf(s, bw), s.reps);
-    if (e > (best.get(s.exercise_id) ?? 0)) best.set(s.exercise_id, e);
+    if (!isRanked(s.exercise_id) || !countsAsWork(s) || isImplausible(s, bw, sex)) continue;
+    const v = setValue(s, bw, sex);
+    if (v > (best.get(s.exercise_id) ?? 0)) best.set(s.exercise_id, v);
   }
   return best;
 }
 
-export function liftScore(exerciseId: string, e1rm: number, bw: number, sex: Sex | null): LiftScore | null {
+/** Poeng for et løft ut fra beste verdi (1RM i kg, eller reps med kroppsvekt for kroppsvektløft). */
+export function liftScore(exerciseId: string, best: number, bw: number, sex: Sex | null): LiftScore | null {
   const rank = rankOf(exerciseId);
   if (!rank || bw <= 0) return null;
-  const anchors = anchorsFor(rank.anchor, sex);
-  const raw = scoreFromRatio(e1rm / bw / rank.factor, anchors);
+  const reps = rank.load === 'bw';
+  const anchors = reps ? repAnchorsFor(rank.anchor, sex) : anchorsFor(rank.anchor, sex);
+  const raw = scoreFromRatio(reps ? best : best / bw / rank.factor, anchors);
   const machine = !!rank.machine;
   const score = machine ? Math.min(raw, MACHINE_CAP) : raw;
   const tier = tierFor(score);
   const capped = machine && tier.index >= tierFor(MACHINE_CAP).index;
-  const next = tier.index < TIER_COUNT - 1 && !capped ? ratioForScore(tier.min + 10, anchors) * rank.factor * bw : null;
+  const next = tier.index < TIER_COUNT - 1 && !capped ? ratioForScore(tier.min + 10, anchors) * (reps ? 1 : rank.factor * bw) : null;
   return {
     exerciseId,
     machine,
     capped,
     category: STANDARDS[rank.anchor].category,
-    e1rm,
+    measure: reps ? 'reps' : 'kg',
+    best,
     score,
     tier,
-    nextTierKg: next,
-    bodyweightLoad: rank.load === 'bw',
+    nextTier: next,
     active: true,
     lastAt: null,
   };
@@ -268,9 +325,9 @@ export function strengthProfile(
   const last = lastTrained(sets);
   const cutoff = now - ACTIVE_DAYS * 24 * 3600 * 1000;
   const lifts: LiftScore[] = [];
-  for (const [id, e1rm] of bestLifts(sets, bw, sex)) {
+  for (const [id, best] of bestLifts(sets, bw, sex)) {
     if (exercises && !exercises.has(id)) continue;
-    const ls = liftScore(id, e1rm, bw, sex);
+    const ls = liftScore(id, best, bw, sex);
     if (!ls) continue;
     const lastAt = last.get(id) ?? null;
     lifts.push({ ...ls, lastAt, active: !!lastAt && Date.parse(lastAt) >= cutoff });
@@ -296,7 +353,7 @@ export interface LevelEvent {
 }
 
 /**
- * Sammenligner før og etter et nytt set. Gir en hendelse bare når settet ga ny beste 1RM
+ * Sammenligner før og etter et nytt set. Gir en hendelse bare når settet ga ny beste verdi (1RM eller reps)
  * på en rangert øvelse.
  */
 export function levelEventFor(

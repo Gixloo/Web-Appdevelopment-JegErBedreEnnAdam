@@ -75,3 +75,4 @@ The scratchpad script from the previous session isn't saved. The approach: sign 
 7. **`announce` function:** consider adding it to `supabase/functions/` in the repo.
 8. **Old pull requests:** #44 (ad video, waiting for release assets) and the Dependabot pull requests #46, #48 and #58 target main. Dependabot now targets `developing`.
 9. **Leaked-password protection** was dropped: it needs a paid Supabase plan.
+10. **Bodyweight lifts in reps:** pull-ups, chin-ups and dips are scored on reps at bodyweight (`src/lib/strength.ts`, `REP_STANDARDS`, `bodyweightReps`). The server mirror is migration `025_bodyweight_reps.sql`; run it in production **together with** the app release. Without it the server drops scores for chin-ups and dips and for pull-up scores that come only from sets above 10 reps.

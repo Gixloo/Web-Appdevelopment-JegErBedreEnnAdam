@@ -39,6 +39,11 @@
       "icon": "user",
       "nb": "Profil i samme stil som resten: hver del i sin egen boks. Menyen nederst er en avrundet boks i nesten-svart, med en boble bak fanen du står på",
       "en": "Profile in the same style as the rest: each part in its own box. The bottom menu is a rounded near-black box, with a bubble behind the tab you are on"
+    },
+    {
+      "icon": "up",
+      "nb": "Pull-ups, chin-ups og dips måles nå i reps med kroppsvekt i stedet for 1RM. Sett med ekstravekt regnes om (+20 kg × 6 ≈ 15 reps), og høye rep-tall teller. Chin-ups og dips gir nå også nivå. Nivået ditt kan endre seg litt",
+      "en": "Pull-ups, chin-ups and dips are now measured in reps at bodyweight instead of 1RM. Weighted sets are converted (+20 kg × 6 ≈ 15 reps), and high rep counts count. Chin-ups and dips now also give a level. Your level may change slightly"
     }
   ],
   "history": [
