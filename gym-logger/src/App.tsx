@@ -1,6 +1,8 @@
 import { Logo } from './components/Logo';
 import { applyAccent } from './lib/theme';
-import { Suspense, lazy, useEffect, useMemo } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useMemo, useState } from 'react';
+import { OAuthConsent } from './features/connect/OAuthConsent';
+import { clearPendingAuthorization, pendingAuthorization } from './features/connect/oauth';
 import { HashRouter, MemoryRouter, Navigate, Route, Routes, useNavigate, useParams } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { AuthProvider, useAuth, emailLink } from './auth/AuthProvider';
@@ -122,7 +124,22 @@ function InviteLanding() {
 
 function Gate() {
   const { status, user } = useAuth();
+  // Claude/ChatGPT vil koble seg til: logg inn først, så vises «Gi tilgang?». An AI assistant asked to connect.
+  const [oauthId, setOauthId] = useState(pendingAuthorization);
+  const oauthDone = useCallback(() => {
+    clearPendingAuthorization();
+    setOauthId(null);
+  }, []);
   if (status === 'loading') return <Splash />;
+  if (user && oauthId) return <OAuthConsent id={oauthId} user={user} onDone={oauthDone} />;
+  if (!user && oauthId) {
+    return (
+      <Routes>
+        <Route path="/signup" element={<SignUp />} />
+        <Route path="*" element={<Login />} />
+      </Routes>
+    );
+  }
   if (!user) {
     return (
       <Routes>

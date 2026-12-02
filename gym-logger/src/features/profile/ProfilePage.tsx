@@ -1,7 +1,7 @@
 import { ColorPicker } from '../../components/ColorPicker';
 import { applyAccent } from '../../lib/theme';
 import { Logo } from '../../components/Logo';
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Link, useNavigate } from 'react-router-dom';
 import { getProfile, saveProfile } from '../../db/repo';
@@ -23,6 +23,8 @@ import { InstallHint } from './InstallHint';
 import { TrainingCard } from './TrainingCard';
 import { AccountTypeCard } from '../social/AccountTypeCard';
 import { SocialProfileSection } from '../social/SocialProfileSection';
+import { AiConnectSection } from '../connect/AiConnectSection';
+import { connectorAvailable } from '../connect/oauth';
 import { LanguageToggle } from '../../components/LanguageToggle';
 import { locale, t, useLang } from '../../i18n';
 import { resolvedTheme, setAppearance, useAppearance } from '../../lib/appearance';
@@ -501,6 +503,16 @@ function SettingsSection() {
   const saved = SWATCHES.find((sw) => sw.hex === profile?.color);
   const colour = saved ? shownSwatch(saved, appearanceTheme === 'light') : undefined;
   const on = (v: boolean) => (v ? t('på', 'on') : t('av', 'off'));
+  // Claude/ChatGPT-koblingen vises først når den er satt opp på serveren (se docs/AI_CONNECTOR.md).
+  const [aiReady, setAiReady] = useState(false);
+  useEffect(() => {
+    if (user.kind !== 'cloud') return;
+    let live = true;
+    void connectorAvailable().then((ok) => live && setAiReady(ok));
+    return () => {
+      live = false;
+    };
+  }, [user.kind]);
   return (
     <div className="bubble divide-y divide-line">
       <Group
@@ -623,6 +635,18 @@ function SettingsSection() {
           onChange={(v) => void setSetting('keepAwake', v)}
         />
       </Group>
+
+      {user.kind === 'cloud' && aiReady && (
+        <Group
+          icon="sparkle"
+          title={t('Claude og ChatGPT', 'Claude and ChatGPT')}
+          summary={t('Spør en KI-assistent om treningen din', 'Ask an AI assistant about your training')}
+          open={open === 'ai'}
+          onToggle={() => toggle('ai')}
+        >
+          <AiConnectSection />
+        </Group>
+      )}
 
       <Group
         icon="download"

@@ -75,3 +75,4 @@ The scratchpad script from the previous session isn't saved. The approach: sign 
 7. **`announce` function:** consider adding it to `supabase/functions/` in the repo.
 8. **Old pull requests:** #44 (ad video, waiting for release assets) and the Dependabot pull requests #46, #48 and #58 target main. Dependabot now targets `developing`.
 9. **Leaked-password protection** was dropped: it needs a paid Supabase plan.
+10. **Claude/ChatGPT connector (MCP):** the code is in `gym-logger/supabase/functions/mcp` and `src/features/connect`. It is not live until Adam turns on the Supabase OAuth server and deploys the function; the steps are in `gym-logger/docs/AI_CONNECTOR.md`. The Profile section stays hidden until then. The privacy policy needs a line about it, which needs Adam's approval.
