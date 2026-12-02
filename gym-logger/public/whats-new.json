@@ -27,8 +27,13 @@
     },
     {
       "icon": "sparkle",
-      "nb": "Fanene glir: den grå markeringen glir over til fanen du trykker på, f.eks. Hovedløft og Historikk under Fremgang",
-      "en": "Sliding tabs: the grey highlight glides over to the tab you tap, e.g. Main lifts and History under Progress"
+      "nb": "Fanene glir: markeringen glir over til fanen du trykker på, under Fremgang og i Sosialt",
+      "en": "Sliding tabs: the highlight glides over to the tab you tap, under Progress and in Social"
+    },
+    {
+      "icon": "flame",
+      "nb": "Kaloridagboka: «Legg til i frokost» rett i måltidet, og måltidet du la til i åpnes av seg selv",
+      "en": "Calorie diary: \"Add to breakfast\" right in the meal, and the meal you added to opens by itself"
     }
   ],
   "history": [

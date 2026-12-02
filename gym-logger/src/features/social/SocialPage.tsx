@@ -158,7 +158,22 @@ function SocialTabs() {
   );
   return (
     <Page title={t('Sosialt', 'Social')} actions={actions}>
-      <div id="social-tabs" role="tablist" aria-label={t('Sosialt', 'Social')} className="mb-4 flex border-b border-line">
+      <div id="social-tabs" role="tablist" aria-label={t('Sosialt', 'Social')} className="relative mb-4 flex border-b border-line">
+        {/* Streken under valgt fane glir over til fanen du trykker på. The underline slides to the tapped tab. */}
+        <span
+          aria-hidden="true"
+          data-tab-underline
+          className="pointer-events-none absolute -bottom-px left-0 h-0.5 bg-ink transition-transform duration-300 ease-[cubic-bezier(0.2,0.9,0.3,1)]"
+          style={{
+            width: `${100 / tabs.length}%`,
+            transform: `translateX(${
+              Math.max(
+                0,
+                tabs.findIndex((x) => x.id === tab),
+              ) * 100
+            }%)`,
+          }}
+        />
         {tabs.map(({ id, label, badge }) => {
           const on = tab === id;
           return (
@@ -169,8 +184,8 @@ function SocialTabs() {
               aria-selected={on}
               // Trykk på Feed når du allerede er der: hent nytt. Tap Feed again to refresh.
               onClick={() => (on && id === 'feed' ? setReload((n) => n + 1) : choose(id))}
-              className={`relative -mb-px flex min-h-11 min-w-0 flex-1 items-center justify-center gap-1.5 border-b-2 px-1 text-[15px] transition-colors ${
-                on ? 'border-ink font-semibold text-ink' : 'border-transparent text-muted'
+              className={`relative -mb-px flex min-h-11 min-w-0 flex-1 items-center justify-center gap-1.5 px-1 text-[15px] transition-colors ${
+                on ? 'font-semibold text-ink' : 'text-muted'
               }`}
             >
               {label}

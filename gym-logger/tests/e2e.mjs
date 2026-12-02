@@ -1819,13 +1819,14 @@ try {
   await dialog().getByRole('radio', { name: 'Frokost' }).click();
   await shot('kalorier-egendefinert');
   await dialog().getByRole('button', { name: 'Legg til', exact: true }).click();
-  // Måltidene er lukket til du trykker. Meals stay closed until tapped.
+  // Måltidet du la til i, åpnes av seg selv; trykk lukker det. The meal you added to opens; tapping closes it.
   await page.getByRole('region', { name: 'Frokost' }).getByText('1 matvare').waitFor();
-  assert.equal(
-    await page.getByRole('region', { name: 'Frokost' }).getByText('Havregrøt').count(),
-    0,
-    'maten vises først når måltidet åpnes',
-  );
+  await page.getByRole('region', { name: 'Frokost' }).getByText('Havregrøt').waitFor();
+  await page
+    .getByRole('region', { name: 'Frokost' })
+    .getByRole('button', { name: /^Frokost/ })
+    .click();
+  assert.equal(await page.getByRole('region', { name: 'Frokost' }).getByText('Havregrøt').count(), 0, 'lukket måltid skjuler maten');
   // Mine egne mål i stedet. Own goals instead.
   await btn('Mål for kalorier').click();
   await dialog().getByRole('radio', { name: 'Mine egne mål' }).click();
@@ -1841,23 +1842,24 @@ try {
   assert.equal(await dialog().getByLabel('kcal').inputValue(), '350', 'tidligere mat fyller inn skjemaet');
   await dialog().getByRole('radio', { name: 'Middag' }).click();
   await dialog().getByRole('button', { name: 'Legg til', exact: true }).click();
-  await page.getByRole('region', { name: 'Middag' }).getByText('1 matvare').waitFor();
+  await page.getByRole('region', { name: 'Middag' }).getByText('Havregrøt').waitFor();
   await page
     .getByRole('region', { name: 'Frokost' })
     .getByRole('button', { name: /^Frokost/ })
     .click();
   await page.getByRole('region', { name: 'Frokost' }).getByText('Havregrøt').waitFor();
+  // «Legg til i frokost» velger måltidet på forhånd. "Add to breakfast" picks the meal up front.
+  await page.getByRole('region', { name: 'Frokost' }).getByRole('button', { name: 'Legg til i frokost' }).click();
+  await dialog().getByRole('button', { name: 'Egendefinert' }).click();
+  assert.equal(await dialog().getByRole('radio', { name: 'Frokost' }).getAttribute('aria-checked'), 'true', 'frokost er valgt');
+  await dialog().getByRole('button', { name: 'Lukk' }).last().click();
   await page.locator('[data-food-summary]').getByText(/^700/).waitFor();
   await page
     .locator('[data-food-summary]')
     .getByText(/1\s?800 igjen/)
     .waitFor();
   await shot('kaloridagbok');
-  // Slett og angre
-  await page
-    .getByRole('region', { name: 'Middag' })
-    .getByRole('button', { name: /^Middag/ })
-    .click();
+  // Slett og angre (Middag er åpen fordi du nettopp la til i den)
   await page
     .getByRole('region', { name: 'Middag' })
     .getByRole('button', { name: /Havregrøt/ })
