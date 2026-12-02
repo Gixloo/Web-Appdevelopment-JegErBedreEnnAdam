@@ -17,8 +17,8 @@
     },
     {
       "icon": "camera",
-      "nb": "Forsidebilde på økta: ta et bilde eller velg ett fra biblioteket på oppsummeringen eller i historikken. Deler du økta, vises bildet i feeden for dem som kan se den",
-      "en": "Cover photo for a workout: take a photo or pick one from your library on the summary or in your history. If you share the workout, the photo shows in the feed for those who can see it"
+      "nb": "Forsidebilde på økta: ta et bilde eller velg ett fra biblioteket på oppsummeringen eller i historikken. Deler du økta, vises bildet i feeden for dem som kan se den. Sveip til venstre på bildet for å se øvelsene, og trykk for å åpne økta",
+      "en": "Cover photo for a workout: take a photo or pick one from your library on the summary or in your history. If you share the workout, the photo shows in the feed for those who can see it. Swipe left on the photo to see the exercises, and tap to open the workout"
     },
     {
       "icon": "users",

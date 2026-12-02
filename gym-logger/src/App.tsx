@@ -52,6 +52,7 @@ import { resetGraph } from './social/graph';
 import { resetSuggestions } from './social/suggestions';
 import { rememberInvite, takeInvite } from './social/invite';
 import { PersonPage } from './features/social/PersonPage';
+import { ActivityPage } from './features/social/ActivityPage';
 import { ChallengePage } from './features/social/ChallengePage';
 import { InboxPage } from './features/social/InboxPage';
 import { InboxPoller, resetInbox } from './social/inbox';
@@ -207,6 +208,7 @@ function SignedIn({ user }: { user: AuthUser }) {
           <Route path="/history/:id" element={<WorkoutDetail />} />
           <Route path="/social" element={<SocialPage />} />
           <Route path="/u/:handle" element={<PersonPage />} />
+          <Route path="/activity/:owner/:id" element={<ActivityPage />} />
           <Route path="/challenge/:id" element={<ChallengePage />} />
           <Route path="/inbox" element={<InboxPage />} />
           <Route path="/summary/:id" element={<Summary />} />

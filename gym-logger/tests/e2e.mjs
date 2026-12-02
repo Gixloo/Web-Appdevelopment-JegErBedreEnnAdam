@@ -856,9 +856,28 @@ try {
         'nyeste øverst',
       );
       await shot('feed');
-      await z.getByRole('button', { name: 'Se alle settene' }).click();
-      await z.getByText('W', { exact: true }).waitFor();
-      await z.getByRole('button', { name: 'Vis kort' }).click();
+      // Bildekarusell (som Hevy): sveip til venstre for øvelsene. Photo carousel: swipe left for the exercises.
+      const mineCard = page.locator(`[data-activity="${act.id}"]`);
+      const strip = mineCard.locator('[data-carousel] > div').first();
+      await strip.evaluate((el) => el.scrollTo({ left: el.clientWidth, behavior: 'instant' }));
+      await mineCard.locator('[data-carousel-exercises]').getByText('Knebøy').waitFor();
+      await page.waitForTimeout(200);
+      await mineCard.screenshot({ path: `tests/screens/${String(++n).padStart(2, '0')}-feed-karusell.png` });
+      // Trykk på øvelsene åpner økta (din egen: i historikken). Tapping opens the workout (yours: in history).
+      await mineCard.locator('[data-carousel-exercises]').click();
+      await page.waitForURL(new RegExp(`/history/${act.id}`));
+      await page.goBack();
+      await z.waitFor();
+      // Andres økt åpnes på øktsiden med alle sett (oppvarming W). Others' workouts open on the workout page.
+      await z.getByRole('button', { name: /^Se hele økta/ }).click();
+      const workoutPage = page.locator('[data-activity-page="z1"]');
+      await workoutPage.getByText('W', { exact: true }).first().waitFor();
+      await shot('okt-fra-feeden');
+      // Direkte adresse (f.eks. etter omlasting) henter økta selv. A direct open fetches the workout itself.
+      await page.reload();
+      await workoutPage.getByText('W', { exact: true }).first().waitFor();
+      await page.goBack();
+      await z.waitFor();
       // Kudos: «Reager» åpner valgene; trykk 🔥, så igjen for å fjerne
       await z.getByRole('button', { name: 'Reager' }).click();
       await z.getByRole('button', { name: '🔥 0' }).click();
