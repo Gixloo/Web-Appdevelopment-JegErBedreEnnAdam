@@ -173,7 +173,7 @@ Slik installeres den på telefonen:
 
 Når appen bygges med Supabase-nøkler, lagres alle kontoer og all trening på nett og synkes mellom enheter. Telefonen beholder en kopi, så appen virker også uten dekning.
 
-1. Lag en gratis konto på [supabase.com](https://supabase.com) → **New project**. Navn `repgrade`, et sterkt databasepassord (ta vare på det), og region **Central EU (Frankfurt)** (det sier personvernerklæringen).
+1. Lag en gratis konto på [supabase.com](https://supabase.com) → **New project**. Navn `repgrade`, et sterkt databasepassord (ta vare på det), og region **North EU (Stockholm)** (det sier personvernerklæringen, og produksjonen ligger der).
 2. **SQL Editor → New query**: lim inn hele `supabase/setup.sql` og trykk **Run**. Filen er trygg å kjøre flere ganger. (Den lages fra `supabase/migrations/` med `node scripts/make-setup-sql.mjs`.)
 3. **Authentication → Sign In / Providers → Email**: slå av **Confirm email** foreløpig. Supabase sin innebygde e-post sender bare noen få e-poster i timen; slå det på igjen når du har koblet til en egen e-posttjeneste (f.eks. Resend) under **Authentication → Emails → SMTP**.
 4. **Authentication → URL Configuration**: sett **Site URL** til appens adresse, f.eks. `https://adamsommernes-pixel.github.io/Web-Appdevelopment/app/`.
