@@ -4,7 +4,6 @@ import { Card, IconButton, PRBadge, Sheet, ActionList } from '../../components/u
 import { Avatar } from '../../components/widgets';
 import { Icon } from '../../components/Icon';
 import { MuscleDot } from '../../components/MuscleTag';
-import { TierEmblem } from '../../components/TierBadge';
 import { showToast } from '../../components/toast';
 import { MUSCLE_GROUPS, SET_TYPE_SHORT, type MuscleGroup } from '../../db/types';
 import { BUILTIN_EXERCISES } from '../../db/exercises';
@@ -66,116 +65,119 @@ export function ActivityCard({
   const mine = item.reactions.find((r) => r.user_id === me)?.emoji;
   const name = author?.display_name ?? t('Ukjent', 'Unknown');
 
+  const stats: [string, string][] = [
+    [t('Tid', 'Time'), durationShort(d.duration_s * 1000)],
+    ...(d.volume_kg > 0 ? [[t('Volum', 'Volume'), `${num(toDisplay(d.volume_kg, unit), 0)} ${unit}`] as [string, string]] : []),
+    [t('Sett', 'Sets'), String(d.sets)],
+    ...(prs > 0 ? [[t('Rekorder', 'Records'), String(prs)] as [string, string]] : []),
+  ];
+
   return (
     <div data-activity={a.id}>
-      <Card className="p-3.5">
-        <div className="flex items-center gap-3">
-          <Link to={author ? `/u/${author.handle}` : '#'} className="flex min-w-0 flex-1 items-center gap-3">
-            <Avatar name={name} color={author?.color ?? '#6c6c72'} size={40} />
+      <Card className="overflow-hidden px-0">
+        <div className="flex items-center gap-3 px-4 pt-3.5">
+          <Link to={author ? `/u/${author.handle}` : '#'} className="flex min-w-0 flex-1 items-center gap-2.5">
+            <Avatar name={name} color={author?.color ?? '#6c6c72'} size={36} />
             <span className="min-w-0">
-              <span className="block truncate font-semibold">{name}</span>
-              <span className="block truncate text-[13px] text-faint">
-                {author ? `@${author.handle} · ` : ''}
-                {timeAgo(a.started_at)}
-              </span>
+              <span className="block truncate text-[15px] font-semibold">{name}</span>
+              <span className="block truncate text-[13px] text-faint">{timeAgo(a.started_at)}</span>
             </span>
           </Link>
-          {d.tier && <TierEmblem index={d.tier.index} size={26} />}
           {own && <IconButton icon="more" label={t('Valg for økta', 'Workout options')} onClick={() => setMenu(true)} />}
         </div>
 
-        <h3 className="mt-3 text-lg font-bold">{a.name}</h3>
-        <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted">
-          <span>
-            <Icon name="timer" size={14} className="mr-1 inline -translate-y-px" />
-            {durationShort(d.duration_s * 1000)}
-          </span>
-          {d.volume_kg > 0 && (
-            <span>
-              <span className="font-num font-semibold text-ink">{num(toDisplay(d.volume_kg, unit), 0)}</span> {unit}
-            </span>
-          )}
-          <span>
-            <span className="font-num font-semibold text-ink">{d.sets}</span> {d.sets === 1 ? 'set' : 'sets'}
-          </span>
-          {prs > 0 && (
-            <span className="text-accent">
-              <Icon name="trophy" size={14} className="mr-1 inline -translate-y-px" />
-              {t(`${prs} ${prs === 1 ? 'rekord' : 'rekorder'}`, `${prs} ${prs === 1 ? 'record' : 'records'}`)}
-            </span>
-          )}
+        <div className={`px-4 ${item.photoUrl ? 'pb-3.5' : 'pb-1'}`}>
+          <h3 className="mt-3 text-[17px] leading-snug font-semibold">{a.name}</h3>
+          <dl className="mt-2.5 flex gap-6">
+            {stats.map(([label, value]) => (
+              <div key={label} className="min-w-0">
+                <dt className="text-[12px] text-faint">{label}</dt>
+                <dd className="font-num text-[15px] text-ink">{value}</dd>
+              </div>
+            ))}
+          </dl>
         </div>
 
-        {all ? (
-          <ul className="mt-3 flex flex-col gap-3" data-full-workout>
-            {shown.map((e, i) => {
-              let n = 0;
-              return (
-                <li key={`${e.exercise_id}-${i}`}>
-                  <div className="flex items-center gap-2 font-medium">
-                    <MuscleDot group={group(e.muscle_group)} />
-                    <span className="truncate">{nameOf(e.exercise_id, e.name)}</span>
-                  </div>
-                  <ol className="mt-1 flex flex-col gap-0.5 pl-4">
-                    {e.sets.map((s, j) => {
-                      const label = SET_TYPE_SHORT[s.set_type] || String(++n);
-                      return (
-                        <li key={j} className="flex items-center gap-2 text-sm">
-                          <span className={`font-num w-5 text-center text-[13px] ${s.set_type === 'normal' ? 'text-faint' : 'text-warn'}`}>
-                            {label}
-                          </span>
-                          <span className="font-num">{formatSetShort(s, e.kind, unit)}</span>
-                          {s.pr && <PRBadge />}
-                        </li>
-                      );
-                    })}
-                  </ol>
-                </li>
-              );
-            })}
-          </ul>
-        ) : (
-          <ul className="mt-2 divide-y divide-rule" data-compact-workout>
-            {shown.map((e, i) => {
-              const work = e.sets.filter((x) => x.set_type !== 'warmup');
-              const top = work.reduce<(typeof work)[number] | null>((m, x) => (!m || x.weight > m.weight ? x : m), null);
-              return (
-                <li key={`${e.exercise_id}-${i}`} className="flex items-baseline justify-between gap-3 py-1.5 text-sm">
-                  <span className="min-w-0 truncate">
-                    {nameOf(e.exercise_id, e.name)}
-                    {e.sets.some((x) => x.pr) && <Icon name="trophy" size={13} className="ml-1.5 inline -translate-y-px text-mark" />}
-                  </span>
-                  <span className="font-num shrink-0 text-pencil">
-                    {work.length} {t('sett', work.length === 1 ? 'set' : 'sets')}
-                    {top ? ` · ${formatSetShort(top, e.kind, unit)}` : ''}
-                  </span>
-                </li>
-              );
-            })}
-          </ul>
+        {item.photoUrl && (
+          <img src={item.photoUrl} alt="" loading="lazy" className="aspect-[4/3] w-full bg-raised object-cover" data-cover />
         )}
-        <button type="button" className="mt-2 text-sm font-medium text-accent" onClick={() => setAll((v) => !v)}>
-          {all
-            ? t('Vis kort', 'Show less')
-            : d.exercises.length > SHOWN
-              ? t(`Se hele økta (${d.exercises.length} øvelser)`, `See the whole workout (${d.exercises.length} exercises)`)
-              : t('Se alle settene', 'See all sets')}
-        </button>
 
-        <div className="mt-3 flex items-center gap-2 border-t border-line pt-3" role="group" aria-label={t('Reaksjoner', 'Reactions')}>
+        <div className={`px-4 pb-3 ${item.photoUrl ? 'pt-2' : ''}`}>
+          {all ? (
+            <ul className="mt-3 flex flex-col gap-3" data-full-workout>
+              {shown.map((e, i) => {
+                let n = 0;
+                return (
+                  <li key={`${e.exercise_id}-${i}`}>
+                    <div className="flex items-center gap-2 font-medium">
+                      <MuscleDot group={group(e.muscle_group)} />
+                      <span className="truncate">{nameOf(e.exercise_id, e.name)}</span>
+                    </div>
+                    <ol className="mt-1 flex flex-col gap-0.5 pl-4">
+                      {e.sets.map((s, j) => {
+                        const label = SET_TYPE_SHORT[s.set_type] || String(++n);
+                        return (
+                          <li key={j} className="flex items-center gap-2 text-sm">
+                            <span
+                              className={`font-num w-5 text-center text-[13px] ${s.set_type === 'normal' ? 'text-faint' : 'text-warn'}`}
+                            >
+                              {label}
+                            </span>
+                            <span className="font-num">{formatSetShort(s, e.kind, unit)}</span>
+                            {s.pr && <PRBadge />}
+                          </li>
+                        );
+                      })}
+                    </ol>
+                  </li>
+                );
+              })}
+            </ul>
+          ) : (
+            <ul className="mt-2 divide-y divide-rule" data-compact-workout>
+              {shown.map((e, i) => {
+                const work = e.sets.filter((x) => x.set_type !== 'warmup');
+                const top = work.reduce<(typeof work)[number] | null>((m, x) => (!m || x.weight > m.weight ? x : m), null);
+                return (
+                  <li key={`${e.exercise_id}-${i}`} className="flex items-baseline justify-between gap-3 py-1.5 text-sm">
+                    <span className="min-w-0 truncate">
+                      {nameOf(e.exercise_id, e.name)}
+                      {e.sets.some((x) => x.pr) && <Icon name="trophy" size={13} className="ml-1.5 inline -translate-y-px text-mark" />}
+                    </span>
+                    <span className="font-num shrink-0 text-pencil">
+                      {work.length} {t('sett', work.length === 1 ? 'set' : 'sets')}
+                      {top ? ` · ${formatSetShort(top, e.kind, unit)}` : ''}
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+          <button type="button" className="mt-1 text-sm text-muted" onClick={() => setAll((v) => !v)}>
+            {all
+              ? t('Vis kort', 'Show less')
+              : d.exercises.length > SHOWN
+                ? t(`Se hele økta (${d.exercises.length} øvelser)`, `See the whole workout (${d.exercises.length} exercises)`)
+                : t('Se alle settene', 'See all sets')}
+          </button>
+        </div>
+
+        <div className="flex items-center gap-3 border-t border-line px-2 py-1" role="group" aria-label={t('Reaksjoner', 'Reactions')}>
           {!own && (
             <button
               type="button"
               aria-expanded={picking}
               onClick={() => setPicking((v) => !v)}
-              className={`flex min-h-9 items-center gap-1.5 rounded-full border px-3 text-sm ${mine ? 'border-accent bg-accent-soft' : 'border-transparent bg-raised'}`}
+              className={`flex min-h-10 items-center gap-1.5 rounded-lg px-2 text-sm font-medium active:bg-raised ${mine ? 'text-ink' : 'text-muted'}`}
             >
-              <span aria-hidden="true">{mine ?? '👏'}</span>
+              <span aria-hidden="true" className={mine ? '' : 'grayscale'}>
+                {mine ?? '👏'}
+              </span>
               {mine ? t('Reagert', 'Reacted') : t('Reager', 'React')}
             </button>
           )}
           {item.reactions.length > 0 && (
-            <button type="button" className="flex min-h-9 items-center gap-1 text-sm text-muted" onClick={() => setWho(true)}>
+            <button type="button" className="ml-auto flex min-h-10 items-center gap-1 px-2 text-sm text-muted" onClick={() => setWho(true)}>
               <span aria-hidden="true">{used.join('')}</span>
               <span className="font-num">{item.reactions.length}</span>
               <span className="sr-only">{t('reaksjoner, se hvem', 'reactions, see who')}</span>
@@ -183,7 +185,7 @@ export function ActivityCard({
           )}
         </div>
         {picking && !own && (
-          <div className="mt-2 flex gap-1.5" data-emoji-picker>
+          <div className="flex gap-1.5 px-4 pb-3" data-emoji-picker>
             {EMOJIS.map((emoji) => {
               const c = counts.get(emoji) ?? 0;
               const on = mine === emoji;
@@ -197,7 +199,7 @@ export function ActivityCard({
                     setPicking(false);
                     void onReact(emoji).catch((e) => showToast(errorText(e)));
                   }}
-                  className={`flex min-h-9 items-center gap-1 rounded-full border px-2.5 text-sm ${on ? 'border-accent bg-accent-soft' : 'border-transparent bg-raised'}`}
+                  className={`flex min-h-9 items-center gap-1 rounded-full border px-2.5 text-sm ${on ? 'border-ink/40 bg-raised' : 'border-transparent bg-raised'}`}
                 >
                   <span aria-hidden="true">{emoji}</span>
                   {c > 0 && <span className="font-num text-[13px] text-muted">{c}</span>}
