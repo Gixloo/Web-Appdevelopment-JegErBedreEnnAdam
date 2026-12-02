@@ -68,7 +68,7 @@ export function BottomNav() {
     // Menyen som en avrundet boks i nesten-svart, litt inn fra kantene. The menu as a rounded near-black box.
     <nav className="pb-safe bg-bg px-2.5 pt-1.5" aria-label={t('Hovedmeny', 'Main menu')}>
       <div className="pb-1.5">
-        <ul className="mx-auto flex max-w-xl items-stretch rounded-[1.25rem] bg-dock py-0.5">
+        <ul className="mx-auto flex max-w-xl items-stretch rounded-[1.25rem] bg-dock py-0.5 shadow-[0_2px_14px_rgb(0_0_0/0.08)]">
           {left(social).map((t) => (
             <Tab key={t.to} {...t} badge={t.to === '/social' ? unread : undefined} />
           ))}

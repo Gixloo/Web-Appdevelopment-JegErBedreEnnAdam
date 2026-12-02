@@ -25,6 +25,8 @@
   --color-line: #38383a;
   /* Skillestrek mellom rader i en gruppe. Separator between rows in a group. */
   --color-rule: #2c2c2e;
+  /* Valgt del i en segmentkontroll (lysere grå i mørk, hvit i lys). Selected segment in a segmented control. */
+  --color-segment: #636366;
   /* Forrige gangs tall og hint. Previous values and hints. */
   --color-pencil: #8e8e93;
   /* Myke, jevne hjørner. Soft, consistent corners. */
@@ -119,6 +121,27 @@
       transform: translateY(0);
     }
   }
+}
+
+/*
+ * Lys modus (Profil → Innstillinger → Design → Utseende): iOS sine lyse farger. Aksentfargen settes av applyAccent.
+ * Light mode: iOS light grouped colours. The accent comes from applyAccent.
+ */
+:root[data-theme='light'] {
+  color-scheme: light;
+  --color-bg: #f2f2f7;
+  --color-surface: #ffffff;
+  --color-raised: #e9e9ee;
+  --color-dock: #ffffff;
+  --color-line: #d1d1d6;
+  --color-rule: #e5e5ea;
+  --color-segment: #ffffff;
+  --color-pencil: #8a8a8e;
+  --color-ink: #000000;
+  --color-muted: #5c5c61;
+  --color-faint: #8a8a8e;
+  --color-danger: #e5342a;
+  --color-warn: #b86e00;
 }
 
 /* Grunnstiler i base-laget, så Tailwind-klasser (text-black osv.) vinner over dem. */

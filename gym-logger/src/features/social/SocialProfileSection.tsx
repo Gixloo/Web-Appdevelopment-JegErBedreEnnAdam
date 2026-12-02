@@ -106,7 +106,7 @@ export function SuggestableSetting({ profile }: { profile: SocialProfile }) {
       >
         <span>{t('Vis meg i forslag', 'Show me in suggestions')}</span>
         <span className={`relative h-7 w-12 shrink-0 rounded-full transition-colors ${shown ? 'bg-accent' : 'bg-line'}`}>
-          <span className={`absolute top-0.5 size-6 rounded-full bg-ink shadow transition-all ${shown ? 'left-[22px]' : 'left-0.5'}`} />
+          <span className={`absolute top-0.5 size-6 rounded-full bg-white shadow transition-all ${shown ? 'left-[22px]' : 'left-0.5'}`} />
         </span>
       </button>
       <p className="text-[13px] text-faint">{note}</p>

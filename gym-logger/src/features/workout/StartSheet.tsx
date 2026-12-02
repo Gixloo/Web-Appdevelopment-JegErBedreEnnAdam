@@ -58,7 +58,10 @@ export function StartSheet() {
       {/* Start: økt, eller kalorier (åpner kaloridagboka) for dem som har slått det på. */}
       {calories === true && (
         <div className="mb-4 grid grid-cols-2 bg-raised rounded-xl p-1" data-start-choice>
-          <span className="flex min-h-10 items-center justify-center gap-2 rounded-lg bg-ink font-semibold text-bg" aria-current="true">
+          <span
+            className="flex min-h-10 items-center justify-center gap-2 rounded-lg bg-segment font-semibold text-ink shadow-sm"
+            aria-current="true"
+          >
             <Icon name="dumbbell" size={18} />
             {t('Økt', 'Workout')}
           </span>

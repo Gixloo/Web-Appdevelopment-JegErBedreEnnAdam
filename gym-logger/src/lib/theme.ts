@@ -83,19 +83,30 @@ export interface AccentPalette {
   on: string;
 }
 
-export function accentPalette(hex: string): AccentPalette {
+const isLight = () => typeof document !== 'undefined' && document.documentElement.dataset.theme === 'light';
+
+export function accentPalette(hex: string, light = isLight()): AccentPalette {
   const accent = normalizeAccent(hex);
   const rgb = hexToRgb(accent);
   return {
     accent,
-    soft: toHex(mix(hexToRgb(BG), rgb, 0.22)),
-    strong: toHex(mix(rgb, [255, 255, 255], 0.35)),
+    // Lys modus: lys tone bak valgt tilstand og mørkere tekstfarge. Light mode: pale tint and darker text.
+    soft: light ? toHex(mix([255, 255, 255], rgb, 0.16)) : toHex(mix(hexToRgb(BG), rgb, 0.22)),
+    strong: light ? toHex(mix(rgb, [0, 0, 0], 0.3)) : toHex(mix(rgb, [255, 255, 255], 0.35)),
     on: contrast(accent, '#000000') >= contrast(accent, '#ffffff') ? '#0b0b0c' : '#ffffff',
   };
 }
 
 /** Setter aksentfargen for hele appen (CSS-variabler og nettleserens temafarge). */
+let lastAccent: string | null | undefined = null;
+
+/** Regner ut aksentfargene på nytt, f.eks. etter bytte mellom lys og mørk. Recompute after a theme change. */
+export function reapplyAccent() {
+  applyAccent(lastAccent);
+}
+
 export function applyAccent(hex: string | null | undefined) {
+  lastAccent = hex;
   const p = accentPalette(hex ?? DEFAULT_ACCENT);
   const root = document.documentElement.style;
   root.setProperty('--color-mark', p.accent);

@@ -105,7 +105,7 @@ export function ProgressList() {
             role="tab"
             aria-selected={tab === id}
             onClick={() => setTab(id)}
-            className={`min-h-10 rounded-lg text-sm font-semibold ${tab === id ? 'bg-ink text-bg' : 'text-muted'}`}
+            className={`min-h-10 rounded-lg text-sm font-semibold ${tab === id ? 'bg-segment text-ink shadow-sm' : 'text-muted'}`}
           >
             {label}
           </button>

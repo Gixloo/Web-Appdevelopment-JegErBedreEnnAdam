@@ -1960,6 +1960,30 @@ try {
   await shot('hjem-blaa');
   await page.getByRole('navigation').getByRole('link', { name: 'Profil' }).click();
   await page.getByText('Medlem siden').waitFor();
+  // Lys modus: Utseende → Lys bytter fargene, huskes etter omlasting, og Mørk setter dem tilbake
+  await btn(/^Design/).click();
+  await page.getByRole('radiogroup', { name: 'Utseende' }).getByRole('radio', { name: 'Lys' }).click();
+  assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), 'light');
+  assert.equal(await page.evaluate(() => getComputedStyle(document.body).backgroundColor), 'rgb(242, 242, 247)');
+  await shot('lys-profil');
+  await page.reload();
+  await page.getByText('Medlem siden').waitFor();
+  assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), 'light', 'lys modus huskes');
+  await page.getByRole('navigation').getByRole('link', { name: 'Hjem' }).click();
+  await page.getByRole('heading', { name: 'Dine rutiner' }).waitFor();
+  await shot('lys-hjem');
+  await page.getByRole('navigation').getByRole('link', { name: 'Fremgang' }).click();
+  await page.waitForTimeout(600);
+  await shot('lys-fremgang');
+  await page.getByRole('navigation').getByRole('button', { name: 'Start økt' }).click();
+  await dialog().getByRole('button', { name: 'Tom økt' }).waitFor();
+  await shot('lys-start');
+  await dialog().getByRole('button', { name: 'Lukk' }).last().click();
+  await page.getByRole('navigation').getByRole('link', { name: 'Profil' }).click();
+  await page.getByText('Medlem siden').waitFor();
+  await btn(/^Design/).click();
+  await page.getByRole('radiogroup', { name: 'Utseende' }).getByRole('radio', { name: 'Mørk' }).click();
+  assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), 'dark');
 
   // 9a. Data og backup: JSON og CSV lastes ned, og backupen kan leses inn igjen
   const { readFile } = await import('node:fs/promises');

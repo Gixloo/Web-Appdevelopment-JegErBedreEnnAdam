@@ -25,6 +25,7 @@ import { AccountTypeCard } from '../social/AccountTypeCard';
 import { SocialProfileSection } from '../social/SocialProfileSection';
 import { LanguageToggle } from '../../components/LanguageToggle';
 import { locale, t, useLang } from '../../i18n';
+import { setAppearance, useAppearance } from '../../lib/appearance';
 import { SWATCHES } from '../../lib/theme';
 import { shareApp } from '../../lib/shareApp';
 import { disableCoach, enableCoach } from '../coach/actions';
@@ -313,7 +314,7 @@ function DeleteSheet({ open, onClose, onSubmit }: { open: boolean; onClose: () =
         <button
           type="submit"
           disabled={busy || word.trim().toUpperCase() !== t('SLETT', 'DELETE') || !pw}
-          className="min-h-12 rounded-xl bg-danger font-semibold text-black disabled:opacity-40"
+          className="min-h-12 rounded-xl bg-danger font-semibold text-white disabled:opacity-40"
         >
           {busy ? t('Sletter …', 'Deleting …') : t('Slett konto for godt', 'Delete account for good')}
         </button>
@@ -373,9 +374,7 @@ function Toggle({ label, checked, onChange }: { label: string; checked: boolean;
     >
       <span>{label}</span>
       <span className={`relative h-7 w-12 rounded-full transition-colors ${checked ? 'bg-accent' : 'bg-line'}`}>
-        <span
-          className={`absolute top-0.5 size-6 rounded-full shadow transition-all ${checked ? 'left-[22px] bg-bg' : 'left-0.5 bg-ink'}`}
-        />
+        <span className={`absolute top-0.5 size-6 rounded-full shadow transition-all bg-white ${checked ? 'left-[22px]' : 'left-0.5'}`} />
       </span>
     </button>
   );
@@ -493,6 +492,7 @@ function SettingsSection() {
   const keepAwake = useSetting('keepAwake');
   const restPush = useSetting('restPush');
   const lang = useLang();
+  const appearance = useAppearance();
   const [open, setOpen] = useState<string | null>(null);
   const toggle = (k: string) => setOpen((o) => (o === k ? null : k));
   const user = useUser();
@@ -504,13 +504,39 @@ function SettingsSection() {
       <Group
         icon="sparkle"
         title={t('Design', 'Design')}
-        summary={`${lang === 'nb' ? 'Norsk' : 'English'}${colour ? ` · ${t(colour.nb, colour.en)}` : ''}`}
+        summary={`${lang === 'nb' ? 'Norsk' : 'English'} · ${
+          appearance === 'light' ? t('Lys', 'Light') : appearance === 'dark' ? t('Mørk', 'Dark') : t('System', 'System')
+        }${colour ? ` · ${t(colour.nb, colour.en)}` : ''}`}
         open={open === 'design'}
         onToggle={() => toggle('design')}
       >
         <div className="flex items-center justify-between gap-3">
           <span>Språk / Language</span>
           <LanguageToggle size="md" />
+        </div>
+        {/* Utseende: følg telefonen, alltid lys eller alltid mørk. Appearance: system, light or dark. */}
+        <div className="flex flex-col gap-2">
+          <span>{t('Utseende', 'Appearance')}</span>
+          <div className="grid grid-cols-3 gap-1 rounded-xl bg-raised p-1" role="radiogroup" aria-label={t('Utseende', 'Appearance')}>
+            {(
+              [
+                ['system', t('System', 'System')],
+                ['light', t('Lys', 'Light')],
+                ['dark', t('Mørk', 'Dark')],
+              ] as const
+            ).map(([value, label]) => (
+              <button
+                key={value}
+                type="button"
+                role="radio"
+                aria-checked={appearance === value}
+                onClick={() => setAppearance(value)}
+                className={`press min-h-10 rounded-lg text-[15px] font-semibold ${appearance === value ? 'bg-segment text-ink shadow-sm' : 'text-muted'}`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
         </div>
         <AccentSetting />
       </Group>
@@ -722,7 +748,7 @@ function AccentSetting() {
     <div>
       <div>{t('Appfarge', 'App colour')}</div>
       <p className="mb-2 text-sm text-muted">
-        {t('Vises på rekorder, fullførte sett og avataren din.', 'Shown on records, completed sets and your avatar.')}
+        {t('Brukes på knapper, valg, nøkkeltall og rekorder.', 'Used for buttons, selections, key numbers and records.')}
       </p>
       <ColorPicker
         value={profile.color}
