@@ -100,12 +100,7 @@ function WorkoutTab({
           <ul className="mb-5 flex flex-col gap-2">
             {data.routines.map(({ r, items }) => (
               <li key={r.id}>
-                <button
-                  type="button"
-                  className="w-full text-left"
-                  disabled={!items.length}
-                  onClick={() => void go(() => startWorkout({ routineId: r.id }))}
-                >
+                <button type="button" className="w-full text-left" onClick={() => void go(() => startWorkout({ routineId: r.id }))}>
                   <Card className={`flex items-center gap-3 p-4 ${data.next?.id === r.id ? 'border-accent/60' : ''}`}>
                     <span className="min-w-0 flex-1">
                       <span className="flex items-center gap-2">

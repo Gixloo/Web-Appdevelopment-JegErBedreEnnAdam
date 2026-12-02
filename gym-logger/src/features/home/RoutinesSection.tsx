@@ -1,7 +1,16 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Link, useNavigate } from 'react-router-dom';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { folderNames, getActiveWorkout, nextRoutine, reorderRoutines, routineItems, sortedRoutines, startWorkout } from '../../db/repo';
+import {
+  folderNames,
+  getActiveWorkout,
+  nextRoutine,
+  reorderRoutines,
+  routineItems,
+  setRoutineFolder,
+  sortedRoutines,
+  startWorkout,
+} from '../../db/repo';
 import { buzz } from '../../lib/haptics';
 import type { Routine } from '../../db/types';
 import { showInfo } from '../../components/confirm';
@@ -48,7 +57,6 @@ export function RoutinesSection() {
       </Link>
       <button
         type="button"
-        disabled={!count}
         onClick={() => void start(r.id)}
         aria-label={`${t('Start rutinen', 'Start the routine')} ${r.name}`}
         className="min-h-11 px-2 text-sm font-semibold underline underline-offset-4 disabled:opacity-40"
@@ -100,40 +108,14 @@ export function RoutinesSection() {
       ) : (
         // Rutiner uten mappe først, så hver mappe med navnet over (f.eks. «PPLPPL», «PPLUL»). Grouped by folder.
         <div>
-          {[null, ...data.folders].map((folder) => {
-            const group = data.routines.filter(({ r }) => (r.folder ?? null) === folder);
-            if (!group.length) return null;
-            return (
-              <div key={folder ?? ''} data-folder={folder ?? undefined}>
-                {/* Mapper kan lukkes og åpnes; valget huskes (samme som på Rutiner). Folders collapse and expand. */}
-                {folder && (
-                  <button
-                    type="button"
-                    onClick={() => toggle(folder)}
-                    aria-expanded={!closed.includes(folder)}
-                    className="flex min-h-11 w-full items-center gap-2 pt-2 text-left text-xs font-semibold text-pencil"
-                  >
-                    <Icon
-                      name="chevron"
-                      size={14}
-                      className={`shrink-0 transition-transform ${closed.includes(folder) ? '' : 'rotate-90'}`}
-                    />
-                    <span className="min-w-0 flex-1 truncate">{folder}</span>
-                    <span className="font-num shrink-0">{group.length}</span>
-                    {closed.includes(folder) && group.some(({ r }) => r.id === data.nextId) && (
-                      <span className="shrink-0">· {t('står for tur', 'up next')}</span>
-                    )}
-                  </button>
-                )}
-                {!(folder && closed.includes(folder)) && (
-                  <DragList
-                    label={folder ?? t('Rutiner', 'Routines')}
-                    items={group.map(({ r, count }) => ({ id: r.id, name: r.name, render: () => routineRow(r, count) }))}
-                  />
-                )}
-              </div>
-            );
-          })}
+          <RoutineBoard
+            routines={data.routines.map(({ r }) => r)}
+            folders={data.folders}
+            nextId={data.nextId}
+            closed={closed}
+            toggle={toggle}
+            render={(r) => routineRow(r, data.routines.find((x) => x.r.id === r.id)?.count ?? 0)}
+          />
           <Link to="/routines/new" className="mt-1 inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-muted">
             <Icon name="plus" size={16} />
             {t('Ny rutine', 'New routine')}
@@ -144,72 +126,241 @@ export function RoutinesSection() {
   );
 }
 
+type BoardRow = { kind: 'header'; folder: string } | { kind: 'routine'; id: string };
+
+/** Rader for brettet: rutiner uten mappe først, så hver mappe med overskrift og rutinene sine. */
+function buildRows(routines: Routine[], folders: string[]): BoardRow[] {
+  const rows: BoardRow[] = routines.filter((r) => !r.folder).map((r) => ({ kind: 'routine', id: r.id }));
+  for (const f of folders) {
+    rows.push({ kind: 'header', folder: f });
+    for (const r of routines) if (r.folder === f) rows.push({ kind: 'routine', id: r.id });
+  }
+  return rows;
+}
+
+/** Mappen hver rutine havner i: nærmeste overskrift over den (ingen = uten mappe). Folder from the header above. */
+function foldersOf(rows: BoardRow[]): Map<string, string | null> {
+  const out = new Map<string, string | null>();
+  let folder: string | null = null;
+  for (const row of rows) {
+    if (row.kind === 'header') folder = row.folder;
+    else out.set(row.id, folder);
+  }
+  return out;
+}
+
+const HOLD_MS = 300;
+
 /**
- * Rutiner som bobler som kan dras opp og ned i gruppen sin (≡). Den nye rekkefølgen lagres når du slipper.
- * Samme dra-mønster som «Endre rekkefølge» i økta. Routines as boxes you drag (≡) to reorder within the group.
+ * Rutinene som bobler som kan dras, også mellom mapper. Hold inne hvor som helst på boksen (eller dra i ≡ med en
+ * gang), og slipp under en mappe for å flytte rutinen dit. Rekkefølge og mappe lagres når du slipper.
+ * Routines as draggable boxes: hold anywhere (or drag ≡ right away), drop under a folder to move it there.
  */
-function DragList({ label, items }: { label: string; items: { id: string; name: string; render: () => ReactNode }[] }) {
-  const ids = items.map((x) => x.id).join(',');
-  const [order, setOrder] = useState<string[]>(() => items.map((x) => x.id));
-  const [drag, setDrag] = useState<{ id: string; dy: number } | null>(null);
-  const start = useRef<{ y: number; index: number; h: number } | null>(null);
-  // Nye eller fjernede rutiner (eller lagret rekkefølge) tas inn når ingen drar. Sync from props when idle.
+function RoutineBoard({
+  routines,
+  folders,
+  nextId,
+  closed,
+  toggle,
+  render,
+}: {
+  routines: Routine[];
+  folders: string[];
+  nextId?: string;
+  closed: string[];
+  toggle: (folder: string) => void;
+  render: (r: Routine) => ReactNode;
+}) {
+  const key = routines.map((r) => `${r.id}:${r.folder ?? ''}`).join(',') + '|' + folders.join(',');
+  const [rows, setRows] = useState<BoardRow[]>(() => buildRows(routines, folders));
+  const [dragId, setDragId] = useState<string | null>(null);
+  const listRef = useRef<HTMLUListElement>(null);
+  const press = useRef<{
+    id: string;
+    x: number;
+    y: number;
+    timer: ReturnType<typeof setTimeout> | null;
+    el: HTMLElement;
+    pointerId: number;
+  } | null>(null);
+  const justDragged = useRef(false);
+  const rowsRef = useRef(rows);
+  rowsRef.current = rows;
+
+  // Nye data tas inn når ingen drar. Sync from props when idle.
   useEffect(() => {
-    if (!drag) setOrder(ids ? ids.split(',') : []);
+    if (!dragId) setRows(buildRows(routines, folders));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ids]);
-  const byId = new Map(items.map((x) => [x.id, x]));
-  const end = () => {
-    if (!start.current) return;
-    start.current = null;
-    setDrag(null);
-    if (order.join(',') !== ids) void reorderRoutines(order);
+  }, [key]);
+
+  // Mens du drar: siden ruller ikke, og bevegelse og slipp følges i hele vinduet (også mellom boksene).
+  // While dragging: no page scroll, and move/drop are followed on the whole window (also between boxes).
+  const moveRef = useRef<(y: number) => void>(() => {});
+  const finishRef = useRef<() => void>(() => {});
+  useEffect(() => {
+    if (!dragId) return;
+    const stop = (e: TouchEvent) => e.preventDefault();
+    const move = (e: PointerEvent) => moveRef.current(e.clientY);
+    const up = () => finishRef.current();
+    document.addEventListener('touchmove', stop, { passive: false });
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', up);
+    window.addEventListener('pointercancel', up);
+    return () => {
+      document.removeEventListener('touchmove', stop);
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', up);
+      window.removeEventListener('pointercancel', up);
+    };
+  }, [dragId]);
+
+  const byId = new Map(routines.map((r) => [r.id, r]));
+  const hidden = (folder: string | null) => !!folder && closed.includes(folder);
+
+  const begin = () => {
+    const p = press.current;
+    if (!p) return;
+    p.timer = null;
+    try {
+      p.el.setPointerCapture(p.pointerId);
+    } catch {
+      // Pekeren kan være borte. The pointer may be gone.
+    }
+    setDragId(p.id);
+    void buzz(10);
   };
+
+  const moveTo = (y: number, id: string) => {
+    const list = listRef.current;
+    if (!list) return;
+    // Synlige rader unntatt den som dras, med midtpunkt. Visible rows except the dragged one.
+    const els = [...list.querySelectorAll<HTMLElement>('[data-board-row]')].filter((el) => el.dataset.boardRow !== id);
+    let before: string | null = null;
+    for (const el of els) {
+      const r = el.getBoundingClientRect();
+      if (y < r.top + r.height / 2) {
+        before = el.dataset.boardRow!;
+        break;
+      }
+    }
+    const cur = rowsRef.current;
+    const without = cur.filter((row) => !(row.kind === 'routine' && row.id === id));
+    const keyOf = (row: BoardRow) => (row.kind === 'header' ? `h:${row.folder}` : row.id);
+    let at = before === null ? without.length : without.findIndex((row) => keyOf(row) === before);
+    if (at < 0) at = without.length;
+    const next = [...without.slice(0, at), { kind: 'routine' as const, id }, ...without.slice(at)];
+    if (next.map(keyOf).join(',') !== cur.map(keyOf).join(',')) {
+      setRows(next);
+      void buzz(5);
+    }
+  };
+
+  const finish = async () => {
+    const id = dragId;
+    press.current = null;
+    setDragId(null);
+    if (!id) return;
+    justDragged.current = true;
+    setTimeout(() => (justDragged.current = false), 50);
+    const final = rowsRef.current;
+    const target = foldersOf(final);
+    for (const [rid, folder] of target) {
+      if ((byId.get(rid)?.folder ?? null) !== folder) await setRoutineFolder(rid, folder);
+    }
+    await reorderRoutines(final.flatMap((row) => (row.kind === 'routine' ? [row.id] : [])));
+  };
+
+  moveRef.current = (y: number) => dragId && moveTo(y, dragId);
+  finishRef.current = () => void finish();
+
+  let folder: string | null = null;
   return (
-    <ul className="flex flex-col gap-2" aria-label={label}>
-      {order.map((id, i) => {
-        const item = byId.get(id);
-        if (!item) return null;
-        const dragging = drag?.id === id;
+    <ul ref={listRef} className="flex flex-col gap-2" aria-label={t('Rutiner', 'Routines')}>
+      {rows.map((row) => {
+        if (row.kind === 'header') {
+          folder = row.folder;
+          const f = row.folder;
+          const inFolder = rows.filter((x) => x.kind === 'routine' && foldersOf(rows).get(x.id) === f);
+          return (
+            <li key={`h:${f}`} data-board-row={`h:${f}`} data-folder={f}>
+              {/* Mapper kan lukkes og åpnes; valget huskes (samme som på Rutiner). Folders collapse and expand. */}
+              <button
+                type="button"
+                onClick={() => toggle(f)}
+                aria-expanded={!closed.includes(f)}
+                className="flex min-h-11 w-full items-center gap-2 pt-2 text-left text-xs font-semibold text-pencil"
+              >
+                <Icon name="chevron" size={14} className={`shrink-0 transition-transform ${closed.includes(f) ? '' : 'rotate-90'}`} />
+                <span className="min-w-0 flex-1 truncate">{f}</span>
+                <span className="font-num shrink-0">{inFolder.length}</span>
+                {closed.includes(f) && inFolder.some((x) => x.kind === 'routine' && x.id === nextId) && (
+                  <span className="shrink-0">· {t('står for tur', 'up next')}</span>
+                )}
+              </button>
+            </li>
+          );
+        }
+        const r = byId.get(row.id);
+        if (!r || hidden(folder)) return null;
+        const dragging = dragId === row.id;
         return (
           <li
-            key={id}
+            key={row.id}
+            data-board-row={row.id}
             data-routine-item
-            className={`relative flex items-center gap-1 rounded-xl bg-raised pr-2 ${dragging ? 'z-10 shadow-xl ring-1 ring-accent/40' : ''}`}
-            style={dragging ? { transform: `translateY(${drag.dy}px)` } : undefined}
+            data-folder={folder ?? undefined}
+            className={`relative flex items-center gap-1 rounded-xl bg-raised pr-2 transition-shadow select-none [-webkit-touch-callout:none] ${
+              dragging ? 'z-10 scale-[1.02] shadow-xl ring-1 ring-accent/40' : ''
+            }`}
+            onPointerDown={(e) => {
+              if (e.button !== 0) return;
+              const fromHandle = !!(e.target as HTMLElement).closest('[data-drag-handle]');
+              press.current = { id: row.id, x: e.clientX, y: e.clientY, timer: null, el: e.currentTarget, pointerId: e.pointerId };
+              if (fromHandle) begin();
+              else press.current.timer = setTimeout(begin, HOLD_MS);
+            }}
+            onPointerMove={(e) => {
+              const p = press.current;
+              if (!p) return;
+              if (p.timer) {
+                // Beveger du deg før det har gått et øyeblikk, er det rulling. Moving early means scrolling.
+                if (Math.abs(e.clientY - p.y) > 8 || Math.abs(e.clientX - p.x) > 8) {
+                  clearTimeout(p.timer);
+                  press.current = null;
+                }
+                return;
+              }
+            }}
+            onPointerUp={() => {
+              // Et kort trykk (før det ble et drag): bare rydd opp. A short tap: just clean up.
+              if (press.current?.timer) clearTimeout(press.current.timer);
+              if (!dragId) press.current = null;
+            }}
+            onPointerCancel={() => {
+              if (press.current?.timer) clearTimeout(press.current.timer);
+              if (!dragId) press.current = null;
+            }}
+            onClickCapture={(e) => {
+              // Etter et drag skal ikke slippet åpne rutinen eller starte den. A drop is not a tap.
+              if (justDragged.current) {
+                e.preventDefault();
+                e.stopPropagation();
+              }
+            }}
+            onContextMenu={(e) => e.preventDefault()}
+            // Lenken (navnet) skal ikke dras av nettleseren selv. The browser must not drag the link itself.
+            onDragStart={(e) => e.preventDefault()}
           >
             <span
+              data-drag-handle
               role="button"
               tabIndex={-1}
-              aria-label={t(`Dra ${item.name}`, `Drag ${item.name}`)}
-              className="grid h-14 w-10 shrink-0 cursor-grab touch-none place-items-center text-xl text-faint select-none active:cursor-grabbing"
-              onPointerDown={(e) => {
-                e.currentTarget.setPointerCapture(e.pointerId);
-                const h = (e.currentTarget.closest('li')?.offsetHeight ?? 60) + 8;
-                start.current = { y: e.clientY, index: i, h };
-                setDrag({ id, dy: 0 });
-                void buzz(8);
-              }}
-              onPointerMove={(e) => {
-                const s = start.current;
-                if (!s || !drag) return;
-                const dy = e.clientY - s.y;
-                const cur = order.indexOf(id);
-                const target = Math.max(0, Math.min(order.length - 1, s.index + Math.round(dy / s.h)));
-                if (target !== cur) {
-                  const next = [...order];
-                  next.splice(target, 0, ...next.splice(cur, 1));
-                  setOrder(next);
-                  void buzz(5);
-                }
-                setDrag({ id, dy: dy - (target - s.index) * s.h });
-              }}
-              onPointerUp={end}
-              onPointerCancel={end}
+              aria-label={t(`Dra ${r.name}`, `Drag ${r.name}`)}
+              className="grid h-14 w-10 shrink-0 cursor-grab touch-none place-items-center text-xl text-faint active:cursor-grabbing"
             >
               ≡
             </span>
-            {item.render()}
+            {render(r)}
           </li>
         );
       })}

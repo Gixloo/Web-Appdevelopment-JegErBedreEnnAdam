@@ -1586,19 +1586,49 @@ try {
   await homePpl.getByRole('button', { name: /^Push \/ Pull \/ Bein ×2/ }).click();
   await homePpl.getByText('Mitt eget push').waitFor();
   // Dra en rutine øverst i mappen med ≡; rekkefølgen lagres og står seg etter omlasting
-  const firstInFolder = () => homePpl.locator('[data-routine-item]').first().innerText();
+  const pplItems = page.locator('[data-routine-item][data-folder="Push / Pull / Bein ×2"]');
+  const firstInFolder = () => pplItems.first().innerText();
   assert.ok(!(await firstInFolder()).includes('Mitt eget push'), 'rutinen står ikke øverst fra før');
-  const grip = await btn('Dra Mitt eget push').boundingBox();
-  await page.mouse.move(grip.x + grip.width / 2, grip.y + grip.height / 2);
-  await page.mouse.down();
-  for (let i = 1; i <= 12; i++) await page.mouse.move(grip.x + grip.width / 2, grip.y + grip.height / 2 - i * 60);
-  await page.mouse.up();
-  await page.waitForTimeout(400);
+  const dragTo = async (from, toY, hold = 0) => {
+    await page.mouse.move(from.x, from.y);
+    await page.mouse.down();
+    if (hold) await page.waitForTimeout(hold);
+    for (let i = 1; i <= 10; i++) await page.mouse.move(from.x, from.y + ((toY - from.y) * i) / 10);
+    await page.mouse.up();
+    await page.waitForTimeout(400);
+  };
+  const center = async (loc) => {
+    const b = await loc.boundingBox();
+    return { x: b.x + b.width / 2, y: b.y + b.height / 2 };
+  };
+  // Hele mappen synlig: overskriften øverst på skjermen. The whole folder on screen.
+  await page.locator('li[data-folder="Push / Pull / Bein ×2"]:not([data-routine-item])').evaluate((el) => {
+    el.scrollIntoView({ block: 'start' });
+    window.scrollBy(0, -90);
+  });
+  await page.waitForTimeout(200);
+  const topOfFirst = (await pplItems.first().boundingBox()).y;
+  await dragTo(await center(btn('Dra Mitt eget push')), topOfFirst + 8);
   assert.ok((await firstInFolder()).includes('Mitt eget push'), 'rutinen er dratt øverst');
   await shot('hjem-dra-rutiner');
   await page.reload();
-  await homePpl.getByText('Mitt eget push').waitFor();
+  await page.getByText('Mitt eget push').waitFor();
   assert.ok((await firstInFolder()).includes('Mitt eget push'), 'ny rekkefølge er lagret');
+  // Hold inne hvor som helst på boksen og dra den inn i en annen mappe
+  const looseBein = page.locator('[data-routine-item]:not([data-folder])').filter({ hasText: 'Bein B' });
+  await looseBein.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+  await page.waitForTimeout(200);
+  const header = await page.locator('li[data-folder="Push / Pull / Bein ×2"]:not([data-routine-item])').boundingBox();
+  const grab = await center(looseBein.getByText('5 øvelser'));
+  await dragTo({ x: grab.x + 60, y: grab.y }, header.y + header.height + 6, 450);
+  await pplItems.filter({ hasText: 'Bein B' }).waitFor();
+  await page.reload();
+  await pplItems.filter({ hasText: 'Bein B' }).waitFor();
+  assert.equal(
+    await page.locator('[data-routine-item]:not([data-folder])').filter({ hasText: 'Bein B' }).count(),
+    0,
+    'Bein B ligger nå i mappen',
+  );
   // Start rutinen: notatet vises på øvelsen, og skråbenken får benkevinkel som huskes
   await btn('Start rutinen Mitt eget push').click();
   await page.locator('[data-routine-note]').getByText('8–12 reps').waitFor();

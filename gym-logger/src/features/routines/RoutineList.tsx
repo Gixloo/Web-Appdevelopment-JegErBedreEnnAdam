@@ -98,7 +98,7 @@ export function RoutineList() {
             </div>
           </div>
           <div className="mt-3 flex gap-2">
-            <Button full icon="play" disabled={!items.length} onClick={() => void start(routine.id)}>
+            <Button full icon="play" onClick={() => void start(routine.id)}>
               {t('Start økt', 'Start workout')}
             </Button>
             <Button
