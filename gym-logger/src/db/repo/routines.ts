@@ -81,6 +81,22 @@ export async function deleteFolderWithRoutines(name: string): Promise<Removed> {
 }
 
 /**
+ * Ny rekkefølge for en gruppe rutiner (f.eks. én mappe), etter dra-og-slipp. Rutinene beholder plassene
+ * gruppen har i hele lista; bare rekkefølgen innad endres. New order within a group, keeping its slots.
+ */
+export async function reorderRoutines(ids: string[]): Promise<void> {
+  const list = await sortedRoutines();
+  const wanted = ids.filter((id) => list.some((r) => r.id === id));
+  const slots = list.map((r, i) => (wanted.includes(r.id) ? i : -1)).filter((i) => i >= 0);
+  if (slots.length !== wanted.length) return;
+  const byId = new Map(list.map((r) => [r.id, r]));
+  slots.forEach((slot, k) => (list[slot] = byId.get(wanted[k])!));
+  await db.transaction('rw', db.routines, async () => {
+    for (const [pos, r] of list.entries()) if (r.position !== pos) await db.routines.put(touched({ ...r, position: pos }));
+  });
+}
+
+/**
  * Flytter en rutine ett steg opp (-1) eller ned (1), forbi neste rutine i samme mappe.
  * Gir alle rutinene faste plasser.
  */

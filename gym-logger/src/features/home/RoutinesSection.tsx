@@ -1,6 +1,8 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Link, useNavigate } from 'react-router-dom';
-import { folderNames, getActiveWorkout, nextRoutine, routineItems, sortedRoutines, startWorkout } from '../../db/repo';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { folderNames, getActiveWorkout, nextRoutine, reorderRoutines, routineItems, sortedRoutines, startWorkout } from '../../db/repo';
+import { buzz } from '../../lib/haptics';
 import type { Routine } from '../../db/types';
 import { showInfo } from '../../components/confirm';
 import { Icon } from '../../components/Icon';
@@ -15,9 +17,7 @@ export function RoutinesSection() {
     const list = await sortedRoutines();
     const next = await nextRoutine();
     const withItems = await Promise.all(list.map(async (r) => ({ r, count: (await routineItems(r.id)).length })));
-    // Start med den som står for tur, så resten i brukerens rekkefølge (rundt til start igjen).
-    const at = withItems.findIndex((x) => x.r.id === next?.id);
-    if (at > 0) withItems.push(...withItems.splice(0, at));
+    // Brukerens egen rekkefølge (den som dras om), med «står for tur» på riktig rutine. The user's own order.
     return { routines: withItems, nextId: next?.id, folders: folderNames(list) };
   }, []);
   if (!data) return null;
@@ -38,8 +38,8 @@ export function RoutinesSection() {
   };
 
   const routineRow = (r: Routine, count: number) => (
-    <li key={r.id} className="flex items-center gap-3 py-3">
-      <Link to={`/routines/${r.id}`} className="min-w-0 flex-1">
+    <>
+      <Link to={`/routines/${r.id}`} className="min-w-0 flex-1 py-2.5">
         <span className="block truncate">{r.name}</span>
         <span className="block text-sm text-pencil">
           {t(`${count} øvelser`, `${count} exercises`)}
@@ -55,7 +55,7 @@ export function RoutinesSection() {
       >
         {t('Start', 'Start')}
       </button>
-    </li>
+    </>
   );
 
   return (
@@ -126,9 +126,10 @@ export function RoutinesSection() {
                   </button>
                 )}
                 {!(folder && closed.includes(folder)) && (
-                  <ul className="divide-y divide-rule" aria-label={folder ?? t('Rutiner', 'Routines')}>
-                    {group.map(({ r, count }) => routineRow(r, count))}
-                  </ul>
+                  <DragList
+                    label={folder ?? t('Rutiner', 'Routines')}
+                    items={group.map(({ r, count }) => ({ id: r.id, name: r.name, render: () => routineRow(r, count) }))}
+                  />
                 )}
               </div>
             );
@@ -140,5 +141,78 @@ export function RoutinesSection() {
         </div>
       )}
     </section>
+  );
+}
+
+/**
+ * Rutiner som bobler som kan dras opp og ned i gruppen sin (≡). Den nye rekkefølgen lagres når du slipper.
+ * Samme dra-mønster som «Endre rekkefølge» i økta. Routines as boxes you drag (≡) to reorder within the group.
+ */
+function DragList({ label, items }: { label: string; items: { id: string; name: string; render: () => ReactNode }[] }) {
+  const ids = items.map((x) => x.id).join(',');
+  const [order, setOrder] = useState<string[]>(() => items.map((x) => x.id));
+  const [drag, setDrag] = useState<{ id: string; dy: number } | null>(null);
+  const start = useRef<{ y: number; index: number; h: number } | null>(null);
+  // Nye eller fjernede rutiner (eller lagret rekkefølge) tas inn når ingen drar. Sync from props when idle.
+  useEffect(() => {
+    if (!drag) setOrder(ids ? ids.split(',') : []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ids]);
+  const byId = new Map(items.map((x) => [x.id, x]));
+  const end = () => {
+    if (!start.current) return;
+    start.current = null;
+    setDrag(null);
+    if (order.join(',') !== ids) void reorderRoutines(order);
+  };
+  return (
+    <ul className="flex flex-col gap-2" aria-label={label}>
+      {order.map((id, i) => {
+        const item = byId.get(id);
+        if (!item) return null;
+        const dragging = drag?.id === id;
+        return (
+          <li
+            key={id}
+            data-routine-item
+            className={`relative flex items-center gap-1 rounded-xl bg-raised pr-2 ${dragging ? 'z-10 shadow-xl ring-1 ring-accent/40' : ''}`}
+            style={dragging ? { transform: `translateY(${drag.dy}px)` } : undefined}
+          >
+            <span
+              role="button"
+              tabIndex={-1}
+              aria-label={t(`Dra ${item.name}`, `Drag ${item.name}`)}
+              className="grid h-14 w-10 shrink-0 cursor-grab touch-none place-items-center text-xl text-faint select-none active:cursor-grabbing"
+              onPointerDown={(e) => {
+                e.currentTarget.setPointerCapture(e.pointerId);
+                const h = (e.currentTarget.closest('li')?.offsetHeight ?? 60) + 8;
+                start.current = { y: e.clientY, index: i, h };
+                setDrag({ id, dy: 0 });
+                void buzz(8);
+              }}
+              onPointerMove={(e) => {
+                const s = start.current;
+                if (!s || !drag) return;
+                const dy = e.clientY - s.y;
+                const cur = order.indexOf(id);
+                const target = Math.max(0, Math.min(order.length - 1, s.index + Math.round(dy / s.h)));
+                if (target !== cur) {
+                  const next = [...order];
+                  next.splice(target, 0, ...next.splice(cur, 1));
+                  setOrder(next);
+                  void buzz(5);
+                }
+                setDrag({ id, dy: dy - (target - s.index) * s.h });
+              }}
+              onPointerUp={end}
+              onPointerCancel={end}
+            >
+              ≡
+            </span>
+            {item.render()}
+          </li>
+        );
+      })}
+    </ul>
   );
 }

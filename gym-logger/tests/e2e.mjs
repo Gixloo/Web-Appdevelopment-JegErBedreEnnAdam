@@ -1585,6 +1585,20 @@ try {
   assert.equal(await homePpl.getByRole('button', { name: /^Push \/ Pull \/ Bein ×2/ }).getAttribute('aria-expanded'), 'false');
   await homePpl.getByRole('button', { name: /^Push \/ Pull \/ Bein ×2/ }).click();
   await homePpl.getByText('Mitt eget push').waitFor();
+  // Dra en rutine øverst i mappen med ≡; rekkefølgen lagres og står seg etter omlasting
+  const firstInFolder = () => homePpl.locator('[data-routine-item]').first().innerText();
+  assert.ok(!(await firstInFolder()).includes('Mitt eget push'), 'rutinen står ikke øverst fra før');
+  const grip = await btn('Dra Mitt eget push').boundingBox();
+  await page.mouse.move(grip.x + grip.width / 2, grip.y + grip.height / 2);
+  await page.mouse.down();
+  for (let i = 1; i <= 12; i++) await page.mouse.move(grip.x + grip.width / 2, grip.y + grip.height / 2 - i * 60);
+  await page.mouse.up();
+  await page.waitForTimeout(400);
+  assert.ok((await firstInFolder()).includes('Mitt eget push'), 'rutinen er dratt øverst');
+  await shot('hjem-dra-rutiner');
+  await page.reload();
+  await homePpl.getByText('Mitt eget push').waitFor();
+  assert.ok((await firstInFolder()).includes('Mitt eget push'), 'ny rekkefølge er lagret');
   // Start rutinen: notatet vises på øvelsen, og skråbenken får benkevinkel som huskes
   await btn('Start rutinen Mitt eget push').click();
   await page.locator('[data-routine-note]').getByText('8–12 reps').waitFor();
