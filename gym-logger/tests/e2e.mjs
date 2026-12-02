@@ -608,12 +608,13 @@ try {
     await page.getByRole('radio', { name: /^Start fra null/ }).click();
     await shot('sosial-oppsett');
     await btn('Lag sosial profil').click();
-    await page.getByText('@ola.lofter').waitFor();
+    await page.getByRole('link', { name: 'Din profil' }).waitFor();
     assert.equal((await fakeStore()).profiles.find((p) => p.handle === 'ola.lofter')?.visibility, 3, 'profilen er lagret som åpen');
     await nav().getByRole('link', { name: 'Sosialt' }).waitFor();
     assert.equal(await nav().getByRole('link', { name: 'Historikk' }).count(), 0, 'Historikk er ikke i bunnmenyen');
     // Styrkenivået regnes ut på telefonen og publiseres i den sosiale profilen (aldri kroppsvekten)
-    await page.getByLabel(/^Nivå: /).waitFor({ timeout: 8000 });
+    const olaTier = async () => (await fakeStore()).profiles.find((p) => p.handle === 'ola.lofter')?.tier_index;
+    for (let i = 0; i < 32 && (await olaTier()) == null; i++) await page.waitForTimeout(250);
     const published = (await fakeStore()).profiles.find((p) => p.handle === 'ola.lofter');
     assert.ok(published.tier_index !== null && published.score > 0 && published.lift_scores['ex-kneboy'] > 0, 'nivå og knebøy publisert');
     assert.deepEqual(
@@ -788,6 +789,26 @@ try {
       await page.getByText('Økt fullført').waitFor();
       const shareSwitch = page.getByRole('switch', { name: 'Del i feeden' });
       assert.ok(await shareSwitch.isChecked(), 'økta deles som standard');
+      // Forsidebilde: velg et bilde (tegnet i nettleseren her). Vises på oppsummeringen og i feeden
+      const photo = await page.evaluate(async () => {
+        const c = document.createElement('canvas');
+        c.width = 2400;
+        c.height = 1800;
+        const g = c.getContext('2d');
+        const grd = g.createLinearGradient(0, 0, 2400, 1800);
+        grd.addColorStop(0, '#4a5058');
+        grd.addColorStop(1, '#16181c');
+        g.fillStyle = grd;
+        g.fillRect(0, 0, 2400, 1800);
+        g.fillStyle = '#a7afb8';
+        g.fillRect(400, 860, 1600, 70);
+        g.fillRect(300, 640, 120, 510);
+        g.fillRect(1980, 640, 120, 510);
+        const blob = await new Promise((r) => c.toBlob(r, 'image/jpeg', 0.9));
+        return [...new Uint8Array(await blob.arrayBuffer())];
+      });
+      await page.getByTestId('cover-input').setInputFiles({ name: 'okt.jpg', mimeType: 'image/jpeg', buffer: Buffer.from(photo) });
+      await btn(/^Forsidebilde/).waitFor();
       await shot('oppsummering-deling');
       await btn('Ferdig').click();
       const mine = async () => (await fakeStore()).activities.filter((a) => a.user_id === me);
@@ -796,10 +817,15 @@ try {
       assert.ok(act, 'økta er publisert');
       assert.equal(act.data.exercises[0].exercise_id, 'ex-kneboy', 'hele økta er med');
       assert.equal(act.data.exercises[0].sets[0].weight, 110, 'settene er med');
+      for (let i = 0; i < 40 && !(await mine())[0].data.photo; i++) await page.waitForTimeout(250);
+      const photoPath = (await mine())[0].data.photo;
+      assert.match(photoPath ?? '', /\.jpg$/, 'forsidebildet er lastet opp');
+      assert.ok((await fakeStore()).photos[photoPath], 'bildet ligger i lagringen');
       // Feeden viser din og Zaras økt; Zaras viser alle sets med oppvarming (W) og rekord
       await nav().getByRole('link', { name: 'Sosialt' }).click();
       await page.getByRole('tab', { name: 'Feed' }).click();
       await page.locator(`[data-activity="${act.id}"]`).waitFor();
+      await page.locator(`[data-activity="${act.id}"] img[data-cover]`).waitFor();
       const z = page.locator('[data-activity="z1"]');
       await z.getByText('Zara push').waitFor();
       // Kort visning: én linje per øvelse; alle sett (med oppvarming W) bak «Se alle settene»
@@ -1014,7 +1040,8 @@ try {
       // Følg rett fra forslagene
       await sugg.locator('[data-person="aapen_1"]').getByRole('button', { name: 'Følg' }).click();
       await sugg.locator('[data-person="aapen_1"]').getByRole('button', { name: 'Følger' }).waitFor();
-      // Antall følgere på profilkortet (Per følger deg; du følger Per og Åpen 1, Liv venter)
+      // Antall følgere på egen profil (bildet øverst på Sosialt). Per følger deg; du følger Per og Åpen 1, Liv venter
+      await page.getByRole('link', { name: 'Din profil' }).click();
       await page.locator('[data-follow-counts]').filter({ hasText: '1 Følgere' }).filter({ hasText: '2 Følger' }).waitFor();
       // Trykk på tallene åpner Folk
       await page.locator('[data-follow-counts]').first().click();
@@ -1291,6 +1318,7 @@ try {
       ];
       await putFake(st2);
       await page.reload();
+      await page.getByRole('link', { name: 'Din profil' }).click();
       const mineBadges = page.getByRole('list', { name: 'Merker' });
       await mineBadges.getByText('Vant «Uka»').waitFor();
       await mineBadges.getByText('#1 Fremgang · Rookie · okt 2026').waitFor();
@@ -2253,7 +2281,7 @@ try {
   await ep.getByRole('radio', { name: /^2\. Leaderboards/ }).click();
   await ep.getByRole('radio', { name: /^Start from scratch/ }).click();
   await ebtn('Create social profile').click();
-  await ep.getByText('@sam_lifts').waitFor();
+  await ep.getByRole('link', { name: 'Your profile' }).waitFor();
   const enNav = ep.getByRole('navigation', { name: 'Main menu' });
   await enNav.getByRole('link', { name: 'Social' }).waitFor();
   assert.equal(await enNav.getByRole('link', { name: 'History' }).count(), 0, 'History moved into Progress');
