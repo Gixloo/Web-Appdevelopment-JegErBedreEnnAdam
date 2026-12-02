@@ -1,54 +1,41 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import type { MuscleGroup } from '../db/types';
 import { MUSCLE_LABEL } from '../db/types';
 import { loadLevel, type MuscleLoad } from '../lib/stats';
 import { t } from '../i18n';
 import { dateLong, num } from '../lib/format';
-import { BACK, BACK_BODY, FRONT, FRONT_BODY, type Part } from './bodymap/anatomy';
+import { BACK, BODY, FRONT, type Part } from './bodymap/anatomy';
 
-// Anatomisk kropp forfra og bakfra. Musklene (se bodymap/anatomy.ts) glattes til myke former og
-// fylles med brukerens aksentfarge etter hvor mye gruppen er trent. Silhuetten ligger bak og gir
-// tynne skillelinjer mellom musklene.
+// Anatomisk kropp forfra og bakfra (se bodymap/anatomy.ts). Hver muskel tegnes i tre lag: farge (grå, eller
+// aksentfargen etter hvor mye gruppen er trent), tynne fiberstriper i muskelens retning og en myk skygge med
+// en mørk kant som gir volum. Sener tegnes i en lysere farge under musklene.
+// Anatomical body: colour, fibre stripes and soft shading per muscle; lighter tendons underneath.
 
-/** Glatter et polygon med Chaikins algoritme (hjørner kuttes til runde kurver). */
-function smooth(flat: number[], iterations: number): string {
-  let p: [number, number][] = [];
-  for (let i = 0; i + 1 < flat.length; i += 2) p.push([flat[i], flat[i + 1]]);
-  for (let k = 0; k < iterations; k++) {
-    const q: [number, number][] = [];
-    for (let i = 0; i < p.length; i++) {
-      const a = p[i];
-      const b = p[(i + 1) % p.length];
-      q.push([0.75 * a[0] + 0.25 * b[0], 0.75 * a[1] + 0.25 * b[1]], [0.25 * a[0] + 0.75 * b[0], 0.25 * a[1] + 0.75 * b[1]]);
-    }
-    p = q;
-  }
-  return `M${p.map(([x, y]) => `${x.toFixed(2)} ${y.toFixed(2)}`).join('L')}Z`;
-}
-
-type Shape = { group: MuscleGroup | null; d: string };
-const shapes = (parts: Part[]): Shape[] => parts.map(([group, , pts]) => ({ group, d: smooth(pts, 3) }));
-const silhouette = (parts: Part[], extra: number[][]) => [...extra, ...parts.map((p) => p[2])].map((pts) => smooth(pts, 2));
+/** Fiberretning rundet til nærmeste 15°, så det holder med noen få mønstre. Fibre angle rounded to 15°. */
+const fibreAngle = (a: number) => {
+  const r = Math.round(a / 15) * 15;
+  return ((((r + 90) % 180) + 180) % 180) - 90;
+};
 
 const VIEW = { w: 100, h: 206 };
-const FIGURES = {
-  front: { muscles: shapes(FRONT), body: silhouette(FRONT, FRONT_BODY) },
-  back: { muscles: shapes(BACK), body: silhouette(BACK, BACK_BODY) },
-};
+const FIGURES: Record<'front' | 'back', Part[]> = { front: FRONT, back: BACK };
+/** Musklene vokser litt (en kant i samme farge), så de møtes uten mørke hull. Ikke magen og sagmuskelen, der
+ * de lyse senelinjene skal synes. Muscles grow slightly to meet; not the abs and serratus. */
+const GROW = 0.9;
+const grows = (name: string) => !/^(rectus_abdominis|serratus|tendon_|patella|head|hand|foot)/.test(name);
+const ANGLES = [...new Set([...FRONT, ...BACK].map((p) => fibreAngle(p[3])))];
 
-type Skin = { body: string; muscle: string; neutral: string };
-/**
- * Appen: temafarger. Silhuetten er en rolig grå med tynne skiller; musklene er litt lysere (mørk modus) eller
- * mørkere (lys modus), og trente muskler fylles med aksentfargen. In the app: theme colours, thin seams.
- */
+type Skin = { body: string; muscle: string; tendon: string; neutral: string };
+/** Appen: temafarger (--color-tendon og --color-muscle i index.css, egne for lys modus). In the app: theme colours. */
 const APP_SKIN: Skin = {
-  body: 'var(--color-raised)',
-  muscle: 'color-mix(in srgb, var(--color-ink) 13%, var(--color-raised))',
-  neutral: 'color-mix(in srgb, var(--color-ink) 6%, var(--color-raised))',
+  body: 'var(--color-muscle)',
+  muscle: 'var(--color-muscle)',
+  tendon: 'var(--color-tendon)',
+  neutral: 'color-mix(in srgb, var(--color-tendon) 55%, var(--color-muscle))',
 };
 /** Delekort tegnes på canvas og kan ikke lese CSS-variabler: faste mørke farger. Share cards: fixed dark colours. */
-const SKIN: Skin = { body: '#2c2c2e', muscle: '#48484c', neutral: '#38383b' };
-const MIX = [0, 38, 60, 80, 100];
+const SKIN: Skin = { body: '#3f3f44', muscle: '#3f3f44', tendon: '#76767b', neutral: '#58585d' };
+const MIX = [0, 45, 65, 82, 100];
 
 /** Fyllfarge for et nivå 0–4 med aksentfargen som CSS-variabel (appen). */
 const FILL = MIX.map((p) => (p ? `color-mix(in srgb, var(--color-accent) ${p}%, ${APP_SKIN.muscle})` : APP_SKIN.muscle));
@@ -68,28 +55,50 @@ function BodySvg({
   onSelect?: (g: MuscleGroup) => void;
   className?: string;
 }) {
-  const fig = FIGURES[view];
+  // Egne id-er per figur, så flere kart på samme side ikke deler mønstre. Unique ids per figure.
+  const id = `bm${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
   return (
     <g className={className}>
-      {/* Silhuetten bak musklene: tynne, myke skiller i stedet for tykke mørke kanter. Thin, soft seams. */}
-      <g style={{ fill: skin.body, stroke: skin.body }} strokeWidth={1.4} strokeLinejoin="round">
-        {fig.body.map((d, i) => (
-          <path key={i} d={d} />
+      <defs>
+        <radialGradient id={`${id}-shade`} cx="42%" cy="34%" r="78%">
+          <stop offset="0" stopColor="#fff" stopOpacity="0.2" />
+          <stop offset="0.5" stopColor="#fff" stopOpacity="0" />
+          <stop offset="1" stopColor="#000" stopOpacity="0.42" />
+        </radialGradient>
+        {ANGLES.map((a) => (
+          <pattern key={a} id={`${id}-f${a}`} width="1.2" height="1.2" patternUnits="userSpaceOnUse" patternTransform={`rotate(${a})`}>
+            <line x1="0" y1="0.6" x2="1.2" y2="0.6" stroke="#000" strokeOpacity="0.2" strokeWidth="0.3" />
+          </pattern>
         ))}
-      </g>
-      {fig.muscles.map((m, i) => {
-        if (!m.group) return <path key={i} d={m.d} style={{ fill: skin.neutral }} />;
-        const g = m.group;
-        const stroke = strokeOf?.(g);
+      </defs>
+      <path d={BODY} style={{ fill: skin.body }} />
+      {FIGURES[view].map(([g, name, d, fibre], i) => {
+        const stroke = g ? strokeOf?.(g) : undefined;
         return (
-          <path
-            key={i}
-            d={m.d}
-            style={{ fill: fillOf(g), stroke: stroke ?? 'none', cursor: onSelect ? 'pointer' : undefined, transition: 'fill 400ms ease' }}
-            strokeWidth={stroke ? 1.2 : 0}
-            strokeLinejoin="round"
-            onClick={onSelect ? () => onSelect(g) : undefined}
-          />
+          <g key={i} data-muscle={name}>
+            <path
+              d={d}
+              style={{
+                fill: g ? fillOf(g) : name.startsWith('tendon_') ? skin.tendon : skin.neutral,
+                stroke: g && grows(name) ? fillOf(g) : undefined,
+                strokeWidth: GROW,
+                strokeLinejoin: 'round',
+                cursor: g && onSelect ? 'pointer' : undefined,
+                transition: 'fill 400ms ease, stroke 400ms ease',
+              }}
+              onClick={g && onSelect ? () => onSelect(g) : undefined}
+            />
+            {g && <path d={d} fill={`url(#${id}-f${fibreAngle(fibre)})`} pointerEvents="none" />}
+            <path
+              d={d}
+              fill={`url(#${id}-shade)`}
+              stroke={stroke ?? '#000'}
+              strokeOpacity={stroke ? 1 : name.startsWith('tendon_') ? 0 : 0.45}
+              strokeWidth={stroke ? 0.5 : 0.3}
+              strokeLinejoin="round"
+              pointerEvents="none"
+            />
+          </g>
         );
       })}
     </g>

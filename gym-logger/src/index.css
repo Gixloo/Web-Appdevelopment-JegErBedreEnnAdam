@@ -47,6 +47,9 @@
   --color-mark-soft: #123a22;
   --color-on-mark: #0a0a0a;
   --color-ink: #ffffff;
+  /* Kroppskartet: sener (lyse linjer) og muskler. Body map: tendons and muscles. */
+  --color-tendon: #6c6c71;
+  --color-muscle: #3c3c40;
   --color-muted: #aeaeb2;
   --color-faint: #8e8e93;
   --color-warn: #f5b942;
@@ -138,6 +141,8 @@
   --color-segment: #ffffff;
   --color-pencil: #8a8a8e;
   --color-ink: #000000;
+  --color-tendon: #f6f6f8;
+  --color-muscle: #c9c9cf;
   --color-muted: #5c5c61;
   --color-faint: #8a8a8e;
   --color-danger: #e5342a;
