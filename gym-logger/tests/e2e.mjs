@@ -1629,6 +1629,20 @@ try {
     0,
     'Bein B ligger nå i mappen',
   );
+  // Rutinesiden: fliser, øvelsene med notat, og «Endre øvelser» uten navn og mappe
+  await page.getByRole('link', { name: /^Mitt eget push/ }).click();
+  await page.getByRole('heading', { name: 'Mitt eget push' }).waitFor();
+  await btn('Endre øvelser').waitFor();
+  await btn('Flytt til mappe').waitFor();
+  await page.getByRole('list', { name: 'Øvelser i rutinen' }).getByText('8–12 reps', { exact: false }).waitFor();
+  await shot('rutineside');
+  await btn('Endre øvelser').click();
+  await page.getByRole('heading', { name: 'Endre øvelser' }).waitFor();
+  assert.equal(await page.getByPlaceholder('F.eks. Push, Overkropp A').count(), 0, 'navnefeltet vises bare når rutinen lages');
+  await page.goBack();
+  await page.getByRole('heading', { name: 'Mitt eget push' }).waitFor();
+  await page.goBack();
+  await page.getByRole('heading', { name: 'Dine rutiner' }).waitFor();
   // Start rutinen: notatet vises på øvelsen, og skråbenken får benkevinkel som huskes
   await btn('Start rutinen Mitt eget push').click();
   await page.locator('[data-routine-note]').getByText('8–12 reps').waitFor();

@@ -74,7 +74,6 @@ export function RoutinesSection() {
         </h2>
         <div className="flex gap-4 text-sm text-muted">
           <Link to="/programs">{t('Finn et program', 'Find a program')}</Link>
-          {data.routines.length > 0 && <Link to="/routines">{t('Se alle', 'See all')}</Link>}
         </div>
       </div>
 
@@ -116,10 +115,23 @@ export function RoutinesSection() {
             toggle={toggle}
             render={(r) => routineRow(r, data.routines.find((x) => x.r.id === r.id)?.count ?? 0)}
           />
-          <Link to="/routines/new" className="mt-1 inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-muted">
-            <Icon name="plus" size={16} />
-            {t('Ny rutine', 'New routine')}
-          </Link>
+          {/* Ny rutine og veien til Rutiner-siden som to bokser nederst. New routine and All routines as two boxes. */}
+          <div className="mt-3 grid grid-cols-2 gap-2">
+            <Link
+              to="/routines/new"
+              className="flex min-h-12 items-center justify-center gap-1.5 rounded-xl bg-raised text-sm font-medium active:bg-line"
+            >
+              <Icon name="plus" size={16} />
+              {t('Ny rutine', 'New routine')}
+            </Link>
+            <Link
+              to="/routines"
+              className="flex min-h-12 items-center justify-center gap-1.5 rounded-xl bg-raised text-sm font-medium active:bg-line"
+            >
+              <Icon name="list" size={16} />
+              {t('Alle rutiner', 'All routines')}
+            </Link>
+          </div>
         </div>
       )}
     </section>
@@ -217,10 +229,20 @@ function RoutineBoard({
   const byId = new Map(routines.map((r) => [r.id, r]));
   const hidden = (folder: string | null) => !!folder && closed.includes(folder);
 
+  // iPhone: et langt trykk skal ikke markere tekst. No text selection from a long press.
+  useEffect(() => {
+    const list = listRef.current;
+    if (!list) return;
+    const block = (e: Event) => e.preventDefault();
+    list.addEventListener('selectstart', block);
+    return () => list.removeEventListener('selectstart', block);
+  }, []);
+
   const begin = () => {
     const p = press.current;
     if (!p) return;
     p.timer = null;
+    window.getSelection()?.removeAllRanges();
     try {
       p.el.setPointerCapture(p.pointerId);
     } catch {
@@ -309,7 +331,7 @@ function RoutineBoard({
             data-board-row={row.id}
             data-routine-item
             data-folder={folder ?? undefined}
-            className={`relative flex items-center gap-1 rounded-xl bg-raised pr-2 transition-shadow select-none [-webkit-touch-callout:none] ${
+            className={`relative flex items-center gap-1 rounded-xl bg-raised pr-2 transition-shadow select-none [-webkit-touch-callout:none] [-webkit-user-select:none] [&_*]:select-none [&_*]:[-webkit-touch-callout:none] [&_*]:[-webkit-user-select:none] ${
               dragging ? 'z-10 scale-[1.02] shadow-xl ring-1 ring-accent/40' : ''
             }`}
             onPointerDown={(e) => {

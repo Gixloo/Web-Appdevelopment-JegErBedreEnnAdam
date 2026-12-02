@@ -299,7 +299,7 @@ export function RoutineList() {
 }
 
 /** Velg mappe for en rutine: en av de som finnes, en ny, eller ingen. */
-function MoveSheet({ routine, folders, onClose }: { routine: Routine | null; folders: string[]; onClose: () => void }) {
+export function MoveSheet({ routine, folders, onClose }: { routine: Routine | null; folders: string[]; onClose: () => void }) {
   const [creating, setCreating] = useState(false);
   const close = () => {
     setCreating(false);
@@ -335,16 +335,21 @@ function MoveSheet({ routine, folders, onClose }: { routine: Routine | null; fol
   );
 }
 
-function NameSheet({
+export function NameSheet({
   open,
   title,
   initial,
   onClose,
   onSave,
+  label,
+  max = FOLDER_MAX,
 }: {
   open: boolean;
   title: string;
   initial: string;
+  /** Tekst over feltet (standard: «Navn på mappen»). Label above the field. */
+  label?: string;
+  max?: number;
   onClose: () => void;
   onSave: (name: string) => void | Promise<void>;
 }) {
@@ -365,13 +370,13 @@ function NameSheet({
         }}
       >
         <label className="mb-1 block text-sm text-muted" htmlFor="folder-name">
-          {t('Navn på mappen', 'Folder name')}
+          {label ?? t('Navn på mappen', 'Folder name')}
         </label>
         <input
           id="folder-name"
           className={inputClass}
           value={value}
-          maxLength={FOLDER_MAX}
+          maxLength={max}
           autoFocus
           onChange={(e) => setValue(e.target.value)}
           placeholder={t('F.eks. Vinter 2026', 'E.g. Winter 2026')}
