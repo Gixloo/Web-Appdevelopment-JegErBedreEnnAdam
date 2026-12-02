@@ -185,7 +185,7 @@ export function ActiveWorkout({ workout }: { workout: Workout }) {
           {t('Legg til øvelse', 'Add exercise')}
         </button>
         {wes.length > 1 && (
-          <button type="button" onClick={() => setReordering(true)} className="min-h-11 text-sm text-muted underline underline-offset-4">
+          <button type="button" onClick={() => setReordering(true)} className="min-h-11 text-[15px] font-medium text-accent">
             {t('Endre rekkefølge', 'Reorder')}
           </button>
         )}

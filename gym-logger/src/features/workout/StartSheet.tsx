@@ -57,7 +57,7 @@ export function StartSheet() {
     <Sheet open={isOpen} onClose={() => set(false)} title={t('Start', 'Start')}>
       {/* Start: økt, eller kalorier (åpner kaloridagboka) for dem som har slått det på. */}
       {calories === true && (
-        <div className="mb-4 grid grid-cols-2 rounded-xl border border-line p-1" data-start-choice>
+        <div className="mb-4 grid grid-cols-2 bg-raised rounded-xl p-1" data-start-choice>
           <span className="flex min-h-10 items-center justify-center gap-2 rounded-lg bg-ink font-semibold text-bg" aria-current="true">
             <Icon name="dumbbell" size={18} />
             {t('Økt', 'Workout')}
@@ -226,7 +226,7 @@ function PastWorkout({ onStart }: { onStart: (startedAt: string) => void }) {
       <Button full disabled={!date || inFuture} onClick={() => onStart(startedAt)}>
         {t('Start registrering', 'Start logging')}
       </Button>
-      <p className="text-xs text-faint">
+      <p className="text-[13px] text-faint">
         {t(
           'Du logger øvelser og sets som vanlig, og setter varigheten når du lagrer.',
           'Log exercises and sets as usual, and set the duration when you save.',
@@ -295,7 +295,7 @@ function RepeatEarlier({ skip, onPick }: { skip?: string; onPick: (id: string) =
                 >
                   <span className="min-w-0 flex-1">
                     <span className="block truncate">{w.name}</span>
-                    <span className="block text-xs text-pencil">
+                    <span className="block text-[13px] text-pencil">
                       {dateShort(w.started_at)} · {count} {count === 1 ? t('øvelse', 'exercise') : t('øvelser', 'exercises')}
                     </span>
                   </span>

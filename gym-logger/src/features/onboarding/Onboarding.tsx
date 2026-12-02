@@ -243,7 +243,7 @@ export function Onboarding({ user }: { user: AuthUser }) {
           >
             <ProgramList days={perWeek} experience={experience} goal={goal} selected={program} onSelect={setPicked} allowNone />
             <div className="mt-2 flex flex-col gap-2">
-              <div className="mt-2 flex flex-col gap-2 rounded-xl border border-line bg-surface p-4">
+              <div className="mt-2 flex flex-col gap-2 rounded-xl bg-surface p-4">
                 <div className="font-semibold">{t('Bytter du fra en annen app?', 'Switching from another app?')}</div>
                 <p className="text-sm text-muted">
                   {t(

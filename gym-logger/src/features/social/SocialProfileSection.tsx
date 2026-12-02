@@ -109,7 +109,7 @@ export function SuggestableSetting({ profile }: { profile: SocialProfile }) {
           <span className={`absolute top-0.5 size-6 rounded-full bg-ink shadow transition-all ${shown ? 'left-[22px]' : 'left-0.5'}`} />
         </span>
       </button>
-      <p className="text-xs text-faint">{note}</p>
+      <p className="text-[13px] text-faint">{note}</p>
     </div>
   );
 }

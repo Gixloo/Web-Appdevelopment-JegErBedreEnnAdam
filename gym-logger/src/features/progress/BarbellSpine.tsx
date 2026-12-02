@@ -68,7 +68,7 @@ export function BarbellSpine() {
                     style={{ width: d, height: d }}
                   >
                     {/* Hullet i skiva / the plate's centre hole */}
-                    <span className="block rounded-full border border-line bg-bg" style={{ width: d * 0.24, height: d * 0.24 }} />
+                    <span className="block rounded-full bg-bg" style={{ width: d * 0.24, height: d * 0.24 }} />
                   </span>
                 </button>
                 <span className="font-num mt-0.5 text-[10px] whitespace-nowrap text-pencil">{dateShort(p.date)}</span>

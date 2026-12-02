@@ -124,7 +124,7 @@ export function RoutinePage() {
                   {it.target_sets} × {it.target_reps}
                 </span>
               </div>
-              <div className="text-xs text-pencil">
+              <div className="text-[13px] text-pencil">
                 {t('hvile', 'rest')} {duration(it.rest_seconds * 1000)}
                 {it.notes?.trim() ? ` · ${it.notes.trim()}` : ''}
               </div>

@@ -117,7 +117,7 @@ export function EmptyState({ icon, title, text, children }: { icon: IconName; ti
           <rect x="131" y="16" width="7" height="24" rx="2" />
           <rect x="140" y="10" width="10" height="36" rx="2" />
         </svg>
-        <span className="absolute top-1/2 left-1/2 grid size-11 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border border-line bg-bg text-muted">
+        <span className="absolute top-1/2 left-1/2 grid size-11 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-raised text-muted">
           <Icon name={icon} size={22} strokeWidth={1.6} />
         </span>
       </div>
@@ -344,7 +344,7 @@ export function NumberStepper({
   const plus = useRepeat(() => change(step));
   const btn = `grid place-items-center text-accent active:bg-line select-none touch-none ${size === 'lg' ? 'size-14 text-2xl' : 'size-11 text-xl'}`;
   return (
-    <div className="flex items-center rounded-xl border border-line bg-raised" role="group" aria-label={label}>
+    <div className="flex items-center rounded-xl bg-raised" role="group" aria-label={label}>
       <button type="button" aria-label={`${label} minus`} className={`${btn} rounded-l-2xl`} {...minus}>
         −
       </button>
@@ -375,7 +375,7 @@ export function Chip({ active, children, onClick }: { active?: boolean; children
 
 export function PRBadge({ label }: { label?: string }) {
   return (
-    <span className="inline-flex items-center gap-1 rounded-full bg-mark-soft px-2 py-0.5 text-xs font-semibold text-mark-strong">
+    <span className="inline-flex items-center gap-1 rounded-full bg-mark-soft px-2 py-0.5 text-[13px] font-semibold text-mark-strong">
       <Icon name="trophy" size={13} />
       {label ?? 'PR'}
     </span>
@@ -392,7 +392,7 @@ export function Stat({ label, value }: { label: string; value: string }) {
   return (
     <div className="card py-2 text-center">
       <div className="font-num text-lg font-bold">{value}</div>
-      <div className="text-xs text-muted">{label}</div>
+      <div className="text-[13px] text-muted">{label}</div>
     </div>
   );
 }

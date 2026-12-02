@@ -170,7 +170,7 @@ export function ExerciseCard({
           <h2 className="flex items-center gap-2 truncate text-[17px] font-semibold text-ink">
             <span className="truncate">{exerciseName(exercise)}</span>
           </h2>
-          <p className="tabular text-xs text-faint">
+          <p className="tabular text-[13px] text-faint">
             {doneCount}/{sorted.length} sets
             {we.target_reps ? ` · ${t('mål', 'goal')} ${workSetCount} × ${we.target_reps}` : ''}
             {!isWeight ? ` · ${KIND_LABEL[kind]}` : ''}
@@ -187,7 +187,7 @@ export function ExerciseCard({
                 ? t(`Benkevinkel ${we.incline} grader, endre`, `Incline ${we.incline} degrees, change`)
                 : t('Sett benkevinkel', 'Set incline')
             }
-            className="font-num flex min-h-9 shrink-0 items-center gap-1 rounded-full border border-line px-3 text-sm font-semibold text-ink active:bg-raised"
+            className="font-num flex min-h-9 shrink-0 items-center gap-1 rounded-full px-3 text-sm font-semibold text-ink active:bg-line"
           >
             <span aria-hidden="true" className="text-pencil">
               ∠
@@ -232,7 +232,7 @@ export function ExerciseCard({
       {showNotes && (
         <textarea
           aria-label={t('Notat for øvelsen', 'Exercise note')}
-          className="mb-2 min-h-11 w-full resize-none rounded-xl border border-line bg-raised px-3 py-2 text-sm outline-none placeholder:text-faint focus:border-accent"
+          className="mb-2 min-h-11 w-full resize-none rounded-xl bg-raised px-3 py-2 text-sm outline-none placeholder:text-faint focus:border-accent"
           placeholder={t('Notat, f.eks. setehøyde 4', 'Note, e.g. seat height 4')}
           rows={1}
           value={notes}
@@ -265,7 +265,7 @@ export function ExerciseCard({
 
       {hand && !hintHidden && (
         <div
-          className={`mb-1.5 flex items-center gap-2 rounded-lg px-2.5 py-2 text-xs ${suspicious ? 'border border-warn/50 bg-warn/10 text-ink' : 'text-muted'}`}
+          className={`mb-1.5 flex items-center gap-2 rounded-lg px-2.5 py-2 text-[13px] ${suspicious ? 'border border-warn/50 bg-warn/10 text-ink' : 'text-muted'}`}
           data-per-hand={suspicious ? 'warn' : 'hint'}
         >
           <Icon name="info" size={14} className={`shrink-0 ${suspicious ? 'text-warn' : 'text-faint'}`} />
@@ -548,7 +548,7 @@ export function ExerciseCard({
         <div className="mt-4">
           <PlateCalculator targetKg={plateTarget} barKg={barWeight} plates={plates} />
         </div>
-        <p className="mt-3 text-xs text-faint">
+        <p className="mt-3 text-[13px] text-faint">
           {t('Stangvekt og skiver endres under Profil → Innstillinger.', 'Bar weight and plates are changed under Profile → Settings.')}
         </p>
       </Sheet>

@@ -47,7 +47,7 @@ export function ProfilePage() {
           {profile ? GOAL_LABEL[profile.goal] : ''} · {profile?.weekly_target ?? 3} {t('økter i uka', 'workouts a week')} ·{' '}
           {t('Medlem siden', 'Member since')} {since}
         </p>
-        <button type="button" className="mt-2 text-sm underline underline-offset-4" onClick={() => navigate('/profile/edit')}>
+        <button type="button" className="mt-2 text-sm font-medium text-accent" onClick={() => navigate('/profile/edit')}>
           {t('Rediger profil', 'Edit profile')}
         </button>
       </section>
@@ -75,7 +75,7 @@ export function ProfilePage() {
       <SectionTitle>{t('Konto', 'Account')}</SectionTitle>
       <AccountSection />
 
-      <div className="mt-10 flex flex-col items-center gap-1.5 text-center text-xs text-faint">
+      <div className="mt-10 flex flex-col items-center gap-1.5 text-center text-[13px] text-faint">
         <Logo size={22} className="text-sm text-muted" />
         <span>
           {t('Versjon', 'Version')} {__APP_VERSION__} ({t('bygg', 'build')} {__APP_BUILD__}) ·{' '}
@@ -337,7 +337,7 @@ function CoachSection() {
         {t('Lager hver økt for deg og øker vekten når du er klar.', 'Builds each workout for you and adds weight when you are ready.')}
       </p>
       {coach && (
-        <button type="button" className="pb-2 text-sm underline underline-offset-4" onClick={() => navigate('/coach')}>
+        <button type="button" className="pb-2 text-sm font-medium text-accent" onClick={() => navigate('/coach')}>
           {t('Se planen og endre rekkefølgen', 'See the plan and change the order')}
         </button>
       )}
@@ -354,7 +354,7 @@ function CaloriesSection() {
       <Toggle label={t('Bruk kaloridagbok', 'Use calorie diary')} checked={on === true} onChange={(v) => void setSetting('calories', v)} />
       <p className="pb-2 text-sm text-pencil">{t('Logg mat og følg et dagsmål.', 'Log food and follow a daily goal.')}</p>
       {on === true && (
-        <button type="button" className="pb-2 text-sm underline underline-offset-4" onClick={() => navigate('/food')}>
+        <button type="button" className="pb-2 text-sm font-medium text-accent" onClick={() => navigate('/food')}>
           {t('Åpne kaloridagboka', 'Open calorie diary')}
         </button>
       )}
@@ -412,7 +412,7 @@ function RestPushSetting() {
       ) : (
         <div className="min-h-12 py-2">
           <div>{t('Varsel når pausen er over (også med låst skjerm)', 'Notify when rest is over (even when locked)')}</div>
-          <div className="text-xs text-muted">{t('Krever konto på nett.', 'Requires an online account.')}</div>
+          <div className="text-[13px] text-muted">{t('Krever konto på nett.', 'Requires an online account.')}</div>
         </div>
       )}
       {on && user.kind === 'cloud' && (
@@ -433,7 +433,7 @@ function RestPushSetting() {
           {t('Send testvarsel', 'Send test notification')}
         </button>
       )}
-      <p className="text-xs text-muted">
+      <p className="text-[13px] text-muted">
         {msg ??
           (lastPushError() ? t(`Siste feil: ${lastPushError()}`, `Last error: ${lastPushError()}`) : null) ??
           (status === 'ready'
@@ -474,7 +474,7 @@ function Group({
       >
         <span className="min-w-0 flex-1">
           <span className="block">{title}</span>
-          {summary && <span className="block truncate text-xs text-faint">{summary}</span>}
+          {summary && <span className="block truncate text-[13px] text-faint">{summary}</span>}
         </span>
         <Icon name="down" size={18} className={`shrink-0 text-faint transition-transform ${open ? 'rotate-180' : ''}`} />
       </button>
@@ -613,7 +613,7 @@ function SettingsSection() {
       >
         <span className="min-w-0 flex-1">
           <span className="block font-medium">{t('Del RepGrade', 'Share RepGrade')}</span>
-          <span className="block truncate text-xs text-faint">
+          <span className="block truncate text-[13px] text-faint">
             {t('Send appen til en venn. Gratis, uten reklame.', 'Send the app to a friend. Free, no ads.')}
           </span>
         </span>
@@ -646,7 +646,7 @@ function DataSection() {
 
   return (
     <div className="flex flex-col gap-2.5">
-      <p className="flex items-start gap-2 text-xs text-muted" role="status">
+      <p className="flex items-start gap-2 text-[13px] text-muted" role="status">
         <Icon
           name={cloud || storage?.persisted ? 'check' : 'info'}
           size={14}
@@ -697,7 +697,7 @@ function DataSection() {
         </Button>
       </div>
       <ImportButton compact label={t('Gjenopprett eller importer', 'Restore or import')} />
-      <p className="text-xs text-faint">
+      <p className="text-[13px] text-faint">
         {t(
           'Godtar backup fra RepGrade og eksport fra Lyfto, Hevy og Strong.',
           'Accepts RepGrade backups and exports from Lyfto, Hevy and Strong.',

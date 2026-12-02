@@ -177,7 +177,7 @@ export function FoodForm({ date, entry, onDone }: { date: string; entry?: FoodEn
                 role="radio"
                 aria-checked={meal === m}
                 onClick={() => setMeal(m)}
-                className={`min-h-9 rounded-full border px-3 text-sm ${meal === m ? 'border-ink bg-ink text-bg' : 'border-line text-muted'}`}
+                className={`min-h-9 rounded-full border px-3 text-sm ${meal === m ? 'border-ink bg-accent text-on-accent' : 'border-line text-muted'}`}
               >
                 {mealName(m)}
               </button>

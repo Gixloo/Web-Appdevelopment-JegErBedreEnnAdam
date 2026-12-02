@@ -47,7 +47,7 @@ export function CoachBlock({ plan }: { plan: CoachPlan }) {
     <section className="home-block" aria-labelledby="coach-title" data-coach>
       <div className="flex items-baseline justify-between gap-2">
         <span className="text-[15px] font-semibold text-muted">RepGrade Coach</span>
-        <span className="truncate text-xs text-pencil">{plan.programName}</span>
+        <span className="truncate text-[13px] text-pencil">{plan.programName}</span>
       </div>
       <h2 id="coach-title" className="mt-1 text-2xl font-bold">
         {plan.dayName}
@@ -81,7 +81,7 @@ export function CoachBlock({ plan }: { plan: CoachPlan }) {
                   <button
                     type="button"
                     onClick={() => void undo(e)}
-                    className="min-h-8 shrink-0 text-sm underline underline-offset-4"
+                    className="min-h-8 shrink-0 text-sm font-medium text-accent"
                     aria-label={`${t('Angre', 'Undo')}: ${nameOf(e.exerciseId)}`}
                   >
                     {t('Angre', 'Undo')}
@@ -103,11 +103,7 @@ export function CoachBlock({ plan }: { plan: CoachPlan }) {
       >
         {t('Start med Coach', 'Start with Coach')}
       </Button>
-      <button
-        type="button"
-        className="mt-3 block w-full text-center text-sm underline underline-offset-4"
-        onClick={() => navigate('/coach')}
-      >
+      <button type="button" className="mt-3 block w-full text-center text-sm font-medium text-accent" onClick={() => navigate('/coach')}>
         {t('Se hele planen', 'See the whole plan')}
       </button>
     </section>

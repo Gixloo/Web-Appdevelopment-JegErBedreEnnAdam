@@ -33,7 +33,8 @@ interface Entry {
   next: boolean;
 }
 
-const inputClass = 'w-full rounded-xl border border-line bg-raised px-3 py-3 text-base outline-none focus:border-ink';
+const inputClass =
+  'min-h-12 w-full rounded-xl bg-raised px-3.5 text-[17px] outline-none placeholder:text-faint focus:ring-2 focus:ring-accent/60';
 
 export function RoutineList() {
   const navigate = useNavigate();
@@ -112,7 +113,7 @@ export function RoutineList() {
             <IconButton
               icon="trash"
               label={`${t('Slett rutine', 'Delete routine')}: ${routine.name}`}
-              className="min-h-11 rounded-xl border border-line bg-raised text-danger"
+              className="min-h-11 rounded-xl bg-raised text-danger"
               onClick={async () => {
                 const removed = await deleteRoutine(routine.id);
                 undoToast(t(`«${routine.name}» er slettet`, `“${routine.name}” deleted`), () => restore(removed));

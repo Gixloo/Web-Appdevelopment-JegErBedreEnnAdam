@@ -310,7 +310,7 @@ function RoutineBoard({
                 type="button"
                 onClick={() => toggle(f)}
                 aria-expanded={!closed.includes(f)}
-                className="flex min-h-11 w-full items-center gap-2 pt-2 text-left text-xs font-semibold text-pencil"
+                className="flex min-h-11 w-full items-center gap-2 pt-2 text-left text-[13px] font-semibold text-pencil"
               >
                 <Icon name="chevron" size={14} className={`shrink-0 transition-transform ${closed.includes(f) ? '' : 'rotate-90'}`} />
                 <span className="min-w-0 flex-1 truncate">{f}</span>

@@ -68,7 +68,7 @@ function Option({
     >
       <span className="min-w-0 flex-1">
         <span className="block">{title}</span>
-        <span className="block text-xs text-faint">{text}</span>
+        <span className="block text-[13px] text-faint">{text}</span>
       </span>
       <span
         className={`grid size-5 shrink-0 place-items-center rounded-full border-2 ${checked ? 'border-accent bg-accent text-on-accent' : 'border-line'}`}
