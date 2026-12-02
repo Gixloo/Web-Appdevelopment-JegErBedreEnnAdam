@@ -102,7 +102,7 @@ export function FoodSearch({ onPick }: { onPick: (p: Picked | null) => void }) {
                 setGrams(String(p.grams));
                 apply(picked, p.grams);
               }}
-              className={`min-h-9 rounded-full border px-3 text-sm ${g === p.grams ? 'border-ink bg-accent text-on-accent' : 'border-line text-muted'}`}
+              className={`min-h-9 rounded-full border px-3 text-sm ${g === p.grams ? 'border-accent bg-accent text-on-accent' : 'border-transparent bg-raised text-ink'}`}
             >
               {p.label}
             </button>

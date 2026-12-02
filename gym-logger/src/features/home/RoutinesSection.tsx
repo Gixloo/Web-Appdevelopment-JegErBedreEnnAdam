@@ -1,6 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Link, useNavigate } from 'react-router-dom';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { flushSync } from 'react-dom';
 import {
   folderNames,
   getActiveWorkout,
@@ -205,14 +206,30 @@ function RoutineBoard({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
 
-  // Mens du drar: siden ruller ikke, og bevegelse og slipp følges i hele vinduet (også mellom boksene).
-  // While dragging: no page scroll, and move/drop are followed on the whole window (also between boxes).
-  const moveRef = useRef<(y: number) => void>(() => {});
+  // Et drag i gang: målt ved start, og oppdatert direkte i DOM hver bildeflate (ingen React-tegning underveis),
+  // så boksen følger fingeren og de andre glir unna. A drag session, measured once and updated per frame.
+  const session = useRef<{
+    id: string;
+    el: HTMLElement;
+    startY: number;
+    startScroll: number;
+    lastY: number;
+    items: { key: string; el: HTMLElement; top: number; h: number }[];
+    i0: number;
+    dragH: number;
+    t: number;
+    raf: number;
+  } | null>(null);
+
+  // Mens du drar: siden ruller ikke av seg selv, og bevegelse og slipp følges i hele vinduet.
+  // While dragging: no native scroll, and move/drop are followed on the whole window.
   const finishRef = useRef<() => void>(() => {});
   useEffect(() => {
     if (!dragId) return;
     const stop = (e: TouchEvent) => e.preventDefault();
-    const move = (e: PointerEvent) => moveRef.current(e.clientY);
+    const move = (e: PointerEvent) => {
+      if (session.current) session.current.lastY = e.clientY;
+    };
     const up = () => finishRef.current();
     document.addEventListener('touchmove', stop, { passive: false });
     window.addEventListener('pointermove', move);
@@ -248,51 +265,106 @@ function RoutineBoard({
     } catch {
       // Pekeren kan være borte. The pointer may be gone.
     }
+    const list = listRef.current;
+    if (!list) return;
+    const els = [...list.querySelectorAll<HTMLElement>('[data-board-row]')];
+    const items = els.map((el) => {
+      const r = el.getBoundingClientRect();
+      return { key: el.dataset.boardRow!, el, top: r.top + window.scrollY, h: r.height };
+    });
+    const i0 = items.findIndex((x) => x.key === p.id);
+    if (i0 < 0) return;
+    for (const [k, it] of items.entries()) {
+      it.el.style.transition = k === i0 ? 'none' : 'transform 200ms cubic-bezier(0.2, 0.8, 0.2, 1)';
+      it.el.style.willChange = 'transform';
+    }
+    session.current = {
+      id: p.id,
+      el: items[i0].el,
+      startY: p.y,
+      startScroll: window.scrollY,
+      lastY: p.y,
+      items,
+      i0,
+      dragH: items[i0].h + 8,
+      t: i0,
+      raf: 0,
+    };
+    const frame = () => {
+      const s = session.current;
+      if (!s) return;
+      // Rull siden når fingeren er nær toppen eller bunnen. Auto-scroll near the edges.
+      const edgeTop = 110;
+      const edgeBottom = window.innerHeight - 170;
+      if (s.lastY < edgeTop) window.scrollBy(0, -Math.ceil((edgeTop - s.lastY) / 8));
+      else if (s.lastY > edgeBottom) window.scrollBy(0, Math.ceil((s.lastY - edgeBottom) / 8));
+      const dy = s.lastY - s.startY + (window.scrollY - s.startScroll);
+      const me = s.items[s.i0];
+      s.el.style.transform = `translateY(${dy}px) scale(1.02)`;
+      const center = me.top + me.h / 2 + dy;
+      const others = s.items.filter((_, k) => k !== s.i0);
+      const t = others.filter((o) => o.top + o.h / 2 < center).length;
+      if (t !== s.t) {
+        s.t = t;
+        void buzz(5);
+      }
+      others.forEach((o, m) => {
+        const j = m < s.i0 ? m : m + 1;
+        const shift = m < t && j > s.i0 ? -s.dragH : m >= t && j < s.i0 ? s.dragH : 0;
+        o.el.style.transform = shift ? `translateY(${shift}px)` : '';
+      });
+      s.raf = requestAnimationFrame(frame);
+    };
+    session.current.raf = requestAnimationFrame(frame);
     setDragId(p.id);
     void buzz(10);
   };
 
-  const moveTo = (y: number, id: string) => {
-    const list = listRef.current;
-    if (!list) return;
-    // Synlige rader unntatt den som dras, med midtpunkt. Visible rows except the dragged one.
-    const els = [...list.querySelectorAll<HTMLElement>('[data-board-row]')].filter((el) => el.dataset.boardRow !== id);
-    let before: string | null = null;
-    for (const el of els) {
-      const r = el.getBoundingClientRect();
-      if (y < r.top + r.height / 2) {
-        before = el.dataset.boardRow!;
-        break;
-      }
-    }
-    const cur = rowsRef.current;
-    const without = cur.filter((row) => !(row.kind === 'routine' && row.id === id));
-    const keyOf = (row: BoardRow) => (row.kind === 'header' ? `h:${row.folder}` : row.id);
-    let at = before === null ? without.length : without.findIndex((row) => keyOf(row) === before);
-    if (at < 0) at = without.length;
-    const next = [...without.slice(0, at), { kind: 'routine' as const, id }, ...without.slice(at)];
-    if (next.map(keyOf).join(',') !== cur.map(keyOf).join(',')) {
-      setRows(next);
-      void buzz(5);
-    }
-  };
-
   const finish = async () => {
-    const id = dragId;
+    const s = session.current;
     press.current = null;
-    setDragId(null);
-    if (!id) return;
+    if (!s) {
+      setDragId(null);
+      return;
+    }
+    cancelAnimationFrame(s.raf);
+    session.current = null;
+    // Siste fingerposisjon teller, også ved et raskt slipp. The final finger position decides.
+    {
+      const me = s.items[s.i0];
+      const center = me.top + me.h / 2 + (s.lastY - s.startY) + (window.scrollY - s.startScroll);
+      s.t = s.items.filter((_, k) => k !== s.i0).filter((o) => o.top + o.h / 2 < center).length;
+    }
     justDragged.current = true;
     setTimeout(() => (justDragged.current = false), 50);
-    const final = rowsRef.current;
-    const target = foldersOf(final);
+    // Ny rekkefølge: rett før raden den ble sluppet over (eller sist). New order: before the row it was dropped on.
+    const others = s.items.filter((_, k) => k !== s.i0);
+    const before = others[s.t]?.key ?? null;
+    const cur = rowsRef.current;
+    const keyOf = (row: BoardRow) => (row.kind === 'header' ? `h:${row.folder}` : row.id);
+    const without = cur.filter((row) => !(row.kind === 'routine' && row.id === s.id));
+    let at = before === null ? without.length : without.findIndex((row) => keyOf(row) === before);
+    if (at < 0) at = without.length;
+    const next = [...without.slice(0, at), { kind: 'routine' as const, id: s.id }, ...without.slice(at)];
+    // Tegn den nye rekkefølgen før forskyvningene fjernes, så ingenting hopper. Commit before clearing offsets.
+    flushSync(() => {
+      setRows(next);
+      setDragId(null);
+    });
+    for (const it of s.items) {
+      it.el.style.transition = 'none';
+      it.el.style.transform = '';
+      it.el.style.willChange = '';
+    }
+    rowsRef.current = next;
+    const target = foldersOf(next);
     for (const [rid, folder] of target) {
       if ((byId.get(rid)?.folder ?? null) !== folder) await setRoutineFolder(rid, folder);
     }
-    await reorderRoutines(final.flatMap((row) => (row.kind === 'routine' ? [row.id] : [])));
+    if (next.map(keyOf).join(',') !== cur.map(keyOf).join(','))
+      await reorderRoutines(next.flatMap((row) => (row.kind === 'routine' ? [row.id] : [])));
   };
 
-  moveRef.current = (y: number) => dragId && moveTo(y, dragId);
   finishRef.current = () => void finish();
 
   let folder: string | null = null;
@@ -332,7 +404,7 @@ function RoutineBoard({
             data-routine-item
             data-folder={folder ?? undefined}
             className={`relative flex items-center gap-1 rounded-xl bg-raised pr-2 transition-shadow select-none [-webkit-touch-callout:none] [-webkit-user-select:none] [&_*]:select-none [&_*]:[-webkit-touch-callout:none] [&_*]:[-webkit-user-select:none] ${
-              dragging ? 'z-10 scale-[1.02] shadow-xl ring-1 ring-accent/40' : ''
+              dragging ? 'z-10 shadow-2xl ring-1 ring-accent/40' : ''
             }`}
             onPointerDown={(e) => {
               if (e.button !== 0) return;

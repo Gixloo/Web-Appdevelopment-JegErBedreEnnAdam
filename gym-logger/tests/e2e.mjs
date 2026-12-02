@@ -1867,6 +1867,8 @@ try {
     .getByRole('button', { name: /^Havregryn\s*369 kcal/ })
     .click();
   await dialog().getByLabel('Mengde i gram').fill('60');
+  // Velg måltid selv, så testen ikke avhenger av klokka (måltidet foreslås etter tid på døgnet).
+  await dialog().getByRole('radio', { name: 'Frokost', exact: true }).click();
   await dialog().getByRole('button', { name: 'Legg til', exact: true }).click();
   await page
     .locator('main section')
