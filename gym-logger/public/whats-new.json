@@ -19,6 +19,11 @@
       "icon": "check",
       "nb": "Ryddigere økt: hvile og notat er knapper under øvelsen, og et fullført sett farger hele raden",
       "en": "A tidier workout: rest and note are buttons under the exercise, and a finished set colours the whole row"
+    },
+    {
+      "icon": "check",
+      "nb": "Avslutter du med sett som har tall men ikke er huket av, kan du hake dem av og lagre med ett trykk i stedet for å miste dem",
+      "en": "Finishing with sets that have numbers but aren't ticked now lets you tick and save them in one tap instead of losing them"
     }
   ],
   "history": [
