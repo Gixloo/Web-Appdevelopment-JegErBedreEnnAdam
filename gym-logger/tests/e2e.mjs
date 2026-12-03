@@ -297,7 +297,10 @@ try {
   await page.getByRole('button', { name: 'Bruk forrige: 100 × 5' }).first().waitFor();
 
   // 5a. Progresjonsforslag (målet 5 reps ble nådd sist) og skjermlås
-  await page.getByText('Du klarte målet sist').waitFor();
+  await page
+    .getByRole('button', { name: /^Bruk forslaget 102,5 kg/ })
+    .first()
+    .waitFor();
   assert.ok((await page.evaluate(() => window.__wakeLocks)) > 0, 'skjermen holdes på under økta');
 
   // 5b. Oppvarming med ett trykk: 40/60/80 % av 100 kg
@@ -915,7 +918,9 @@ try {
       await btn(/1 øvelse/)
         .first()
         .click();
-      assert.equal(await page.getByRole('switch', { name: 'Del i feeden' }).isChecked(), false, 'viser at den ikke er delt');
+      // Vent til bryteren har lest om økta er delt. Wait for the switch to load its state.
+      for (let i = 0; i < 20 && (await shareSwitch.isChecked()); i++) await page.waitForTimeout(150);
+      assert.equal(await shareSwitch.isChecked(), false, 'viser at den ikke er delt');
       await page.getByRole('switch', { name: 'Del i feeden' }).check();
       for (let i = 0; i < 40 && (await mine()).length === 0; i++) await page.waitForTimeout(250);
       assert.equal((await mine()).length, 1, 'delt igjen');
