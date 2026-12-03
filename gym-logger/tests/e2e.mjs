@@ -881,6 +881,43 @@ try {
       await workoutPage.getByText('W', { exact: true }).first().waitFor();
       await page.goBack();
       await z.waitFor();
+      // Utestengt fra Sosialt: advarsel med grunn og tid igjen, «Forstått», så bare trening; sosiale sider er låst.
+      // Banned from Social: warning with reason and time left, then only training; social pages are locked.
+      const meId = (await fakeStore()).profiles.find((p) => p.handle === 'ola.lofter').user_id;
+      const banned = await fakeStore();
+      banned.bans = [
+        {
+          user_id: meId,
+          reason: 'Trakassering i kommentarer',
+          until: new Date(Date.now() + (7 * 24 + 1) * 3600e3).toISOString(),
+          created_at: new Date().toISOString(),
+        },
+      ];
+      await putFake(banned);
+      await page.reload();
+      const banScreen = page.locator('[data-ban-screen="warning"]');
+      await banScreen.getByText('Trakassering i kommentarer').waitFor();
+      assert.match(await banScreen.locator('[data-ban-left]').innerText(), /^7 dager/, 'viser tiden som er igjen');
+      await shot('utestengt');
+      await btn('Forstått').click();
+      await page.getByRole('heading', { name: 'Bare trening er tilgjengelig nå' }).waitFor();
+      await page.locator('[data-ban-screen]').getByRole('button', { name: 'Til treningen' }).click();
+      await page.locator('[data-ban-screen]').waitFor({ state: 'detached' });
+      await nav().getByRole('link', { name: 'Sosialt' }).click();
+      await page.locator('[data-social-locked]').waitFor();
+      assert.equal(await page.locator('[data-activity]').count(), 0, 'ingen feed mens du er utestengt');
+      await shot('sosialt-stengt');
+      // Advarselen vises bare én gang per utestenging. The warning shows once per ban.
+      await page.reload();
+      await page.locator('[data-social-locked]').waitFor();
+      assert.equal(await page.locator('[data-ban-screen]').count(), 0, 'advarselen vises ikke på nytt');
+      // Opphevet: Sosialt virker igjen. Lifted: Social works again.
+      const lifted = await fakeStore();
+      lifted.bans = [];
+      await putFake(lifted);
+      await page.reload();
+      await page.getByRole('tab', { name: 'Feed' }).click();
+      await z.getByText('Zara push').waitFor();
       // Kudos: «Reager» åpner valgene; trykk 🔥, så igjen for å fjerne
       await z.getByRole('button', { name: 'Reager' }).click();
       await z.getByRole('button', { name: '🔥 0' }).click();
