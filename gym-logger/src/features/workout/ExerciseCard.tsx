@@ -39,7 +39,7 @@ import { SET_GRID, SetRow } from './SetRow';
 import { ExercisePicker } from './ExercisePicker';
 import { ExerciseInfoSheet } from '../exercise/ExerciseInfoSheet';
 import { startRest } from './restTimer';
-import { duration, fromDisplay, num, toDisplay } from '../../lib/format';
+import { duration, fromDisplay, num, toDisplay, plural } from '../../lib/format';
 import { setSetting, useSetting } from '../../lib/settings';
 import { db } from '../../db/dexie';
 import { exerciseName } from '../../lib/exerciseName';
@@ -143,7 +143,10 @@ export function ExerciseCard({
   const hintHidden = !suspicious && finishedCount < hideUntil;
   const halve = async () => {
     const prev = await halveSetWeights(weighted.map((s) => s.id));
-    undoToast(t(`Vektene er delt på to (${prev.length} set)`, `Weights halved (${prev.length} sets)`), () => restoreSetWeights(prev));
+    undoToast(
+      t(`Vektene er delt på to (${plural(prev.length, 'sett', 'sett')})`, `Weights halved (${plural(prev.length, 'set', 'sets')})`),
+      () => restoreSetWeights(prev),
+    );
   };
 
   // Progresjon: nådde du målet på alle sett sist, foreslås ett steg tyngre (bare vekt × reps).

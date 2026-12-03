@@ -2112,13 +2112,13 @@ try {
   assert.match(csv, /date,workout,exercise,set,type,weight_kg,reps,distance_km,pr/);
   assert.match(csv, /Knebøy,1,normal,100,5/);
   await page.getByLabel('Velg fil å importere').setInputFiles(await jsonDl.path());
-  await page.getByText(/Backup fra .* økter og .* sets/).waitFor();
+  await page.getByText(/Backup fra .* økter? og .* sett/).waitFor();
   await shot('gjenopprett-backup');
   await btn('Importer', { exact: true }).click();
   await page.getByText(/Ferdig!/).waitFor();
   // Import fra Hevy (oppdiktet eksempelfil): to økter med sine egne navn havner i historikken
   await page.getByLabel('Velg fil å importere').setInputFiles(new globalThis.URL('./fixtures/hevy-sample.csv', import.meta.url).pathname);
-  await page.getByText(/Eksport fra Hevy: 2 økter og 6 sets/).waitFor();
+  await page.getByText(/Eksport fra Hevy: 2 økter og 6 sett/).waitFor();
   await btn('Importer', { exact: true }).click();
   await page.getByText(/Ferdig! 2 økter/).waitFor();
   await btn('Logg ut').click();
@@ -2228,9 +2228,16 @@ try {
   await btn('Angre', { exact: true }).click();
   await page.waitForTimeout(300);
 
-  // Avslutt økta
+  // Avslutt økta. Et sett med tall som ikke er huket av: «Avslutt» tilbyr å hake det av i stedet for å miste det
   await page.getByRole('navigation').getByRole('button', { name: 'Fortsett økt' }).click();
-  await finish();
+  await page.getByLabel('Sekunder set 2').first().fill('45');
+  await page.getByLabel('Sekunder set 2').first().blur();
+  await btn('Avslutt', { exact: true }).click();
+  await page.locator('[data-forgotten-sets]').getByText('1 sett har tall, men er ikke huket av.').waitFor();
+  await page.waitForTimeout(300);
+  await shot('glemte-sett');
+  await btn('Hak av 1 og lagre').click();
+  await page.getByText('Økt fullført').waitFor();
   await btn('Ferdig').click();
 
   // 10b. RepGrade Coach: slås på under Profil, lager dagens økt øverst på Hjem og starter den med vekter
