@@ -14,6 +14,11 @@
       "icon": "sparkle",
       "nb": "«Åpne Claude» går rett til siden der du kobler til RepGrade",
       "en": "\"Open Claude\" goes straight to the page where you connect RepGrade"
+    },
+    {
+      "icon": "check",
+      "nb": "Ryddigere økt: hvile og notat er knapper under øvelsen, og et fullført sett farger hele raden",
+      "en": "A tidier workout: rest and note are buttons under the exercise, and a finished set colours the whole row"
     }
   ],
   "history": [
