@@ -389,10 +389,10 @@
   animation: intro-logo-in 320ms cubic-bezier(0.2, 0.9, 0.3, 1) both;
 }
 .intro-name {
-  animation: intro-name-in 360ms ease-out 180ms both;
+  animation: intro-name-in 300ms ease-out 100ms both;
 }
 .intro-bar {
-  animation: intro-bar 1500ms linear both;
+  animation: intro-bar 450ms ease-out both;
 }
 @media (prefers-reduced-motion: reduce) {
   .intro-logo,
@@ -472,7 +472,52 @@ select {
   animation: fade-out 180ms ease-in forwards;
 }
 
+/* Plassholder mens en side lastes (PageFallback): en rolig puls. Placeholder while a page loads. */
+@keyframes skeleton-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.55;
+  }
+}
+.skeleton {
+  display: block;
+  background: var(--color-surface);
+  animation: skeleton-pulse 1.4s ease-in-out infinite;
+}
+
+/* Bunnmenyen: boblen bak ikonet vokser fram når fanen velges. The tab pill grows in when a tab is chosen. */
+@keyframes nav-pill-in {
+  from {
+    transform: scaleX(0.55);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+@keyframes nav-icon-in {
+  0% {
+    transform: scale(0.82);
+  }
+  100% {
+    transform: none;
+  }
+}
+.nav-pill-in {
+  animation: nav-pill-in 220ms cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
+.nav-icon-in {
+  animation: nav-icon-in 260ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .skeleton,
+  .nav-pill-in,
+  .nav-icon-in,
   .page-forward,
   .page-back,
   .page-fade,

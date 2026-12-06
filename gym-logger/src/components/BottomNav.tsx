@@ -8,6 +8,7 @@ import { duration, isLongAgo } from '../lib/format';
 import { useSocialMode } from '../lib/socialMode';
 import { useInbox } from '../social/inbox';
 import { t } from '../i18n';
+import { preloadPage } from '../lib/preload';
 
 // Sosial konto: Sosialt tar plassen til Historikk, og Historikk ligger under Fremgang.
 const left = (social: boolean): { to: string; label: string; icon: IconName }[] => [
@@ -27,17 +28,21 @@ function Tab({ to, label, icon, alsoActive, badge }: { to: string; label: string
       <NavLink
         to={to}
         end={to === '/'}
+        // Fremgang har grafer i en egen fil: start lastingen allerede ved berøring. Start loading on touch.
+        onPointerDown={to === '/progress' ? () => preloadPage('progress') : undefined}
         className={({ isActive }) =>
-          `flex min-h-14 flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition-colors ${isActive || alsoActive ? 'text-accent' : 'text-faint'}`
+          `press flex min-h-14 flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition-colors ${isActive || alsoActive ? 'text-accent' : 'text-faint'}`
         }
       >
         {({ isActive }) => (
           <>
-            {/* Boble bak ikonet på aktiv fane, som boksene i appen. A pill behind the active tab's icon. */}
-            <span
-              className={`relative grid h-8 w-14 place-items-center rounded-full transition-colors ${isActive || alsoActive ? 'bg-accent-soft' : ''}`}
-            >
-              <Icon name={icon} size={22} />
+            {/* Boble bak ikonet på aktiv fane, som boksene i appen; den vokser fram når fanen velges.
+                A pill behind the active tab's icon that grows in when the tab is chosen. */}
+            <span className="relative grid h-8 w-14 place-items-center">
+              {(isActive || alsoActive) && <span className="nav-pill-in absolute inset-0 rounded-full bg-accent-soft" aria-hidden="true" />}
+              <span key={isActive || alsoActive ? 'on' : 'off'} className={`relative ${isActive || alsoActive ? 'nav-icon-in' : ''}`}>
+                <Icon name={icon} size={22} />
+              </span>
               {!!badge && (
                 <span
                   className="absolute -top-0.5 right-2 grid min-w-4 place-items-center rounded-full bg-accent px-1 text-[10px] leading-4 font-bold text-on-accent"
@@ -78,7 +83,7 @@ export function BottomNav() {
               type="button"
               onClick={() => (active ? navigate('/workout') : openStartSheet())}
               aria-label={active ? t('Fortsett økt', 'Continue workout') : t('Start økt', 'Start workout')}
-              className="flex min-h-14 w-full flex-col items-center justify-center gap-0.5 text-[11px] font-semibold text-ink"
+              className="press flex min-h-14 w-full flex-col items-center justify-center gap-0.5 text-[11px] font-semibold text-ink"
             >
               <span className={`grid size-7 place-items-center rounded-lg border-2 ${active ? 'border-mark text-mark' : 'border-ink'}`}>
                 <Icon name={active ? 'play' : 'plus'} size={16} strokeWidth={2.6} />
