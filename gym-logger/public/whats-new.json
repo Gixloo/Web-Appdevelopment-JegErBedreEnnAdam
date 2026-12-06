@@ -17,8 +17,13 @@
     },
     {
       "icon": "check",
-      "nb": "Mykere menyer: fanen du velger lyser opp med en liten animasjon, og knappene gir tydeligere respons når du trykker. Slås av hvis du har valgt redusert bevegelse på telefonen",
-      "en": "Smoother menus: the tab you pick lights up with a small animation, and buttons respond more clearly when tapped. Turned off if you chose reduced motion on your phone"
+      "nb": "Mykere menyer og knapper: hver fane har sin egen lille animasjon, Historikk spoler tilbake og Fremgang tegner grafen, og alle knapper og rader gir respons når du trykker. Slås av hvis du har valgt redusert bevegelse på telefonen",
+      "en": "Smoother menus and buttons: each tab has its own small animation, History rewinds and Progress draws its chart, and every button and row responds when you tap it. Turned off if you chose reduced motion on your phone"
+    },
+    {
+      "icon": "sparkle",
+      "nb": "Ny look på Historikk og Fremgang: øktene vises med en liten kalenderlapp for dagen, og listene er samlet i ryddige bokser",
+      "en": "A fresh look for History and Progress: workouts show a small calendar tile for the day, and the lists sit in tidy grouped boxes"
     }
   ],
   "history": [

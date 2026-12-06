@@ -22,6 +22,14 @@ const right = (): { to: string; label: string; icon: IconName }[] => [
   { to: '/profile', label: t('Profil', 'Profile'), icon: 'user' },
 ];
 
+/** Hver fane har sin egen lille animasjon når den velges. Each tab has its own small animation when chosen. */
+function iconAnimation(icon: IconName) {
+  if (icon === 'history') return 'nav-icon-history';
+  if (icon === 'chart') return 'nav-icon-chart';
+  if (icon === 'home') return 'nav-icon-home';
+  return 'nav-icon-in';
+}
+
 function Tab({ to, label, icon, alsoActive, badge }: { to: string; label: string; icon: IconName; alsoActive?: boolean; badge?: number }) {
   return (
     <li className="flex-1">
@@ -40,7 +48,7 @@ function Tab({ to, label, icon, alsoActive, badge }: { to: string; label: string
                 A pill behind the active tab's icon that grows in when the tab is chosen. */}
             <span className="relative grid h-8 w-14 place-items-center">
               {(isActive || alsoActive) && <span className="nav-pill-in absolute inset-0 rounded-full bg-accent-soft" aria-hidden="true" />}
-              <span key={isActive || alsoActive ? 'on' : 'off'} className={`relative ${isActive || alsoActive ? 'nav-icon-in' : ''}`}>
+              <span key={isActive || alsoActive ? 'on' : 'off'} className={`relative ${isActive || alsoActive ? iconAnimation(icon) : ''}`}>
                 <Icon name={icon} size={22} />
               </span>
               {!!badge && (
