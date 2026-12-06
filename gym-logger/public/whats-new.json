@@ -24,6 +24,11 @@
       "icon": "sparkle",
       "nb": "Ny look på Historikk og Fremgang: øktene vises med en liten kalenderlapp for dagen, og listene er samlet i ryddige bokser",
       "en": "A fresh look for History and Progress: workouts show a small calendar tile for the day, and the lists sit in tidy grouped boxes"
+    },
+    {
+      "icon": "sparkle",
+      "nb": "Små detaljer: tallene på oppsummeringen teller opp når økta er ferdig, nivå- og kalorilinjene fylles når du åpner siden, og profilen viser initialene dine i din farge",
+      "en": "Little touches: the numbers on the workout summary count up when you finish, the level and calorie bars fill as the page opens, and your profile shows your initials in your colour"
     }
   ],
   "history": [
