@@ -15,7 +15,7 @@ import { useAuth, useUser } from '../../auth/AuthProvider';
 import { AuthError } from '../../auth/types';
 import { setSetting, useSetting } from '../../lib/settings';
 import { dateShort, duration, num } from '../../lib/format';
-import { Button, Chip, NumberStepper, Page, SectionTitle, SegmentThumb, Sheet, inputClass } from '../../components/ui';
+import { Button, Chip, IconButton, NumberStepper, Page, SectionTitle, SegmentThumb, Sheet, inputClass } from '../../components/ui';
 import { Avatar, PasswordField } from '../../components/widgets';
 import { Icon, type IconName } from '../../components/Icon';
 import { askConfirm } from '../../components/confirm';
@@ -42,7 +42,13 @@ export function ProfilePage() {
   const since = new Date(profile?.created_at ?? user.created_at).toLocaleDateString(locale(), { month: 'long', year: 'numeric' });
 
   return (
-    <Page title={t('Profil', 'Profile')}>
+    <Page
+      title={t('Profil', 'Profile')}
+      actions={
+        // Innstillingene har sin egen side bak tannhjulet, som i andre apper. Settings live behind the gear.
+        <IconButton icon="settings" label={t('Innstillinger', 'Settings')} onClick={() => navigate('/profile/settings')} />
+      }
+    >
       {/* Bare navn og en linje om deg. Just your name and one line. */}
       <section className="bubble px-4 py-3.5">
         {/* Initialene i brukerens farge ved siden av navnet. Your initials in your colour next to your name. */}
@@ -75,9 +81,6 @@ export function ProfilePage() {
       <SectionTitle>{t('Kontotype', 'Account type')}</SectionTitle>
       <AccountTypeCard />
       <SocialProfileSection />
-
-      <SectionTitle>{t('Innstillinger', 'Settings')}</SectionTitle>
-      <SettingsSection />
 
       <SectionTitle>{t('Konto', 'Account')}</SectionTitle>
       <AccountSection />
@@ -488,7 +491,8 @@ function Group({
   );
 }
 
-function SettingsSection() {
+/** Innstillingene (Design, Trening, Lyd og varsler, Data og backup, Del RepGrade). Vises på SettingsPage. */
+export function SettingsSection() {
   const unit = useSetting('unit');
   const defaultRest = useSetting('defaultRest');
   const barWeight = useSetting('barWeight');

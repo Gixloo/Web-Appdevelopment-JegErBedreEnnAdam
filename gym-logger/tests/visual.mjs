@@ -162,6 +162,7 @@ try {
   await page.getByRole('radio', { name: /^Fullkropp A\/B / }).click();
   await btn('Start å trene').click();
   await nav('Profil').click();
+  await btn('Innstillinger', { exact: true }).click(); // tannhjulet øverst til høyre
   await btn(/^Data og backup/).click();
   await page.getByLabel('Velg fil å importere').setInputFiles(backupPath);
   await page.getByText(/Backup fra .* økter? og .* sett/).waitFor();
