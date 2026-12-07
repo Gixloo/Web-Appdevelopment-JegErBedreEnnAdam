@@ -150,7 +150,12 @@ export function ActiveWorkout({ workout }: { workout: Workout }) {
         </label>
       }
       actions={
-        <Button size="sm" onClick={() => setFinishing(true)}>
+        // Stille til det meste er gjort, så den ikke konkurrerer med «Ferdig»-knappen nederst. Quiet until most is done.
+        <Button
+          size="sm"
+          variant={doneSets.length > 0 && doneSets.length >= sets.length / 2 ? 'primary' : 'secondary'}
+          onClick={() => setFinishing(true)}
+        >
           {t('Avslutt', 'Finish')}
         </Button>
       }
@@ -178,7 +183,11 @@ export function ActiveWorkout({ workout }: { workout: Workout }) {
           icon="dumbbell"
           title={t('Tom økt', 'Empty workout')}
           text={t('Legg til den første øvelsen for å begynne å logge.', 'Add your first exercise to start logging.')}
-        />
+        >
+          <Button full icon="plus" onClick={() => setPicker(true)}>
+            {t('Legg til øvelse', 'Add exercise')}
+          </Button>
+        </EmptyState>
       ) : (
         <div className="flex flex-col gap-3">
           {wes.map((we, i) => (
@@ -197,18 +206,20 @@ export function ActiveWorkout({ workout }: { workout: Workout }) {
         </div>
       )}
 
-      {/* Legg til og endre rekkefølge som to stille tekstknapper nederst. Two quiet text buttons at the bottom. */}
-      <div className="mt-4 flex items-center justify-between border-t border-line pt-3">
-        <button type="button" className="flex min-h-11 items-center gap-1.5 font-medium" onClick={() => setPicker(true)}>
-          <Icon name="plus" size={18} />
-          {t('Legg til øvelse', 'Add exercise')}
-        </button>
-        {wes.length > 1 && (
-          <button type="button" onClick={() => setReordering(true)} className="min-h-11 text-[15px] font-medium text-accent-ink">
-            {t('Endre rekkefølge', 'Reorder')}
+      {/* Legg til og endre rekkefølge som to stille tekstknapper nederst (tom økt har sin egen store knapp). */}
+      {wes.length > 0 && (
+        <div className="mt-4 flex items-center justify-between border-t border-line pt-3">
+          <button type="button" className="flex min-h-11 items-center gap-1.5 font-medium" onClick={() => setPicker(true)}>
+            <Icon name="plus" size={18} />
+            {t('Legg til øvelse', 'Add exercise')}
           </button>
-        )}
-      </div>
+          {wes.length > 1 && (
+            <button type="button" onClick={() => setReordering(true)} className="min-h-11 text-[15px] font-medium text-accent-ink">
+              {t('Endre rekkefølge', 'Reorder')}
+            </button>
+          )}
+        </div>
+      )}
       {/* Avbryt økta rett fra skjermen (før lå det bare i Avslutt-arket). Kan angres. Cancel the workout; can be undone. */}
       <div className="mt-6 flex justify-center">
         <button

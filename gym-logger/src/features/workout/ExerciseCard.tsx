@@ -23,6 +23,7 @@ import {
   swapWorkoutExercise,
   updateSet,
   workoutExercises,
+  restoreWeights,
 } from '../../db/repo';
 import { alternativesFor } from '../../lib/coach';
 import type { PRKind } from '../../lib/calc';
@@ -237,15 +238,26 @@ export function ExerciseCard({
           <button
             type="button"
             className={PILL}
-            onClick={() => void applyWeightToPending(we.id, suggestion)}
+            onClick={async () => {
+              const before = await applyWeightToPending(we.id, suggestion);
+              const w = `${num(toDisplay(suggestion, unit))} ${unit}`;
+              undoToast(
+                t(`${plural(before.length, 'sett', 'sett')} satt til ${w}`, `${plural(before.length, 'set', 'sets')} set to ${w}`),
+                () => restoreWeights(before),
+              );
+            }}
             aria-label={t(
               `Bruk forslaget ${num(toDisplay(suggestion, unit))} ${unit}`,
               `Use the suggestion ${num(toDisplay(suggestion, unit))} ${unit}`,
             )}
           >
             <Icon name="up" size={16} className="text-mark-ink" />
-            <span className="font-num">
-              {num(toDisplay(suggestion, unit))} {unit}
+            {/* Sier hva den gjør: et forslag, ikke en innstilling. Says what it is: a suggestion, not a setting. */}
+            <span>
+              {t('Prøv', 'Try')}{' '}
+              <span className="font-num">
+                {num(toDisplay(suggestion, unit))} {unit}
+              </span>
             </span>
           </button>
         )}
@@ -408,8 +420,9 @@ export function ExerciseCard({
                   },
                 ]
               : []),
-            // Vinkel for øvelser som ikke er skrå/sittende fra navnet. Incline for other exercises, from the menu.
-            ...(!showIncline
+            // Vinkel for andre benkøvelser (bryst, skuldre, armer), ikke for knebøy og markløft. Incline for other
+            // bench work only, not for squats or deadlifts.
+            ...(!showIncline && exercise && ['Bryst', 'Skuldre', 'Biceps', 'Triceps'].includes(exercise.muscle_group)
               ? [
                   {
                     label: t('Sett benkevinkel', 'Set incline'),
@@ -429,26 +442,7 @@ export function ExerciseCard({
                 setSwapping(true);
               },
             },
-            {
-              label: showNotes ? t('Skjul notat', 'Hide note') : t('Legg til notat', 'Add note'),
-              short: t('Notat', 'Note'),
-              tile: true,
-              icon: 'note',
-              onClick: () => {
-                setShowNotes(!showNotes);
-                setMenu(false);
-              },
-            },
-            {
-              label: t('Endre hviletid', 'Change rest time'),
-              short: `${t('Hvile', 'Rest')} ${duration(we.rest_seconds * 1000)}`,
-              tile: true,
-              icon: 'timer',
-              onClick: () => {
-                setMenu(false);
-                openRest();
-              },
-            },
+            // Notat og hviletid ligger som knapper på kortet, så de gjentas ikke her. Note and rest are pills on the card.
             ...(isWeight && !barbell
               ? [
                   {

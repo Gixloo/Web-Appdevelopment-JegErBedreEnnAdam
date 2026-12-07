@@ -482,6 +482,7 @@ try {
 
   // 5b1. Gjenta en tidligere økt (ikke bare forrige)
   await btn('Start økt').click();
+  await dialog().getByRole('button', { name: 'Flere valg' }).click(); // sjeldne valg ligger bak «Flere valg»
   await dialog()
     .getByRole('button', { name: /Gjenta en tidligere økt/ })
     .click();
@@ -1551,6 +1552,7 @@ try {
 
   // 8b. Etterregistrert økt fra forrige uke (påvirker ikke ukemålet), så endre den i historikken
   await btn('Start økt').click();
+  await btn('Flere valg').click();
   await btn(/Logg tidligere økt/).click();
   await page.locator('#past-date').fill(isoDay(8));
   await btn('Start registrering').click();
