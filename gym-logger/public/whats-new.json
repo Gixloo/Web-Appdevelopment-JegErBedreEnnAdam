@@ -1,37 +1,52 @@
 {
-  "version": "2.6.1",
+  "version": "2.8.0",
   "headline": {
-    "nb": "RepGrade 2.6.1",
-    "en": "RepGrade 2.6.1"
+    "nb": "RepGrade 2.8: Styrkenivå fra ekte løft",
+    "en": "RepGrade 2.8: Strength level from real lifts"
   },
   "items": [
     {
       "icon": "sparkle",
-      "nb": "Appen åpner raskere: introen vises bare mens appen laster, i stedet for å vente 1,5 sekunder hver gang",
-      "en": "The app opens faster: the intro only shows while the app is loading, instead of waiting 1.5 seconds every time"
-    },
-    {
-      "icon": "sparkle",
-      "nb": "Fremgang, øvelsessider og kaloridagboka lastes i bakgrunnen etter oppstart, så de er klare når du åpner dem",
-      "en": "Progress, exercise pages and the calorie diary load in the background after start-up, so they are ready when you open them"
+      "nb": "Styrkenivået teller nå vekten du faktisk løftet, ikke en beregnet 1RM. 100 kg × 5 teller som 100 kg",
+      "en": "Your strength level now counts the weight you actually lifted, not an estimated 1RM. 100 kg × 5 counts as 100 kg"
     },
     {
       "icon": "check",
-      "nb": "Mykere menyer og knapper: hver fane har sin egen lille animasjon, Historikk spoler tilbake og Fremgang tegner grafen, og alle knapper og rader gir respons når du trykker. Slås av hvis du har valgt redusert bevegelse på telefonen",
-      "en": "Smoother menus and buttons: each tab has its own small animation, History rewinds and Progress draws its chart, and every button and row responds when you tap it. Turned off if you chose reduced motion on your phone"
-    },
-    {
-      "icon": "sparkle",
-      "nb": "Ny look på Historikk og Fremgang: øktene vises med en liten kalenderlapp for dagen, og listene er samlet i ryddige bokser",
-      "en": "A fresh look for History and Progress: workouts show a small calendar tile for the day, and the lists sit in tidy grouped boxes"
-    },
-    {
-      "icon": "sparkle",
-      "nb": "Små detaljer: tallene på oppsummeringen teller opp når økta er ferdig, nivå- og kalorilinjene fylles når du åpner siden, og profilen viser initialene dine i din farge",
-      "en": "Little touches: the numbers on the workout summary count up when you finish, the level and calorie bars fill as the page opens, and your profile shows your initials in your colour"
+      "nb": "Trener du mest med flere reps, kan nivået bli litt lavere enn før. Et tyngre set løfter det opp igjen",
+      "en": "If you mostly train with higher reps, your level may be a bit lower than before. A heavier set brings it back up"
     }
   ],
   "history": [
+    {
+      "version": "2.6.1",
+      "items": [
+        {
+          "icon": "sparkle",
+          "nb": "Appen åpner raskere: introen vises bare mens appen laster, i stedet for å vente 1,5 sekunder hver gang",
+          "en": "The app opens faster: the intro only shows while the app is loading, instead of waiting 1.5 seconds every time"
+        },
+        {
+          "icon": "sparkle",
+          "nb": "Fremgang, øvelsessider og kaloridagboka lastes i bakgrunnen etter oppstart, så de er klare når du åpner dem",
+          "en": "Progress, exercise pages and the calorie diary load in the background after start-up, so they are ready when you open them"
+        },
+        {
+          "icon": "check",
+          "nb": "Mykere menyer og knapper: hver fane har sin egen lille animasjon, Historikk spoler tilbake og Fremgang tegner grafen, og alle knapper og rader gir respons når du trykker. Slås av hvis du har valgt redusert bevegelse på telefonen",
+          "en": "Smoother menus and buttons: each tab has its own small animation, History rewinds and Progress draws its chart, and every button and row responds when you tap it. Turned off if you chose reduced motion on your phone"
+        },
+        {
+          "icon": "sparkle",
+          "nb": "Ny look på Historikk og Fremgang: øktene vises med en liten kalenderlapp for dagen, og listene er samlet i ryddige bokser",
+          "en": "A fresh look for History and Progress: workouts show a small calendar tile for the day, and the lists sit in tidy grouped boxes"
+        },
+        {
+          "icon": "sparkle",
+          "nb": "Små detaljer: tallene på oppsummeringen teller opp når økta er ferdig, nivå- og kalorilinjene fylles når du åpner siden, og profilen viser initialene dine i din farge",
+          "en": "Little touches: the numbers on the workout summary count up when you finish, the level and calorie bars fill as the page opens, and your profile shows your initials in your colour"
+        }
+      ]
+    },
     {
       "version": "2.6.0",
       "items": [
