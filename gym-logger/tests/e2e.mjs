@@ -319,6 +319,8 @@ try {
   await btn('Angre set 1').first().waitFor();
   assert.equal(await focused(), 'Vekt set 2 (kg)', 'Enter i reps fullfører og går til neste set');
   await page.getByText('Tyngste').first().waitFor();
+  // Rekorden kom nettopp: merket animeres inn (ikke et banner). The record just happened: the badge animates in.
+  assert.ok((await page.locator('.pr-fresh').count()) > 0, 'ny rekord animeres inn');
   await shot('pr-i-okt');
 
   // 5d. Slett et set og angre
@@ -1444,17 +1446,17 @@ try {
   await page.reload();
   await page.getByRole('navigation').first().waitFor();
   await page.waitForTimeout(800);
-  assert.equal(await page.getByRole('dialog').getByRole('heading', { name: 'RepGrade 2.6' }).count(), 0, 'ingen nyheter på ny telefon');
+  assert.equal(await page.getByRole('dialog').getByRole('heading', { name: 'RepGrade 2.9' }).count(), 0, 'ingen nyheter på ny telefon');
   // Oppdatert fra 1.3.0: nyhetene for de siste versjonene (opptil 3) vises, gruppert per versjon, med den nyeste som overskrift
   await page.evaluate(() => localStorage.setItem('repgrade-seen-version', '1.3.0'));
   await page.reload();
-  await page.getByRole('dialog').getByRole('heading', { name: 'RepGrade 2.6' }).waitFor();
+  await page.getByRole('dialog').getByRole('heading', { name: 'RepGrade 2.9' }).waitFor();
+  await page.getByText('Versjon 2.6.1').waitFor();
   await page.getByText('Versjon 2.6.0').waitFor();
-  await page.getByText('Versjon 2.5.1').waitFor();
-  assert.equal(await page.getByText('Versjon 2.5.0').count(), 0, 'høyst tre versjoner vises');
+  assert.equal(await page.getByText('Versjon 2.5.1').count(), 0, 'høyst tre versjoner vises');
   await page
     .getByRole('dialog')
-    .getByText(/introen vises bare mens appen laster/)
+    .getByText(/Nye rekorder animeres inn/)
     .first()
     .waitFor();
   await shot('nytt-etter-oppdatering');
@@ -1462,7 +1464,7 @@ try {
   await page.reload();
   await page.getByRole('navigation').first().waitFor();
   await page.waitForTimeout(800);
-  assert.equal(await page.getByRole('dialog').getByRole('heading', { name: 'RepGrade 2.6' }).count(), 0, 'nyhetene vises bare én gang');
+  assert.equal(await page.getByRole('dialog').getByRole('heading', { name: 'RepGrade 2.9' }).count(), 0, 'nyhetene vises bare én gang');
 
   // 7. Fremgang og øvelse
   await page.getByRole('navigation').getByRole('link', { name: 'Fremgang' }).click();
