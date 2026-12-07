@@ -289,7 +289,9 @@ export function ActiveWorkout({ workout }: { workout: Workout }) {
               ))}
             </ul>
             <p className="mt-1.5 text-sm text-muted">
-              {t('Gjorde du dem? Hak dem av, ellers lagres de ikke.', 'Did you do them? Tick them off, otherwise they are not saved.')}
+              {forgotten.length === 1
+                ? t('Gjorde du det? Hak det av, ellers lagres det ikke.', 'Did you do it? Tick it off, otherwise it is not saved.')
+                : t('Gjorde du dem? Hak dem av, ellers lagres de ikke.', 'Did you do them? Tick them off, otherwise they are not saved.')}
             </p>
             <Button
               full
