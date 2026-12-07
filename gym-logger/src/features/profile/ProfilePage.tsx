@@ -14,6 +14,8 @@ import { GOAL_LABEL } from '../../db/types';
 import { useAuth, useUser } from '../../auth/AuthProvider';
 import { AuthError } from '../../auth/types';
 import { setSetting, useSetting } from '../../lib/settings';
+import { useSupport } from '../../lib/support';
+import { SupportBar } from '../support/SupportBar';
 import { dateShort, duration, num } from '../../lib/format';
 import { Button, Chip, NumberStepper, Page, SectionTitle, SegmentThumb, Sheet, inputClass } from '../../components/ui';
 import { Avatar, PasswordField } from '../../components/widgets';
@@ -75,6 +77,8 @@ export function ProfilePage() {
       <SectionTitle>{t('Kontotype', 'Account type')}</SectionTitle>
       <AccountTypeCard />
       <SocialProfileSection />
+
+      <SupportSection />
 
       <SectionTitle>{t('Innstillinger', 'Settings')}</SectionTitle>
       <SettingsSection />
@@ -349,6 +353,18 @@ function CoachSection() {
         </button>
       )}
     </div>
+  );
+}
+
+/** Støtt RepGrade: månedens utgifter mot gaver, bare her i Profil. The support bar, only in Profile. */
+function SupportSection() {
+  const status = useSupport();
+  if (!status) return null;
+  return (
+    <>
+      <SectionTitle>{t('Støtt RepGrade', 'Support RepGrade')}</SectionTitle>
+      <SupportBar status={status} />
+    </>
   );
 }
 
