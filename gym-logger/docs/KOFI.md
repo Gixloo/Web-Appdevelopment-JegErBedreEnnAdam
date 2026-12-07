@@ -21,8 +21,8 @@ leses aldri ut av Ko-fi-dataene.
 2. Velg brukernavn, for eksempel `repgrade`. Siden blir da `https://ko-fi.com/repgrade`.
 3. Koble utbetaling under **Settings → Payments**: **Stripe** (kort, Apple Pay, Google Pay) og/eller **PayPal**.
    Stripe ber om bankkonto og legitimasjon. Ko-fi tar 0 % på gaver; Stripe og PayPal tar sitt gebyr (ca. 3 %).
-4. Velg valuta **NOK** hvis Ko-fi tilbyr det (under Payments eller Page settings). Står siden i EUR, USD, GBP, SEK
-   eller DKK, regner appen om med en omtrentlig fast kurs (`supabase/functions/kofi-webhook/handler.ts`).
+4. Ko-fi tilbyr ikke NOK (sjekket desember 2026), så RepGrade-siden står i USD. Appen regner om med en omtrentlig
+   fast kurs (10,8 kr per dollar, i `supabase/functions/kofi-webhook/handler.ts`). Kronebeløpet er derfor et anslag.
 5. Skriv en kort tekst på siden. Forslag:
    - **Norsk:** «RepGrade er gratis, uten reklame og uten abonnement. Det koster litt å drive (server og domene).
      Vil du hjelpe, kan du gi et frivillig bidrag her. Du får ingenting ekstra, og ingenting i appen låses.»
