@@ -93,6 +93,7 @@ async function signUp(name, email, password) {
   await page.getByLabel('Navn').fill(name);
   await page.getByLabel('E-post').fill(email);
   await page.getByLabel('Passord (minst 8 tegn)').fill(password);
+  await page.getByLabel('Jeg er 13 år eller eldre').check();
   await page.locator('form').getByRole('button', { name: 'Lag konto' }).click();
   await page.getByText(new RegExp(`^Hei, ${name}$`)).waitFor();
 }
@@ -177,6 +178,10 @@ try {
   await page.getByLabel('Navn').fill('Ola');
   await page.getByLabel('E-post').fill('ola@eksempel.no');
   await page.getByLabel('Passord (minst 8 tegn)').fill('kort');
+  // Uten alderskrysset stopper skjemaet før kontoen lages. Without the age tick the form stops first.
+  await page.locator('form').getByRole('button', { name: 'Lag konto' }).click();
+  await page.getByRole('alert').filter({ hasText: '13 år eller eldre' }).waitFor();
+  await page.getByLabel('Jeg er 13 år eller eldre').check();
   await page.locator('form').getByRole('button', { name: 'Lag konto' }).click();
   await page.getByRole('alert').filter({ hasText: 'minst 8 tegn' }).waitFor();
   await page.getByLabel('Passord (minst 8 tegn)').fill('Sterkt-passord-2026');
@@ -193,6 +198,7 @@ try {
     await page.getByLabel('E-post').fill('ola@eksempel.no');
     await page.getByLabel('Passord (minst 8 tegn)').fill('Sterkt-passord-2026');
   }
+  await page.getByLabel('Jeg er 13 år eller eldre').check();
   await page.locator('form').getByRole('button', { name: 'Lag konto' }).click();
   await page.getByText(/^Hei, Ola$/).waitFor();
 
@@ -1458,9 +1464,9 @@ try {
   await page.evaluate(() => localStorage.setItem('repgrade-seen-version', '1.3.0'));
   await page.reload();
   await page.getByRole('dialog').getByRole('heading', { name: 'RepGrade 2.9' }).waitFor();
+  await page.getByText('Versjon 2.9.0').waitFor();
   await page.getByText('Versjon 2.8.0').waitFor();
-  await page.getByText('Versjon 2.7.0').waitFor();
-  assert.equal(await page.getByText('Versjon 2.6.1').count(), 0, 'høyst tre versjoner vises');
+  assert.equal(await page.getByText('Versjon 2.7.0').count(), 0, 'høyst tre versjoner vises');
   await page
     .getByRole('dialog')
     .getByText(/Neste økt står nå rett under/)
@@ -2325,6 +2331,7 @@ try {
   await ep.getByLabel('Name').fill('Sam');
   await ep.getByLabel('Email').fill('sam@example.com');
   await ep.getByLabel('Password (at least 8 characters)').fill('Strong-password-26');
+  await ep.getByLabel('I am 13 or older').check();
   await ep.locator('form').getByRole('button', { name: 'Create account' }).click();
   await ep.getByText(/^Hi, Sam$/).waitFor();
   await ebtn('Continue').click();
