@@ -551,6 +551,25 @@ select {
   animation: nav-hop 320ms cubic-bezier(0.2, 0.9, 0.3, 1) both;
 }
 
+/* Tannhjulet i Profil ruller inn når siden åpnes. The Profile gear rolls in when the page opens. */
+@keyframes gear-in {
+  from {
+    opacity: 0;
+    transform: rotate(-120deg) scale(0.7);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.gear-in > svg {
+  animation: gear-in 520ms cubic-bezier(0.2, 0.9, 0.3, 1) 80ms both;
+}
+.gear-in:active > svg {
+  transform: rotate(45deg);
+  transition: transform 260ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
 /* Rad i en gruppert liste: lyser opp med en gang ved trykk og tones tilbake. A grouped-list row: instant highlight
    on press that fades back. Innholdet krymper litt, så det kjennes som en knapp. */
 .press-row {
