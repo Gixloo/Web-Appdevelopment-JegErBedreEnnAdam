@@ -352,8 +352,15 @@ function LiftRow({ l, bw, unit, name, extra }: { l: Lift; bw: number; unit: 'kg'
               {l.capped && <span className="ml-1 text-[11px] font-semibold text-faint">· {t('tak', 'cap')}</span>}
             </span>
           </div>
-          <div className="mt-1.5 h-px bg-line">
-            <div className="h-px" style={{ width: `${progress * 100}%`, background: color }} />
+          {/* Streken er alltid fremgangen mot neste nivå, i aksentfargen (ikke nivåets farge). Always progress to the next tier. */}
+          <div
+            className="mt-1.5 h-0.5 rounded-full bg-line"
+            role="progressbar"
+            aria-label={t('Fremgang mot neste nivå', 'Progress to the next level')}
+            aria-valuenow={Math.round(progress * 100)}
+            aria-valuemax={100}
+          >
+            <div className="h-full rounded-full bg-accent" style={{ width: `${progress * 100}%` }} />
           </div>
           <div className="mt-1 text-[13px] text-pencil">
             {!l.active

@@ -540,6 +540,13 @@ function SettingsSection() {
               </button>
             ))}
           </div>
+          {/* Mørk er standard (RepGrade er laget mørk); System følger telefonen. Dark is the default on purpose. */}
+          <p className="text-[13px] text-muted">
+            {t(
+              'RepGrade er mørk som standard. Velg System for å følge telefonen.',
+              'RepGrade is dark by default. Choose System to follow your phone.',
+            )}
+          </p>
         </div>
         <AccentSetting />
       </Group>
