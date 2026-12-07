@@ -270,7 +270,7 @@ function PastWorkout({ onStart }: { onStart: (startedAt: string) => void }) {
       </Button>
       <p className="text-[13px] text-faint">
         {t(
-          'Du logger øvelser og sets som vanlig, og setter varigheten når du lagrer.',
+          'Du logger øvelser og sett som vanlig, og setter varigheten når du lagrer.',
           'Log exercises and sets as usual, and set the duration when you save.',
         )}
       </p>

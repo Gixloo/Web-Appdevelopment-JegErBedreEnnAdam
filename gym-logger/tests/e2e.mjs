@@ -518,10 +518,10 @@ try {
   const bodyMap = page.getByRole('img', { name: /^Trent: .*bein/ });
   await bodyMap.waitFor();
   assert.match(await bodyMap.getAttribute('aria-label'), /Ikke trent: .*bryst/);
-  await btn('Bein', { exact: true }).click();
+  await btn(/^Bein/).click();
   await page
     .getByRole('status')
-    .filter({ hasText: /Bein · .*sets siste 3 måneder/ })
+    .filter({ hasText: /Bein · .*sett siste 3 måneder/ })
     .waitFor();
   await page.waitForTimeout(350);
   await page
@@ -2132,7 +2132,7 @@ try {
   assert.equal(backup.version, 2);
   assert.ok(backup.tables.sets.length >= 2, `backupen har sets (${backup.tables.sets.length})`);
   await page.getByText(/Siste backup:/).waitFor();
-  const [csvDl] = await Promise.all([page.waitForEvent('download'), btn('Eksporter sets til regneark (CSV)').click()]);
+  const [csvDl] = await Promise.all([page.waitForEvent('download'), btn('Eksporter sett til regneark (CSV)').click()]);
   const csv = await readFile(await csvDl.path(), 'utf8');
   assert.match(csv, /date,workout,exercise,set,type,weight_kg,reps,distance_km,pr/);
   assert.match(csv, /Knebøy,1,normal,100,5/);

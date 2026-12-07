@@ -81,7 +81,7 @@ async function nextSetText(): Promise<string> {
     const s = nextPendingSet(wes, await setsForWorkout(w.id));
     if (!s) return t('Økta er ferdig. Bra jobba!', 'Workout done. Nice work!');
     const ex = await db.exercises.get(s.exercise_id);
-    return `${exerciseName(ex)} – ${t('neste set', 'next set')}`;
+    return `${exerciseName(ex)} – ${t('neste sett', 'next set')}`;
   } catch {
     return '';
   }
@@ -166,7 +166,7 @@ export function RestTimerBar() {
       <div className="mx-auto w-full max-w-xl px-3.5 py-2">
         <div className="flex items-center gap-2">
           <div className={`font-num min-w-0 flex-1 text-[28px] leading-tight font-bold ${done ? 'text-accent-ink' : ''}`}>
-            {done ? t('Klar for neste set', 'Ready for the next set') : duration(remaining)}
+            {done ? t('Klar for neste sett', 'Ready for the next set') : duration(remaining)}
           </div>
           {!done && (
             <>

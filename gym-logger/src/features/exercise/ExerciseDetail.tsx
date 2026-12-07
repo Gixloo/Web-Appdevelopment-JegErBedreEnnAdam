@@ -28,6 +28,7 @@ import { ExerciseGuide, ExerciseMeta } from './ExerciseGuide';
 import { EditExerciseSheet } from './EditExerciseSheet';
 import { exerciseName } from '../../lib/exerciseName';
 import { t } from '../../i18n';
+import { TermInfo } from '../../components/TermInfo';
 
 type Metric = keyof Pick<SessionPoint, 'heaviest' | 'e1rm' | 'volume' | 'maxReps' | 'totalReps' | 'distance'>;
 
@@ -44,7 +45,7 @@ const METRICS: Record<ExerciseKind, { key: Metric; label: string; suffix: 'weigh
     {
       key: 'heaviest',
       get label() {
-        return t('Tyngste set', 'Heaviest set');
+        return t('Tyngste sett', 'Heaviest set');
       },
       suffix: 'weight',
     },
@@ -60,7 +61,7 @@ const METRICS: Record<ExerciseKind, { key: Metric; label: string; suffix: 'weigh
     {
       key: 'maxReps',
       get label() {
-        return t('Flest reps i ett set', 'Most reps in a set');
+        return t('Flest reps i ett sett', 'Most reps in a set');
       },
       suffix: 'reps',
     },
@@ -76,7 +77,7 @@ const METRICS: Record<ExerciseKind, { key: Metric; label: string; suffix: 'weigh
     {
       key: 'maxReps',
       get label() {
-        return t('Lengste set', 'Longest set');
+        return t('Lengste sett', 'Longest set');
       },
       suffix: 'sec',
     },
@@ -249,7 +250,7 @@ export function ExerciseDetail() {
       ) : sessions.length === 0 ? (
         <EmptyState
           icon="chart"
-          title={t('Ingen fullførte sets', 'No completed sets')}
+          title={t('Ingen fullførte sett', 'No completed sets')}
           text={t('Logg øvelsen i en økt for å se rekorder og grafer.', 'Log the exercise in a workout to see records and charts.')}
         />
       ) : shownTab === 'history' ? (
@@ -348,6 +349,12 @@ export function ExerciseDetail() {
               </div>
             )}
           </StatCard>
+          {/* Forklaring for nye: hva betyr 1RM og volum? What 1RM and volume mean, for beginners. */}
+          {(metric.key === 'e1rm' || metric.key === 'volume') && (
+            <div className="-mt-1 flex justify-end">
+              <TermInfo term={metric.key} />
+            </div>
+          )}
 
           <SectionTitle>{t('Rekorder', 'Personal records')}</SectionTitle>
           <Records kind={kind} sessions={sessions} unit={unit} />

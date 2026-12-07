@@ -162,7 +162,7 @@ export function ActiveWorkout({ workout }: { workout: Workout }) {
     >
       {/* Én stille linje: tid, sett og volum, med en hårfin fremdriftsstrek. One quiet line plus a hairline progress. */}
       <p className="tabular text-sm text-pencil">
-        {longAgo ? dateShort(workout.started_at) : duration(now - startMs)} · {doneSets.length}/{sets.length} sets ·{' '}
+        {longAgo ? dateShort(workout.started_at) : duration(now - startMs)} · {doneSets.length}/{sets.length} {t('sett', 'sets')} ·{' '}
         {num(toDisplay(vol, unit), 0)} {unit}
       </p>
       <div
@@ -230,7 +230,7 @@ export function ActiveWorkout({ workout }: { workout: Workout }) {
               doneSets.length > 0 &&
               !(await askConfirm(
                 t(
-                  `Du har fullført ${plural(doneSets.length, 'set', 'sets')}. Økta forkastes, men du kan angre rett etterpå.`,
+                  `Du har fullført ${plural(doneSets.length, 'sett', 'sett')}. Økta forkastes, men du kan angre rett etterpå.`,
                   `You have completed ${plural(doneSets.length, 'set', 'sets')}. The workout is discarded, but you can undo right after.`,
                 ),
                 {
@@ -307,7 +307,7 @@ export function ActiveWorkout({ workout }: { workout: Workout }) {
           forgotten.length > 0 ? null : (
             <p className="mb-4 text-muted">
               {t(
-                'Du har ikke huket av noen sets ennå. Hak av settene du har gjort, eller forkast økta.',
+                'Du har ikke huket av noen sett ennå. Hak av settene du har gjort, eller forkast økta.',
                 'You have not ticked off any sets yet. Tick off the sets you did, or discard the workout.',
               )}
             </p>

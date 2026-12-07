@@ -360,7 +360,7 @@ export function ExerciseCard({
         })}
       </div>
       <Button variant="secondary" icon="plus" full className="mt-2" onClick={() => void addSet(we)}>
-        {t('Legg til set', 'Add set')}
+        {t('Legg til sett', 'Add set')}
       </Button>
 
       <Sheet open={menu} onClose={() => setMenu(false)} title={exerciseName(exercise)}>
@@ -620,7 +620,7 @@ function SetEditor({
       : `${t('Ekstra vekt', 'Extra weight')} (${unit})`;
   const secondLabel = kind === 'time' ? t('Sekunder', 'Seconds') : cardio || sport ? t('Minutter', 'Minutes') : 'Reps';
   return (
-    <Sheet open onClose={() => void save()} title={t('Rediger set', 'Edit set')}>
+    <Sheet open onClose={() => void save()} title={t('Rediger sett', 'Edit set')}>
       <div
         className="mb-4 flex items-center gap-2.5 rounded-xl border-l-4 px-3 py-2"
         style={{ borderColor: SET_TYPE_COLOR[set.set_type], background: setTypeSoft(set.set_type, 12) }}
@@ -672,7 +672,7 @@ function SetEditor({
           />
         </div>
       </div>
-      <div className="mt-5 mb-2 text-sm text-muted">{t('Type set', 'Set type')}</div>
+      <div className="mt-5 mb-2 text-sm text-muted">{t('Type sett', 'Set type')}</div>
       <div className="flex flex-wrap gap-2">
         {SET_TYPES.map((type) => {
           const active = set.set_type === type;

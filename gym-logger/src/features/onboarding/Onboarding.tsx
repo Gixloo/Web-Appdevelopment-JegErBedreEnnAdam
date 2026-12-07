@@ -131,7 +131,7 @@ export function Onboarding({ user }: { user: AuthUser }) {
         {step === 1 && (
           <Step
             title={t('Hva er målet ditt?', 'What is your goal?')}
-            text={t('Vi tilpasser sets, reps og hvile etter det.', 'We tailor sets, reps and rest to it.')}
+            text={t('Vi tilpasser sett, reps og hvile etter det.', 'We tailor sets, reps and rest to it.')}
           >
             <div className="flex flex-col gap-2" role="radiogroup" aria-label={t('Mål', 'Goal')}>
               {GOALS.map((g) => (

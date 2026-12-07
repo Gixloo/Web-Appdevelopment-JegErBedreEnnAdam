@@ -105,13 +105,13 @@ export function PushPromptView({
         </h2>
         <p className="mt-2 text-center text-sm text-muted">
           {t(
-            'Lås telefonen eller bytt app mens du hviler. RepGrade sier fra med lyd og vibrasjon når det er tid for neste set.',
+            'Lås telefonen eller bytt app mens du hviler. RepGrade sier fra med lyd og vibrasjon når det er tid for neste sett.',
             'Lock your phone or switch apps while you rest. RepGrade lets you know with sound and vibration when it is time for the next set.',
           )}
         </p>
         <div className="mt-4 rounded-xl bg-raised px-3 py-2.5 text-sm">
           <span className="font-semibold">{t('Pausen er over', 'Rest is over')}</span>
-          <span className="block text-muted">{t('Benkpress – neste set', 'Bench press – next set')}</span>
+          <span className="block text-muted">{t('Benkpress – neste sett', 'Bench press – next set')}</span>
         </div>
         {error && <p className="mt-3 text-center text-sm text-danger">{error}</p>}
         <div className="mt-5 flex flex-col gap-2">
@@ -199,7 +199,7 @@ export function PushOnboard({ workoutActive, eligible }: { workoutActive: boolea
               <span className="block font-semibold">{t('Pausen er over', 'Rest is over')}</span>
               <span className="block text-muted">
                 {t(
-                  'Lyd og vibrasjon når det er tid for neste set, også med låst telefon.',
+                  'Lyd og vibrasjon når det er tid for neste sett, også med låst telefon.',
                   "Sound and vibration when it's time for the next set, even with your phone locked.",
                 )}
               </span>

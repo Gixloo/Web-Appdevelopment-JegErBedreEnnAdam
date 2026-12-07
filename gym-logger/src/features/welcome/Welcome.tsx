@@ -11,14 +11,14 @@ const features = (): { icon: IconName; title: string; text: string }[] => [
     icon: 'dumbbell',
     title: t('Logg på sekunder', 'Log in seconds'),
     text: t(
-      'Forrige økt står ved siden av hvert set. Ett trykk, så er det logget.',
+      'Forrige økt står ved siden av hvert sett. Ett trykk, så er det logget.',
       'Your last session sits next to every set. One tap and it is logged.',
     ),
   },
   {
     icon: 'timer',
     title: t('Hviletimer', 'Rest timer'),
-    text: t('Starter av seg selv når du huker av et set.', 'Starts by itself when you tick off a set.'),
+    text: t('Starter av seg selv når du huker av et sett.', 'Starts by itself when you tick off a set.'),
   },
   {
     icon: 'trophy',

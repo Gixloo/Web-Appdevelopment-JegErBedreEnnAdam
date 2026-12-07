@@ -364,8 +364,10 @@ export function Chip({ active, children, onClick }: { active?: boolean; children
       type="button"
       onClick={onClick}
       aria-pressed={active}
-      className={`press min-h-9 shrink-0 rounded-full px-3.5 text-[15px] font-medium ${
-        active ? 'bg-accent text-on-accent' : 'bg-raised text-ink'
+      // Samme «valgt»-stil som tidsrom-knappene: kant og myk tone, ikke fylt. Fylt aksent er for hovedknapper.
+      // Same "selected" style as the range chips: outline and soft tint. Solid accent is for main actions.
+      className={`press min-h-9 shrink-0 rounded-full border px-3.5 text-[15px] font-medium ${
+        active ? 'border-accent bg-accent-soft text-accent-strong' : 'border-transparent bg-raised text-ink'
       }`}
     >
       {children}

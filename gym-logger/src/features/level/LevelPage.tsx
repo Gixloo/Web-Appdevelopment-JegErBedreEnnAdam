@@ -18,6 +18,7 @@ import { setSetting, useSetting } from '../../lib/settings';
 import { DumbbellCheck } from './DumbbellCheck';
 import { num, toDisplay } from '../../lib/format';
 import { t } from '../../i18n';
+import { TermInfo } from '../../components/TermInfo';
 
 /** Styrkenivå: nåværende nivå, stigen, kategoriene og hvert rangert løft. */
 export function LevelPage() {
@@ -252,7 +253,12 @@ function LiftSections({ lifts, bw, unit, names }: { lifts: Lift[]; bw: number; u
     <>
       {main.length > 0 && (
         <>
-          <SectionTitle>{t('Dine løft', 'Your lifts')}</SectionTitle>
+          <SectionTitle>
+            <span className="flex items-center gap-1">
+              {t('Dine løft', 'Your lifts')}
+              <TermInfo term="e1rm" />
+            </span>
+          </SectionTitle>
           <Card className="divide-y divide-line" data-lift-levels>
             {main.map((l) => row(l))}
           </Card>

@@ -718,7 +718,7 @@ function DataSection() {
           icon="download"
           className="min-h-10 px-2 text-sm"
           onClick={() => void exportSheet()}
-          aria-label={t('Eksporter sets til regneark (CSV)', 'Export sets to spreadsheet (CSV)')}
+          aria-label={t('Eksporter sett til regneark (CSV)', 'Export sets to spreadsheet (CSV)')}
         >
           {t('Regneark', 'Spreadsheet')}
         </Button>
