@@ -1,37 +1,57 @@
 {
-  "version": "2.7.0",
+  "version": "2.8.0",
   "headline": {
-    "nb": "RepGrade 2.7: Innstillinger, ekte løft og rekorder",
-    "en": "RepGrade 2.7: Settings, real lifts and records"
+    "nb": "RepGrade 2.8: Ryddigere øvelser og fremgang",
+    "en": "RepGrade 2.8: Cleaner exercises and progress"
   },
   "items": [
     {
       "icon": "sparkle",
-      "nb": "Innstillingene har fått sin egen meny: trykk på tannhjulet øverst til høyre i Profil. Profil viser nå bare deg, treningen din og Støtt RepGrade",
-      "en": "Settings have their own menu: tap the gear in the top-right corner of Profile. Profile now just shows you, your training and Support RepGrade"
+      "nb": "Øvelsessidene er ryddet: tre faner, Oversikt, Historikk og Slik gjør du. Øverst ser du ett tydelig tall, en enkel graf og knapper under for hva grafen viser",
+      "en": "Exercise pages are cleaned up: three tabs, Summary, History and How to. At the top you see one clear number, a simple chart and buttons below to pick what it shows"
+    },
+    {
+      "icon": "chart",
+      "nb": "Fremgang viser nå timer, volum eller økter per uke, med denne ukas tall øverst. Tidsrommet velger du i en enkel liste, og «Siste 3 måneder» er nytt",
+      "en": "Progress now shows hours, volume or workouts per week, with this week's number at the top. Pick the range from a simple list, and \"Last 3 months\" is new"
     },
     {
       "icon": "check",
-      "nb": "Styrkenivået teller nå vekten du faktisk løftet, ikke en beregnet 1RM. 100 kg × 5 teller som 100 kg. Trener du mest med flere reps, kan nivået bli litt lavere enn før",
-      "en": "Your strength level now counts the weight you actually lifted, not an estimated 1RM. 100 kg × 5 counts as 100 kg. If you mostly train with higher reps, your level may be a bit lower than before"
-    },
-    {
-      "icon": "trophy",
-      "nb": "Nye rekorder animeres inn mens du trener: merket som «Tyngste» eller «Flest reps» spretter inn og pokalen vipper. I oppsummeringen kommer rekordene inn én etter én",
-      "en": "New records animate in while you train: the label such as \"Heaviest\" or \"Most reps\" pops in and the trophy tips. On the summary the records arrive one by one"
-    },
-    {
-      "icon": "sparkle",
-      "nb": "Støtt RepGrade: under Profil ser du hva det koster å drive appen denne måneden, og hvor mye brukerne har gitt. Vil du, kan du gi et bidrag på Ko-fi",
-      "en": "Support RepGrade: under Profile you can see what running the app costs this month, and how much users have given. If you want, you can chip in on Ko-fi"
-    },
-    {
-      "icon": "check",
-      "nb": "Helt frivillig: appen er fortsatt gratis og uten reklame, og ingenting låses. Vi lagrer bare beløpet, aldri hvem som ga",
-      "en": "Completely voluntary: the app is still free with no ads, and nothing gets locked. We store only the amount, never who gave"
+      "nb": "Ingenting er fjernet: muskler og utstyr ligger under Slik gjør du, og prosent av 1RM åpner du med ett trykk",
+      "en": "Nothing has been removed: muscles and equipment are under How to, and percent of 1RM opens with one tap"
     }
   ],
   "history": [
+    {
+      "version": "2.7.0",
+      "items": [
+        {
+          "icon": "sparkle",
+          "nb": "Innstillingene har fått sin egen meny: trykk på tannhjulet øverst til høyre i Profil. Profil viser nå bare deg, treningen din og Støtt RepGrade",
+          "en": "Settings have their own menu: tap the gear in the top-right corner of Profile. Profile now just shows you, your training and Support RepGrade"
+        },
+        {
+          "icon": "check",
+          "nb": "Styrkenivået teller nå vekten du faktisk løftet, ikke en beregnet 1RM. 100 kg × 5 teller som 100 kg. Trener du mest med flere reps, kan nivået bli litt lavere enn før",
+          "en": "Your strength level now counts the weight you actually lifted, not an estimated 1RM. 100 kg × 5 counts as 100 kg. If you mostly train with higher reps, your level may be a bit lower than before"
+        },
+        {
+          "icon": "trophy",
+          "nb": "Nye rekorder animeres inn mens du trener: merket som «Tyngste» eller «Flest reps» spretter inn og pokalen vipper. I oppsummeringen kommer rekordene inn én etter én",
+          "en": "New records animate in while you train: the label such as \"Heaviest\" or \"Most reps\" pops in and the trophy tips. On the summary the records arrive one by one"
+        },
+        {
+          "icon": "sparkle",
+          "nb": "Støtt RepGrade: under Profil ser du hva det koster å drive appen denne måneden, og hvor mye brukerne har gitt. Vil du, kan du gi et bidrag på Ko-fi",
+          "en": "Support RepGrade: under Profile you can see what running the app costs this month, and how much users have given. If you want, you can chip in on Ko-fi"
+        },
+        {
+          "icon": "check",
+          "nb": "Helt frivillig: appen er fortsatt gratis og uten reklame, og ingenting låses. Vi lagrer bare beløpet, aldri hvem som ga",
+          "en": "Completely voluntary: the app is still free with no ads, and nothing gets locked. We store only the amount, never who gave"
+        }
+      ]
+    },
     {
       "version": "2.6.1",
       "items": [
