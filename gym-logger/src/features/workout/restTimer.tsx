@@ -172,7 +172,6 @@ export function RestTimerBar() {
             <>
               <button
                 type="button"
-                aria-label={t('15 sekunder kortere', '15 seconds shorter')}
                 className="font-num press min-h-11 rounded-full bg-raised px-3 text-[15px]"
                 onClick={() => void adjustRest(-15)}
               >
@@ -180,7 +179,6 @@ export function RestTimerBar() {
               </button>
               <button
                 type="button"
-                aria-label={t('15 sekunder lengre', '15 seconds longer')}
                 className="font-num press min-h-11 rounded-full bg-raised px-3 text-[15px]"
                 onClick={() => void adjustRest(15)}
               >
