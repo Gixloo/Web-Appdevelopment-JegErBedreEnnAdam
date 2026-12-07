@@ -14,6 +14,8 @@ import { GOAL_LABEL } from '../../db/types';
 import { useAuth, useUser } from '../../auth/AuthProvider';
 import { AuthError } from '../../auth/types';
 import { setSetting, useSetting } from '../../lib/settings';
+import { useSupport } from '../../lib/support';
+import { SupportBar } from '../support/SupportBar';
 import { dateShort, duration, num } from '../../lib/format';
 import { Button, Chip, NumberStepper, Page, SectionTitle, SegmentThumb, Sheet, inputClass } from '../../components/ui';
 import { Avatar, PasswordField } from '../../components/widgets';
@@ -75,6 +77,8 @@ export function ProfilePage() {
       <SectionTitle>{t('Kontotype', 'Account type')}</SectionTitle>
       <AccountTypeCard />
       <SocialProfileSection />
+
+      <SupportSection />
 
       <SectionTitle>{t('Innstillinger', 'Settings')}</SectionTitle>
       <SettingsSection />
@@ -349,6 +353,24 @@ function CoachSection() {
         </button>
       )}
     </div>
+  );
+}
+
+/** Støtt RepGrade: baren alltid her, og valget om den skal vises på Hjem. The support bar, always here. */
+function SupportSection() {
+  const status = useSupport();
+  const onHome = useSetting('supportOnHome');
+  if (!status) return null;
+  return (
+    <>
+      <SectionTitle>{t('Støtt RepGrade', 'Support RepGrade')}</SectionTitle>
+      <div className="flex flex-col gap-2" data-support-section>
+        <SupportBar status={status} />
+        <div className="bubble px-3.5">
+          <Toggle label={t('Vis på Hjem', 'Show on Home')} checked={onHome} onChange={(v) => void setSetting('supportOnHome', v)} />
+        </div>
+      </div>
+    </>
   );
 }
 
