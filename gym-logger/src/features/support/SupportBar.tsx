@@ -1,5 +1,4 @@
-import { setSetting, useSetting } from '../../lib/settings';
-import { summarize, useSupport, type SupportStatus } from '../../lib/support';
+import { summarize, type SupportStatus } from '../../lib/support';
 import { num } from '../../lib/format';
 import { locale, t } from '../../i18n';
 
@@ -7,30 +6,18 @@ const kr = (n: number) => `${num(n, 0)} kr`;
 
 /**
  * «Støtt RepGrade»: månedens kostnader mot gaver som én linje med en stolpe. Frivillig; ingenting låses.
- * På Hjem kan den skjules (`onHome`), i Profil ligger den alltid. The month's costs against gifts, one bar.
+ * Ligger bare i Profil. The month's costs against gifts, one bar, in Profile only.
  */
-export function SupportBar({ status, onHome }: { status: SupportStatus; onHome?: boolean }) {
+export function SupportBar({ status }: { status: SupportStatus }) {
   const s = summarize(status);
   const pct = Math.min(100, Math.round(s.covered * 100));
   const month = new Date(`${status.month}T12:00:00`).toLocaleDateString(locale(), { month: 'long' });
 
   return (
-    <section aria-labelledby="support-title" className={onHome ? 'home-block' : 'bubble px-3.5 py-3.5'} data-support-bar>
-      <div className="flex items-baseline justify-between gap-3">
-        <h2 id="support-title" className="text-[15px] font-semibold text-muted">
-          {t('Driften i', 'Running costs in')} {month}
-        </h2>
-        {onHome && (
-          <button
-            type="button"
-            className="-my-2 min-h-11 px-1 text-sm text-pencil"
-            onClick={() => void setSetting('supportOnHome', false)}
-            data-support-hide
-          >
-            {t('Skjul', 'Hide')}
-          </button>
-        )}
-      </div>
+    <section aria-labelledby="support-title" className="bubble px-3.5 py-3.5" data-support-bar>
+      <h2 id="support-title" className="text-[15px] font-semibold text-muted">
+        {t('Driften i', 'Running costs in')} {month}
+      </h2>
 
       <div className="mt-2 grid grid-cols-2 divide-x divide-line">
         <div className="pr-3">
@@ -74,12 +61,4 @@ export function SupportBar({ status, onHome }: { status: SupportStatus; onHome?:
       </a>
     </section>
   );
-}
-
-/** Til Hjem: bare når støtte er satt opp og brukeren ikke har skjult den. For Home, unless hidden. */
-export function HomeSupport() {
-  const status = useSupport();
-  const show = useSetting('supportOnHome');
-  if (!status || !show) return null;
-  return <SupportBar status={status} onHome />;
 }

@@ -1,6 +1,6 @@
 # Støtt RepGrade med Ko-fi: oppsett steg for steg
 
-Appen (2.7.0) viser en «Støtt RepGrade»-bar nederst på Hjem og under Profil. Den viser månedens utgifter
+Appen (2.7.0) viser en «Støtt RepGrade»-bar under Profil. Den viser månedens utgifter
 og hvor mye brukerne har gitt via Ko-fi. **Baren er skjult til du har satt Ko-fi-lenken i databasen (steg 5)**,
 så appen kan publiseres før Ko-fi er klar.
 

@@ -356,20 +356,14 @@ function CoachSection() {
   );
 }
 
-/** Støtt RepGrade: baren alltid her, og valget om den skal vises på Hjem. The support bar, always here. */
+/** Støtt RepGrade: månedens utgifter mot gaver, bare her i Profil. The support bar, only in Profile. */
 function SupportSection() {
   const status = useSupport();
-  const onHome = useSetting('supportOnHome');
   if (!status) return null;
   return (
     <>
       <SectionTitle>{t('Støtt RepGrade', 'Support RepGrade')}</SectionTitle>
-      <div className="flex flex-col gap-2" data-support-section>
-        <SupportBar status={status} />
-        <div className="bubble px-3.5">
-          <Toggle label={t('Vis på Hjem', 'Show on Home')} checked={onHome} onChange={(v) => void setSetting('supportOnHome', v)} />
-        </div>
-      </div>
+      <SupportBar status={status} />
     </>
   );
 }

@@ -7,18 +7,13 @@
   "items": [
     {
       "icon": "sparkle",
-      "nb": "Støtt RepGrade: nederst på Hjem ser du hva det koster å drive appen denne måneden, og hvor mye brukerne har gitt. Vil du, kan du gi et bidrag på Ko-fi",
-      "en": "Support RepGrade: at the bottom of Home you can see what running the app costs this month, and how much users have given. If you want, you can chip in on Ko-fi"
+      "nb": "Støtt RepGrade: under Profil ser du hva det koster å drive appen denne måneden, og hvor mye brukerne har gitt. Vil du, kan du gi et bidrag på Ko-fi",
+      "en": "Support RepGrade: under Profile you can see what running the app costs this month, and how much users have given. If you want, you can chip in on Ko-fi"
     },
     {
       "icon": "check",
       "nb": "Helt frivillig: appen er fortsatt gratis og uten reklame, og ingenting låses. Vi lagrer bare beløpet, aldri hvem som ga",
       "en": "Completely voluntary: the app is still free with no ads, and nothing gets locked. We store only the amount, never who gave"
-    },
-    {
-      "icon": "sparkle",
-      "nb": "Vil du ikke se den? Trykk «Skjul». Den ligger alltid under Profil, der du også kan slå den på igjen",
-      "en": "Rather not see it? Tap “Hide”. It always stays under Profile, where you can turn it back on"
     }
   ],
   "history": [

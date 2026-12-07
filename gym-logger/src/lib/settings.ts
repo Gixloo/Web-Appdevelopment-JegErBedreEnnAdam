@@ -49,8 +49,6 @@ export interface Settings {
   } | null;
   /** Kaloridagbok på eller av. null = ikke spurt ennå (spørres i oppstarten, eller én gang for eksisterende brukere). */
   calories: boolean | null;
-  /** «Støtt RepGrade»-baren nederst på Hjem. Den ligger alltid i Profil. The support bar on Home (always in Profile). */
-  supportOnHome: boolean;
 }
 
 export const DEFAULTS: Settings = {
@@ -75,7 +73,6 @@ export const DEFAULTS: Settings = {
   coachNext: null,
   foodGoal: null,
   calories: null,
-  supportOnHome: true,
 };
 
 export async function toggleFavorite(exerciseId: string) {

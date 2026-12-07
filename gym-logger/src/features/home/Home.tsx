@@ -28,7 +28,6 @@ import { LevelBadge } from '../level/LevelBadge';
 import { CoachBlock } from '../coach/CoachBlock';
 import { FoodBlock } from '../food/FoodBlock';
 import { useCoachPlan } from '../coach/useCoach';
-import { HomeSupport } from '../support/SupportBar';
 
 function greeting(d = new Date()) {
   const h = d.getHours();
@@ -236,9 +235,6 @@ export function Home() {
         )}
 
         <RoutinesSection />
-
-        {/* Støtt RepGrade: nederst, kan skjules (ligger alltid i Profil). Support bar, last; can be hidden. */}
-        <HomeSupport />
       </main>
       <PushOnboard workoutActive={!!active} eligible={!!data?.workouts.some((w) => !w.deleted && w.ended_at)} />
     </div>
