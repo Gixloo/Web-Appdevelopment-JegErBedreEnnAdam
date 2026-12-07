@@ -103,7 +103,7 @@ export function LevelPage() {
         {!bwKnown && (
           <Note>
             {t('Antatt kroppsvekt', 'Assumed bodyweight')} {kg(bw)}.{' '}
-            <Link to="/bodyweight" className="font-semibold text-accent underline">
+            <Link to="/bodyweight" className="font-semibold text-accent-ink underline">
               {t('Logg kroppsvekt', 'Log bodyweight')}
             </Link>
           </Note>
@@ -114,7 +114,7 @@ export function LevelPage() {
               'Standardene er et snitt av menn og kvinner fordi kjønn ikke er valgt.',
               'The standards are an average of men and women because no sex is set.',
             )}{' '}
-            <Link to="/profile/edit" className="font-semibold text-accent underline">
+            <Link to="/profile/edit" className="font-semibold text-accent-ink underline">
               {t('Rediger profil', 'Edit profile')}
             </Link>
           </Note>
@@ -140,7 +140,7 @@ export function LevelPage() {
                 <span className="font-num text-[13px] text-faint">
                   {i === TIER_COUNT - 1 ? `${tier.min}+` : `${tier.min}–${tier.min + 9}`}
                 </span>
-                {current && <span className="text-[13px] font-semibold text-accent">{t('Du', 'You')}</span>}
+                {current && <span className="text-[13px] font-semibold text-accent-ink">{t('Du', 'You')}</span>}
               </div>
             );
           })}
@@ -284,7 +284,7 @@ function LiftSections({ lifts, bw, unit, names }: { lifts: Lift[]; bw: number; u
                     l,
                     <button
                       type="button"
-                      className="mt-1.5 text-[13px] font-semibold text-accent"
+                      className="mt-1.5 text-[13px] font-semibold text-accent-ink"
                       onClick={(e) => {
                         e.preventDefault();
                         setRetired(l.exerciseId, true);
@@ -310,7 +310,7 @@ function LiftSections({ lifts, bw, unit, names }: { lifts: Lift[]; bw: number; u
                     l,
                     <button
                       type="button"
-                      className="mt-1.5 text-[13px] font-semibold text-accent"
+                      className="mt-1.5 text-[13px] font-semibold text-accent-ink"
                       onClick={(e) => {
                         e.preventDefault();
                         setRetired(l.exerciseId, false);
@@ -343,7 +343,7 @@ function LiftRow({ l, bw, unit, name, extra }: { l: Lift; bw: number; unit: 'kg'
             <span className="truncate">{name}</span>
             <span className="shrink-0 text-sm" style={{ color }}>
               {l.tier.name}
-              {l.capped && <span className="ml-1 text-[10px] font-semibold text-faint">· {t('tak', 'cap')}</span>}
+              {l.capped && <span className="ml-1 text-[11px] font-semibold text-faint">· {t('tak', 'cap')}</span>}
             </span>
           </div>
           <div className="mt-1.5 h-px bg-line">

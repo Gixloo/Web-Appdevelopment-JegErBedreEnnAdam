@@ -286,7 +286,7 @@ export function ExerciseDetail() {
           <DumbbellCheck only={exercise.id} />
           <StatCard
             value={latest !== undefined ? fmt(latest) : '–'}
-            caption={changeText ? <span className={change! > 0 ? 'text-accent' : ''}>{changeText}</span> : undefined}
+            caption={changeText ? <span className={change! > 0 ? 'text-accent-ink' : ''}>{changeText}</span> : undefined}
             right={<RangePicker value={range} onChange={setRange} years={years} />}
             pills={METRICS[kind].map((m, i) => ({ key: String(i), label: m.label }))}
             active={String(METRICS[kind].indexOf(metric))}
@@ -384,7 +384,7 @@ function PerHandFix({ exercise }: { exercise: Exercise }) {
         {perHandHint(perHand(exercise)!)}{' '}
         <button
           type="button"
-          className="font-semibold text-accent"
+          className="font-semibold text-accent-ink"
           onClick={async () => {
             const ok = await askConfirm(
               t(
@@ -462,7 +462,7 @@ function Records({ kind, sessions, unit }: { kind: ExerciseKind; sessions: Sessi
     <ul className="bubble divide-y divide-rule" data-records>
       {tiles.map((x) => (
         <li key={x.label} className="flex items-center gap-3 px-3.5 py-3">
-          <Icon name="trophy" size={16} className="shrink-0 text-mark" />
+          <Icon name="trophy" size={16} className="shrink-0 text-mark-ink" />
           <span className="flex-1">{x.label}</span>
           <span className="font-num text-right">
             <span className="font-semibold">{x.value}</span>

@@ -324,7 +324,7 @@ function CoachSection() {
         {t('Lager hver økt for deg og øker vekten når du er klar.', 'Builds each workout for you and adds weight when you are ready.')}
       </p>
       {coach && (
-        <button type="button" className="pb-2 text-sm font-medium text-accent" onClick={() => navigate('/coach')}>
+        <button type="button" className="pb-2 text-sm font-medium text-accent-ink" onClick={() => navigate('/coach')}>
           {t('Se planen og endre rekkefølgen', 'See the plan and change the order')}
         </button>
       )}
@@ -341,7 +341,7 @@ function CaloriesSection() {
       <Toggle label={t('Bruk kaloridagbok', 'Use calorie diary')} checked={on === true} onChange={(v) => void setSetting('calories', v)} />
       <p className="pb-2 text-sm text-pencil">{t('Logg mat og følg et dagsmål.', 'Log food and follow a daily goal.')}</p>
       {on === true && (
-        <button type="button" className="pb-2 text-sm font-medium text-accent" onClick={() => navigate('/food')}>
+        <button type="button" className="pb-2 text-sm font-medium text-accent-ink" onClick={() => navigate('/food')}>
           {t('Åpne kaloridagboka', 'Open calorie diary')}
         </button>
       )}
@@ -403,7 +403,7 @@ function RestPushSetting() {
       {on && user.kind === 'cloud' && (
         <button
           type="button"
-          className="mb-1 text-sm font-semibold text-accent"
+          className="mb-1 text-sm font-semibold text-accent-ink"
           onClick={async () => {
             setMsg(
               t(
@@ -677,7 +677,7 @@ function DataSection() {
         <Icon
           name={cloud || storage?.persisted ? 'check' : 'info'}
           size={14}
-          className={`mt-0.5 shrink-0 ${cloud || storage?.persisted ? 'text-accent' : 'text-warn'}`}
+          className={`mt-0.5 shrink-0 ${cloud || storage?.persisted ? 'text-accent-ink' : 'text-warn'}`}
         />
         <span>
           {cloud
@@ -692,7 +692,7 @@ function DataSection() {
           {!cloud && storage && !storage.persisted && storage.supported && (
             <button
               type="button"
-              className="ml-1 font-semibold text-accent"
+              className="ml-1 font-semibold text-accent-ink"
               onClick={async () => {
                 await requestPersist();
                 await refreshStorage();

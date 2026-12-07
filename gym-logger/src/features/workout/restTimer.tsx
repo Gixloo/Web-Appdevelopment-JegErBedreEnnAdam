@@ -164,7 +164,7 @@ export function RestTimerBar() {
       </div>
       <div className="mx-auto flex w-full max-w-xl items-center gap-2 px-3.5 py-2">
         <div className="min-w-0 flex-1">
-          <div className={`font-num text-[28px] leading-tight font-bold ${done ? 'text-accent' : ''}`}>
+          <div className={`font-num text-[28px] leading-tight font-bold ${done ? 'text-accent-ink' : ''}`}>
             {done ? t('Klar for neste set', 'Ready for the next set') : duration(remaining)}
           </div>
           {next && (
@@ -193,7 +193,7 @@ export function RestTimerBar() {
         )}
         <button
           type="button"
-          className="press min-h-11 rounded-full px-3 text-[15px] font-semibold text-accent"
+          className="press min-h-11 rounded-full px-3 text-[15px] font-semibold text-accent-ink"
           onClick={() => void stopRest()}
         >
           {done ? 'OK' : t('Hopp over', 'Skip')}

@@ -129,7 +129,12 @@ export function RoutineList() {
     <Page
       title={t('Rutiner', 'Routines')}
       actions={
-        <IconButton icon="plus" label={t('Ny rutine', 'New routine')} className="text-accent" onClick={() => navigate('/routines/new')} />
+        <IconButton
+          icon="plus"
+          label={t('Ny rutine', 'New routine')}
+          className="text-accent-ink"
+          onClick={() => navigate('/routines/new')}
+        />
       }
     >
       <button

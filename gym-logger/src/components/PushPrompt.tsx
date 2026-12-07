@@ -194,7 +194,7 @@ export function PushOnboard({ workoutActive, eligible }: { workoutActive: boolea
         </p>
         <ul className="mt-4 flex flex-col gap-2.5 text-sm">
           <li className="flex gap-3 rounded-xl bg-raised px-3 py-2.5">
-            <Icon name="timer" size={20} className="mt-0.5 shrink-0 text-accent" />
+            <Icon name="timer" size={20} className="mt-0.5 shrink-0 text-accent-ink" />
             <span>
               <span className="block font-semibold">{t('Pausen er over', 'Rest is over')}</span>
               <span className="block text-muted">
@@ -206,7 +206,7 @@ export function PushOnboard({ workoutActive, eligible }: { workoutActive: boolea
             </span>
           </li>
           <li className="flex gap-3 rounded-xl bg-raised px-3 py-2.5">
-            <Icon name="sparkle" size={20} className="mt-0.5 shrink-0 text-accent" />
+            <Icon name="sparkle" size={20} className="mt-0.5 shrink-0 text-accent-ink" />
             <span>
               <span className="block font-semibold">{t('Viktige nyheter', 'Important news')}</span>
               <span className="block text-muted">

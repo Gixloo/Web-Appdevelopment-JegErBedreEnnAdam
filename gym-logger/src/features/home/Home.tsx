@@ -121,7 +121,7 @@ export function Home() {
 
         {active && (
           <button type="button" onClick={() => navigate('/workout')} className="press home-block flex items-center gap-3 text-left">
-            <span className="grid size-11 place-items-center rounded-full border-2 border-mark text-mark">
+            <span className="grid size-11 place-items-center rounded-full border-2 border-mark text-mark-ink">
               <Icon name="play" />
             </span>
             <span className="flex-1">
@@ -203,7 +203,7 @@ export function Home() {
               )}
             >
               {/* Nøkkeltallet i aksentfargen. The key number in the accent colour. */}
-              <div className="font-num text-[28px] font-bold text-accent">
+              <div className="font-num text-[28px] font-bold text-accent-ink">
                 {stats?.count ?? 0}
                 <span className="text-base font-semibold text-pencil">/{target}</span>
               </div>

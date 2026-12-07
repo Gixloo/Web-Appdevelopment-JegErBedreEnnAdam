@@ -166,7 +166,7 @@ export function Onboarding({ user }: { user: AuthUser }) {
                   }`}
                 >
                   {n}
-                  <span className={`text-[10px] font-medium ${perWeek === n ? 'text-on-accent/70' : 'text-faint'}`}>
+                  <span className={`text-[11px] font-medium ${perWeek === n ? 'text-on-accent/70' : 'text-faint'}`}>
                     {t('/uke', '/week')}
                   </span>
                 </button>
@@ -320,7 +320,7 @@ function Choice({
       className={`flex items-center gap-3 rounded-xl border p-4 text-left transition ${selected ? 'border-accent bg-accent-soft/40' : 'border-line bg-surface'}`}
     >
       <span
-        className={`grid size-11 shrink-0 place-items-center rounded-xl ${selected ? 'bg-accent text-on-accent' : 'bg-raised text-accent'}`}
+        className={`grid size-11 shrink-0 place-items-center rounded-xl ${selected ? 'bg-accent text-on-accent' : 'bg-raised text-accent-ink'}`}
       >
         <Icon name={icon} />
       </span>

@@ -243,7 +243,7 @@ export function ExerciseCard({
               `Use the suggestion ${num(toDisplay(suggestion, unit))} ${unit}`,
             )}
           >
-            <Icon name="up" size={16} className="text-mark" />
+            <Icon name="up" size={16} className="text-mark-ink" />
             <span className="font-num">
               {num(toDisplay(suggestion, unit))} {unit}
             </span>
@@ -284,7 +284,7 @@ export function ExerciseCard({
             {perHandHint(hand)}
           </span>
           {weighted.length > 0 && (
-            <button type="button" onClick={() => void halve()} className="ml-auto shrink-0 font-semibold text-accent">
+            <button type="button" onClick={() => void halve()} className="ml-auto shrink-0 font-semibold text-accent-ink">
               {t('Logget feil? Del på to', 'Logged wrong? Halve it')}
             </button>
           )}
