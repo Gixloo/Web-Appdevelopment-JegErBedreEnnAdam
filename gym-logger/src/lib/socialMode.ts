@@ -1,4 +1,4 @@
-import { useLiveQuery } from 'dexie-react-hooks';
+import { useCachedLiveQuery } from './liveCache';
 import { useUser } from '../auth/AuthProvider';
 import { getProfile, saveProfile } from '../db/repo';
 import { social } from '../social';
@@ -9,7 +9,7 @@ import { social } from '../social';
 
 export function useSocialMode(): boolean {
   const user = useUser();
-  return useLiveQuery(async () => (await getProfile(user.id))?.social === 1, [user.id], false);
+  return useCachedLiveQuery(`social:${user.id}`, async () => (await getProfile(user.id))?.social === 1, [user.id], false);
 }
 
 export async function setSocialMode(userId: string, on: boolean) {

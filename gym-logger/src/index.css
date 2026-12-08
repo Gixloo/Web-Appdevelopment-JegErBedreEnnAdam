@@ -60,13 +60,13 @@
   --font-display: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, sans-serif;
   --font-brand: 'Space Grotesk', 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
-  --animate-pop: pop 260ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  --animate-pop: pop 260ms var(--ease-spring);
   /* Stempel: trykkes ned i papiret med et lite vipp. Stamp: pressed into the page with a slight tilt. */
   --animate-stamp: stamp 320ms cubic-bezier(0.2, 0.9, 0.3, 1.2);
   --animate-plate: plate 380ms cubic-bezier(0.2, 0.9, 0.3, 1) both;
-  --animate-sheet: sheet 240ms cubic-bezier(0.2, 0.9, 0.3, 1);
-  --animate-fade: fade 200ms ease-out;
-  --animate-rise: rise 420ms cubic-bezier(0.2, 0.9, 0.3, 1) both;
+  --animate-sheet: sheet var(--dur-sheet) var(--ease-out-soft);
+  --animate-fade: fade var(--dur-base) ease-out;
+  --animate-rise: rise 420ms var(--ease-out-soft) both;
 
   @keyframes pop {
     0% {
@@ -166,6 +166,19 @@
   :root {
     color-scheme: dark;
     background: var(--color-bg);
+    /*
+     * Bevegelse: én kurve og én skala for hele appen. Inn: rask start og myk landing. Ut: raskere enn inn.
+     * Motion: one curve family and one duration scale for the whole app. Enter decelerates; exits are quicker.
+     */
+    --ease-out-soft: cubic-bezier(0.2, 0.9, 0.3, 1);
+    --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+    --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+    --dur-press: 90ms;
+    --dur-quick: 140ms;
+    --dur-base: 200ms;
+    --dur-sheet: 280ms;
+    --dur-page: 280ms;
+    --dur-exit: 180ms;
   }
 
   body {
@@ -221,11 +234,11 @@
 /* Fjærende trykk: knapper krymper litt og spretter tilbake. Springy press feedback. */
 @utility press {
   transition:
-    transform 260ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    transform 260ms var(--ease-spring),
     background-color 150ms ease;
   &:active {
     transform: scale(0.97);
-    transition-duration: 90ms;
+    transition-duration: var(--dur-press);
   }
 }
 
@@ -414,67 +427,80 @@ select {
   font-size: max(16px, 1em);
 }
 
-/* Sideoverganger (PageTransition). «backwards»: ingen transform igjen etterpå, så sticky og fixed virker som før. */
-@keyframes page-forward {
+/*
+ * Sideoverganger (PageTransition). Bevegelsen og tonen går hver for seg: siden er lesbar etter 140 ms mens den
+ * glir ferdig på plass, så skjermen aldri står mørk. Fanebytte er bare en kort toning fra halvveis, som på iPhone.
+ * «backwards»: ingen transform igjen etterpå, så sticky og fixed virker som før.
+ * Page transitions: slide and opacity run separately, so the page is readable after 140 ms while it settles and
+ * the screen never goes dark. Tab switches only fade briefly from half opacity.
+ */
+@keyframes page-slide {
   from {
-    opacity: 0;
-    transform: translateX(28px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
+    transform: translateX(var(--page-from, 24px));
   }
 }
-@keyframes page-back {
+@keyframes page-appear {
   from {
-    opacity: 0;
-    transform: translateX(-28px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-@keyframes page-fade {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
+    opacity: var(--page-opacity, 0);
   }
 }
 .page-forward {
-  animation: page-forward 220ms cubic-bezier(0.2, 0.9, 0.3, 1) backwards;
+  animation:
+    page-slide var(--dur-page) var(--ease-out-soft) backwards,
+    page-appear var(--dur-quick) linear backwards;
 }
 .page-back {
-  animation: page-back 220ms cubic-bezier(0.2, 0.9, 0.3, 1) backwards;
+  --page-from: -24px;
+  animation:
+    page-slide var(--dur-page) var(--ease-out-soft) backwards,
+    page-appear var(--dur-quick) linear backwards;
 }
 .page-fade {
-  animation: page-fade 160ms ease-out backwards;
+  --page-opacity: 0.4;
+  animation: page-appear var(--dur-quick) ease-out backwards;
+}
+/* Tilbake til en side du har sett: radene står allerede, de glir ikke inn på nytt. Back: rows don't rise again. */
+.page-back .list-rise > li {
+  animation: none;
 }
 
-/* Ark som lukkes: glir ned og tones ut før de fjernes. */
+/* Ark som lukkes: glir ned og tones ut før de fjernes. Uten «from»: starter der arket er (også midt i et drag).
+   Closing sheets slide down from wherever they are, including mid-drag. */
 @keyframes sheet-out {
-  from {
-    transform: none;
-  }
   to {
     transform: translateY(100%);
   }
 }
 @keyframes fade-out {
-  from {
-    opacity: 1;
-  }
   to {
     opacity: 0;
   }
 }
 .sheet-out {
-  animation: sheet-out 180ms cubic-bezier(0.4, 0, 1, 1) forwards;
+  animation: sheet-out var(--dur-exit) var(--ease-exit) forwards;
 }
 .fade-out {
-  animation: fade-out 180ms ease-in forwards;
+  animation: fade-out var(--dur-exit) ease-in forwards;
+}
+
+/* Meldinger nederst: kommer opp og går ned igjen. Toasts rise in and sink away. */
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.98);
+  }
+}
+@keyframes toast-out {
+  to {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+}
+.toast-in {
+  animation: toast-in 260ms var(--ease-out-soft) backwards;
+}
+.toast-out {
+  animation: toast-out var(--dur-exit) var(--ease-exit) forwards;
 }
 
 /* Plassholder mens en side lastes (PageFallback): en rolig puls. Placeholder while a page loads. */
@@ -491,6 +517,10 @@ select {
   display: block;
   background: var(--color-surface);
   animation: skeleton-pulse 1.4s ease-in-out infinite;
+}
+/* Plassholder inne i en grå boks: ett hakk lysere. Inside a grey box: one step lighter. */
+.bubble .skeleton {
+  background: var(--color-raised);
 }
 
 /* Bunnmenyen: boblen bak ikonet vokser fram når fanen velges. The tab pill grows in when a tab is chosen. */
@@ -652,6 +682,16 @@ select {
 .list-rise > li:nth-child(n + 11) {
   animation: none;
 }
+/* Samme, men med løpende nummer (--i) på tvers av flere lister, f.eks. måneder i Historikk. data-still: står stille.
+   Same, with a running index (--i) across several lists such as History's months. data-still: no animation. */
+.list-rise-run > li {
+  animation: rise 300ms var(--ease-out-soft) both;
+  animation-delay: calc(var(--i, 0) * 30ms);
+}
+.list-rise-run > li[data-still],
+.page-back .list-rise-run > li {
+  animation: none;
+}
 
 /*
  * Ny rekord: raden åpner seg rolig, merket spretter inn, pokalen vipper og teksten lyser opp én gang.
@@ -730,6 +770,7 @@ select {
   .nav-icon-chart,
   .nav-icon-home,
   .list-rise > li,
+  .list-rise-run > li,
   .press-row > *,
   .nav-pill-in,
   .nav-icon-in,
@@ -738,6 +779,8 @@ select {
   .page-fade,
   .sheet-out,
   .fade-out,
+  .toast-in,
+  .toast-out,
   .pr-row-in,
   .pr-fresh,
   .pr-fresh > svg {

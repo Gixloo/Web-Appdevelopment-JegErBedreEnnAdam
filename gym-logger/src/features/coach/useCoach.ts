@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { useLiveQuery } from 'dexie-react-hooks';
+import { useCachedLiveQuery } from '../../lib/liveCache';
 import { db } from '../../db/dexie';
 import { getProfile } from '../../db/repo';
 import { useUser } from '../../auth/AuthProvider';
@@ -37,15 +37,19 @@ function useCoachInput(): CoachInput | null | undefined {
   const coach = useSetting('coach');
   const orders = useSetting('coachOrder');
   const next = useSetting('coachNext');
-  const data = useLiveQuery(async () => {
-    const [profile, workouts, sets, library] = await Promise.all([
-      getProfile(user.id),
-      db.workouts.toArray(),
-      db.sets.toArray(),
-      db.exercises.toArray(),
-    ]);
-    return { profile, workouts: workouts.filter((w) => !w.deleted), sets: sets.filter((s) => !s.deleted), library };
-  }, [user.id]);
+  const data = useCachedLiveQuery(
+    `coach:${user.id}`,
+    async () => {
+      const [profile, workouts, sets, library] = await Promise.all([
+        getProfile(user.id),
+        db.workouts.toArray(),
+        db.sets.toArray(),
+        db.exercises.toArray(),
+      ]);
+      return { profile, workouts: workouts.filter((w) => !w.deleted), sets: sets.filter((s) => !s.deleted), library };
+    },
+    [user.id],
+  );
   return useMemo(() => {
     if (!coach) return null;
     if (!data?.profile) return undefined;

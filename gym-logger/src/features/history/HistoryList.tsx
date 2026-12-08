@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { useLiveQuery } from 'dexie-react-hooks';
+import { useState, type CSSProperties } from 'react';
+import { useCachedLiveQuery } from '../../lib/liveCache';
 import { useNavigate } from 'react-router-dom';
 import { db } from '../../db/dexie';
 import type { Workout, WorkoutSet } from '../../db/types';
@@ -15,6 +15,7 @@ import { dateLong, dayTile, durationShort, monthYear, num, plural, toDisplay } f
 import { volume } from '../../lib/calc';
 import { t } from '../../i18n';
 import { ProgressTabs } from '../progress/ProgressTabs';
+import { ListSkeleton } from '../../components/PageFallback';
 
 export function HistoryList() {
   const navigate = useNavigate();
@@ -24,19 +25,29 @@ export function HistoryList() {
   const [view, setView] = useState<'list' | 'calendar'>('list');
   const [day, setDay] = useState<string | null>(null);
   const [query, setQuery] = useState('');
-  const data = useLiveQuery(async () => {
-    const workouts = (await db.workouts.orderBy('started_at').reverse().toArray()).filter((w) => !w.deleted && w.ended_at);
-    const sets = (await db.sets.toArray()).filter((s) => !s.deleted && s.completed_at);
-    const byWorkout = new Map<string, WorkoutSet[]>();
-    for (const s of sets) {
-      const list = byWorkout.get(s.workout_id) ?? [];
-      list.push(s);
-      byWorkout.set(s.workout_id, list);
-    }
-    return { workouts, byWorkout };
-  }, []);
+  const data = useCachedLiveQuery(
+    'history',
+    async () => {
+      const workouts = (await db.workouts.orderBy('started_at').reverse().toArray()).filter((w) => !w.deleted && w.ended_at);
+      const sets = (await db.sets.toArray()).filter((s) => !s.deleted && s.completed_at);
+      const byWorkout = new Map<string, WorkoutSet[]>();
+      for (const s of sets) {
+        const list = byWorkout.get(s.workout_id) ?? [];
+        list.push(s);
+        byWorkout.set(s.workout_id, list);
+      }
+      return { workouts, byWorkout };
+    },
+    [],
+  );
 
-  if (!data) return <Page title={t('Historikk', 'History')}>{null}</Page>;
+  if (!data)
+    return (
+      <Page title={t('Historikk', 'History')}>
+        <ProgressTabs />
+        <ListSkeleton />
+      </Page>
+    );
   const { workouts, byWorkout } = data;
 
   // Grupper på måned (eller bare valgt dag i kalendervisning).
@@ -106,7 +117,7 @@ export function HistoryList() {
           text={t('Ferdige økter dukker opp her.', 'Finished workouts show up here.')}
         />
       ) : (
-        groups.map((g) => (
+        groups.map((g, gi) => (
           <section key={g.month}>
             {/* Måneden med antall økter og tid til høyre. The month with its workout count and time on the right. */}
             <div className="mt-6 mb-2.5 flex items-baseline justify-between gap-3 px-1">
@@ -117,8 +128,11 @@ export function HistoryList() {
               </span>
             </div>
             {/* Hver måned som en gruppert boks; radene glir inn og gir respons ved trykk. Each month as a grouped box. */}
-            <ul className="bubble list-rise divide-y divide-rule">
-              {g.items.map((w) => {
+            {/* Radene glir inn i én rekke på tvers av månedene (de ti første), ikke på nytt i hver måned.
+                Rows rise in one run across months (the first ten), not restarting in every month. */}
+            <ul className="bubble list-rise-run divide-y divide-rule">
+              {g.items.map((w, wi) => {
+                const run = groups.slice(0, gi).reduce((n, x) => n + x.items.length, 0) + wi;
                 const sets = byWorkout.get(w.id) ?? [];
                 const exerciseIds = [
                   ...new Set([...sets].sort((a, b) => (a.completed_at! < b.completed_at! ? -1 : 1)).map((s) => s.exercise_id)),
@@ -127,7 +141,7 @@ export function HistoryList() {
                 const prs = sets.filter((s) => prMap.has(s.id)).length;
                 const tile = dayTile(w.started_at);
                 return (
-                  <li key={w.id}>
+                  <li key={w.id} style={run < 10 ? ({ '--i': run } as CSSProperties) : undefined} data-still={run >= 10 || undefined}>
                     <button
                       type="button"
                       className="press-row flex w-full items-center gap-3 px-3.5 py-3 text-left"

@@ -1,4 +1,4 @@
-import { useLiveQuery } from 'dexie-react-hooks';
+import { useCachedLiveQuery } from './liveCache';
 import { db } from '../db/dexie';
 import type { WorkoutSet } from '../db/types';
 import { countsAsWork, detectPRsInOrder, type PRKind } from './calc';
@@ -26,7 +26,8 @@ export function computePRMap(sets: WorkoutSet[]): Map<string, PRKind[]> {
 const EMPTY = new Map<string, PRKind[]>();
 
 export function usePRMap(): Map<string, PRKind[]> {
-  return useLiveQuery(
+  return useCachedLiveQuery(
+    'prs',
     async () => {
       // Egne øvelser kan ha en annen type enn vekt × reps.
       registerKinds((await db.exercises.toArray()).filter((e) => e.custom));

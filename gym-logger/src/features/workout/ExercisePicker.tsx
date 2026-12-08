@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
+import { useCachedLiveQuery } from '../../lib/liveCache';
 import { db } from '../../db/dexie';
 import { createExercise } from '../../db/repo';
 import {
@@ -26,8 +27,10 @@ import { exerciseName, searchNames } from '../../lib/exerciseName';
 import { isRanked } from '../../lib/strength';
 import { t } from '../../i18n';
 
+const NO_EXERCISES: Exercise[] = [];
+
 export function useExercises(): Exercise[] {
-  const list = useLiveQuery(async () => (await db.exercises.toArray()).filter((e) => !e.deleted), [], []);
+  const list = useCachedLiveQuery('exercises', async () => (await db.exercises.toArray()).filter((e) => !e.deleted), [], NO_EXERCISES);
   useEffect(() => registerKinds(list), [list]);
   return list;
 }

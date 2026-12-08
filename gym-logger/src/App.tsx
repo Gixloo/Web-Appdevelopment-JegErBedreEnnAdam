@@ -9,6 +9,7 @@ import { AuthProvider, useAuth, emailLink } from './auth/AuthProvider';
 import { t, useLang } from './i18n';
 import type { AuthUser } from './auth/types';
 import { openUserDb } from './db/dexie';
+import { clearLiveCache } from './lib/liveCache';
 import { getProfile } from './db/repo';
 import { useAutoSync } from './db/sync';
 import { requestPersist } from './lib/storage';
@@ -158,7 +159,11 @@ function Gate() {
 
 function SignedIn({ user }: { user: AuthUser }) {
   // Bytt til brukerens egen database før noe under leser fra den.
-  useMemo(() => openUserDb(user.id), [user.id]);
+  useMemo(() => {
+    // Huskede svar fra forrige bruker skal aldri vises. Never show remembered answers from the previous user.
+    clearLiveCache();
+    openUserDb(user.id);
+  }, [user.id]);
   useMemo(() => {
     bindSocialUser(user);
     resetMySocial();

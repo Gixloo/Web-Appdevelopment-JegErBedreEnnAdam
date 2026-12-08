@@ -1,5 +1,5 @@
 import { Suspense, lazy, useState } from 'react';
-import { useLiveQuery } from 'dexie-react-hooks';
+import { useCachedLiveQuery } from '../../lib/liveCache';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useEffect } from 'react';
 import { db } from '../../db/dexie';
@@ -54,10 +54,14 @@ export function WorkoutDetail() {
   const [sharing, setSharing] = useState(false);
   const [editing, setEditing] = useState<WorkoutSet | null>(null);
   const [editTimes, setEditTimes] = useState(false);
-  const data = useLiveQuery(async () => {
-    const workout = await db.workouts.get(id);
-    return { workout, wes: await workoutExercises(id), sets: (await setsForWorkout(id)).filter((s) => s.completed_at) };
-  }, [id]);
+  const data = useCachedLiveQuery(
+    `workout:${id}`,
+    async () => {
+      const workout = await db.workouts.get(id);
+      return { workout, wes: await workoutExercises(id), sets: (await setsForWorkout(id)).filter((s) => s.completed_at) };
+    },
+    [id],
+  );
 
   if (!data)
     return (

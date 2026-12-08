@@ -1,4 +1,4 @@
-import { useLiveQuery } from 'dexie-react-hooks';
+import { useCachedLiveQuery } from './liveCache';
 import { db } from '../db/dexie';
 
 export interface Settings {
@@ -90,5 +90,5 @@ export async function setSetting<K extends keyof Settings>(key: K, value: Settin
 }
 
 export function useSetting<K extends keyof Settings>(key: K): Settings[K] {
-  return useLiveQuery(() => getSetting(key), [key], DEFAULTS[key]);
+  return useCachedLiveQuery(`setting:${key}`, () => getSetting(key), [key], DEFAULTS[key]);
 }

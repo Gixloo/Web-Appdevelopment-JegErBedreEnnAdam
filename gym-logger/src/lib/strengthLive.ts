@@ -1,4 +1,4 @@
-import { useLiveQuery } from 'dexie-react-hooks';
+import { useCachedLiveQuery } from './liveCache';
 import { db } from '../db/dexie';
 import type { Sex, WorkoutSet } from '../db/types';
 import { useUser } from '../auth/AuthProvider';
@@ -27,10 +27,14 @@ const workSets = async () => (await db.sets.toArray()).filter((s) => !s.deleted 
 
 export function useStrength(): (StrengthContext & { profile: StrengthProfile }) | undefined {
   const user = useUser();
-  return useLiveQuery(async () => {
-    const ctx = await context(user.id);
-    return { ...ctx, profile: strengthProfile(await workSets(), ctx.bw, ctx.sex) };
-  }, [user.id]);
+  return useCachedLiveQuery(
+    `strength:${user.id}`,
+    async () => {
+      const ctx = await context(user.id);
+      return { ...ctx, profile: strengthProfile(await workSets(), ctx.bw, ctx.sex) };
+    },
+    [user.id],
+  );
 }
 
 /** Ser om et nettopp fullført set ga nytt tyngste løft på en rangert øvelse. */
