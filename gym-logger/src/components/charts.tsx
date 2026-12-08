@@ -189,7 +189,7 @@ export function BarTrend({
           <YAxis {...AXIS} width={40} domain={y.domain} ticks={y.ticks} tickFormatter={tick ?? axisNumber} />
           <Tooltip
             content={(p) => <Tip active={p.active} payload={p.payload} fmt={fmt} />}
-            cursor={{ fill: 'var(--color-ink)', fillOpacity: 0.06 }}
+            cursor={{ fill: 'var(--color-ink)', fillOpacity: 0.06, stroke: 'none' }}
             isAnimationActive={false}
           />
           <Bar

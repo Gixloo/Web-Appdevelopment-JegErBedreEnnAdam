@@ -12,6 +12,7 @@ export function StatCard<K extends string>({
   pills,
   active,
   onPick,
+  pillsEnd,
   children,
   className = '',
 }: {
@@ -21,6 +22,8 @@ export function StatCard<K extends string>({
   pills?: readonly { key: K; label: string }[];
   active?: K;
   onPick?: (k: K) => void;
+  /** Noe lite til høyre i pillraden, f.eks. en forklaring. Something small at the end of the pill row. */
+  pillsEnd?: ReactNode;
   children: ReactNode;
   className?: string;
 }) {
@@ -35,13 +38,18 @@ export function StatCard<K extends string>({
         {right}
       </div>
       {children}
-      {pills && pills.length > 1 && (
-        <div className="-mx-4 mt-3 flex gap-2 overflow-x-auto px-4" role="group">
-          {pills.map((p) => (
-            <Chip key={p.key} active={active === p.key} onClick={() => onPick?.(p.key)}>
-              {p.label}
-            </Chip>
-          ))}
+      {((pills && pills.length > 1) || pillsEnd) && (
+        <div className="-mx-4 mt-3 flex items-center gap-2 overflow-x-auto px-4">
+          {pills && pills.length > 1 && (
+            <div className="flex gap-2" role="group">
+              {pills.map((p) => (
+                <Chip key={p.key} active={active === p.key} onClick={() => onPick?.(p.key)}>
+                  {p.label}
+                </Chip>
+              ))}
+            </div>
+          )}
+          {pillsEnd && <div className="ml-auto shrink-0">{pillsEnd}</div>}
         </div>
       )}
     </section>

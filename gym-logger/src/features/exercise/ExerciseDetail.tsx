@@ -295,6 +295,8 @@ export function ExerciseDetail() {
             pills={METRICS[kind].map((m, i) => ({ key: String(i), label: m.label }))}
             active={String(METRICS[kind].indexOf(metric))}
             onPick={(k) => setMetricIdx(Number(k))}
+            // Forklaring for nye: hva betyr 1RM og volum? What 1RM and volume mean, for beginners.
+            pillsEnd={metric.key === 'e1rm' || metric.key === 'volume' ? <TermInfo term={metric.key} /> : undefined}
           >
             <LineTrend
               data={chart}
@@ -315,13 +317,6 @@ export function ExerciseDetail() {
               }
             />
           </StatCard>
-          {/* Forklaring for nye: hva betyr 1RM og volum? What 1RM and volume mean, for beginners. */}
-          {(metric.key === 'e1rm' || metric.key === 'volume') && (
-            <div className="-mt-1 flex justify-end">
-              <TermInfo term={metric.key} />
-            </div>
-          )}
-
           <SectionTitle>{t('Rekorder', 'Personal records')}</SectionTitle>
           <Records kind={kind} sessions={sessions} unit={unit} />
           <LiftLevel exerciseId={exercise.id} />
