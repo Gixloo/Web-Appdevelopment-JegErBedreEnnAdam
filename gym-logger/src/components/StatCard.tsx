@@ -12,6 +12,7 @@ export function StatCard<K extends string>({
   pills,
   active,
   onPick,
+  sub,
   children,
   className = '',
 }: {
@@ -21,18 +22,22 @@ export function StatCard<K extends string>({
   pills?: readonly { key: K; label: string }[];
   active?: K;
   onPick?: (k: K) => void;
+  /** Liten linje under tallet: hva tallet er (og ev. en forklaringsknapp). A small line saying what the number is. */
+  sub?: ReactNode;
   children: ReactNode;
   className?: string;
 }) {
   return (
     <section className={`mb-4 ${className}`} data-stat-card>
-      <div className="mb-2 flex items-baseline justify-between gap-3">
+      <div className="mb-3 flex items-baseline justify-between gap-3">
         <p className="min-w-0 text-2xl leading-tight">
-          <span className="font-num font-bold text-ink">{value}</span>
+          {/* Stort enkelttall: proporsjonale sifre (tabulære bare i kolonner). Large standalone number: proportional digits. */}
+          <span className="font-num font-bold text-ink proportional-nums">{value}</span>
           {caption && <span className="ml-1.5 font-semibold text-faint">{caption}</span>}
         </p>
         {right}
       </div>
+      {sub && <div className="-mt-2 mb-2 flex min-h-8 items-center gap-1 text-[13px] text-pencil">{sub}</div>}
       {children}
       {pills && pills.length > 1 && (
         <div className="-mx-4 mt-3 flex gap-2 overflow-x-auto px-4" role="group">

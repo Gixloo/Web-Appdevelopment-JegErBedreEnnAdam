@@ -120,11 +120,14 @@ export function BodyweightPage() {
           </div>
           {period.length >= 2 ? (
             <Card className="mt-3 p-2 pt-4">
-              <Suspense fallback={<div className="h-52" />}>
+              <Suspense fallback={<div className="h-48" />}>
                 <LineTrend
-                  data={[...period].reverse().map((e) => ({ x: dateShort(e.date), y: Math.round(toDisplay(e.weight_kg, unit) * 10) / 10 }))}
+                  data={[...period]
+                    .reverse()
+                    .map((e) => ({ x: dateShort(e.date), t: Date.parse(e.date), y: Math.round(toDisplay(e.weight_kg, unit) * 10) / 10 }))}
                   label={t('Kroppsvekt', 'Bodyweight')}
                   unit={unit}
+                  surface="var(--color-surface)"
                 />
               </Suspense>
             </Card>

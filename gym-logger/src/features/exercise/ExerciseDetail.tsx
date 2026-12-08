@@ -12,7 +12,7 @@ import { LiftLevel } from '../level/LiftLevel';
 import { useMemo, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useNavigate, useParams } from 'react-router-dom';
-import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { LineTrend } from '../../components/charts';
 import { db } from '../../db/dexie';
 import { EQUIPMENT_LABEL, MUSCLE_LABEL, type Exercise, type ExerciseKind } from '../../db/types';
 import { Card, EmptyState, IconButton, Page, PRBadge, SectionTitle, SegmentThumb } from '../../components/ui';
@@ -160,8 +160,11 @@ export function ExerciseDetail() {
   const chart = useMemo(
     () =>
       periodSessions.map((p) => ({
-        date: dateShort(p.date),
-        value: metric.suffix === 'weight' ? Math.round(toDisplay(p[metric.key], unit) * 10) / 10 : p[metric.key],
+        x: dateShort(p.date),
+        t: Date.parse(p.date),
+        tip: dateShort(p.date),
+        // Vekt i valgt enhet med én desimal. Weight in the chosen unit, one decimal.
+        y: metric.suffix === 'weight' ? toDisplay(p[metric.key], unit) : p[metric.key],
       })),
     [periodSessions, metric, unit],
   );
@@ -292,10 +295,22 @@ export function ExerciseDetail() {
             pills={METRICS[kind].map((m, i) => ({ key: String(i), label: m.label }))}
             active={String(METRICS[kind].indexOf(metric))}
             onPick={(k) => setMetricIdx(Number(k))}
+            // Forklaring for nye: hva betyr 1RM og volum? What 1RM and volume mean, for beginners.
+            sub={
+              <>
+                {metric.label} · {t('siste økt', 'latest workout')}
+                {(metric.key === 'e1rm' || metric.key === 'volume') && <TermInfo term={metric.key} className="-my-1" />}
+              </>
+            }
           >
-            {chart.length < 2 ? (
-              <p className="rounded-xl bg-surface p-6 text-center text-muted">
-                {sessions.length >= 2
+            <LineTrend
+              data={chart}
+              label={`${metric.label} ${t('over tid', 'over time')}`}
+              unit={unit}
+              // Verdiene i grafen er allerede i valgt enhet. Chart values are already in the chosen unit.
+              format={(v) => (metric.suffix === 'weight' ? `${num(v, 1)} ${unit}` : fmt(v))}
+              empty={
+                sessions.length >= 2
                   ? t(
                       'For få økter i denne perioden til en graf. Velg et lengre tidsrom.',
                       'Too few workouts in this period for a chart. Choose a longer range.',
@@ -303,59 +318,10 @@ export function ExerciseDetail() {
                   : t(
                       'Grafen vises når du har logget øvelsen minst to ganger.',
                       'The chart appears once you have logged the exercise at least twice.',
-                    )}
-              </p>
-            ) : (
-              <div className="h-52" role="img" aria-label={`${t('Graf', 'Chart')}: ${metric.label} ${t('over tid', 'over time')}`}>
-                <ResponsiveContainer width="100%" height="100%">
-                  <LineChart data={chart} margin={{ top: 8, right: 8, left: -8, bottom: 0 }}>
-                    <CartesianGrid stroke="var(--color-line)" vertical={false} />
-                    <XAxis
-                      dataKey="date"
-                      stroke="var(--color-faint)"
-                      tick={{ fontSize: 11 }}
-                      tickLine={false}
-                      axisLine={false}
-                      minTickGap={24}
-                    />
-                    <YAxis
-                      stroke="var(--color-faint)"
-                      tick={{ fontSize: 11 }}
-                      tickLine={false}
-                      axisLine={false}
-                      width={44}
-                      domain={['auto', 'auto']}
-                    />
-                    <Tooltip
-                      contentStyle={{
-                        background: 'var(--color-raised)',
-                        border: 'none',
-                        borderRadius: 12,
-                        color: 'var(--color-ink)',
-                      }}
-                      labelStyle={{ color: 'var(--color-muted)' }}
-                      formatter={(v) => [metric.suffix === 'weight' ? `${num(Number(v))} ${unit}` : fmt(Number(v)), metric.label]}
-                    />
-                    <Line
-                      type="monotone"
-                      dataKey="value"
-                      stroke="var(--color-accent)"
-                      strokeWidth={2.5}
-                      dot={chart.length > 24 ? false : { r: 2.5, fill: 'var(--color-accent)', strokeWidth: 0 }}
-                      activeDot={{ r: 5, fill: 'var(--color-accent)' }}
-                    />
-                  </LineChart>
-                </ResponsiveContainer>
-              </div>
-            )}
+                    )
+              }
+            />
           </StatCard>
-          {/* Forklaring for nye: hva betyr 1RM og volum? What 1RM and volume mean, for beginners. */}
-          {(metric.key === 'e1rm' || metric.key === 'volume') && (
-            <div className="-mt-1 flex justify-end">
-              <TermInfo term={metric.key} />
-            </div>
-          )}
-
           <SectionTitle>{t('Rekorder', 'Personal records')}</SectionTitle>
           <Records kind={kind} sessions={sessions} unit={unit} />
           <LiftLevel exerciseId={exercise.id} />
@@ -431,7 +397,8 @@ function Records({ kind, sessions, unit }: { kind: ExerciseKind; sessions: Sessi
       },
       {
         label: t('Beste 1RM (beregnet)', 'Best 1RM (estimated)'),
-        value: `${num(toDisplay(estimate1RM(best1.weight, best1.reps), unit), 0)} ${unit}`,
+        // Én desimal for 1RM overalt (som grafen og nivåsiden). One decimal for 1RM everywhere.
+        value: `${num(toDisplay(estimate1RM(best1.weight, best1.reps), unit), 1)} ${unit}`,
         sub: `${num(toDisplay(best1.weight, unit))} × ${best1.reps}`,
       },
       {
