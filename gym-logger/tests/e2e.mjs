@@ -1460,17 +1460,17 @@ try {
   await page.reload();
   await page.getByRole('navigation').first().waitFor();
   await page.waitForTimeout(800);
-  assert.equal(await page.getByRole('dialog').getByRole('heading', { name: 'RepGrade 2.10' }).count(), 0, 'ingen nyheter på ny telefon');
+  assert.equal(await page.getByRole('dialog').getByRole('heading', { name: 'RepGrade 2.11' }).count(), 0, 'ingen nyheter på ny telefon');
   // Oppdatert fra 1.3.0: nyhetene for de siste versjonene (opptil 3) vises, gruppert per versjon, med den nyeste som overskrift
   await page.evaluate(() => localStorage.setItem('repgrade-seen-version', '1.3.0'));
   await page.reload();
-  await page.getByRole('dialog').getByRole('heading', { name: 'RepGrade 2.10' }).waitFor();
+  await page.getByRole('dialog').getByRole('heading', { name: 'RepGrade 2.11' }).waitFor();
+  await page.getByText('Versjon 2.10.0').waitFor();
   await page.getByText('Versjon 2.9.1').waitFor();
-  await page.getByText('Versjon 2.9.0').waitFor();
-  assert.equal(await page.getByText('Versjon 2.8.0').count(), 0, 'høyst tre versjoner vises');
+  assert.equal(await page.getByText('Versjon 2.9.0').count(), 0, 'høyst tre versjoner vises');
   await page
     .getByRole('dialog')
-    .getByText(/Lettere å lese i lys modus/)
+    .getByText(/Jevnere app/)
     .first()
     .waitFor();
   await shot('nytt-etter-oppdatering');
@@ -1478,7 +1478,7 @@ try {
   await page.reload();
   await page.getByRole('navigation').first().waitFor();
   await page.waitForTimeout(800);
-  assert.equal(await page.getByRole('dialog').getByRole('heading', { name: 'RepGrade 2.10' }).count(), 0, 'nyhetene vises bare én gang');
+  assert.equal(await page.getByRole('dialog').getByRole('heading', { name: 'RepGrade 2.11' }).count(), 0, 'nyhetene vises bare én gang');
 
   // 7. Fremgang og øvelse
   await page.getByRole('navigation').getByRole('link', { name: 'Fremgang' }).click();

@@ -1,37 +1,57 @@
 {
-  "version": "2.10.0",
+  "version": "2.11.0",
   "headline": {
-    "nb": "RepGrade 2.10.0",
-    "en": "RepGrade 2.10.0"
+    "nb": "RepGrade 2.11.0",
+    "en": "RepGrade 2.11.0"
   },
   "items": [
     {
-      "icon": "check",
-      "nb": "Lettere å lese i lys modus: fargen din og grå tekst er mørkere der det trengs, så alt er lesbart mot hvit bakgrunn",
-      "en": "Easier to read in light mode: your colour and grey text are darker where needed, so everything is readable on white"
+      "icon": "sparkle",
+      "nb": "Jevnere app: Tilbake tar deg dit du var, sider du har sett vises med en gang uten å hoppe, og ark kan dras ned for å lukkes",
+      "en": "Smoother app: Back takes you to where you were, pages you have seen appear at once without jumping, and sheets can be swiped down to close"
     },
     {
-      "icon": "check",
-      "nb": "Når du avslutter, sier appen fra om sett du trolig har gjort men glemt å huke av, øvelse for øvelse",
-      "en": "When you finish, the app points out sets you probably did but forgot to tick, exercise by exercise"
+      "icon": "dumbbell",
+      "nb": "Raskere føring av sett: økta henger ikke lenger hvert sekund, feltene markerer tallet så du bare skriver over, og «Forrige» er lettere å treffe",
+      "en": "Faster set logging: the workout no longer stutters every second, fields select the number so you just type over it, and “Previous” is easier to hit"
     },
     {
-      "icon": "play",
-      "nb": "Start: neste rutine er den store knappen, og sjeldne valg ligger under «Flere valg». Hvilelinja viser vekt og reps for neste sett",
-      "en": "Start: your next routine is the big button, and rare options sit under “More options”. The rest bar shows weight and reps for the next set"
-    },
-    {
-      "icon": "list",
-      "nb": "Rutiner: flytt, mappe og slett ligger i en meny på hver rutine, så bare «Start økt» står igjen på kortet",
-      "en": "Routines: move, folder and delete sit in a menu on each routine, so only “Start workout” stays on the card"
-    },
-    {
-      "icon": "info",
-      "nb": "Trykk på (i) for å se hva 1RM, rekord og volum betyr",
-      "en": "Tap (i) to see what 1RM, PR and volume mean"
+      "icon": "chart",
+      "nb": "Ryddigere grafer: runde tall på aksene, færre datoer, tydelige verdier når du trykker, og en farge som synes godt også i lys modus",
+      "en": "Cleaner charts: round numbers on the axes, fewer dates, clear values when you tap, and a colour that stands out in light mode too"
     }
   ],
   "history": [
+    {
+      "version": "2.10.0",
+      "items": [
+        {
+          "icon": "check",
+          "nb": "Lettere å lese i lys modus: fargen din og grå tekst er mørkere der det trengs, så alt er lesbart mot hvit bakgrunn",
+          "en": "Easier to read in light mode: your colour and grey text are darker where needed, so everything is readable on white"
+        },
+        {
+          "icon": "check",
+          "nb": "Når du avslutter, sier appen fra om sett du trolig har gjort men glemt å huke av, øvelse for øvelse",
+          "en": "When you finish, the app points out sets you probably did but forgot to tick, exercise by exercise"
+        },
+        {
+          "icon": "play",
+          "nb": "Start: neste rutine er den store knappen, og sjeldne valg ligger under «Flere valg». Hvilelinja viser vekt og reps for neste sett",
+          "en": "Start: your next routine is the big button, and rare options sit under “More options”. The rest bar shows weight and reps for the next set"
+        },
+        {
+          "icon": "list",
+          "nb": "Rutiner: flytt, mappe og slett ligger i en meny på hver rutine, så bare «Start økt» står igjen på kortet",
+          "en": "Routines: move, folder and delete sit in a menu on each routine, so only “Start workout” stays on the card"
+        },
+        {
+          "icon": "info",
+          "nb": "Trykk på (i) for å se hva 1RM, rekord og volum betyr",
+          "en": "Tap (i) to see what 1RM, PR and volume mean"
+        }
+      ]
+    },
     {
       "version": "2.9.1",
       "items": [
