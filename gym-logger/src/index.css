@@ -395,12 +395,10 @@
     transform: none;
   }
 }
+/* Fylles med transform (ikke bredde), så den ikke tvinger ny layout hver ramme. Fills by transform, not width. */
 @keyframes intro-bar {
   from {
-    width: 0;
-  }
-  to {
-    width: 100%;
+    transform: scaleX(0);
   }
 }
 .intro-logo {
@@ -410,6 +408,7 @@
   animation: intro-name-in 300ms ease-out 100ms both;
 }
 .intro-bar {
+  transform-origin: left center;
   animation: intro-bar 450ms ease-out both;
 }
 @media (prefers-reduced-motion: reduce) {
@@ -441,7 +440,7 @@ select {
 }
 @keyframes page-appear {
   from {
-    opacity: var(--page-opacity, 0);
+    opacity: var(--page-opacity, 0.2);
   }
 }
 .page-forward {
