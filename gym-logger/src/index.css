@@ -186,6 +186,19 @@
     color: inherit;
   }
 
+  /* Raske trykk (hake etter hake, + og −) skal ikke zoome inn på iPhone. Kniping for å zoome virker fortsatt.
+     Quick taps (tick after tick, + and −) must not double-tap-zoom on iPhone. Pinch-zoom still works. */
+  html,
+  button,
+  input,
+  textarea,
+  select,
+  a,
+  label,
+  [role='button'] {
+    touch-action: manipulation;
+  }
+
   h1,
   h2,
   h3 {

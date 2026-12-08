@@ -15,10 +15,28 @@ import { PR_LABEL, type PRKind } from '../../lib/calc';
 import { buzz } from '../../lib/haptics';
 import { Icon } from '../../components/Icon';
 import { PRBadge } from '../../components/ui';
-import { t } from '../../i18n';
+import { locale, t } from '../../i18n';
 import { SET_TYPE_COLOR } from '../../lib/setTypes';
 import { SUSPICIOUS_KG } from '../../lib/perHand';
 import { saveSetWeight } from './weightGuard';
+
+/**
+ * Tall i feltet: uten tusenskille, så «1,000» (engelsk) ikke leses tilbake som 1.
+ * A number in the field: no grouping, so "1,000" (English) is not read back as 1.
+ */
+export function fieldNum(v: number): string {
+  return v.toLocaleString(locale(), { maximumFractionDigits: 2, useGrouping: false });
+}
+
+/**
+ * Bare sifre og ett desimaltegn (komma eller punktum). Tastatur på Android og PC kan ellers gi bokstaver,
+ * minus eller to komma. Reps avrundes ved lagring. Only digits and one decimal separator.
+ */
+export function cleanNumber(s: string): string {
+  const kept = s.replace(/[^\d.,]/g, '');
+  const sep = kept.search(/[.,]/);
+  return sep < 0 ? kept : kept.slice(0, sep + 1) + kept.slice(sep + 1).replace(/[.,]/g, '');
+}
 
 /**
  * Felt som holder egen tekst mens du skriver. Lagrer kort etter siste tastetrykk (og straks
@@ -43,11 +61,14 @@ function NumField({
   field: 'weight' | 'reps';
   placeholder?: string;
 }) {
-  const show = (v: number) => (v ? num(v, 2) : '');
+  const show = (v: number) => (v ? fieldNum(v) : '');
   const [text, setText] = useState(show(value));
   const [focused, setFocused] = useState(false);
   // Satt når Enter har tatt seg av lagringen, så blur ikke lagrer en gang til.
   const handled = useRef(false);
+  // Satt fra fokus til fingeren slippes, så slippet ikke flytter markøren og opphever markeringen (iPhone).
+  // Set from focus until the finger lifts, so the release does not collapse the selection (iPhone).
+  const justFocused = useRef(false);
   const autosave = useAutosave();
   const committed = useRef(value);
   committed.current = value;
@@ -60,9 +81,13 @@ function NumField({
       data-field={field}
       inputMode={decimal ? 'decimal' : 'numeric'}
       enterKeyHint={field === 'weight' ? 'next' : 'done'}
+      autoComplete="off"
+      autoCorrect="off"
+      spellCheck={false}
+      maxLength={7}
       // Grå boks før settet er gjort; når det er gjort, står tallet rett på den fargede raden (som Hevy).
       // A grey box until the set is done; then the number sits plainly on the coloured row.
-      className={`font-num h-11 w-full min-w-0 rounded-lg border-2 border-transparent text-center text-xl font-bold outline-none transition-colors placeholder:text-sm placeholder:font-medium placeholder:text-pencil focus:border-accent ${
+      className={`font-num h-11 w-full min-w-0 rounded-lg border-2 border-transparent text-center text-xl font-bold caret-accent outline-none transition-colors selection:bg-accent-soft selection:text-ink placeholder:text-sm placeholder:font-medium placeholder:text-pencil focus:border-accent ${
         done ? 'bg-transparent text-ink' : 'bg-raised'
       }`}
       value={text}
@@ -70,10 +95,24 @@ function NumField({
       onFocus={(e) => {
         setFocused(true);
         handled.current = false;
-        e.currentTarget.select();
+        justFocused.current = true;
+        // Marker alt, så det du skriver erstatter tallet. iPhone trenger et nytt forsøk etter fokus.
+        // Select all so typing replaces the number. iPhone needs a second try after focus.
+        const el = e.currentTarget;
+        const before = el.value;
+        el.select();
+        requestAnimationFrame(() => {
+          // Bare hvis ingenting er skrevet ennå. Only if nothing has been typed yet.
+          if (document.activeElement === el && el.value === before) el.setSelectionRange(0, el.value.length);
+        });
+      }}
+      onMouseUp={(e) => {
+        if (justFocused.current) e.preventDefault();
+        justFocused.current = false;
       }}
       onChange={(e) => {
-        const next = e.target.value;
+        justFocused.current = false;
+        const next = cleanNumber(e.target.value);
         setText(next);
         autosave.schedule(() => {
           const v = Math.max(0, parseNum(next));
@@ -82,12 +121,14 @@ function NumField({
       }}
       onBlur={() => {
         setFocused(false);
+        justFocused.current = false;
         autosave.cancel();
         if (handled.current) return;
         const v = parseNum(text);
         if (v !== committed.current) onCommit(Math.max(0, v));
       }}
       onKeyDown={(e) => {
+        justFocused.current = false;
         if (e.key !== 'Enter') return;
         e.preventDefault();
         autosave.cancel();
@@ -98,6 +139,8 @@ function NumField({
   );
 }
 
+const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+
 /** Flytter fokus til vektfeltet i neste uferdige set (i hele økta). */
 function focusNextSet(from: HTMLElement) {
   const rows = [...document.querySelectorAll<HTMLElement>('[data-set-row]')];
@@ -105,8 +148,10 @@ function focusNextSet(from: HTMLElement) {
   const next = rows.slice(i + 1).find((r) => r.dataset.done !== '1');
   const input = next?.querySelector<HTMLInputElement>('[data-field="weight"]');
   if (input) {
-    input.focus();
-    input.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    // Én rolig rulling i stedet for at fokus hopper først og rullingen så drar etter.
+    // One calm scroll instead of focus jumping first and the smooth scroll dragging after.
+    input.focus({ preventScroll: true });
+    input.scrollIntoView({ block: 'center', behavior: reducedMotion() ? 'auto' : 'smooth' });
   } else {
     from.blur();
   }
@@ -178,6 +223,17 @@ export function SetRow({
     await complete();
   };
   const prevLabel = previous ? formatSetShort(previous, kind, unit) : '–';
+  // Fyller inn forrige gang, med et lite blink i feltene så du ser at det skjedde (også når tallene var like).
+  // Fills in last time, with a brief flash in the fields so you see it happened (even when the numbers matched).
+  const reusePrevious = async (from: HTMLElement) => {
+    if (!previous) return;
+    const fields = from.closest('[data-set-row]')?.querySelectorAll('input');
+    await updateSet(set.id, { weight: previous.weight, reps: previous.reps, distance_km: previous.distance_km ?? null });
+    void buzz(10);
+    if (!fields || reducedMotion()) return;
+    const tint = getComputedStyle(document.documentElement).getPropertyValue('--color-accent-soft').trim();
+    fields.forEach((el) => el.animate?.([{ backgroundColor: tint }, {}], { duration: 500, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' }));
+  };
   const short = SET_TYPE_SHORT[set.set_type];
   const cols = kindColumns(kind, unit, set.exercise_id);
   const firstIsDistance = kind === 'cardio';
@@ -239,14 +295,13 @@ export function SetRow({
         </button>
         <button
           type="button"
-          // Prikket strek under: trykk for å bruke forrige gang. Dotted underline: tap to reuse last time.
-          className={`font-num truncate text-left text-sm text-pencil active:text-muted ${previous ? 'underline decoration-dotted decoration-1 underline-offset-4' : ''}`}
+          // Hele cellen er trykkflate (44 px høy), ikke bare teksten. Prikket strek under: trykk for å bruke forrige gang.
+          // The whole cell is the tap target, not just the text. Dotted underline: tap to reuse last time.
+          className="font-num flex h-11 min-w-0 items-center text-left text-sm text-pencil active:text-muted"
           aria-label={previous ? `${t('Bruk forrige', 'Use previous')}: ${prevLabel}` : t('Ingen forrige', 'No previous')}
-          onClick={() =>
-            previous && void updateSet(set.id, { weight: previous.weight, reps: previous.reps, distance_km: previous.distance_km ?? null })
-          }
+          onClick={(e) => void reusePrevious(e.currentTarget)}
         >
-          {prevLabel}
+          <span className={`truncate ${previous ? 'underline decoration-dotted decoration-1 underline-offset-4' : ''}`}>{prevLabel}</span>
         </button>
         <NumField
           label={
@@ -261,7 +316,7 @@ export function SetRow({
           done={done}
           value={firstValue}
           // Spøkelsestall: forrige gangs vekt i blyantgrått når feltet er tomt. Ghost value from last time.
-          placeholder={kind === 'weight' ? (previous?.weight ? num(toDisplay(previous.weight, unit), 2) : '0') : '–'}
+          placeholder={kind === 'weight' ? (previous?.weight ? fieldNum(toDisplay(previous.weight, unit)) : '0') : '–'}
           onCommit={(v) => void saveFirst(v)}
           onEnter={(v, el) => {
             if (v !== firstValue) void saveFirst(v);
@@ -305,7 +360,8 @@ export function SetRow({
           }
           aria-pressed={done}
           // Grå knapp, fylt i brukerens farge når settet er gjort. Grey button, filled with the user's colour when done.
-          className={`mx-auto grid size-11 place-items-center rounded-lg transition ${
+          // «press»: krymper litt under fingeren, så trykket kjennes. Shrinks a little under the finger.
+          className={`press mx-auto grid size-11 place-items-center rounded-lg ${
             done
               ? 'animate-stamp bg-mark text-on-mark'
               : timingFrom !== null

@@ -40,7 +40,9 @@ export function ActiveWorkout({ workout }: { workout: Workout }) {
   const unit = useSetting('unit');
   const exMap = useExerciseMap();
   const prMap = usePRMap();
-  const now = useNow(1000);
+  // Hele økta tegnes ikke på nytt hvert sekund (det ga hakk mens du skrev); klokka har sin egen komponent.
+  // The whole workout no longer re-renders every second (it stuttered while typing); the clock renders itself.
+  const now = useNow(60_000);
   const keepAwake = useSetting('keepAwake');
   useWakeLock(keepAwake);
   const wes = useLiveQuery(() => workoutExercises(workout.id), [workout.id], []);
@@ -162,7 +164,7 @@ export function ActiveWorkout({ workout }: { workout: Workout }) {
     >
       {/* Én stille linje: tid, sett og volum, med en hårfin fremdriftsstrek. One quiet line plus a hairline progress. */}
       <p className="tabular text-sm text-pencil">
-        {longAgo ? dateShort(workout.started_at) : duration(now - startMs)} · {doneSets.length}/{sets.length} {t('sett', 'sets')} ·{' '}
+        {longAgo ? dateShort(workout.started_at) : <Elapsed from={startMs} />} · {doneSets.length}/{sets.length} {t('sett', 'sets')} ·{' '}
         {num(toDisplay(vol, unit), 0)} {unit}
       </p>
       <div
@@ -375,4 +377,10 @@ export function ActiveWorkout({ workout }: { workout: Workout }) {
       </Sheet>
     </Page>
   );
+}
+
+/** Tid siden start, oppdatert hvert sekund uten å tegne resten av økta på nytt. Elapsed time, ticking alone. */
+function Elapsed({ from }: { from: number }) {
+  const now = useNow(1000);
+  return <>{duration(now - from)}</>;
 }

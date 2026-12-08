@@ -6,7 +6,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { freshDb, renderWithRouter, TEST_USER } from '../../test/render';
 import { db } from '../../db/dexie';
 import { addExerciseToWorkout, setsForWorkout, startWorkout } from '../../db/repo';
-import { SetRow } from './SetRow';
+import { SetRow, cleanNumber, fieldNum } from './SetRow';
+import { getLang, setLang } from '../../i18n';
 
 vi.mock('../../auth/AuthProvider', () => ({ useUser: () => TEST_USER }));
 vi.mock('../../lib/strengthLive', () => ({ celebrateSet: vi.fn() }));
@@ -106,5 +107,19 @@ describe('SetRow', () => {
     await user.tab();
     await waitFor(async () => expect((await db.sets.get(s.id))?.weight).toBe(110));
     expect(toast).not.toHaveBeenCalled();
+  });
+
+  it('feltet tåler bare tall, og tusen leses ikke tilbake som 1 på engelsk', () => {
+    expect(cleanNumber('97,5')).toBe('97,5');
+    expect(cleanNumber('-8a.5,2')).toBe('8.52');
+    expect(cleanNumber('1 0')).toBe('10');
+    const before = getLang();
+    setLang('en');
+    expect(fieldNum(1000)).toBe('1000');
+    expect(fieldNum(102.5)).toBe('102.5');
+    setLang('nb');
+    expect(fieldNum(1000)).toBe('1000');
+    expect(fieldNum(102.5)).toBe('102,5');
+    setLang(before);
   });
 });

@@ -315,7 +315,7 @@ export function ExerciseCard({
         </div>
       )}
       <div className={`${SET_GRID} px-1 pb-1 text-[11px] font-semibold text-faint`}>
-        <span className="text-center">Set</span>
+        <span className="text-center">{t('Sett', 'Set')}</span>
         <span>{t('Forrige', 'Previous')}</span>
         <span className="text-center">{hand && kind === 'weight' ? perHandColumn(unit) : cols.first}</span>
         <span className="text-center">{cols.second}</span>
@@ -622,8 +622,9 @@ function SetEditor({
   return (
     <Sheet open onClose={() => void save()} title={t('Rediger sett', 'Edit set')}>
       <div
-        className="mb-4 flex items-center gap-2.5 rounded-xl border-l-4 px-3 py-2"
-        style={{ borderColor: SET_TYPE_COLOR[set.set_type], background: setTypeSoft(set.set_type, 12) }}
+        // Tonet felt i typens farge, uten stripe på siden. A tint in the type's colour, no side stripe.
+        className="mb-4 flex items-center gap-2.5 rounded-xl px-3 py-2"
+        style={{ background: setTypeSoft(set.set_type, 14) }}
         data-set-type={set.set_type}
       >
         <span className="size-2.5 rounded-full" style={{ background: SET_TYPE_COLOR[set.set_type] }} />
