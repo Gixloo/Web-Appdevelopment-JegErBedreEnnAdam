@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useLiveQuery } from 'dexie-react-hooks';
+import { useCachedLiveQuery } from '../../lib/liveCache';
 import { db, now } from '../../db/dexie';
 import { Icon } from '../../components/Icon';
 import { ImportButton, ImportHelp } from '../import/ImportButton';
@@ -11,7 +11,7 @@ const markSeen = () => db.kv.put({ key: IMPORT_OFFER_KEY, value: now() });
 
 /** Diskret tilbud til eksisterende brukere: hent inn data fra Hevy, Strong eller Lyfto. */
 export function ImportBanner() {
-  const seen = useLiveQuery(async () => !!(await db.kv.get(IMPORT_OFFER_KEY)), [], true);
+  const seen = useCachedLiveQuery('home:import', async () => !!(await db.kv.get(IMPORT_OFFER_KEY)), [], true);
   const [open, setOpen] = useState(false);
   if (seen) return null;
   return (

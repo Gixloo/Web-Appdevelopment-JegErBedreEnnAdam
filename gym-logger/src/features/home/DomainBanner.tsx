@@ -1,4 +1,4 @@
-import { useLiveQuery } from 'dexie-react-hooks';
+import { useCachedLiveQuery } from '../../lib/liveCache';
 import { db } from '../../db/dexie';
 import { backupFileName, downloadJSON, exportBackup, markBackedUp } from '../../db/backup';
 import { useUser } from '../../auth/AuthProvider';
@@ -15,7 +15,7 @@ const KEY = `domain-live:${SITE_DOMAIN}`;
 
 export function DomainBanner() {
   const user = useUser();
-  const dismissed = useLiveQuery(async () => !!(await db.kv.get(KEY)), [], true);
+  const dismissed = useCachedLiveQuery('home:domain', async () => !!(await db.kv.get(KEY)), [], true);
   if (onOldDomain()) return <MovedBanner local={user.kind !== 'cloud'} />;
   if (!onNewDomain() || dismissed) return null;
   return (

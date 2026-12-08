@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { useLiveQuery } from 'dexie-react-hooks';
+import { useCachedLiveQuery } from '../../lib/liveCache';
 import { useNavigate } from 'react-router-dom';
 import { useUser } from '../../auth/AuthProvider';
 import { db } from '../../db/dexie';
@@ -42,16 +42,20 @@ export function Home() {
   const navigate = useNavigate();
   const unit = useSetting('unit');
   const exMap = useExerciseMap();
-  const profile = useLiveQuery(() => getProfile(user.id), [user.id]);
-  const active = useLiveQuery(() => getActiveWorkout(), []);
+  const profile = useCachedLiveQuery(`profile:${user.id}`, () => getProfile(user.id), [user.id]);
+  const active = useCachedLiveQuery('active', () => getActiveWorkout(), []);
   const now = useNow(1000, !!active);
   const [keepGoing, setKeepGoing] = useState(false);
-  const data = useLiveQuery(async () => {
-    const workouts = await db.workouts.toArray();
-    const sets = (await db.sets.toArray()).filter((s) => !s.deleted && s.completed_at);
-    const next = await nextRoutine();
-    return { workouts, sets, next, nextItems: next ? await routineItems(next.id) : [] };
-  }, []);
+  const data = useCachedLiveQuery(
+    'home',
+    async () => {
+      const workouts = await db.workouts.toArray();
+      const sets = (await db.sets.toArray()).filter((s) => !s.deleted && s.completed_at);
+      const next = await nextRoutine();
+      return { workouts, sets, next, nextItems: next ? await routineItems(next.id) : [] };
+    },
+    [],
+  );
 
   const target = profile?.weekly_target ?? 3;
   const stats = useMemo(() => {

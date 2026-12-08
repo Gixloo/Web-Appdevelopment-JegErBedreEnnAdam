@@ -164,6 +164,7 @@ export function Sheet({
     return () => clearTimeout(id);
   }, [open]);
   if (open) last.current = children;
+  const drag = useSheetDrag(open, onClose);
   if (!open && !shown) return null;
   const closing = !open;
   return (
@@ -175,6 +176,7 @@ export function Sheet({
       aria-label={closing ? undefined : title}
     >
       <button
+        ref={drag.backdrop}
         type="button"
         aria-label={t('Lukk', 'Close')}
         tabIndex={closing ? -1 : undefined}
@@ -182,19 +184,95 @@ export function Sheet({
         onClick={onClose}
       />
       <div
+        ref={drag.panel}
         className={`pb-safe relative flex w-full max-w-xl ${closing ? 'sheet-out' : 'animate-sheet'} flex-col rounded-t-3xl bg-surface shadow-[0_-12px_40px_rgb(0_0_0/0.6)] ${
           tall ? 'h-[88vh]' : 'max-h-[88vh]'
         }`}
       >
-        <div className="mx-auto mt-2 h-1 w-10 rounded-full bg-line" aria-hidden="true" />
-        <div className="flex items-center gap-2 px-4 pt-2 pb-2">
-          <h2 className="flex-1 text-lg font-bold">{title}</h2>
-          <IconButton icon="x" label={t('Lukk', 'Close')} onClick={onClose} />
+        {/* Håndtaket og tittelen kan dras ned for å lukke arket, som på iPhone. Drag the grabber or title down to close. */}
+        <div className="touch-none" {...drag.handlers}>
+          <div className="mx-auto mt-2 h-1 w-10 rounded-full bg-line" aria-hidden="true" />
+          <div className="flex items-center gap-2 px-4 pt-2 pb-2">
+            <h2 className="flex-1 text-lg font-bold">{title}</h2>
+            <IconButton icon="x" label={t('Lukk', 'Close')} onClick={onClose} />
+          </div>
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-4">{closing ? last.current : children}</div>
       </div>
     </div>
   );
+}
+
+/**
+ * Dra arket ned etter håndtaket: det følger fingeren, lukkes ved et langt eller raskt drag, og fjærer ellers tilbake.
+ * Skriver transform rett på elementet (ingen ny tegning per bevegelse). Et vanlig trykk på Lukk virker som før.
+ * Drag the sheet down by its grabber: it follows the finger, closes after a long or fast drag, otherwise springs
+ * back. Writes the transform directly (no re-render per move); a plain tap on Close still works.
+ */
+function useSheetDrag(open: boolean, onClose: () => void) {
+  const panel = useRef<HTMLDivElement>(null);
+  const backdrop = useRef<HTMLButtonElement>(null);
+  // Åpnes arket igjen (også midt i lukkingen), starter det rent. A reopened sheet starts clean.
+  useEffect(() => {
+    if (!open) return;
+    for (const el of [panel.current, backdrop.current])
+      for (const prop of ['transform', 'opacity', 'transition']) el?.style.removeProperty(prop);
+  }, [open]);
+  const state = useRef<{ id: number; y0: number; dy: number; t: number; v: number; dragging: boolean } | null>(null);
+  const set = (dy: number, settle: boolean) => {
+    const p = panel.current;
+    const b = backdrop.current;
+    if (!p) return;
+    const ease = settle ? 'transform 320ms var(--ease-spring)' : 'none';
+    p.style.transition = ease;
+    p.style.transform = dy > 0 ? `translateY(${dy}px)` : '';
+    if (b) {
+      b.style.transition = settle ? 'opacity 240ms ease-out' : 'none';
+      b.style.opacity = dy > 0 ? String(Math.max(0.2, 1 - dy / (p.offsetHeight || 400))) : '';
+    }
+  };
+  const end = (e: React.PointerEvent) => {
+    const s = state.current;
+    state.current = null;
+    if (!s || s.id !== e.pointerId || !s.dragging) return;
+    // Langt nok (en tredjedel, maks 140 px) eller et raskt kast nedover lukker. Far enough or a quick flick closes.
+    const far = s.dy > Math.min(140, (panel.current?.offsetHeight ?? 400) / 3);
+    if (far || s.v > 0.6) {
+      if (panel.current) panel.current.style.transition = 'none';
+      onClose();
+    } else set(0, true);
+  };
+  return {
+    panel,
+    backdrop,
+    handlers: {
+      onPointerDown: (e: React.PointerEvent) => {
+        if (e.button !== 0) return;
+        state.current = { id: e.pointerId, y0: e.clientY, dy: 0, t: e.timeStamp, v: 0, dragging: false };
+      },
+      onPointerMove: (e: React.PointerEvent) => {
+        const s = state.current;
+        if (!s || s.id !== e.pointerId) return;
+        const dy = Math.max(0, e.clientY - s.y0);
+        // Først etter noen piksler, så et trykk på Lukk-knappen fortsatt er et trykk. Only after a few pixels.
+        if (!s.dragging) {
+          if (dy < 6) return;
+          s.dragging = true;
+          (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+        }
+        const dt = Math.max(1, e.timeStamp - s.t);
+        s.v = (dy - s.dy) / dt;
+        s.dy = dy;
+        s.t = e.timeStamp;
+        set(dy, false);
+      },
+      onPointerUp: end,
+      onPointerCancel: (e: React.PointerEvent) => {
+        if (state.current?.dragging) set(0, true);
+        if (state.current?.id === e.pointerId) state.current = null;
+      },
+    },
+  };
 }
 
 export interface Action {

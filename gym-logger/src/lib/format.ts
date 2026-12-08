@@ -2,6 +2,24 @@ import { locale, t } from '../i18n';
 
 const LB_PER_KG = 2.20462262;
 
+// Intl-formaterere er dyre å lage (en lang historikkliste laget hundrevis per tegning). Gjenbruk dem per språk og valg.
+// Intl formatters are expensive to create (a long history list made hundreds per render). Reuse them per locale and options.
+const numberFormats = new Map<string, Intl.NumberFormat>();
+const dateFormats = new Map<string, Intl.DateTimeFormat>();
+function numberFormat(decimals: number): Intl.NumberFormat {
+  const key = `${locale()}|${decimals}`;
+  let f = numberFormats.get(key);
+  if (!f) numberFormats.set(key, (f = new Intl.NumberFormat(locale(), { maximumFractionDigits: decimals })));
+  return f;
+}
+function dateFormat(opts: Intl.DateTimeFormatOptions): Intl.DateTimeFormat {
+  const key = `${locale()}|${JSON.stringify(opts)}`;
+  let f = dateFormats.get(key);
+  if (!f) dateFormats.set(key, (f = new Intl.DateTimeFormat(locale(), opts)));
+  return f;
+}
+const formatDate = (d: Date | string, opts: Intl.DateTimeFormatOptions) => dateFormat(opts).format(typeof d === 'string' ? new Date(d) : d);
+
 /** Vekt lagres alltid i kg. Viser i valgt enhet, avrundet til én desimal. */
 export function toDisplay(kg: number, unit: 'kg' | 'lbs'): number {
   const v = unit === 'lbs' ? kg * LB_PER_KG : kg;
@@ -14,7 +32,7 @@ export function fromDisplay(value: number, unit: 'kg' | 'lbs'): number {
 
 /** Tall med komma som desimaltegn, uten unødvendige desimaler. */
 export function num(n: number, decimals = 1): string {
-  return n.toLocaleString(locale(), { maximumFractionDigits: decimals });
+  return numberFormat(decimals).format(n);
 }
 
 /** Leser tall skrevet med komma eller punktum. */
@@ -66,24 +84,24 @@ export function fromDateTimeInputs(date: string, time: string): string {
 }
 
 export function dateLong(iso: string): string {
-  return new Date(iso).toLocaleDateString(locale(), { weekday: 'long', day: 'numeric', month: 'long' });
+  return formatDate(iso, { weekday: 'long', day: 'numeric', month: 'long' });
 }
 
 /** Dato som en liten kalenderlapp: «LØR» og «6». Date as a small calendar tile: weekday and day number. */
 export function dayTile(iso: string): { weekday: string; day: string } {
   const d = new Date(iso);
   return {
-    weekday: d.toLocaleDateString(locale(), { weekday: 'short' }).replace('.', ''),
+    weekday: formatDate(d, { weekday: 'short' }).replace('.', ''),
     day: String(d.getDate()),
   };
 }
 
 export function dateShort(iso: string): string {
-  return new Date(iso).toLocaleDateString(locale(), { day: 'numeric', month: 'short' });
+  return formatDate(iso, { day: 'numeric', month: 'short' });
 }
 
 export function monthYear(iso: string): string {
-  const s = new Date(iso).toLocaleDateString(locale(), { month: 'long', year: 'numeric' });
+  const s = formatDate(iso, { month: 'long', year: 'numeric' });
   return s.charAt(0).toUpperCase() + s.slice(1);
 }
 

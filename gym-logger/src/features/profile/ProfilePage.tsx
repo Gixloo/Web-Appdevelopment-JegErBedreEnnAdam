@@ -1,5 +1,5 @@
 import { DEFAULT_ACCENT } from '../../lib/theme';
-import { useLiveQuery } from 'dexie-react-hooks';
+import { useCachedLiveQuery } from '../../lib/liveCache';
 import { useNavigate } from 'react-router-dom';
 import { getProfile } from '../../db/repo';
 import { useUser } from '../../auth/AuthProvider';
@@ -20,7 +20,7 @@ import { shareApp } from '../../lib/shareApp';
 export function ProfilePage() {
   const user = useUser();
   const navigate = useNavigate();
-  const profile = useLiveQuery(() => getProfile(user.id), [user.id]);
+  const profile = useCachedLiveQuery(`profile:${user.id}`, () => getProfile(user.id), [user.id]);
 
   const since = new Date(profile?.created_at ?? user.created_at).toLocaleDateString(locale(), { month: 'long', year: 'numeric' });
 
@@ -74,11 +74,15 @@ export function ProfilePage() {
 /** Alt du har gjort: økter, timer og rekorder. All time: workouts, hours and records. */
 function AllTime() {
   const prMap = usePRMap();
-  const totals = useLiveQuery(async () => {
-    const done = (await db.workouts.toArray()).filter((w) => !w.deleted && w.ended_at);
-    const ms = done.reduce((sum, w) => sum + Math.max(0, new Date(w.ended_at!).getTime() - new Date(w.started_at).getTime()), 0);
-    return { workouts: done.length, hours: ms / 3_600_000 };
-  }, []);
+  const totals = useCachedLiveQuery(
+    'profile:totals',
+    async () => {
+      const done = (await db.workouts.toArray()).filter((w) => !w.deleted && w.ended_at);
+      const ms = done.reduce((sum, w) => sum + Math.max(0, new Date(w.ended_at!).getTime() - new Date(w.started_at).getTime()), 0);
+      return { workouts: done.length, hours: ms / 3_600_000 };
+    },
+    [],
+  );
   if (!totals?.workouts) return null;
   return (
     <div className="mt-3 grid grid-cols-3 gap-2" data-all-time>

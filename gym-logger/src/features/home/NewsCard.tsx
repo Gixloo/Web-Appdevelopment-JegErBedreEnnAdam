@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useLiveQuery } from 'dexie-react-hooks';
+import { useCachedLiveQuery } from '../../lib/liveCache';
 import { useNavigate } from 'react-router-dom';
 import { db } from '../../db/dexie';
 import { useUser } from '../../auth/AuthProvider';
@@ -45,10 +45,15 @@ export function NewsCard() {
   const user = useUser();
   const social = useSocialMode();
   const navigate = useNavigate();
-  const seen = useLiveQuery(async () => ({ dismissed: !!(await db.kv.get(KEY)), watched: !!(await db.kv.get(WATCHED)) }), [], {
-    dismissed: true,
-    watched: false,
-  });
+  const seen = useCachedLiveQuery(
+    'home:news',
+    async () => ({ dismissed: !!(await db.kv.get(KEY)), watched: !!(await db.kv.get(WATCHED)) }),
+    [],
+    {
+      dismissed: true,
+      watched: false,
+    },
+  );
   const [video, setVideo] = useState(false);
   if (seen.dismissed) return null;
   const canUse = socialAvailable(user);

@@ -1,4 +1,4 @@
-import { useLiveQuery } from 'dexie-react-hooks';
+import { useCachedLiveQuery } from '../../lib/liveCache';
 import { db } from '../../db/dexie';
 import { backupFileName, downloadJSON, exportBackup, lastBackupAt, markBackedUp } from '../../db/backup';
 import { Button, Card } from '../../components/ui';
@@ -12,7 +12,8 @@ const DISMISS_KEY = 'backup_reminder_dismissed_at';
 /** Påminnelse om backup for lokale kontoer: minst 5 økter og over 14 dager siden sist. */
 export function BackupReminder() {
   const user = useUser();
-  const show = useLiveQuery(
+  const show = useCachedLiveQuery(
+    'home:backup',
     async () => {
       if (user.kind === 'cloud') return false;
       const workouts = (await db.workouts.toArray()).filter((w) => !w.deleted && w.ended_at).length;

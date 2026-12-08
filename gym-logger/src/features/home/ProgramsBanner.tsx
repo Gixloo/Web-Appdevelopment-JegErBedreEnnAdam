@@ -1,4 +1,4 @@
-import { useLiveQuery } from 'dexie-react-hooks';
+import { useCachedLiveQuery } from '../../lib/liveCache';
 import { Link } from 'react-router-dom';
 import { db, now } from '../../db/dexie';
 import { PROGRAMS_SEEN_KEY } from '../../db/repo';
@@ -7,7 +7,7 @@ import { t } from '../../i18n';
 
 /** Diskret linje for eksisterende brukere: nye programmer finnes, finn et som passer uka di. */
 export function ProgramsBanner({ days }: { days: number }) {
-  const seen = useLiveQuery(async () => !!(await db.kv.get(PROGRAMS_SEEN_KEY)), [], true);
+  const seen = useCachedLiveQuery('home:programs', async () => !!(await db.kv.get(PROGRAMS_SEEN_KEY)), [], true);
   if (seen) return null;
   return (
     <div className="flex items-center gap-2 rounded-xl bg-surface px-3 py-2 text-sm">

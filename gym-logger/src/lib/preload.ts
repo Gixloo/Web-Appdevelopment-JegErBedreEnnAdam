@@ -1,21 +1,42 @@
-import { lazy } from 'react';
+import { createElement, lazy, type ComponentType } from 'react';
 
 // Sider med grafer og matvaretabellen er store, så de ligger i egne filer. De lastes i ledig tid etter oppstart
 // (og når en fane trykkes), så de er klare før de åpnes i stedet for å vise en tom side første gang.
 // Big pages live in their own chunks. They load in idle time after start-up (and on tab press),
 // so they are ready before they open instead of showing a blank page the first time.
 
+// Ferdig lastede sider. Loaded pages.
+const ready = {
+  progress: null as ComponentType | null,
+  exercise: null as ComponentType | null,
+  food: null as ComponentType | null,
+};
+
 const loaders = {
-  progress: () => import('../features/progress/ProgressList'),
-  exercise: () => import('../features/exercise/ExerciseDetail'),
-  food: () => import('../features/food/FoodPage'),
+  progress: () => import('../features/progress/ProgressList').then((m) => (ready.progress = m.ProgressList)),
+  exercise: () => import('../features/exercise/ExerciseDetail').then((m) => (ready.exercise = m.ExerciseDetail)),
+  food: () => import('../features/food/FoodPage').then((m) => (ready.food = m.FoodPage)),
 };
 
 export type PageName = keyof typeof loaders;
 
-export const ProgressList = lazy(() => loaders.progress().then((m) => ({ default: m.ProgressList })));
-export const ExerciseDetail = lazy(() => loaders.exercise().then((m) => ({ default: m.ExerciseDetail })));
-export const FoodPage = lazy(() => loaders.food().then((m) => ({ default: m.FoodPage })));
+/**
+ * Som lazy(), men er siden allerede lastet (i ledig tid eller ved berøring), tegnes den med en gang. Ellers venter
+ * React på import() selv om filen er lastet, og viser et tomt øyeblikk første gang.
+ * Like lazy(), but a page that is already loaded renders at once; otherwise React suspends on import() even for
+ * a loaded file and shows an empty moment the first time.
+ */
+function lazyPage(name: PageName) {
+  const Lazy = lazy(() => loaders[name]().then((c) => ({ default: c })));
+  return function Page() {
+    const C = ready[name];
+    return createElement(C ?? Lazy);
+  };
+}
+
+export const ProgressList = lazyPage('progress');
+export const ExerciseDetail = lazyPage('exercise');
+export const FoodPage = lazyPage('food');
 
 /** Last én side nå (f.eks. når fanen trykkes). Feil ignoreres: siden lastes på vanlig måte når den åpnes. */
 export function preloadPage(name: PageName) {
@@ -25,7 +46,7 @@ export function preloadPage(name: PageName) {
 type IdleWindow = Window & { requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number };
 
 /** Kjør når nettleseren har ledig tid (Safari mangler requestIdleCallback, så da etter en kort pause). */
-function whenIdle(cb: () => void) {
+export function whenIdle(cb: () => void) {
   const w = window as IdleWindow;
   if (w.requestIdleCallback) w.requestIdleCallback(cb, { timeout: 3000 });
   else setTimeout(cb, 200);

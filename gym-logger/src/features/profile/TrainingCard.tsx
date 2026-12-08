@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useLiveQuery } from 'dexie-react-hooks';
+import { useCachedLiveQuery } from '../../lib/liveCache';
 import { Link } from 'react-router-dom';
 import { useUser } from '../../auth/AuthProvider';
 import { getProfile, saveProfile } from '../../db/repo';
@@ -21,18 +21,22 @@ export function TrainingCard() {
   const user = useUser();
   const unit = useSetting('unit');
   const [editing, setEditing] = useState<Editing>(null);
-  const data = useLiveQuery(async () => {
-    const profile = await getProfile(user.id);
-    const latestBw = (await db.bodyweights.toArray()).filter((b) => !b.deleted).sort((a, b) => (a.date < b.date ? 1 : -1))[0];
-    const sources = new Set(
-      (await db.routines.toArray()).filter((r) => !r.deleted && r.source?.startsWith('program:')).map((r) => r.source!.slice(8)),
-    );
-    return {
-      profile,
-      bw: latestBw?.weight_kg ?? profile?.bodyweight_kg ?? null,
-      programs: [...sources].map((id) => programById(id)?.name).filter(Boolean),
-    };
-  }, [user.id]);
+  const data = useCachedLiveQuery(
+    `training:${user.id}`,
+    async () => {
+      const profile = await getProfile(user.id);
+      const latestBw = (await db.bodyweights.toArray()).filter((b) => !b.deleted).sort((a, b) => (a.date < b.date ? 1 : -1))[0];
+      const sources = new Set(
+        (await db.routines.toArray()).filter((r) => !r.deleted && r.source?.startsWith('program:')).map((r) => r.source!.slice(8)),
+      );
+      return {
+        profile,
+        bw: latestBw?.weight_kg ?? profile?.bodyweight_kg ?? null,
+        programs: [...sources].map((id) => programById(id)?.name).filter(Boolean),
+      };
+    },
+    [user.id],
+  );
   const p = data?.profile;
   if (!p) return null;
   const save = (patch: Partial<Profile>) => void saveProfile(user.id, patch);

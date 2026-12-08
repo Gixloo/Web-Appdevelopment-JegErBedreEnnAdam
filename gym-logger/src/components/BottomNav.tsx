@@ -1,5 +1,5 @@
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
-import { useLiveQuery } from 'dexie-react-hooks';
+import { useCachedLiveQuery } from '../lib/liveCache';
 import { Icon, type IconName } from './Icon';
 import { getActiveWorkout } from '../db/repo';
 import { openStartSheet } from '../features/workout/StartSheet';
@@ -70,7 +70,7 @@ function Tab({ to, label, icon, alsoActive, badge }: { to: string; label: string
 
 export function BottomNav() {
   const navigate = useNavigate();
-  const active = useLiveQuery(() => getActiveWorkout(), []);
+  const active = useCachedLiveQuery('active', () => getActiveWorkout(), []);
   const now = useNow(1000, !!active);
   const social = useSocialMode();
   const { unread } = useInbox();

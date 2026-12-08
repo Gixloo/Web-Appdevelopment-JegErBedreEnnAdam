@@ -1,4 +1,4 @@
-import { useLiveQuery } from 'dexie-react-hooks';
+import { useCachedLiveQuery } from '../../lib/liveCache';
 import { plural } from '../../lib/format';
 import { Link, useNavigate } from 'react-router-dom';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
@@ -24,13 +24,17 @@ import { useClosedFolders } from '../../lib/closedFolders';
 export function RoutinesSection() {
   const navigate = useNavigate();
   const [closed, toggle] = useClosedFolders();
-  const data = useLiveQuery(async () => {
-    const list = await sortedRoutines();
-    const next = await nextRoutine();
-    const withItems = await Promise.all(list.map(async (r) => ({ r, count: (await routineItems(r.id)).length })));
-    // Brukerens egen rekkefølge (den som dras om), med «står for tur» på riktig rutine. The user's own order.
-    return { routines: withItems, nextId: next?.id, folders: folderNames(list) };
-  }, []);
+  const data = useCachedLiveQuery(
+    'home:routines',
+    async () => {
+      const list = await sortedRoutines();
+      const next = await nextRoutine();
+      const withItems = await Promise.all(list.map(async (r) => ({ r, count: (await routineItems(r.id)).length })));
+      // Brukerens egen rekkefølge (den som dras om), med «står for tur» på riktig rutine. The user's own order.
+      return { routines: withItems, nextId: next?.id, folders: folderNames(list) };
+    },
+    [],
+  );
   if (!data) return null;
 
   const start = async (routineId: string) => {

@@ -9,6 +9,8 @@ import { AuthProvider, useAuth, emailLink } from './auth/AuthProvider';
 import { t, useLang } from './i18n';
 import type { AuthUser } from './auth/types';
 import { openUserDb } from './db/dexie';
+import { clearLiveCache, primeLiveCache } from './lib/liveCache';
+import { loadPRMap } from './lib/prs';
 import { getProfile } from './db/repo';
 import { useAutoSync } from './db/sync';
 import { requestPersist } from './lib/storage';
@@ -31,7 +33,7 @@ import { Welcome } from './features/welcome/Welcome';
 import { Login, SignUp, isConfirmedLanding } from './features/auth/AuthForms';
 import { Onboarding } from './features/onboarding/Onboarding';
 import { Home } from './features/home/Home';
-import { HistoryList } from './features/history/HistoryList';
+import { HistoryList, loadHistory } from './features/history/HistoryList';
 import { WorkoutDetail } from './features/history/WorkoutDetail';
 import { RoutineList } from './features/routines/RoutineList';
 import { RoutineEditor } from './features/routines/RoutineEditor';
@@ -65,7 +67,7 @@ import { SuggestionsNotice } from './features/social/SuggestionsNotice';
 import { StrengthSync } from './social/StrengthSync';
 import { ActivitySync } from './social/ActivitySync';
 import { useSocialMode } from './lib/socialMode';
-import { ExerciseDetail, FoodPage, ProgressList, preloadPagesWhenIdle } from './lib/preload';
+import { ExerciseDetail, FoodPage, ProgressList, preloadPagesWhenIdle, whenIdle } from './lib/preload';
 import { PageFallback } from './components/PageFallback';
 
 // I claude.ai-versjonen styres ikke adressefeltet av appen, så ruting skjer i minnet.
@@ -158,7 +160,11 @@ function Gate() {
 
 function SignedIn({ user }: { user: AuthUser }) {
   // Bytt til brukerens egen database før noe under leser fra den.
-  useMemo(() => openUserDb(user.id), [user.id]);
+  useMemo(() => {
+    // Huskede svar fra forrige bruker skal aldri vises. Never show remembered answers from the previous user.
+    clearLiveCache();
+    openUserDb(user.id);
+  }, [user.id]);
   useMemo(() => {
     bindSocialUser(user);
     resetMySocial();
@@ -179,6 +185,15 @@ function SignedIn({ user }: { user: AuthUser }) {
     void requestPersist();
     // Store sider lastes i ledig tid, så de åpnes uten tom side. Preload big pages when idle.
     preloadPagesWhenIdle();
+    // Historikken og rekordene hentes også i ledig tid, så første besøk ikke blinker tomt. Prime History's data too.
+    const id = setTimeout(
+      () =>
+        whenIdle(() => {
+          void primeLiveCache('history', loadHistory).then(() => whenIdle(() => void primeLiveCache('prs', loadPRMap)));
+        }),
+      2500,
+    );
+    return () => clearTimeout(id);
   }, []);
   const profile = useLiveQuery(() => getProfile(user.id), [user.id], null);
   // Brukerens appfarge; tilbake til standard ved utlogging.
