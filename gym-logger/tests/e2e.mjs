@@ -1622,7 +1622,8 @@ try {
       .getByRole('heading', { level: 2 })
       .innerText();
   assert.equal(await firstRoutine(), 'Push');
-  await btn('Flytt opp: Pull', { exact: true }).click();
+  await btn('Valg for rutine: Pull', { exact: true }).click(); // rekkefølge, mappe og slett ligger i menyen
+  await dialog().getByRole('button', { name: 'Flytt opp' }).click();
   await page.waitForTimeout(300);
   assert.equal(await firstRoutine(), 'Pull');
   await page.getByRole('listitem').first().getByText('Står for tur').waitFor();
@@ -1630,7 +1631,8 @@ try {
   // 8b. Mapper: programmet havner i en mappe; flytt en rutine til en ny mappe, fold sammen, gi nytt navn og fjern
   const ppl = page.locator('section[data-folder="Push / Pull / Bein ×2"]');
   await ppl.getByRole('heading', { name: 'Push B', exact: true }).waitFor();
-  await btn('Flytt til mappe: Bein B', { exact: true }).click();
+  await btn('Valg for rutine: Bein B', { exact: true }).click();
+  await dialog().getByRole('button', { name: 'Flytt til mappe' }).click();
   await btn('Ny mappe …').click();
   await page.getByLabel('Navn på mappen').fill('Beindager');
   await btn('Lagre').click();
@@ -1662,7 +1664,8 @@ try {
   await page.getByRole('heading', { name: 'Bein B', exact: true }).waitFor();
   assert.equal(await page.locator('section[data-folder="Bein"]').count(), 0, 'mappen er fjernet, rutinen beholdt');
   // Slett mappen med rutinene: rutinen forsvinner, og «Angre» henter alt tilbake
-  await btn('Flytt til mappe: Bein B', { exact: true }).click();
+  await btn('Valg for rutine: Bein B', { exact: true }).click();
+  await dialog().getByRole('button', { name: 'Flytt til mappe' }).click();
   await btn('Ny mappe …').click();
   await page.getByLabel('Navn på mappen').fill('Slett meg');
   await btn('Lagre').click();
@@ -1679,7 +1682,8 @@ try {
   await dialog().getByRole('button', { name: 'Fjern mappen, behold rutinene' }).click();
   await page.getByRole('heading', { name: 'Bein B', exact: true }).waitFor();
   // Slett én rutine fra lista, og angre
-  await btn('Slett rutine: Bein B', { exact: true }).click();
+  await btn('Valg for rutine: Bein B', { exact: true }).click();
+  await dialog().getByRole('button', { name: 'Slett rutine' }).click();
   await page.getByRole('heading', { name: 'Bein B', exact: true }).waitFor({ state: 'detached' });
   await btn('Angre').click();
   await page.getByRole('heading', { name: 'Bein B', exact: true }).waitFor();
