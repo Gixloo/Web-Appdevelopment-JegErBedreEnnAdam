@@ -163,6 +163,7 @@ try {
   await page.getByRole('radio', { name: /^Fullkropp A\/B / }).click();
   await btn('Start å trene').click();
   await nav('Profil').click();
+  await btn('Innstillinger', { exact: true }).click(); // innstillingene ligger bak tannhjulet på Profil
   await btn(/^Data og backup/).click();
   await page.getByLabel('Velg fil å importere').setInputFiles(backupPath);
   await page.getByText(/Backup fra .* økter? og .* sett/).waitFor();
@@ -194,7 +195,8 @@ try {
   await dismiss();
   await shot('profile');
 
-  // RepGrade Coach på Hjem (slås av igjen etterpå, så resten av bildene er som før)
+  // RepGrade Coach på Hjem (slås av igjen etterpå, så resten av bildene er som før). Bryteren ligger i Innstillinger.
+  await btn('Innstillinger', { exact: true }).click();
   await page.getByRole('switch', { name: 'Bruk RepGrade Coach' }).click();
   await page.getByRole('switch', { name: 'Bruk RepGrade Coach', checked: true }).waitFor();
   await nav('Hjem').click();
@@ -202,6 +204,7 @@ try {
   await page.locator('[data-coach]').scrollIntoViewIfNeeded();
   await shot('home-coach');
   await nav('Profil').click();
+  await btn('Innstillinger', { exact: true }).click();
   // Vent til bryteren viser «på» (innstillingen er lest) før den slås av. Wait until the setting has loaded.
   await page.getByRole('switch', { name: 'Bruk RepGrade Coach', checked: true }).click();
   await page.getByRole('switch', { name: 'Bruk RepGrade Coach', checked: false }).waitFor();
