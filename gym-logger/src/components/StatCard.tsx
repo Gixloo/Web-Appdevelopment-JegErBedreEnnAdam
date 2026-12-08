@@ -26,9 +26,10 @@ export function StatCard<K extends string>({
 }) {
   return (
     <section className={`mb-4 ${className}`} data-stat-card>
-      <div className="mb-2 flex items-baseline justify-between gap-3">
+      <div className="mb-3 flex items-baseline justify-between gap-3">
         <p className="min-w-0 text-2xl leading-tight">
-          <span className="font-num font-bold text-ink">{value}</span>
+          {/* Stort enkelttall: proporsjonale sifre (tabulære bare i kolonner). Large standalone number: proportional digits. */}
+          <span className="font-num font-bold text-ink proportional-nums">{value}</span>
           {caption && <span className="ml-1.5 font-semibold text-faint">{caption}</span>}
         </p>
         {right}

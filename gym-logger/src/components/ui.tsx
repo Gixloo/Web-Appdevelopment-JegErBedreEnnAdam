@@ -402,9 +402,10 @@ export function SectionTitle({ children }: { children: ReactNode }) {
 /** Liten nøkkeltall-boks. */
 export function Stat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="card py-2 text-center">
-      <div className="font-num text-lg font-bold">{value}</div>
-      <div className="text-[13px] text-muted">{label}</div>
+    // Nøkkeltall-flis: tallet over, etiketten under; proporsjonale sifre. Stat tile: value above, label below.
+    <div className="card px-2 py-3 text-center">
+      <div className="font-num text-xl leading-tight font-bold proportional-nums">{value}</div>
+      <div className="mt-0.5 truncate text-[13px] text-muted">{label}</div>
     </div>
   );
 }

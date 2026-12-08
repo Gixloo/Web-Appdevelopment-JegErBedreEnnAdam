@@ -11,7 +11,7 @@ import { best1RM, countsAsWork } from '../../lib/calc';
 import { RangePicker, useRange } from '../../components/RangePicker';
 import { inRange, periodSeries, rangeBounds, startOfWeek, yearsWithData } from '../../lib/range';
 import { StatCard } from '../../components/StatCard';
-import { dateShort, duration, num, plural, toDisplay } from '../../lib/format';
+import { dateShort, duration, durationShort, monthYear, num, plural, toDisplay } from '../../lib/format';
 import { kindOf } from '../../lib/kinds';
 import { type ExerciseKind, type WorkoutSet } from '../../db/types';
 import { exerciseName } from '../../lib/exerciseName';
@@ -168,7 +168,8 @@ export function ProgressList() {
               <StatCard
                 value={
                   view === 'duration'
-                    ? `${num(thisWeek.minutes / 60, 1)} ${Math.round(thisWeek.minutes / 6) === 10 ? t('time', 'hour') : t('timer', 'hours')}`
+                    ? // Samme form som månedene i Historikk («1 t 55 min»). Same format as History's months.
+                      durationShort(thisWeek.minutes * 60_000)
                     : view === 'volume'
                       ? `${num(toDisplay(thisWeek.volume, unit), 0)} ${unit}`
                       : plural(thisWeek.workouts, t('økt', 'workout'), t('økter', 'workouts'))
@@ -186,6 +187,13 @@ export function ProgressList() {
                 <BarTrend
                   data={series.map((w) => ({
                     x: w.x,
+                    // Hele dag/uke/måned i verktøytipset. The whole day, week or month in the tooltip.
+                    tip:
+                      bounds.bucket === 'day'
+                        ? dateShort(new Date(w.start).toISOString())
+                        : bounds.bucket === 'week'
+                          ? t(`Uka fra ${w.x}`, `Week of ${w.x}`)
+                          : monthYear(new Date(w.start).toISOString()),
                     y:
                       view === 'duration'
                         ? Math.round((w.minutes / 60) * 10) / 10
@@ -194,9 +202,17 @@ export function ProgressList() {
                           : w.workouts,
                   }))}
                   label={`${view === 'duration' ? t('Tid', 'Duration') : view === 'volume' ? t('Volum', 'Volume') : t('Økter', 'Workouts')} ${perBucket}`}
-                  unit={view === 'duration' ? t('t', 'hrs') : view === 'volume' ? unit : t('økter', 'workouts')}
-                  decimals={view === 'duration' ? 1 : 0}
-                  tick={view === 'duration' ? (v) => `${v} ${t('t', v === 1 ? 'hr' : 'hrs')}` : undefined}
+                  unit={view === 'duration' ? t('t', 'h') : view === 'volume' ? unit : t('økter', 'workouts')}
+                  format={
+                    view === 'duration'
+                      ? (v) => durationShort(v * 3_600_000)
+                      : view === 'workouts'
+                        ? (v) => plural(v, t('økt', 'workout'), t('økter', 'workouts'))
+                        : undefined
+                  }
+                  integer={view === 'workouts'}
+                  tick={view === 'duration' ? (v) => `${num(v, 1)} ${t('t', 'h')}` : undefined}
+                  empty={t('Ingen økter i denne perioden.', 'No workouts in this period.')}
                 />
               </StatCard>
               <BarbellSpine />

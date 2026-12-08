@@ -11,6 +11,15 @@ describe('app colour', () => {
     }
   });
 
+  it('chart colour holds 3:1 on every surface, in both modes', () => {
+    for (const s of SWATCHES) {
+      // Mørk: svart side og grå flate. Lys: lys side, hvit flate og «raised». Dark and light surfaces.
+      for (const bg of ['#000000', '#1c1c1e']) expect(contrast(accentPalette(s.hex, false).chart, bg), s.nb).toBeGreaterThanOrEqual(3);
+      for (const bg of ['#f2f2f7', '#ffffff', '#e9e9ee'])
+        expect(contrast(accentPalette(s.hex, true).chart, bg), s.nb).toBeGreaterThanOrEqual(3);
+    }
+  });
+
   it('picks black text on light colours and white on darker ones', () => {
     expect(accentPalette('#e8c547').on).toBe('#0b0b0c'); // gul
     expect(accentPalette('#e8e8e8').on).toBe('#0b0b0c'); // hvit

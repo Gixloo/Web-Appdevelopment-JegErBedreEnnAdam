@@ -41,6 +41,12 @@ export function BarbellSpine() {
     <section aria-label={t('Øktene dine som skiver på en stang', 'Your workouts as plates on a bar')} className="mb-4" data-spine>
       <div className="mb-1 flex items-baseline justify-between text-sm">
         <span className="text-[15px] font-semibold text-muted">{t('Stanga', 'The bar')}</span>
+        {/* Forklaring av tegnene: størrelse og ring. What size and the ring mean. */}
+        <span className="flex items-center gap-1.5 text-xs text-pencil" data-spine-key>
+          {t('Større = mer volum', 'Bigger = more volume')}
+          <span aria-hidden="true" className="ml-1 inline-block size-2.5 rounded-full border-2 border-mark" />
+          {t('rekord', 'record')}
+        </span>
       </div>
       <div ref={scroller} className="relative -mx-3.5 overflow-x-auto px-3.5 pb-1" style={{ scrollbarWidth: 'none' }}>
         <ul className="relative flex items-center gap-1.5" style={{ height: big + 26 }}>

@@ -86,6 +86,11 @@ export interface AccentPalette {
    * så den er lesbar (minst 4,5:1) mot den mørkeste lyse flaten. Accent as text, readable in light mode too.
    */
   ink: string;
+  /**
+   * Aksentfargen for grafer (streker, stolper): minst 3:1 mot lys bakgrunn, ellers lik `accent`.
+   * Accent for chart marks: at least 3:1 on the light page (WCAG 1.4.11), otherwise the accent itself.
+   */
+  chart: string;
 }
 
 /** Lys modus: den mørkeste flaten aksenttekst står på (--color-raised). The darkest light surface. */
@@ -122,6 +127,7 @@ export function accentPalette(hex: string, light = isLight()): AccentPalette {
     strong: light ? readableOn(toHex(mix(rgb, [0, 0, 0], 0.3)), soft) : toHex(mix(rgb, [255, 255, 255], 0.35)),
     on: contrast(accent, '#000000') >= contrast(accent, '#ffffff') ? '#0b0b0c' : '#ffffff',
     ink: light ? readableOn(accent, LIGHT_RAISED) : accent,
+    chart: light ? readableOn(accent, LIGHT_RAISED, 3) : accent,
   };
 }
 
@@ -148,6 +154,7 @@ export function applyAccent(hex: string | null | undefined) {
   root.setProperty('--color-accent-strong', p.strong);
   root.setProperty('--color-on-accent', p.on);
   root.setProperty('--color-accent-ink', p.ink);
+  root.setProperty('--color-accent-chart', p.chart);
 }
 
 /** Aksentfargen akkurat nå (for canvas og SVG som tegnes utenfor CSS). */

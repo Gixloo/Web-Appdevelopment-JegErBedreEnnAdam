@@ -44,6 +44,8 @@
   --color-on-accent: #0a0a0a;
   /* Aksentfargen som tekst: lik accent i mørk modus, mørkere i lys (applyAccent). Accent as readable text. */
   --color-accent-ink: #34c56a;
+  /* Aksentfargen i grafer: minst 3:1 mot bakgrunnen (mørkere i lys modus, applyAccent). Accent for chart marks. */
+  --color-accent-chart: #34c56a;
   --color-mark: #34c56a;
   --color-mark-strong: #7dd89e;
   --color-mark-soft: #123a22;

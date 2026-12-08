@@ -53,7 +53,13 @@ export function LevelPage() {
         </p>
         {next && (
           <div className="mt-4 w-full max-w-xs">
-            <div className="h-2 overflow-hidden rounded-full bg-raised">
+            <div
+              className="h-2 overflow-hidden rounded-full bg-raised"
+              role="progressbar"
+              aria-label={t(`Fremgang mot ${next.name}`, `Progress to ${next.name}`)}
+              aria-valuenow={Math.round(s.progress * 100)}
+              aria-valuemax={100}
+            >
               <div className="bar-grow h-full rounded-full" style={{ width: `${s.progress * 100}%`, background: accent }} />
             </div>
             <p className="mt-1.5 text-[13px] text-muted">
@@ -77,7 +83,14 @@ export function LevelPage() {
               <div className="mt-1 truncate text-sm font-semibold" style={none ? undefined : { color: tierAccent(tier.index) }}>
                 {none ? t('Ikke logget', 'Not logged') : tier.name}
               </div>
-              <div className="mt-1.5 h-1 overflow-hidden rounded-full bg-raised">
+              {/* Sporet i en synlig grå (ikke samme som flisen), så andelen leses. A visible track, not the tile colour. */}
+              <div
+                className="mt-2 h-1 overflow-hidden rounded-full bg-line"
+                role="progressbar"
+                aria-label={`${CATEGORY_LABEL[c]}: ${none ? t('ikke logget', 'not logged') : `${num(score, 1)} ${t('poeng', 'points')}`}`}
+                aria-valuenow={Math.round(none ? 0 : score)}
+                aria-valuemax={100}
+              >
                 <div
                   className="bar-grow h-full rounded-full"
                   style={{ width: `${none ? 0 : score}%`, background: tierAccent(tier.index) }}
