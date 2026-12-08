@@ -91,7 +91,8 @@ export function ActiveWorkout({ workout }: { workout: Workout }) {
   const prevDone = useRef(doneCount);
   useEffect(() => {
     if (doneCount > prevDone.current && currentSetId && !document.activeElement?.matches('input')) {
-      document.querySelector(`[aria-current="step"]`)?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      const calm = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      document.querySelector(`[aria-current="step"]`)?.scrollIntoView({ block: 'center', behavior: calm ? 'auto' : 'smooth' });
     }
     prevDone.current = doneCount;
   }, [doneCount, currentSetId]);

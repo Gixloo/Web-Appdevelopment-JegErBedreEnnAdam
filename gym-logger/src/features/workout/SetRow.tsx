@@ -87,7 +87,7 @@ function NumField({
       maxLength={7}
       // Grå boks før settet er gjort; når det er gjort, står tallet rett på den fargede raden (som Hevy).
       // A grey box until the set is done; then the number sits plainly on the coloured row.
-      className={`font-num h-11 w-full min-w-0 rounded-lg border-2 border-transparent text-center text-xl font-bold caret-accent outline-none transition-colors selection:bg-accent-soft selection:text-ink placeholder:text-sm placeholder:font-medium placeholder:text-pencil focus:border-accent ${
+      className={`font-num h-11 w-full min-w-0 rounded-lg border-2 border-transparent text-center text-xl font-bold caret-accent outline-none transition-colors selection:bg-accent/35 selection:text-ink placeholder:text-sm placeholder:font-medium placeholder:text-pencil focus:border-accent ${
         done ? 'bg-transparent text-ink' : 'bg-raised'
       }`}
       value={text}
