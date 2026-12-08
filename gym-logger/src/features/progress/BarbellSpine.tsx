@@ -44,7 +44,7 @@ export function BarbellSpine() {
         {/* Forklaring av tegnene: størrelse og ring. What size and the ring mean. */}
         <span className="flex items-center gap-1.5 text-xs text-pencil" data-spine-key>
           {t('Større = mer volum', 'Bigger = more volume')}
-          <span aria-hidden="true" className="ml-1 inline-block size-2.5 rounded-full border-2 border-mark" />
+          <span aria-hidden="true" className="ml-1 inline-block size-2.5 rounded-full border-2 border-accent-chart" />
           {t('rekord', 'record')}
         </span>
       </div>
@@ -70,7 +70,7 @@ export function BarbellSpine() {
                   style={{ height: big }}
                 >
                   <span
-                    className={`grid place-items-center rounded-full border-2 bg-raised ${p.pr ? 'border-mark' : 'border-line'} ${newest ? 'outline-2 outline-offset-2 outline-ink/50' : ''}`}
+                    className={`grid place-items-center rounded-full border-2 bg-raised ${p.pr ? 'border-accent-chart' : 'border-line'} ${newest ? 'outline-2 outline-offset-2 outline-ink/50' : ''}`}
                     style={{ width: d, height: d }}
                   >
                     {/* Hullet i skiva / the plate's centre hole */}

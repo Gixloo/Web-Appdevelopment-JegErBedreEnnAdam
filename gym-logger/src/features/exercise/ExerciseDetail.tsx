@@ -296,7 +296,12 @@ export function ExerciseDetail() {
             active={String(METRICS[kind].indexOf(metric))}
             onPick={(k) => setMetricIdx(Number(k))}
             // Forklaring for nye: hva betyr 1RM og volum? What 1RM and volume mean, for beginners.
-            pillsEnd={metric.key === 'e1rm' || metric.key === 'volume' ? <TermInfo term={metric.key} /> : undefined}
+            sub={
+              <>
+                {metric.label} · {t('siste økt', 'latest workout')}
+                {(metric.key === 'e1rm' || metric.key === 'volume') && <TermInfo term={metric.key} className="-my-1" />}
+              </>
+            }
           >
             <LineTrend
               data={chart}

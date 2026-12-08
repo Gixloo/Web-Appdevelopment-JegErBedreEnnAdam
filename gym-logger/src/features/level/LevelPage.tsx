@@ -54,7 +54,7 @@ export function LevelPage() {
         {next && (
           <div className="mt-4 w-full max-w-xs">
             <div
-              className="h-2 overflow-hidden rounded-full bg-raised"
+              className="h-2 overflow-hidden rounded-full bg-line"
               role="progressbar"
               aria-label={t(`Fremgang mot ${next.name}`, `Progress to ${next.name}`)}
               aria-valuenow={Math.round(s.progress * 100)}
@@ -373,7 +373,7 @@ function LiftRow({ l, bw, unit, name, extra }: { l: Lift; bw: number; unit: 'kg'
             aria-valuenow={Math.round(progress * 100)}
             aria-valuemax={100}
           >
-            <div className="h-full rounded-full bg-accent" style={{ width: `${progress * 100}%` }} />
+            <div className="h-full rounded-full bg-accent-chart" style={{ width: `${progress * 100}%` }} />
           </div>
           <div className="mt-1 text-[13px] text-pencil">
             {!l.active

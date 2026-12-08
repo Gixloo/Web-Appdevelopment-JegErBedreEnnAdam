@@ -12,7 +12,7 @@ export function StatCard<K extends string>({
   pills,
   active,
   onPick,
-  pillsEnd,
+  sub,
   children,
   className = '',
 }: {
@@ -22,8 +22,8 @@ export function StatCard<K extends string>({
   pills?: readonly { key: K; label: string }[];
   active?: K;
   onPick?: (k: K) => void;
-  /** Noe lite til høyre i pillraden, f.eks. en forklaring. Something small at the end of the pill row. */
-  pillsEnd?: ReactNode;
+  /** Liten linje under tallet: hva tallet er (og ev. en forklaringsknapp). A small line saying what the number is. */
+  sub?: ReactNode;
   children: ReactNode;
   className?: string;
 }) {
@@ -37,19 +37,15 @@ export function StatCard<K extends string>({
         </p>
         {right}
       </div>
+      {sub && <div className="-mt-2 mb-2 flex min-h-8 items-center gap-1 text-[13px] text-pencil">{sub}</div>}
       {children}
-      {((pills && pills.length > 1) || pillsEnd) && (
-        <div className="-mx-4 mt-3 flex items-center gap-2 overflow-x-auto px-4">
-          {pills && pills.length > 1 && (
-            <div className="flex gap-2" role="group">
-              {pills.map((p) => (
-                <Chip key={p.key} active={active === p.key} onClick={() => onPick?.(p.key)}>
-                  {p.label}
-                </Chip>
-              ))}
-            </div>
-          )}
-          {pillsEnd && <div className="ml-auto shrink-0">{pillsEnd}</div>}
+      {pills && pills.length > 1 && (
+        <div className="-mx-4 mt-3 flex gap-2 overflow-x-auto px-4" role="group">
+          {pills.map((p) => (
+            <Chip key={p.key} active={active === p.key} onClick={() => onPick?.(p.key)}>
+              {p.label}
+            </Chip>
+          ))}
         </div>
       )}
     </section>
