@@ -20,6 +20,20 @@ function remember(key: string, value: unknown) {
   if (cache.size > MAX) cache.delete(cache.keys().next().value!);
 }
 
+/**
+ * Fyll nøkkelen på forhånd (i ledig tid), så første besøk også tegnes med en gang. Ikke om den alt er fylt.
+ * Fill a key ahead of time (in idle time) so even the first visit renders at once. Skipped if already filled.
+ */
+export async function primeLiveCache<T>(key: string, querier: () => Promise<T>) {
+  if (cache.has(key)) return;
+  try {
+    const value = await querier();
+    if (!cache.has(key)) remember(key, value);
+  } catch {
+    // Siden henter dataene selv når den åpnes. The page loads its own data when opened.
+  }
+}
+
 /** Glem alt (ny bruker eller utlogging). Forget everything (new user or sign-out). */
 export function clearLiveCache() {
   cache.clear();

@@ -17,6 +17,19 @@ import { t } from '../../i18n';
 import { ProgressTabs } from '../progress/ProgressTabs';
 import { ListSkeleton } from '../../components/PageFallback';
 
+/** Ferdige økter (nyeste først) og settene deres. Finished workouts, newest first, with their sets. */
+export async function loadHistory() {
+  const workouts = (await db.workouts.orderBy('started_at').reverse().toArray()).filter((w) => !w.deleted && w.ended_at);
+  const sets = (await db.sets.toArray()).filter((s) => !s.deleted && s.completed_at);
+  const byWorkout = new Map<string, WorkoutSet[]>();
+  for (const s of sets) {
+    const list = byWorkout.get(s.workout_id) ?? [];
+    list.push(s);
+    byWorkout.set(s.workout_id, list);
+  }
+  return { workouts, byWorkout };
+}
+
 export function HistoryList() {
   const navigate = useNavigate();
   const unit = useSetting('unit');
@@ -25,21 +38,7 @@ export function HistoryList() {
   const [view, setView] = useState<'list' | 'calendar'>('list');
   const [day, setDay] = useState<string | null>(null);
   const [query, setQuery] = useState('');
-  const data = useCachedLiveQuery(
-    'history',
-    async () => {
-      const workouts = (await db.workouts.orderBy('started_at').reverse().toArray()).filter((w) => !w.deleted && w.ended_at);
-      const sets = (await db.sets.toArray()).filter((s) => !s.deleted && s.completed_at);
-      const byWorkout = new Map<string, WorkoutSet[]>();
-      for (const s of sets) {
-        const list = byWorkout.get(s.workout_id) ?? [];
-        list.push(s);
-        byWorkout.set(s.workout_id, list);
-      }
-      return { workouts, byWorkout };
-    },
-    [],
-  );
+  const data = useCachedLiveQuery('history', loadHistory, []);
 
   if (!data)
     return (

@@ -46,7 +46,7 @@ export function preloadPage(name: PageName) {
 type IdleWindow = Window & { requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number };
 
 /** Kjør når nettleseren har ledig tid (Safari mangler requestIdleCallback, så da etter en kort pause). */
-function whenIdle(cb: () => void) {
+export function whenIdle(cb: () => void) {
   const w = window as IdleWindow;
   if (w.requestIdleCallback) w.requestIdleCallback(cb, { timeout: 3000 });
   else setTimeout(cb, 200);
